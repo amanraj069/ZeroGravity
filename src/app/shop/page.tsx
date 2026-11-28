@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard";
 import ZeroGravityLoading from "@/components/ZeroGravityLoading";
-import ActivityGraph from "@/components/ActivityGraph";
+import TimeTravelModal from "@/components/shop/TimeTravelModal";
 import {
   Border, getShopItems, purchaseBorder, equipBorder,
   getPowerUpInventory, buyPowerUp, consumeTimeTravelTicket, consumeFutureVoyager,
@@ -13,7 +13,7 @@ import {
 } from "@/services/shopService";
 import { BorderPreview } from "@/components/borders";
 import { BackButton } from "@/components/BackButton";
-import { Check, X } from "lucide-react";
+import { Check } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 
 export default function ShopPage() {
@@ -36,7 +36,6 @@ export default function ShopPage() {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [futureDate, setFutureDate] = useState("");
   const [usingVoyager, setUsingVoyager] = useState(false);
-  const [selectedTicketDate, setSelectedTicketDate] = useState("");
 
   useEffect(() => {
     if (!authLoading && !isLoggedIn) router.push("/login");
@@ -57,12 +56,9 @@ export default function ShopPage() {
   };
   const fetchInventory = async () => {
     const d = await getPowerUpInventory();
-    if (d?.success) { 
-      setInventory(d.data); 
+    if (d?.success) {
+      setInventory(d.data);
       setUserPoints(d.data.userPoints);
-      if (d.data.streakStatus?.missedDates && d.data.streakStatus.missedDates.length > 0) {
-        setSelectedTicketDate(d.data.streakStatus.missedDates[0]);
-      }
     }
   };
 
@@ -99,21 +95,45 @@ export default function ShopPage() {
     } catch { setMessage({ type: "error", text: "Error" }); } finally { setBuying(null); }
   };
 
-  const handleUseTicket = async (date: string) => {
-    if (!date) return;
+  // Uses one ticket per date, oldest first so each bridged day can join the streak
+  const handleUseTickets = async (dates: string[]) => {
+    if (dates.length === 0) return;
     setUsingTicket(true); setMessage(null);
+
+    let bridged = 0;
+    let lastResult: Awaited<ReturnType<typeof consumeTimeTravelTicket>> = null;
+    let error: string | null = null;
     try {
-      const r = await consumeTimeTravelTicket(date);
-      if (r?.success) {
-        setMessage({ type: "success", text: r.message });
-        setShowCalendar(false);
-        await refreshPoints();
-        await fetchInventory();
-        // Notify StreakIcon in navbar to refresh after data is up-to-date
-        window.dispatchEvent(new Event("streak-updated"));
+      for (const date of [...dates].sort()) {
+        const r = await consumeTimeTravelTicket(date);
+        if (!r?.success) { error = `${date}: ${r?.message || "Failed"}`; break; }
+        bridged++;
+        lastResult = r;
       }
-      else setMessage({ type: "error", text: r?.message || "Failed" });
-    } catch { setMessage({ type: "error", text: "Error" }); } finally { setUsingTicket(false); }
+    } catch { error = "Error"; }
+
+    if (bridged > 0) {
+      setShowCalendar(false);
+      await refreshPoints();
+      await fetchInventory();
+      // Notify StreakIcon in navbar to refresh after data is up-to-date
+      window.dispatchEvent(new Event("streak-updated"));
+    }
+
+    if (error) {
+      const prefix = bridged > 0 ? `Bridged ${bridged} of ${dates.length} days. ` : "";
+      setMessage({ type: "error", text: prefix + error });
+    } else if (bridged === 1) {
+      setMessage({ type: "success", text: lastResult?.message || "Bridged!" });
+    } else {
+      const gap = lastResult?.data?.remainingGap || 0;
+      const streakNow = lastResult?.data?.currentStreak || 0;
+      const detail = gap > 0
+        ? ` ${gap} day${gap > 1 ? "s" : ""} still missing to connect to today.`
+        : streakNow > 0 ? ` Your current streak is ${streakNow} days.` : "";
+      setMessage({ type: "success", text: `Bridged ${bridged} days!${detail}` });
+    }
+    setUsingTicket(false);
   };
 
   const handleUseVoyager = async () => {
@@ -140,7 +160,6 @@ export default function ShopPage() {
 
   const tt = inventory?.timeTravelTickets;
   const fv = inventory?.futureVoyagers;
-  const streak = inventory?.streakStatus;
 
   return (
     <DashboardLayout>
@@ -373,48 +392,12 @@ export default function ShopPage() {
 
       {/* ─── Activity Calendar Modal ─── */}
       {showCalendar && (
-        <div className="fixed top-[53px] sm:top-[64px] left-0 right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-4">
-          <div className="relative w-full max-w-3xl bg-white dark:bg-[#141821] rounded-xl border border-gray-200 dark:border-gray-700 shadow-2xl max-h-[85vh] overflow-y-auto">
-            <div className="sticky top-0 z-10 bg-white dark:bg-[#141821] border-b border-gray-200 dark:border-gray-700 px-4 py-3 flex items-center justify-between rounded-t-xl">
-              <h3 className="text-sm md:text-base font-semibold text-black dark:text-white">Activity Calendar</h3>
-              <button onClick={() => setShowCalendar(false)} className="text-gray-400 hover:text-black dark:hover:text-white"><X size={18} /></button>
-            </div>
-            <div className="p-6">
-              <ActivityGraph 
-                className="border-0" 
-                selectedDate={selectedTicketDate}
-                onDateClick={(date) => {
-                  const today = new Date().toISOString().split("T")[0];
-                  if (date < today) {
-                    setSelectedTicketDate(date);
-                  }
-                }}
-              />
-              {(tt?.owned || 0) > 0 && (
-                <div className="mt-6 flex gap-2">
-                  <select
-                    id="missedDateSelect"
-                    className="flex-1 p-2 border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm rounded focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                    value={selectedTicketDate || streak?.missedDates?.[0] || ""}
-                    onChange={(e) => setSelectedTicketDate(e.target.value)}
-                  >
-                    {streak?.missedDates?.map(d => <option key={d} value={d}>{d}</option>)}
-                    {selectedTicketDate && !streak?.missedDates?.includes(selectedTicketDate) && (
-                      <option value={selectedTicketDate}>{selectedTicketDate}</option>
-                    )}
-                  </select>
-                  <button
-                    onClick={() => handleUseTicket(selectedTicketDate || streak?.missedDates?.[0] || "")}
-                    disabled={usingTicket || !selectedTicketDate}
-                    className="flex-1 py-2 text-sm font-semibold rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-all"
-                  >
-                    {usingTicket ? "Using..." : "Use 1 Ticket"}
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+        <TimeTravelModal
+          ticketsOwned={tt?.owned || 0}
+          using={usingTicket}
+          onClose={() => setShowCalendar(false)}
+          onUse={handleUseTickets}
+        />
       )}
     </DashboardLayout>
   );

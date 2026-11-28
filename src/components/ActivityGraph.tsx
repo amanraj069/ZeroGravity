@@ -3,13 +3,14 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { API_ENDPOINTS, apiCallWithAuth } from "@/config/api";
 
-interface ActivityDay {
+export interface ActivityDay {
   date: string;
-  count: number;
+  count: number; // tasks completed that day; -1 for cells outside the month or in the future
+  pending?: number; // tasks left unfinished that day
 }
 
 interface ActivityData {
-  activities: { date: string; count: number }[];
+  activities: ActivityDay[];
   totalCompletions: number;
   maxCount: number;
   startDate: string;
@@ -27,9 +28,14 @@ interface ActivityGraphProps {
   joinedDate?: string;
   userId?: string; // Optional userId for viewing other users' activity
   onDateClick?: (date: string) => void;
-  selectedDate?: string;
+  selectedDates?: string[];
+  isDateSelectable?: (day: ActivityDay) => boolean; // Defaults to every visible day
+  showPartialDays?: boolean; // Color days with some tasks left unfinished yellow
+  onDataLoaded?: (activities: ActivityDay[]) => void;
   isPrivate?: boolean; // When true, show a lock placeholder instead of the heatmap
 }
+
+const isPartialDay = (day: ActivityDay) => day.count > 0 && (day.pending ?? 0) > 0;
 
 const MONTHS = [
   "Jan",
@@ -51,7 +57,10 @@ export default function ActivityGraph({
   joinedDate,
   userId,
   onDateClick,
-  selectedDate,
+  selectedDates = [],
+  isDateSelectable = (day) => day.count >= 0,
+  showPartialDays = false,
+  onDataLoaded,
   isPrivate = false,
 }: ActivityGraphProps) {
   const [activityData, setActivityData] = useState<ActivityData | null>(null);
@@ -59,6 +68,8 @@ export default function ActivityGraph({
   const [hoveredDay, setHoveredDay] = useState<ActivityDay | null>(null);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const onDataLoadedRef = useRef(onDataLoaded);
+  onDataLoadedRef.current = onDataLoaded;
 
   const fetchActivityData = useCallback(async () => {
     // Don't fetch if the profile is marked private
@@ -91,6 +102,10 @@ export default function ActivityGraph({
     fetchActivityData();
   }, [fetchActivityData]);
 
+  useEffect(() => {
+    if (activityData) onDataLoadedRef.current?.(activityData.activities);
+  }, [activityData]);
+
   // Scroll to end when data loads (show latest activity)
   useEffect(() => {
     if (!loading && activityData && scrollContainerRef.current) {
@@ -110,9 +125,9 @@ export default function ActivityGraph({
     if (!activityData) return [];
 
     // Create activity map for quick lookup
-    const activityMap = new Map<string, number>();
+    const activityMap = new Map<string, ActivityDay>();
     activityData.activities.forEach((a) => {
-      activityMap.set(a.date, a.count);
+      activityMap.set(a.date, a);
     });
 
     const today = new Date();
@@ -158,12 +173,13 @@ export default function ActivityGraph({
           )}-${String(day).padStart(2, "0")}`;
 
           const belongsToMonth = month === monthIndex && year === monthYear;
-          const activityCount = activityMap.get(dateStr) || 0;
+          const activity = activityMap.get(dateStr);
           const isFuture = currentDate > today;
 
           week.push({
             date: dateStr,
-            count: !belongsToMonth || isFuture ? -1 : activityCount,
+            count: !belongsToMonth || isFuture ? -1 : activity?.count ?? 0,
+            pending: activity?.pending ?? 0,
           });
 
           currentDate.setDate(currentDate.getDate() + 1);
@@ -185,19 +201,21 @@ export default function ActivityGraph({
   );
 
   // Get color based on count
-  const getColorClass = useCallback((count: number, maxCount: number, dateStr: string) => {
+  const getColorClass = useCallback((day: ActivityDay) => {
+    const { count, date: dateStr } = day;
     if (formattedJoinedDate && dateStr === formattedJoinedDate && count >= 0) {
       return "bg-yellow-400 dark:bg-yellow-500";
     }
 
     if (count < 0) return "bg-transparent";
+    if (showPartialDays && isPartialDay(day)) return "bg-yellow-400 dark:bg-yellow-500";
     if (count === 0) return "bg-gray-200 dark:bg-gray-700";
 
     if (count === 1) return "bg-green-200 dark:bg-green-900";
     if (count === 2) return "bg-green-400 dark:bg-green-700";
     if (count === 3) return "bg-green-600 dark:bg-green-500";
     return "bg-green-800 dark:bg-green-300";
-  }, [formattedJoinedDate]);
+  }, [formattedJoinedDate, showPartialDays]);
 
   const handleMouseEnter = (
     day: ActivityDay,
@@ -307,6 +325,12 @@ export default function ActivityGraph({
           <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-green-600 dark:bg-green-500"></div>
           <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-green-800 dark:bg-green-300"></div>
           <span>More</span>
+          {showPartialDays && (
+            <>
+              <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-yellow-400 dark:bg-yellow-500 ml-2"></div>
+              <span>Partly done</span>
+            </>
+          )}
         </div>
       </div>
 
@@ -347,25 +371,25 @@ export default function ActivityGraph({
                       key={weekIdx}
                       className="flex flex-col gap-[2px] sm:gap-[3px]"
                     >
-                      {week.map((day, dayIdx) => (
-                        <div
-                          key={`${monthIdx}-${weekIdx}-${dayIdx}`}
-                          className={`w-[9px] h-[9px] sm:w-[11px] sm:h-[11px] transition-transform ${getColorClass(
-                            day.count,
-                            activityData.maxCount,
-                            day.date,
-                          )} ${
-                            day.count >= 0
-                              ? "cursor-pointer hover:ring-1 hover:ring-gray-400 dark:hover:ring-gray-500"
-                              : ""
-                          } ${day.count >= 0 && selectedDate === day.date ? "ring-2 ring-emerald-500 dark:ring-emerald-400 z-10 scale-[1.2]" : ""}`}
-                          onMouseEnter={(e) => handleMouseEnter(day, e)}
-                          onMouseLeave={() => setHoveredDay(null)}
-                          onClick={() => {
-                            if (day.count >= 0 && onDateClick) onDateClick(day.date);
-                          }}
-                        />
-                      ))}
+                      {week.map((day, dayIdx) => {
+                        const clickable = !!onDateClick && day.count >= 0 && isDateSelectable(day);
+                        const selected = day.count >= 0 && selectedDates.includes(day.date);
+                        return (
+                          <div
+                            key={`${monthIdx}-${weekIdx}-${dayIdx}`}
+                            className={`w-[9px] h-[9px] sm:w-[11px] sm:h-[11px] transition-transform ${getColorClass(day)} ${
+                              clickable
+                                ? "cursor-pointer hover:ring-1 hover:ring-gray-400 dark:hover:ring-gray-500"
+                                : ""
+                            } ${selected ? "ring-2 ring-emerald-500 dark:ring-emerald-400 z-10 scale-[1.2]" : ""}`}
+                            onMouseEnter={(e) => handleMouseEnter(day, e)}
+                            onMouseLeave={() => setHoveredDay(null)}
+                            onClick={() => {
+                              if (clickable) onDateClick?.(day.date);
+                            }}
+                          />
+                        );
+                      })}
                     </div>
                   ))}
                 </div>
@@ -392,6 +416,11 @@ export default function ActivityGraph({
           <div className="font-medium">
             {hoveredDay.date === formattedJoinedDate ? (
               <>🎉 Joined on {formatDate(hoveredDay.date)}</>
+            ) : showPartialDays && isPartialDay(hoveredDay) ? (
+              <>
+                {hoveredDay.count} done, {hoveredDay.pending} unfinished on{" "}
+                {formatDate(hoveredDay.date)}
+              </>
             ) : (
               <>
                 {hoveredDay.count} contribution
