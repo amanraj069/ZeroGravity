@@ -84,7 +84,7 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
       <AnimatePresence>
         {!loading && filteredQuizzes.length === 0 && quizzes.length === 0 && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={false}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             className="py-8 sm:py-16 px-4"
@@ -125,7 +125,7 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
                       ].map((feature, i) => (
                         <motion.div
                           key={i}
-                          initial={{ opacity: 0, x: -10 }}
+                          initial={false}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: 0.5 + i * 0.1 }}
                           className="flex items-center space-x-3"
@@ -207,10 +207,10 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
             onClick={() => handleNavigate("/dashboard/quizzes/practice/generate")}
             onMouseEnter={() => router.prefetch("/dashboard/quizzes/practice/generate")}
             whileHover={{ y: -2 }}
-            className="relative flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-gray-800 bg-white dark:bg-[#15151a]/40 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 shadow-sm hover:shadow-md transition-all duration-200 p-8 rounded-xl group"
+            className="relative flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-white/10 bg-white dark:bg-[#1a1a1d]/40 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1f1f23] shadow-sm hover:shadow-md transition-all duration-200 p-8 rounded-xl group"
             style={{ minHeight: "180px" }}
           >
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gray-50 dark:bg-gray-800 flex items-center justify-center border border-gray-200 dark:border-gray-700 group-hover:border-gray-400 transition-colors mb-3">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gray-50 dark:bg-[#1f1f23] flex items-center justify-center border border-gray-200 dark:border-white/15 group-hover:border-gray-400 transition-colors mb-3">
               {navigatingTo === "/dashboard/quizzes/practice/generate" ? (
                 <div className="w-5 h-5 sm:w-6 sm:h-6 border-2 border-gray-400 dark:border-gray-500 border-t-transparent rounded-full animate-spin"></div>
               ) : (
@@ -222,7 +222,7 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
             </span>
           </motion.button>
 
-          <AnimatePresence mode="popLayout">
+          <AnimatePresence initial={false} mode="popLayout">
             {filteredQuizzes.map((quiz) => (
               <motion.div
                 key={quiz.quizId}
@@ -233,7 +233,7 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
                 whileHover={{ y: -2 }}
                 onClick={() => handleNavigate(`/dashboard/quizzes/practice/${quiz.quizId}`)}
                 onMouseEnter={() => router.prefetch(`/dashboard/quizzes/practice/${quiz.quizId}`)}
-                className="relative flex flex-col h-full bg-white dark:bg-[#15151a] shadow-sm p-5 sm:p-6 transition-all duration-300 ease-out cursor-pointer border border-gray-100 dark:border-gray-800 hover:shadow-xl dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.8)] hover:border-gray-200 dark:hover:border-gray-700/80 group rounded-xl"
+                className="relative flex flex-col h-full bg-white dark:bg-[#1a1a1d] shadow-sm p-5 sm:p-6 transition-all duration-300 ease-out cursor-pointer border border-gray-100 dark:border-white/10 hover:shadow-xl dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.8)] hover:border-gray-200 dark:hover:border-white/15 group rounded-xl"
                 style={{ minHeight: "180px" }}
               >
                 {/* Header: Title and Actions */}
@@ -243,7 +243,7 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
                   </h3>
                   <div className="flex flex-col items-end gap-2 shrink-0 mt-1">
                     {navigatingTo === `/dashboard/quizzes/practice/${quiz.quizId}` && (
-                      <div className="absolute inset-0 bg-white/50 dark:bg-[#15151a]/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-10 transition-all">
+                      <div className="absolute inset-0 bg-white/50 dark:bg-[#1a1a1d]/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-10 transition-all">
                         <div className="w-8 h-8 border-4 border-black dark:border-white border-t-transparent rounded-full animate-spin"></div>
                       </div>
                     )}
@@ -266,7 +266,7 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
                 {quiz.categories && quiz.categories.length > 0 && (
                   <div className="flex flex-row flex-wrap items-center gap-1.5 mt-3 mb-auto">
                     {quiz.categories.slice(0, 3).map((cat, idx) => (
-                      <div key={idx} className="flex items-center gap-1.5 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium px-2 py-1 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800/80">
+                      <div key={idx} className="flex items-center gap-1.5 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium px-2 py-1 rounded-xl bg-gray-50 dark:bg-[#1f1f23]/50 border border-gray-100 dark:border-white/10">
                         <Folder className="w-3 h-3" />
                         {cat}
                       </div>
@@ -275,7 +275,7 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
                 )}
 
                 {/* Bottom: Stats and Badges */}
-                <div className="flex items-end justify-between mt-6 pt-4 border-t border-gray-100 dark:border-gray-800">
+                <div className="flex items-end justify-between mt-6 pt-4 border-t border-gray-100 dark:border-white/10">
                   <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
                     <div className="flex items-center gap-1.5">
                       <Brain className="w-4 h-4 text-gray-400" />

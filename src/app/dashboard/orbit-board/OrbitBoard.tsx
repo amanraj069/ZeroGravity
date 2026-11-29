@@ -719,7 +719,7 @@ export default function OrbitBoard() {
   );
 
   return (
-    <div className="flex h-[calc(100vh-64px)] bg-white dark:bg-[#0a0a0a] overflow-hidden">
+    <div className="bg-transparent flex h-[calc(100vh-64px)] overflow-hidden">
       {/* ─── Mobile sidebar overlay backdrop (matching Notes) ─────── */}
       {sidebarOpen && (
         <div

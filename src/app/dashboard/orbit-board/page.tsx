@@ -5,7 +5,7 @@ import OrbitBoard from "./OrbitBoard";
 
 function OrbitBoardSkeleton() {
   return (
-    <div className="flex flex-col h-[calc(100vh-64px)] bg-white dark:bg-[#0a0a0a]">
+    <div className="bg-transparent flex flex-col h-[calc(100vh-64px)]">
       {/* Header skeleton */}
       <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-gray-200 dark:border-white/5">
         <div className="flex items-center gap-3">

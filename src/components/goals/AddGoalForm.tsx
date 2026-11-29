@@ -273,7 +273,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
 
   return (
     <div
-      className="bg-white dark:bg-gray-800 p-4 shadow-sm border border-gray-200 dark:border-gray-700 rounded-xl mt-4"
+      className="bg-white dark:bg-[#1f1f23] p-4 shadow-sm border border-gray-200 dark:border-white/15 rounded-xl mt-4"
       style={{ position: "relative" }}
     >
       <div className="mb-4 flex justify-between items-center">
@@ -315,7 +315,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, title: e.target.value }))
                 }
-                className="w-full px-3 py-2 border rounded-lg text-sm bg-transparent text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 transition-colors focus:outline-none border-gray-200 dark:border-gray-700 focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white"
+                className="w-full px-3 py-2 border rounded-lg text-sm bg-transparent text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 transition-colors focus:outline-none border-gray-200 dark:border-white/15 focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white"
                 placeholder="Enter goal title"
                 required
               />
@@ -338,7 +338,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                   }))
                 }
                 rows={5}
-                className="w-full px-3 py-2 border border-gray-200 dark:border-gray-700 bg-transparent text-black dark:text-white rounded-lg text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors resize-none"
+                className="w-full px-3 py-2 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors resize-none"
                 placeholder="Enter description (optional)"
               />
             </div>
@@ -366,7 +366,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                   }));
                   setHasChangedDateSelectors(true);
                 }}
-                className="w-full px-3 py-2 border border-gray-200 dark:border-gray-700 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                className="w-full px-3 py-2 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
               >
                 <option value="weekly">Weekly</option>
                 <option value="monthly">Monthly</option>
@@ -391,7 +391,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                     priority: e.target.value as "low" | "medium" | "high",
                   }))
                 }
-                className="w-full px-3 py-2 border border-gray-200 dark:border-gray-700 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                className="w-full px-3 py-2 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -411,7 +411,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                       setSelectedYear(parseInt(e.target.value));
                       setHasChangedDateSelectors(true);
                     }}
-                    className="w-full px-3 py-2 border border-gray-200 dark:border-gray-700 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                    className="w-full px-3 py-2 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
                   >
                     {Array.from({ length: 5 }, (_, i) => currentYear + i).map(
                       (year) => (
@@ -431,7 +431,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                         setSelectedYear(parseInt(e.target.value));
                         setHasChangedDateSelectors(true);
                       }}
-                      className="px-3 py-2 border border-gray-200 dark:border-gray-700 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                      className="px-3 py-2 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
                     >
                       {Array.from({ length: 5 }, (_, i) => currentYear + i).map(
                         (year) => (
@@ -447,7 +447,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                         setSelectedQuarter(parseInt(e.target.value));
                         setHasChangedDateSelectors(true);
                       }}
-                      className="px-3 py-2 border border-gray-200 dark:border-gray-700 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                      className="px-3 py-2 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
                     >
                       <option value={1}>Q1 (Jan-Mar)</option>
                       <option value={2}>Q2 (Apr-Jun)</option>
@@ -465,7 +465,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                         setSelectedYear(parseInt(e.target.value));
                         setHasChangedDateSelectors(true);
                       }}
-                      className="px-3 py-2 border border-gray-200 dark:border-gray-700 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                      className="px-3 py-2 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
                     >
                       {Array.from({ length: 5 }, (_, i) => currentYear + i).map(
                         (year) => (
@@ -481,7 +481,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                         setSelectedMonth(parseInt(e.target.value));
                         setHasChangedDateSelectors(true);
                       }}
-                      className="px-3 py-2 border border-gray-200 dark:border-gray-700 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                      className="px-3 py-2 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
                     >
                       {[
                         "January",
@@ -513,7 +513,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                         setSelectedYear(parseInt(e.target.value));
                         setHasChangedDateSelectors(true);
                       }}
-                      className="px-3 py-2 border border-gray-200 dark:border-gray-700 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                      className="px-3 py-2 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
                     >
                       {Array.from({ length: 3 }, (_, i) => currentYear + i).map(
                         (year) => (
@@ -529,7 +529,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                         setSelectedWeek(parseInt(e.target.value));
                         setHasChangedDateSelectors(true);
                       }}
-                      className="px-3 py-2 border border-gray-200 dark:border-gray-700 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                      className="px-3 py-2 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
                     >
                       {getWeeksInYear(selectedYear).map((week) => (
                         <option key={week.weekNum} value={week.weekNum}>
@@ -549,7 +549,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
         </div>
         {/* Milestones Section */}
         {milestones.length > 0 && (
-          <div className="space-y-4 border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-4 rounded-xl">
+          <div className="space-y-4 border border-gray-200 dark:border-white/15 bg-gray-50 dark:bg-[#18181b] p-4 rounded-xl">
             <div className="flex items-center justify-between">
               <div className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Milestones
@@ -564,7 +564,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                 className={`border bg-transparent p-3 mb-2 flex flex-col gap-2 rounded-xl ${
                   milestoneErrors[idx]
                     ? "border-red-400 dark:border-red-600"
-                    : "border-gray-200 dark:border-gray-700"
+                    : "border-gray-200 dark:border-white/15"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -574,7 +574,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                     onChange={(e) =>
                       updateMilestone(idx, "title", e.target.value)
                     }
-                    className="flex-1 px-3 py-2 border border-gray-200 dark:border-gray-700 rounded-lg text-sm bg-transparent text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white"
+                    className="flex-1 px-3 py-2 border border-gray-200 dark:border-white/15 rounded-lg text-sm bg-transparent text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white"
                     placeholder="Milestone title"
                   />
                   <button
@@ -602,7 +602,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                   className={`w-full px-3 py-2 border rounded-lg text-sm bg-transparent text-black dark:text-white focus:outline-none focus:ring-1 ${
                     milestoneErrors[idx]
                       ? "border-red-400 dark:border-red-600 focus:border-red-500 focus:ring-red-500"
-                      : "border-gray-200 dark:border-gray-700 focus:border-black dark:focus:border-gray-500 focus:ring-black dark:focus:ring-white"
+                      : "border-gray-200 dark:border-white/15 focus:border-black dark:focus:border-gray-500 focus:ring-black dark:focus:ring-white"
                   }`}
                 />
                 {milestoneErrors[idx] && (

@@ -310,7 +310,7 @@ function DeletedQuizzesContent() {
 
           {/* Tabs and Search */}
           <div className="flex flex-col sm:flex-row sm:items-stretch justify-between gap-2 sm:gap-4 mb-3 sm:mb-6">
-            <div className="flex bg-gray-100/80 dark:bg-[#121216]/80 backdrop-blur-xl p-1.5 rounded-2xl border border-gray-200/50 dark:border-white/5 w-full sm:flex-[3] overflow-hidden relative z-0">
+            <div className="flex bg-gray-100/80 dark:bg-[#18181b]/80 backdrop-blur-xl p-1.5 rounded-2xl border border-gray-200/50 dark:border-white/5 w-full sm:flex-[3] overflow-hidden relative z-0">
               {(["practice", "hosted"] as const).map((tab) => {
                 const isActive = activeTab === tab;
                 return (
@@ -332,7 +332,7 @@ function DeletedQuizzesContent() {
                     {isActive && (
                       <motion.div
                         layoutId="active-deleted-quiz-type-tab"
-                        className="absolute inset-0 bg-white dark:bg-[#202028] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-xl"
+                        className="absolute inset-0 bg-white dark:bg-[#232327] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-xl"
                         transition={{
                           type: "spring",
                           stiffness: 500,
@@ -368,7 +368,7 @@ function DeletedQuizzesContent() {
                 placeholder={`Search deleted ${activeTab === "hosted" ? "hosted" : "practice"} quizzes...`}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full flex-1 border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#15151a] text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 pl-10 pr-4 py-3 sm:py-0 text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 rounded-2xl shadow-sm min-h-[48px] sm:min-h-0"
+                className="w-full flex-1 border border-gray-300 dark:border-white/15 bg-white dark:bg-[#1a1a1d] text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 pl-10 pr-4 py-3 sm:py-0 text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 rounded-2xl shadow-sm min-h-[48px] sm:min-h-0"
               />
             </div>
           </div>
@@ -416,7 +416,7 @@ function DeletedQuizzesContent() {
                       )
                     }
                     disabled={navigatingTo !== null}
-                    className="inline-flex items-center justify-center px-6 py-2 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all rounded-lg disabled:opacity-70"
+                    className="inline-flex items-center justify-center px-6 py-2 border border-gray-300 dark:border-white/15 text-gray-700 dark:text-gray-300 text-sm font-medium hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-all rounded-lg disabled:opacity-70"
                   >
                     {navigatingTo?.startsWith("/dashboard/quizzes?") ? (
                       <div className="w-5 h-5 border-2 border-gray-500 dark:border-gray-300 border-t-transparent rounded-full animate-spin" />
@@ -464,7 +464,7 @@ function DeletedQuizzesContent() {
                   </p>
                   <button
                     onClick={() => setSearchTerm("")}
-                    className="inline-flex items-center justify-center px-6 py-2 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all rounded-lg"
+                    className="inline-flex items-center justify-center px-6 py-2 border border-gray-300 dark:border-white/15 text-gray-700 dark:text-gray-300 text-sm font-medium hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-all rounded-lg"
                   >
                     Clear Search
                   </button>
@@ -474,7 +474,7 @@ function DeletedQuizzesContent() {
 
           {!loading && displayedQuizzes.length > 0 && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-              <AnimatePresence mode="popLayout">
+              <AnimatePresence initial={false} mode="popLayout">
                 {displayedQuizzes.map((quiz) => (
                   <motion.div
                     key={quiz.quizId}
@@ -482,7 +482,7 @@ function DeletedQuizzesContent() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, transition: { duration: 0.15 } }}
                     transition={{ duration: 0.25, ease: "easeOut" }}
-                    className="flex flex-col h-full bg-white dark:bg-[#15151a] shadow-sm p-5 sm:p-6 transition-all duration-200 border border-gray-100 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-600 hover:shadow-md rounded-xl"
+                    className="flex flex-col h-full bg-white dark:bg-[#1a1a1d] shadow-sm p-5 sm:p-6 transition-all duration-200 border border-gray-100 dark:border-white/10 hover:border-gray-300 dark:hover:border-gray-600 hover:shadow-md rounded-xl"
                     style={{ minHeight: "180px" }}
                   >
                     {/* Header: Title and Actions */}
@@ -529,7 +529,7 @@ function DeletedQuizzesContent() {
                         {quiz.categories.slice(0, 3).map((cat, idx) => (
                           <div
                             key={idx}
-                            className="flex items-center gap-1.5 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium px-2 py-1 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800/80"
+                            className="flex items-center gap-1.5 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium px-2 py-1 rounded-xl bg-gray-50 dark:bg-[#1f1f23]/50 border border-gray-100 dark:border-white/10"
                           >
                             <Folder className="w-3 h-3" />
                             {cat}
@@ -538,7 +538,7 @@ function DeletedQuizzesContent() {
                       </div>
                     ) : (
                       <div className="flex flex-row flex-wrap items-center gap-1.5 mt-3 mb-auto">
-                        <div className="flex items-center gap-1.5 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium px-2 py-1 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800/80">
+                        <div className="flex items-center gap-1.5 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium px-2 py-1 rounded-xl bg-gray-50 dark:bg-[#1f1f23]/50 border border-gray-100 dark:border-white/10">
                           <Folder className="w-3 h-3" />
                           {quiz.topic || "General"}
                         </div>
@@ -546,7 +546,7 @@ function DeletedQuizzesContent() {
                     )}
 
                     {/* Bottom: Stats and Badges */}
-                    <div className="flex items-end justify-between mt-6 pt-4 border-t border-gray-100 dark:border-gray-800">
+                    <div className="flex items-end justify-between mt-6 pt-4 border-t border-gray-100 dark:border-white/10">
                       <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
                         <div className="flex items-center gap-1.5">
                           <Brain className="w-4 h-4 text-gray-400" />

@@ -214,8 +214,8 @@ export default function TakePracticeQuizPage() {
   if (authLoading || loading) return <ZeroGravityLoading title="Loading Quiz" showNavigation={false} />;
   if (!quiz || !quiz.questions || quiz.questions.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col items-center justify-center p-4">
-        <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 max-w-md w-full text-center">
+      <div className="bg-transparent min-h-screen flex flex-col items-center justify-center p-4">
+        <div className="bg-white dark:bg-[#1f1f23] p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-white/15 max-w-md w-full text-center">
           <div className="w-14 h-14 bg-red-50 dark:bg-red-900/20 rounded-xl flex items-center justify-center mx-auto mb-4">
             <AlertTriangle className="w-7 h-7 text-red-500" />
           </div>
@@ -238,11 +238,11 @@ export default function TakePracticeQuizPage() {
     const isGodMode = quiz.difficulty === "god";
     const isHardOrGod = quiz.difficulty === "hard" || quiz.difficulty === "god";
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col items-center justify-center p-4">
+      <div className="bg-transparent min-h-screen flex flex-col items-center justify-center p-4">
         <motion.div 
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="bg-white dark:bg-gray-800 p-5 sm:p-10 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 max-w-md w-[90%] sm:w-full text-center"
+          className="bg-white dark:bg-[#1f1f23] p-5 sm:p-10 rounded-2xl shadow-sm border border-gray-100 dark:border-white/15 max-w-md w-[90%] sm:w-full text-center"
         >
           <div className={`w-12 h-12 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center mx-auto mb-4 sm:mb-6 ${
             isGodMode ? "bg-amber-50 dark:bg-amber-900/20" : "bg-blue-50 dark:bg-blue-900/20"
@@ -270,7 +270,7 @@ export default function TakePracticeQuizPage() {
           )}
 
           {isHardOrGod && !isGodMode && (
-            <div className="mb-5 sm:mb-6 p-3 sm:p-4 rounded-xl bg-gray-50 dark:bg-gray-700/30 border border-gray-200 dark:border-gray-600 text-left">
+            <div className="mb-5 sm:mb-6 p-3 sm:p-4 rounded-xl bg-gray-50 dark:bg-[#2a2a2f]/30 border border-gray-200 dark:border-gray-600 text-left">
               <p className="text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Hard Mode</p>
               <p className="text-xs text-gray-500 dark:text-gray-400">AI has set a custom time limit per question based on its difficulty.</p>
             </div>
@@ -285,7 +285,7 @@ export default function TakePracticeQuizPage() {
             </button>
             <button 
               onClick={handleExit}
-              className="w-full bg-transparent border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 py-2.5 sm:py-3 rounded-xl text-sm sm:text-base font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+              className="w-full bg-transparent border border-gray-200 dark:border-white/15 text-gray-600 dark:text-gray-400 py-2.5 sm:py-3 rounded-xl text-sm sm:text-base font-medium hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-colors"
             >
               Go Back
             </button>
@@ -297,18 +297,18 @@ export default function TakePracticeQuizPage() {
 
   if (isFinished) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col items-center justify-center p-4">
+      <div className="bg-transparent min-h-screen flex flex-col items-center justify-center p-4">
         <motion.div 
           initial={{ scale: 0.9, opacity: 0, y: 20 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           transition={{ type: "spring", bounce: 0.4, duration: 0.6 }}
-          className="bg-white dark:bg-[#15151a] p-8 sm:p-10 rounded-3xl shadow-2xl max-w-md w-[92%] sm:w-full text-center border border-gray-100 dark:border-gray-800"
+          className="bg-white dark:bg-[#1a1a1d] p-8 sm:p-10 rounded-3xl shadow-2xl max-w-md w-[92%] sm:w-full text-center border border-gray-100 dark:border-white/10"
         >
           <h1 className="text-2xl sm:text-3xl font-semibold text-emerald-500 dark:text-emerald-400 mb-2 tracking-tight">Quiz Completed!</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-8">Your attempt has been recorded and scored.</p>
           
-          <div className="bg-gray-50 dark:bg-gray-800/40 rounded-2xl border border-gray-100 dark:border-gray-800 flex items-center divide-x divide-gray-200 dark:divide-gray-800 mb-8 overflow-hidden">
-            <div className="flex-1 flex flex-col items-center p-4 sm:p-5 hover:bg-gray-100/50 dark:hover:bg-gray-800/60 transition-colors">
+          <div className="bg-gray-50 dark:bg-[#1f1f23]/40 rounded-2xl border border-gray-100 dark:border-white/10 flex items-center divide-x divide-gray-200 dark:divide-white/10 mb-8 overflow-hidden">
+            <div className="flex-1 flex flex-col items-center p-4 sm:p-5 hover:bg-gray-100/50 dark:hover:bg-[#1f1f23]/60 transition-colors">
               <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium tracking-widest uppercase mb-1.5">Score</p>
               <div className="flex items-baseline gap-1">
                 <span className="text-2xl sm:text-4xl font-bold text-black dark:text-white">{score}</span>
@@ -356,10 +356,10 @@ export default function TakePracticeQuizPage() {
   return (
     <div className="min-h-screen bg-transparent flex flex-col">
       {/* Top Header */}
-      <header className="bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 px-4 sm:px-6 py-3 sm:py-4 sticky top-0 z-10 shadow-sm">
+      <header className="bg-white dark:bg-[#1f1f23] border-b border-gray-100 dark:border-white/15 px-4 sm:px-6 py-3 sm:py-4 sticky top-0 z-10 shadow-sm">
         <div className="max-w-6xl mx-auto w-full flex items-center justify-between">
           <div className="flex items-center gap-3 sm:gap-4">
-            <button onClick={handleExit} className="p-1.5 sm:p-2 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-full transition-colors text-gray-500">
+            <button onClick={handleExit} className="p-1.5 sm:p-2 hover:bg-gray-50 dark:hover:bg-[#2a2a2f] rounded-full transition-colors text-gray-500">
               <X className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
             <div className="hidden sm:block">
@@ -383,7 +383,7 @@ export default function TakePracticeQuizPage() {
       </header>
 
       {/* Progress Bar */}
-      <div className="w-full bg-gray-100 dark:bg-gray-800 h-1">
+      <div className="w-full bg-gray-100 dark:bg-[#1f1f23] h-1">
         <div className="bg-black dark:bg-white h-full transition-all duration-300 ease-out" style={{ width: `${progress}%` }}></div>
       </div>
 
@@ -423,7 +423,7 @@ export default function TakePracticeQuizPage() {
                     className={`relative p-4 sm:p-5 rounded-xl border text-left transition-all duration-200 group ${
                       isSelected 
                       ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black shadow-sm" 
-                      : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600 text-gray-700 dark:text-gray-300 hover:shadow-sm"
+                      : "border-gray-200 dark:border-white/15 bg-white dark:bg-[#1f1f23] hover:border-gray-300 dark:hover:border-gray-600 text-gray-700 dark:text-gray-300 hover:shadow-sm"
                     }`}
                   >
                     <div className="flex items-start gap-3 sm:gap-4">
@@ -444,7 +444,7 @@ export default function TakePracticeQuizPage() {
                         <span className={`flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-md text-[10px] sm:text-xs font-semibold shrink-0 ${
                           isSelected
                           ? "bg-white/20 dark:bg-black/20 text-white dark:text-black"
-                          : "bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 group-hover:bg-gray-200 dark:group-hover:bg-gray-600"
+                          : "bg-gray-100 dark:bg-[#2a2a2f] text-gray-500 dark:text-gray-400 group-hover:bg-gray-200 dark:group-hover:bg-gray-600"
                         }`}>
                           {option.key}
                         </span>
@@ -459,7 +459,7 @@ export default function TakePracticeQuizPage() {
         </AnimatePresence>
       </main>
 
-      <footer className="bg-white dark:bg-gray-800 border-t border-gray-100 dark:border-gray-700 p-3 sm:p-4">
+      <footer className="bg-white dark:bg-[#1f1f23] border-t border-gray-100 dark:border-white/15 p-3 sm:p-4">
         <div className="max-w-6xl mx-auto w-full flex items-center justify-between">
           <button 
             onClick={handleSkip}

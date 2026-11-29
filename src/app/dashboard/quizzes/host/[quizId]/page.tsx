@@ -68,11 +68,11 @@ export default function HostQuizPage() {
       "bg-pink-400",
       "bg-orange-400",
       "bg-red-400",
-      "bg-purple-400",
+      "bg-emerald-400",
       "bg-blue-400",
       "bg-green-400",
       "bg-yellow-400",
-      "bg-indigo-400",
+      "bg-teal-400",
       "bg-cyan-400",
       "bg-teal-400",
       "bg-lime-400",
@@ -401,8 +401,8 @@ export default function HostQuizPage() {
             {/* Participants Panel - 55% width */}
             <div className="hidden lg:block w-full lg:w-[55%]">
               {/* Participants List with Avatars */}
-              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm p-4 sm:p-8 h-[48dvh] lg:h-[85dvh] min-h-[320px] flex flex-col rounded-xl">
-                <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-gray-200 dark:border-gray-700 pb-3 sm:pb-4">
+              <div className="bg-white dark:bg-[#1f1f23] border border-gray-200 dark:border-white/15 shadow-sm p-4 sm:p-8 h-[48dvh] lg:h-[85dvh] min-h-[320px] flex flex-col rounded-xl">
+                <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-gray-200 dark:border-white/15 pb-3 sm:pb-4">
                   <div className="flex items-center gap-1 sm:gap-2">
                     <BackButton
                       href="/dashboard/quizzes"
@@ -433,7 +433,7 @@ export default function HostQuizPage() {
                       </svg>
                       Refresh
                     </button>
-                    <span className="inline-flex items-center bg-gray-50 dark:bg-gray-700 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 rounded-lg">
+                    <span className="inline-flex items-center bg-gray-50 dark:bg-[#2a2a2f] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 rounded-lg">
                       {participants.length} joined
                     </span>
                   </div>
@@ -512,7 +512,7 @@ export default function HostQuizPage() {
                                   );
                                 }
                               }}
-                              className="absolute top-0 right-0 w-8 h-8 bg-red-500 hover:bg-red-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-lg border-2 border-white dark:border-gray-800 rounded-full z-10"
+                              className="absolute top-0 right-0 w-8 h-8 bg-red-500 hover:bg-red-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-lg border-2 border-white dark:border-white/10 rounded-full z-10"
                               title={`Remove ${p.participantName}`}
                             >
                               <X className="w-4 h-4" />
@@ -527,7 +527,7 @@ export default function HostQuizPage() {
                 </div>
 
                 {participants.length === 0 && (
-                  <div className="flex-1 flex items-center justify-center border border-dashed border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 rounded-xl">
+                  <div className="flex-1 flex items-center justify-center border border-dashed border-gray-200 dark:border-white/15 bg-gray-50 dark:bg-[#1f1f23]/50 rounded-xl">
                     <div className="text-center">
                       <p className="text-base font-light mb-2 text-gray-500 dark:text-gray-400">
                         {isHosted
@@ -577,7 +577,7 @@ export default function HostQuizPage() {
 
             {/* Right Panel - Quiz Info and Controls - 45% width */}
             <div className="w-full lg:w-[45%] relative">
-              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm h-[calc(100dvh-110px)] lg:min-h-[560px] lg:h-[85dvh] flex flex-col overflow-hidden rounded-xl relative">
+              <div className="bg-white dark:bg-[#1f1f23] border border-gray-200 dark:border-white/15 shadow-sm h-[calc(100dvh-110px)] lg:min-h-[560px] lg:h-[85dvh] flex flex-col overflow-hidden rounded-xl relative">
                 <div className="flex-1 overflow-y-auto p-3 sm:p-4 lg:pb-8 pb-24 flex flex-col">
                   {/* Quiz Info (moved from top header) */}
                   <div className="space-y-2 sm:space-y-3">
@@ -647,7 +647,7 @@ export default function HostQuizPage() {
                     </div>
 
                     {activeJoinCode && (
-                      <div className="bg-gray-50 dark:bg-gray-900 p-2 sm:p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
+                      <div className="bg-gray-50 dark:bg-[#18181b] p-2 sm:p-3 border border-gray-200 dark:border-white/15 rounded-lg">
                         <div className="flex items-start justify-between gap-3">
                           <div>
                             <p className="text-xs font-light text-gray-700 dark:text-gray-400 mb-0.5">
@@ -663,7 +663,7 @@ export default function HostQuizPage() {
                               className={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs border transition-colors font-light rounded-lg ${
                                 copySuccess
                                   ? "bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-800 text-green-700 dark:text-green-400"
-                                  : "bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:border-black dark:hover:border-white"
+                                  : "bg-white dark:bg-[#1f1f23] border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:border-black dark:hover:border-white"
                               }`}
                               aria-label="Copy join code"
                             >
@@ -671,7 +671,7 @@ export default function HostQuizPage() {
                             </button>
                             <button
                               onClick={generateQRCode}
-                              className="px-2 sm:px-2.5 py-1 sm:py-1.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:border-black dark:hover:border-white transition-colors font-light bg-white dark:bg-gray-800 rounded-lg"
+                              className="px-2 sm:px-2.5 py-1 sm:py-1.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:border-black dark:hover:border-white transition-colors font-light bg-white dark:bg-[#1f1f23] rounded-lg"
                               aria-label="Show QR code"
                               title="Show QR code for easy joining"
                             >
@@ -698,7 +698,7 @@ export default function HostQuizPage() {
                     )}
 
                     <div className="flex flex-row items-center gap-2">
-                      <span className="inline-flex items-center gap-2 bg-gray-50 dark:bg-gray-900 px-3 py-2 text-[11px] sm:text-xs text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 flex-1 rounded-lg">
+                      <span className="inline-flex items-center gap-2 bg-gray-50 dark:bg-[#18181b] px-3 py-2 text-[11px] sm:text-xs text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/15 flex-1 rounded-lg">
                         <span
                           className={`inline-block h-2 w-2 flex-shrink-0 ${
                             isActive
@@ -714,7 +714,7 @@ export default function HostQuizPage() {
                             ? "Quiz Hosted"
                             : "Quiz Not Hosted"}
                       </span>
-                      <span className="inline-flex items-center bg-white dark:bg-gray-800 px-3 py-2 text-[11px] sm:text-xs text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 flex-1 rounded-lg">
+                      <span className="inline-flex items-center bg-white dark:bg-[#1f1f23] px-3 py-2 text-[11px] sm:text-xs text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-white/15 flex-1 rounded-lg">
                         {participants.length} participant
                         {participants.length !== 1 ? "s" : ""} joined
                       </span>
@@ -722,7 +722,7 @@ export default function HostQuizPage() {
                   </div>
 
                   {/* Admin Settings Section */}
-                  <div className="border-t border-gray-200 dark:border-gray-700 pt-3 sm:pt-4 mt-3 sm:mt-4">
+                  <div className="border-t border-gray-200 dark:border-white/15 pt-3 sm:pt-4 mt-3 sm:mt-4">
                     <h3 className="text-xs sm:text-sm font-medium text-gray-900 dark:text-white mb-2 sm:mb-3 flex items-center gap-2">
                       <svg
                         className="w-3.5 h-3.5 sm:w-4 sm:h-4"
@@ -752,7 +752,7 @@ export default function HostQuizPage() {
                             `/dashboard/quizzes/create?quizId=${quizId}&edit=true`,
                           )
                         }
-                        className="w-full flex items-center justify-between px-3 sm:px-4 py-2 text-[11px] sm:text-xs text-left bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-colors rounded-lg"
+                        className="w-full flex items-center justify-between px-3 sm:px-4 py-2 text-[11px] sm:text-xs text-left bg-gray-50 dark:bg-[#18181b] border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 transition-colors rounded-lg"
                         disabled={isActive}
                       >
                         <span className="flex items-center gap-3 text-gray-700 dark:text-gray-300">
@@ -787,7 +787,7 @@ export default function HostQuizPage() {
                       </button>
 
                       {/* Past Sessions Section */}
-                      <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+                      <div className="border border-gray-200 dark:border-white/15 rounded-lg overflow-hidden">
                         <button
                           onClick={() => {
                             setSessionsExpanded((prev) => {
@@ -796,13 +796,13 @@ export default function HostQuizPage() {
                               return next;
                             });
                           }}
-                          className="w-full flex items-center justify-between px-3 sm:px-4 py-2 text-[11px] sm:text-xs text-left bg-gray-50 dark:bg-gray-900 hover:border-gray-400 dark:hover:border-gray-500 transition-colors"
+                          className="w-full flex items-center justify-between px-3 sm:px-4 py-2 text-[11px] sm:text-xs text-left bg-gray-50 dark:bg-[#18181b] hover:border-gray-400 dark:hover:border-gray-500 transition-colors"
                         >
                           <span className="flex items-center gap-3 text-gray-700 dark:text-gray-300">
                             <Clock className="w-4 h-4" />
                             Past Sessions
                             {sessions.length > 0 && (
-                              <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 text-[10px] font-medium bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-full">
+                              <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 text-[10px] font-medium bg-gray-200 dark:bg-[#2a2a2f] text-gray-600 dark:text-gray-300 rounded-full">
                                 {sessions.length}
                               </span>
                             )}
@@ -823,7 +823,7 @@ export default function HostQuizPage() {
                         </button>
 
                         {sessionsExpanded && (
-                          <div className="border-t border-gray-200 dark:border-gray-700">
+                          <div className="border-t border-gray-200 dark:border-white/15">
                             {sessions.length === 0 ? (
                               <div className="px-4 py-6 text-center">
                                 <p className="text-xs text-gray-500 dark:text-gray-400 font-light">
@@ -835,7 +835,7 @@ export default function HostQuizPage() {
                                 </p>
                               </div>
                             ) : (
-                              <div className="max-h-[200px] overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800">
+                              <div className="max-h-[200px] overflow-y-auto divide-y divide-gray-100 dark:divide-white/10">
                                 {sessions.map((session) => {
                                   const endedDate = session.endedAt
                                     ? new Date(session.endedAt)
@@ -867,10 +867,10 @@ export default function HostQuizPage() {
                                           `/dashboard/quizzes/sessions/${quizId}/${session.sessionId}`,
                                         )
                                       }
-                                      className="w-full flex items-center justify-between px-3 sm:px-4 py-2.5 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors group"
+                                      className="w-full flex items-center justify-between px-3 sm:px-4 py-2.5 text-left hover:bg-gray-50 dark:hover:bg-[#1f1f23]/50 transition-colors group"
                                     >
                                       <div className="flex items-center gap-2.5 min-w-0">
-                                        <span className="flex items-center justify-center w-6 h-6 rounded-md bg-gray-100 dark:bg-gray-700 text-[10px] font-bold text-gray-600 dark:text-gray-300 flex-shrink-0">
+                                        <span className="flex items-center justify-center w-6 h-6 rounded-md bg-gray-100 dark:bg-[#2a2a2f] text-[10px] font-bold text-gray-600 dark:text-gray-300 flex-shrink-0">
                                           <Hash className="w-3 h-3" />
                                           {session.sessionNumber}
                                         </span>
@@ -926,7 +926,7 @@ export default function HostQuizPage() {
                             "success",
                           );
                         }}
-                        className="w-full flex items-center justify-between px-3 sm:px-4 py-2 text-[11px] sm:text-xs text-left bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-colors rounded-lg"
+                        className="w-full flex items-center justify-between px-3 sm:px-4 py-2 text-[11px] sm:text-xs text-left bg-gray-50 dark:bg-[#18181b] border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 transition-colors rounded-lg"
                         disabled={!activeJoinCode}
                       >
                         <span className="flex items-center gap-3 text-gray-700 dark:text-gray-300">
@@ -961,7 +961,7 @@ export default function HostQuizPage() {
                       </button>
                       <button
                         onClick={() => router.push(`/leaderboard/${quizId}`)}
-                        className="w-full flex items-center justify-between px-3 sm:px-4 py-2 text-[11px] sm:text-xs text-left bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-colors rounded-lg"
+                        className="w-full flex items-center justify-between px-3 sm:px-4 py-2 text-[11px] sm:text-xs text-left bg-gray-50 dark:bg-[#18181b] border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 transition-colors rounded-lg"
                       >
                         <span className="flex items-center gap-3 text-gray-700 dark:text-gray-300">
                           <svg
@@ -998,7 +998,7 @@ export default function HostQuizPage() {
 
                   {/* Control mode: single CTA to control flow in the dedicated panel */}
                   {viewMode === "control" && (
-                    <div className="space-y-2 sm:space-y-3 border-t border-gray-200 dark:border-gray-700 pt-4 sm:pt-5 mt-auto mb-4 lg:mb-4 text-center flex flex-col items-center justify-center">
+                    <div className="space-y-2 sm:space-y-3 border-t border-gray-200 dark:border-white/15 pt-4 sm:pt-5 mt-auto mb-4 lg:mb-4 text-center flex flex-col items-center justify-center">
                       <p className="text-[11px] sm:text-xs font-light text-gray-600 dark:text-gray-400 max-w-sm mb-2 sm:mb-4">
                         Use the control panel control the quiz flow.
                       </p>
@@ -1006,7 +1006,7 @@ export default function HostQuizPage() {
                         className={`px-5 sm:px-6 py-2.5 sm:py-3 font-light text-xs sm:text-sm border transition-colors rounded-lg ${
                           isHosted
                             ? "bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 border-black dark:border-white"
-                            : "bg-gray-100 dark:bg-gray-800 border-gray-300 dark:border-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed"
+                            : "bg-gray-100 dark:bg-[#1f1f23] border-gray-300 dark:border-white/15 text-gray-500 dark:text-gray-400 cursor-not-allowed"
                         }`}
                         onClick={() => {
                           if (currentIndex < 0 && isActive) {
@@ -1026,7 +1026,7 @@ export default function HostQuizPage() {
 
                   {/* Results mode: histogram with correct/incorrect colors */}
                   {viewMode === "results" && currentIndex >= 0 && (
-                    <div className="space-y-3 sm:space-y-5 border-t border-gray-200 dark:border-gray-700 pt-5 sm:pt-6 mt-5 sm:mt-6 mb-8 lg:mb-0">
+                    <div className="space-y-3 sm:space-y-5 border-t border-gray-200 dark:border-white/15 pt-5 sm:pt-6 mt-5 sm:mt-6 mb-8 lg:mb-0">
                       <div className="text-center">
                         <h2 className="text-base sm:text-lg font-medium text-gray-900 dark:text-white">
                           Responses - Question {currentIndex + 1}
@@ -1034,13 +1034,13 @@ export default function HostQuizPage() {
                       </div>
                       <div className="flex items-center justify-center gap-3">
                         <button
-                          className="px-4 sm:px-6 py-2 sm:py-3 font-light text-xs sm:text-sm border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg"
+                          className="px-4 sm:px-6 py-2 sm:py-3 font-light text-xs sm:text-sm border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#2a2a2f] rounded-lg"
                           onClick={() => setViewMode("leaderboard")}
                         >
                           View Leaderboard
                         </button>
                         <button
-                          className="px-4 sm:px-6 py-2 sm:py-3 font-light text-xs sm:text-sm border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg"
+                          className="px-4 sm:px-6 py-2 sm:py-3 font-light text-xs sm:text-sm border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#2a2a2f] rounded-lg"
                           onClick={() => setViewMode("control")}
                         >
                           Go back to quiz
@@ -1083,12 +1083,12 @@ export default function HostQuizPage() {
                                     <span className="text-gray-600 dark:text-gray-400 font-light text-sm">
                                       {count} vote{count !== 1 ? "s" : ""}
                                     </span>
-                                    <span className="bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300 px-3 py-1 text-sm font-light rounded-lg">
+                                    <span className="bg-gray-100 dark:bg-[#2a2a2f] text-gray-800 dark:text-gray-300 px-3 py-1 text-sm font-light rounded-lg">
                                       {pct}%
                                     </span>
                                   </div>
                                 </div>
-                                <div className="h-3 bg-gray-200 dark:bg-gray-700 overflow-hidden rounded-lg">
+                                <div className="h-3 bg-gray-200 dark:bg-[#2a2a2f] overflow-hidden rounded-lg">
                                   <div
                                     className={`h-3 rounded-lg ${
                                       isCorrect ? "bg-green-600" : "bg-red-600"
@@ -1106,7 +1106,7 @@ export default function HostQuizPage() {
 
                   {/* Leaderboard full-page view within panel */}
                   {viewMode === "leaderboard" && (
-                    <div className="space-y-3 sm:space-y-5 border-t border-gray-200 dark:border-gray-700 pt-5 sm:pt-6 mt-5 sm:mt-6 mb-8 lg:mb-0">
+                    <div className="space-y-3 sm:space-y-5 border-t border-gray-200 dark:border-white/15 pt-5 sm:pt-6 mt-5 sm:mt-6 mb-8 lg:mb-0">
                       <div className="text-center">
                         <h2 className="text-base sm:text-lg font-medium text-gray-900 dark:text-white">
                           Leaderboard
@@ -1114,7 +1114,7 @@ export default function HostQuizPage() {
                       </div>
                       <div className="flex items-center justify-center">
                         <button
-                          className="px-4 sm:px-6 py-2 sm:py-3 font-light text-xs sm:text-sm border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg"
+                          className="px-4 sm:px-6 py-2 sm:py-3 font-light text-xs sm:text-sm border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#2a2a2f] rounded-lg"
                           onClick={() => setViewMode("control")}
                         >
                           Go back to quiz
@@ -1132,14 +1132,14 @@ export default function HostQuizPage() {
                             return (
                               <div
                                 key={b.quizUserId}
-                                className={`flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg ${
+                                className={`flex items-center justify-between p-3 border border-gray-200 dark:border-white/15 rounded-lg ${
                                   isDeleted
-                                    ? "bg-gray-100 dark:bg-gray-800/70 opacity-70"
-                                    : "bg-gray-50 dark:bg-gray-900"
+                                    ? "bg-gray-100 dark:bg-[#1f1f23]/70 opacity-70"
+                                    : "bg-gray-50 dark:bg-[#18181b]"
                                 }`}
                               >
                                 <div className="flex items-center gap-3">
-                                  <div className="w-7 h-7 flex items-center justify-center text-sm font-bold bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg">
+                                  <div className="w-7 h-7 flex items-center justify-center text-sm font-bold bg-gray-200 dark:bg-[#2a2a2f] text-gray-700 dark:text-gray-300 rounded-lg">
                                     {idx + 1}
                                   </div>
                                   <span
@@ -1180,7 +1180,7 @@ export default function HostQuizPage() {
                 {/* End of scrollable top content */}
                 {/* Mobile Participants Section - Bottom Sheet */}
                 <div
-                  className={`block lg:hidden absolute bottom-0 left-0 right-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl border-t border-gray-200 dark:border-gray-700 flex flex-col transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] rounded-t-xl shadow-[0_-12px_40px_rgba(0,0,0,0.1)] dark:shadow-[0_-12px_40px_rgba(0,0,0,0.5)] z-20 ${
+                  className={`block lg:hidden absolute bottom-0 left-0 right-0 bg-white/95 dark:bg-[#18181b]/95 backdrop-blur-xl border-t border-gray-200 dark:border-white/15 flex flex-col transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] rounded-t-xl shadow-[0_-12px_40px_rgba(0,0,0,0.1)] dark:shadow-[0_-12px_40px_rgba(0,0,0,0.5)] z-20 ${
                     participantsExpanded ? "h-[60%]" : "h-[72px]"
                   }`}
                 >
@@ -1230,7 +1230,7 @@ export default function HostQuizPage() {
                               return next;
                             });
                           }}
-                          className="flex items-center justify-center w-7 h-7 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                          className="flex items-center justify-center w-7 h-7 rounded-lg hover:bg-gray-100 dark:hover:bg-[#1f1f23] transition-colors"
                           aria-label="Toggle participants"
                         >
                           <div
@@ -1283,7 +1283,7 @@ export default function HostQuizPage() {
                             ))}
                         </div>
                       ) : (
-                        <div className="text-center py-8 h-[200px] flex flex-col items-center justify-center border border-dashed border-gray-300 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/30 rounded-2xl mx-1">
+                        <div className="text-center py-8 h-[200px] flex flex-col items-center justify-center border border-dashed border-gray-300 dark:border-white/15 bg-gray-50/50 dark:bg-[#1f1f23]/30 rounded-2xl mx-1">
                           <p className="text-xs font-light text-gray-500 dark:text-gray-400">
                             {isHosted
                               ? "Waiting for participants..."
@@ -1307,7 +1307,7 @@ export default function HostQuizPage() {
           onClick={() => setShowQRPopup(false)}
         >
           <div
-            className="bg-white dark:bg-gray-800 p-8 shadow-xl max-w-lg w-full mx-4 border border-gray-200 dark:border-gray-700 rounded-xl"
+            className="bg-white dark:bg-[#1f1f23] p-8 shadow-xl max-w-lg w-full mx-4 border border-gray-200 dark:border-white/15 rounded-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-6">
@@ -1350,7 +1350,7 @@ export default function HostQuizPage() {
                   <NextImage
                     src={qrCodeDataUrl}
                     alt="QR Code for joining quiz"
-                    className="border border-gray-200 dark:border-gray-700 rounded-lg"
+                    className="border border-gray-200 dark:border-white/15 rounded-lg"
                     width={200}
                     height={200}
                   />
@@ -1367,7 +1367,7 @@ export default function HostQuizPage() {
                       );
                     }
                   }}
-                  className="w-full px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 transition-colors font-light rounded-lg"
+                  className="w-full px-4 py-2 bg-gray-100 dark:bg-[#2a2a2f] hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 transition-colors font-light rounded-lg"
                 >
                   Copy Join Link
                 </button>
