@@ -172,7 +172,7 @@ export default function GoogleSignInButton({
             'button, iframe, div[role="button"]',
           );
           buttons.forEach((element) => {
-            (element as HTMLElement).style.borderRadius = "12px";
+            (element as HTMLElement).style.borderRadius = "8px";
             // Remove border in dark mode for better appearance
             if (theme === "dark") {
               (element as HTMLElement).style.border = "none";
@@ -182,7 +182,7 @@ export default function GoogleSignInButton({
           // Also apply to any nested elements
           const allElements = buttonRef.current.querySelectorAll("*");
           allElements.forEach((element) => {
-            (element as HTMLElement).style.borderRadius = "12px";
+            (element as HTMLElement).style.borderRadius = "8px";
             // Remove border styling in dark mode
             if (theme === "dark") {
               (element as HTMLElement).style.border = "none";
@@ -225,7 +225,7 @@ export default function GoogleSignInButton({
             'button, iframe, div[role="button"]',
           );
           buttons.forEach((element) => {
-            (element as HTMLElement).style.borderRadius = "12px";
+            (element as HTMLElement).style.borderRadius = "8px";
             // Remove border in dark mode
             if (theme === "dark") {
               (element as HTMLElement).style.border = "none";
@@ -270,11 +270,11 @@ export default function GoogleSignInButton({
         'button, iframe, div[role="button"]',
       );
       buttons.forEach((element) => {
-        (element as HTMLElement).style.borderRadius = "12px";
+        (element as HTMLElement).style.borderRadius = "8px";
       });
       const allElements = buttonRef.current.querySelectorAll("*");
       allElements.forEach((element) => {
-        (element as HTMLElement).style.borderRadius = "12px";
+        (element as HTMLElement).style.borderRadius = "8px";
       });
     };
 
@@ -303,7 +303,7 @@ export default function GoogleSignInButton({
       <button
         type="button"
         disabled
-        className="w-full bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-400 border border-gray-300 dark:border-gray-700 py-2.5 sm:py-3 px-4 font-medium cursor-not-allowed text-sm sm:text-base flex items-center justify-center gap-3 opacity-60 transition-opacity rounded-xl"
+        className="w-full h-10 bg-white dark:bg-white/[0.03] text-gray-800 dark:text-gray-400 border border-gray-300 dark:border-white/15 px-4 font-medium cursor-not-allowed text-sm flex items-center justify-center gap-3 opacity-60 transition-opacity rounded-lg"
       >
         <svg
           width="20"
