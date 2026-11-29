@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Note } from "@/services/notesService";
+import { Note, NoteCategory } from "@/services/notesService";
+import SlidingTabs from "@/components/ui/SlidingTabs";
 import { SidebarView } from "./NotesApp";
 import { BackButton } from "@/components/BackButton";
 import {
@@ -11,9 +12,11 @@ import {
   Trash2,
   RotateCcw,
   Trash,
-  PanelLeft,
   ArrowUpDown,
   ChevronDown,
+  Search,
+  FolderOpen,
+  Check,
 } from "lucide-react";
 
 type SortOption = "recent" | "title" | "oldest";
@@ -29,9 +32,13 @@ interface NotesGridProps {
   onDeleteNote: (id: string) => void;
   onToggleFavorite: (id: string) => void;
   onEmptyTrash: () => void;
-  sidebarOpen: boolean;
-  onToggleSidebar: () => void;
+  onChangeView: (view: SidebarView) => void;
   searchQuery: string;
+  onSearchChange: (query: string) => void;
+  categories: NoteCategory[];
+  onSelectCategory: (name: string | null) => void;
+  /** Opens the notes panel: category management, recent notes */
+  onOpenPanel: () => void;
 }
 
 function formatDate(date: string) {
@@ -72,13 +79,42 @@ export default function NotesGrid({
   onDeleteNote,
   onToggleFavorite,
   onEmptyTrash,
-  sidebarOpen,
-  onToggleSidebar,
+  onChangeView,
   searchQuery,
+  onSearchChange,
+  categories,
+  onSelectCategory,
+  onOpenPanel,
 }: NotesGridProps) {
   const isTrash = view === "trash";
   const [sortBy, setSortBy] = useState<SortOption>("recent");
   const [showSortMenu, setShowSortMenu] = useState(false);
+  const [showCategoryMenu, setShowCategoryMenu] = useState(false);
+
+  // Counts for the view tabs and the category filter
+  const counts = useMemo(() => {
+    const live = allNotes.filter((n) => !n.trash);
+    const byCategory: Record<string, number> = {};
+    let uncategorised = 0;
+    for (const n of live) {
+      if (n.category) byCategory[n.category] = (byCategory[n.category] || 0) + 1;
+      else uncategorised++;
+    }
+    return {
+      notes: live.length,
+      favorites: live.filter((n) => n.favorite).length,
+      trash: allNotes.length - live.length,
+      byCategory,
+      uncategorised,
+    };
+  }, [allNotes]);
+
+  const sortedCategories = useMemo(
+    () => [...categories].sort((a, b) => Number(b.pinned) - Number(a.pinned) || a.name.localeCompare(b.name)),
+    [categories],
+  );
+  const categoryLabel =
+    activeCategory === "__uncategorised" ? "Uncategorised" : activeCategory || "All categories";
 
   const viewTitle =
     view === "trash"
@@ -150,33 +186,18 @@ export default function NotesGrid({
   }, [allNotes, view, activeCategory, sortBy, searchQuery]);
 
   return (
-    <div className="flex flex-col flex-1 h-full min-h-0 bg-white dark:bg-[#0a0a0a]">
-      {/* Header bar */}
-      <div className="flex flex-row items-center justify-between px-4 sm:px-6 min-h-[80px] py-3 border-b border-gray-200 dark:border-gray-800 flex-shrink-0 flex-wrap gap-4">
-        <div className="flex flex-row items-center justify-between w-full">
-          {/* Leftside: Title & Context */}
-          <div className="flex items-center gap-3">
-            {!sidebarOpen && (
-              <button
-                onClick={onToggleSidebar}
-                className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-white rounded transition-colors block sm:hidden"
-                title="Show sidebar"
-              >
-                <PanelLeft size={16} />
-              </button>
-            )}
-            <div className="flex items-center gap-3">
-              <BackButton className="text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors shrink-0 max-sm:hidden" />
-              <div>
-                <h1 className="text-lg font-semibold text-gray-900 dark:text-white">
-                  {viewTitle}
-                </h1>
-                <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
-                  {filteredNotes.length}{" "}
-                  {filteredNotes.length === 1 ? "note" : "notes"}
-                  {!isTrash && ` · sorted by ${sortLabel.toLowerCase()}`}
-                </p>
-              </div>
+    <div className="flex flex-col flex-1 h-full min-h-0 bg-transparent">
+      {/* Header: title, actions, and the controls that used to live in the notes sidebar */}
+      <div className="flex-shrink-0 space-y-3 border-b border-gray-200 px-4 py-4 dark:border-white/[0.06] sm:px-6">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <BackButton className="text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors shrink-0 max-sm:hidden" />
+            <div className="min-w-0">
+              <h1 className="truncate text-lg font-semibold text-gray-900 dark:text-white">{viewTitle}</h1>
+              <p className="mt-0.5 text-xs text-gray-400 dark:text-gray-500">
+                {filteredNotes.length} {filteredNotes.length === 1 ? "note" : "notes"}
+                {!isTrash && ` · sorted by ${sortLabel.toLowerCase()}`}
+              </p>
             </div>
           </div>
 
@@ -238,11 +259,96 @@ export default function NotesGrid({
             {!isTrash && (
               <button
                 onClick={onCreateNote}
-                className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white px-3 py-1.5 rounded-md border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                className="flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white px-3 py-1.5 rounded-md border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
               >
                 <Plus size={13} />
                 New Note
               </button>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2 md:flex-row md:items-center">
+          {/* Views: the same gliding switcher as Goals and Inbox */}
+          <SlidingTabs
+            className="md:max-w-md"
+            layoutId="notes-view"
+            active={view}
+            onChange={onChangeView}
+            tabs={[
+              { id: "notes", label: "All", icon: <FileText className="h-4 w-4" />, badge: <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.notes}</span> },
+              { id: "favorites", label: "Favorites", icon: <Star className="h-4 w-4" />, badge: counts.favorites ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.favorites}</span> : undefined },
+              { id: "trash", label: "Trash", icon: <Trash2 className="h-4 w-4" />, badge: counts.trash ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.trash}</span> : undefined },
+            ]}
+          />
+
+          <div className="flex flex-1 items-center gap-2">
+            {/* Search */}
+            <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-[#18181b] dark:focus-within:border-white/25">
+              <Search size={15} className="shrink-0 text-gray-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Search notes…"
+                className="min-w-0 flex-1 !bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-white"
+              />
+            </label>
+
+            {/* Category filter */}
+            {view === "notes" && (
+              <div className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowCategoryMenu((o) => !o)}
+                  className={`flex h-10 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors ${
+                    activeCategory
+                      ? "border-gray-300 bg-gray-100 text-gray-900 dark:border-white/20 dark:bg-white/[0.08] dark:text-white"
+                      : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-white/10 dark:bg-[#18181b] dark:text-gray-300 dark:hover:bg-[#1f1f23]"
+                  }`}
+                >
+                  <FolderOpen size={15} className="shrink-0 text-gray-400" />
+                  <span className="max-w-[9rem] truncate">{categoryLabel}</span>
+                  <ChevronDown size={13} className="shrink-0 text-gray-400" />
+                </button>
+                {showCategoryMenu && (
+                  <>
+                    <div className="fixed inset-0 z-10" onClick={() => setShowCategoryMenu(false)} />
+                    <div className="absolute right-0 top-full z-20 mt-1.5 max-h-80 w-60 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#18181b]">
+                      {[
+                        { key: null as string | null, label: "All categories", count: counts.notes },
+                        ...(counts.uncategorised ? [{ key: "__uncategorised", label: "Uncategorised", count: counts.uncategorised }] : []),
+                        ...sortedCategories.map((c) => ({ key: c.name, label: c.name, count: counts.byCategory[c.name] || 0 })),
+                      ].map((opt) => (
+                        <button
+                          key={opt.key ?? "__all"}
+                          type="button"
+                          onClick={() => {
+                            onSelectCategory(opt.key);
+                            setShowCategoryMenu(false);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/[0.06]"
+                        >
+                          <span className="flex-1 truncate">{opt.label}</span>
+                          <span className="text-xs tabular-nums text-gray-400">{opt.count}</span>
+                          {activeCategory === opt.key && <Check size={14} className="text-emerald-500" />}
+                        </button>
+                      ))}
+                      <div className="my-1 h-px bg-gray-100 dark:bg-white/[0.06]" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowCategoryMenu(false);
+                          onOpenPanel();
+                        }}
+                        className="w-full rounded-md px-2.5 py-2 text-left text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                      >
+                        Manage categories…
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
             )}
           </div>
         </div>

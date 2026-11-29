@@ -63,7 +63,7 @@ export default function NotesList({
   loading,
 }: NotesListProps) {
   return (
-    <div className="flex flex-col h-full bg-white dark:bg-[#0a0a0a]">
+    <div className="flex flex-col h-full bg-transparent">
       {/* Header */}
       <div className="px-3 py-3 border-b border-gray-200 dark:border-gray-800 space-y-2">
         {/* Search */}
