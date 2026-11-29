@@ -172,7 +172,7 @@ export default function Leaderboard() {
       <div className="relative mt-4 mb-12 space-y-4 sm:space-y-8 overflow-hidden">
         {/* Background Atmosphere */}
         <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-purple-500/[0.03] dark:bg-indigo-500/[0.05] rounded-full blur-[120px]" />
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/[0.03] dark:bg-teal-500/[0.05] rounded-full blur-[120px]" />
           <div className="absolute bottom-20 left-0 w-[400px] h-[400px] bg-blue-500/[0.02] dark:bg-blue-900/[0.03] rounded-full blur-[100px]" />
 
           {/* Subtle Stars in Dark Mode */}
@@ -203,7 +203,7 @@ export default function Leaderboard() {
 
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: -10 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...premiumTransition, delay: 0.1 }}
           className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-6"
@@ -230,7 +230,7 @@ export default function Leaderboard() {
 
         {/* Leaderboard Table */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...premiumTransition, delay: 0.2 }}
           className="relative group "
@@ -402,7 +402,7 @@ export default function Leaderboard() {
         {leaderboard.notEligibleEntries &&
           leaderboard.notEligibleEntries.length > 0 && (
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...premiumTransition, delay: 0.4 }}
               className="mt-12 pb-12"
