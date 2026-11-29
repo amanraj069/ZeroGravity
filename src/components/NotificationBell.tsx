@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback } from "react";
+import Link from "next/link";
 import { Bell, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   notificationService,
   Notification,
@@ -154,143 +156,145 @@ export default function NotificationBell() {
 
   return (
     <>
-      {/* Points Animation - Top Center Popup */}
-      {pointsAnimation && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[100] pointer-events-none animate-fade-in-down">
-          <div className="px-6 py-3 shadow-lg bg-black dark:bg-white text-white dark:text-black rounded-xl">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xl font-bold">
-                +{pointsAnimation.points}
-              </span>
-              <CurrencyIcon size={16} className="shrink-0 !ml-1.5" />
+      {/* Points claimed: the same dark pill as the rest of the app */}
+      <AnimatePresence>
+        {pointsAnimation && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="pointer-events-none fixed left-1/2 top-20 z-[100] -translate-x-1/2"
+          >
+            <div className="flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-[#0c0d11] py-2.5 pl-5 pr-4 text-white shadow-[0_12px_32px_-10px_rgba(16,185,129,0.6)]">
+              <span className="text-lg font-semibold tabular-nums">+{pointsAnimation.points}</span>
+              <CurrencyIcon size={14} className="!ml-1" />
             </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="relative" ref={dropdownRef}>
-        {/* Bell Icon */}
         <button
           onClick={handleToggle}
-          className="relative p-2 text-black dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+          className={`relative rounded-lg p-2 transition-colors hover:bg-gray-100 dark:hover:bg-white/[0.06] ${
+            isOpen ? "bg-gray-100 text-gray-900 dark:bg-white/[0.06] dark:text-white" : "text-gray-700 dark:text-gray-200"
+          }`}
           aria-label="Notifications"
+          aria-expanded={isOpen}
         >
-          <Bell className="w-5 h-5" />
+          <Bell className="h-5 w-5" />
           {hasNewNotifications && (
-            <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-[#fafafa] dark:ring-[#111113]" />
           )}
         </button>
 
-        {/* Dropdown */}
-        {isOpen && (
-          <div className="absolute right-[-50px] lg:right-[-100px] mt-2 w-[21rem] md:w-96 bg-white dark:bg-[#121216] border border-gray-200 dark:border-gray-800 shadow-lg z-50 max-h-96 overflow-hidden flex flex-col rounded-xl">
-            {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-800">
-              <h3 className="text-lg font-semibold text-black dark:text-white">
-                Notifications
-              </h3>
-              <div className="flex items-center gap-2">
-                {notifications.some((n) => !n.isRead) && (
+        {/* Popover: anchored to the bell's right edge, grows from that corner */}
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: -4 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: -4 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              style={{ transformOrigin: "top right" }}
+              className="absolute right-0 top-full z-50 mt-2 flex max-h-[min(28rem,calc(100dvh-6rem))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#18181b]"
+            >
+              <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3 dark:border-white/[0.06]">
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Notifications</h3>
+                <div className="flex items-center gap-3">
+                  {notifications.some((n) => !n.isRead) && (
+                    <button
+                      onClick={handleMarkAllAsRead}
+                      className="text-xs text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                    >
+                      Mark all read
+                    </button>
+                  )}
                   <button
-                    onClick={handleMarkAllAsRead}
-                    className="text-xs text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white"
+                    onClick={() => setIsOpen(false)}
+                    aria-label="Close"
+                    className="text-gray-400 transition-colors hover:text-gray-700 dark:hover:text-gray-200"
                   >
-                    Mark all read
+                    <X className="h-4 w-4" />
                   </button>
-                )}
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                </div>
               </div>
-            </div>
 
-            {/* Notifications List */}
-            <div className="overflow-y-auto flex-1">
-              {loading ? (
-                <div className="p-4 text-center text-sm text-gray-500 dark:text-gray-400">
-                  Loading...
-                </div>
-              ) : notifications.length === 0 ? (
-                <div className="p-4 text-center text-sm text-gray-500 dark:text-gray-400">
-                  No notifications
-                </div>
-              ) : (
-                notifications.map((notification) => (
-                  <div
-                    key={notification._id}
-                    className={`p-4 border-b border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors ${
-                      !notification.isRead
-                        ? "bg-blue-50 dark:bg-blue-950/20"
-                        : ""
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-2">
-                          <h4 className="text-sm font-medium text-black dark:text-white">
+              <div className="flex-1 overflow-y-auto">
+                {loading ? (
+                  <div className="space-y-3 p-4">
+                    {[0, 1].map((i) => (
+                      <div key={i} className="space-y-2">
+                        <div className="h-3.5 w-2/3 rounded skeleton" />
+                        <div className="h-3 w-full rounded skeleton" />
+                      </div>
+                    ))}
+                  </div>
+                ) : notifications.length === 0 ? (
+                  <p className="px-4 py-10 text-center text-sm text-gray-500 dark:text-gray-400">You&apos;re all caught up</p>
+                ) : (
+                  <ul className="divide-y divide-gray-100 dark:divide-white/[0.06]">
+                    {notifications.map((notification) => (
+                      <li key={notification._id} className="relative px-4 py-3.5 transition-colors hover:bg-gray-50 dark:hover:bg-white/[0.03]">
+                        {!notification.isRead && (
+                          <span className="absolute left-1.5 top-5 h-1.5 w-1.5 rounded-full bg-emerald-500" aria-label="Unread" />
+                        )}
+                        <div className="flex items-start justify-between gap-3">
+                          <p
+                            className={`text-sm ${
+                              notification.isRead ? "text-gray-600 dark:text-gray-400" : "font-medium text-gray-900 dark:text-white"
+                            }`}
+                          >
                             {notification.title}
-                          </h4>
-                          {!notification.isRead && (
-                            <span className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 mt-1"></span>
-                          )}
+                          </p>
+                          <span className="shrink-0 text-xs text-gray-400 dark:text-gray-500">
+                            {new Date(notification.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                          </span>
                         </div>
-                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-1 mb-3">
+                        <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
                           {notification.message}
                         </p>
-                        <div className="flex items-center justify-between mb-3">
-                          <div className="flex items-center gap-2">
-                            {notification.points > 0 &&
-                              !notification.isClaimed && (
-                                <button
-                                  onClick={() =>
-                                    handleClaimPoints(notification._id)
-                                  }
-                                  className="px-3 py-1 text-xs bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors rounded-lg"
-                                >
-                                  <span className="flex items-center gap-1">
-                                    Claim {notification.points}
-                                    <CurrencyIcon size={12} className="shrink-0" />
-                                  </span>
-                                </button>
-                              )}
-                            {notification.points > 0 &&
-                              notification.isClaimed && (
-                                <span className="text-xs text-green-600 dark:text-green-400">
-                                  ✓ Claimed
-                                </span>
-                              )}
+                        {(notification.points > 0 || !notification.isRead) && (
+                          <div className="mt-2.5 flex items-center gap-3">
+                            {notification.points > 0 && !notification.isClaimed && (
+                              <button
+                                onClick={() => handleClaimPoints(notification._id)}
+                                className="inline-flex h-7 items-center gap-1 rounded-md bg-gray-900 px-2.5 text-xs font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
+                              >
+                                Claim {notification.points}
+                                <CurrencyIcon size={9} className="!ml-0.5" />
+                              </button>
+                            )}
+                            {notification.points > 0 && notification.isClaimed && (
+                              <span className="text-xs text-emerald-600 dark:text-emerald-400">✓ Claimed</span>
+                            )}
+                            {!notification.isRead && (
+                              <button
+                                onClick={() => handleMarkAsRead(notification._id)}
+                                className="text-xs text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                              >
+                                Mark as read
+                              </button>
+                            )}
                           </div>
-                          {!notification.isRead && (
-                            <button
-                              onClick={() => handleMarkAsRead(notification._id)}
-                              className="text-xs text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white"
-                            >
-                              Mark as read
-                            </button>
-                          )}
-                        </div>
-                        <p className="text-xs text-gray-400 dark:text-gray-500">
-                          {new Date(notification.createdAt).toLocaleDateString(
-                            "en-US",
-                            {
-                              month: "short",
-                              day: "numeric",
-                              hour: "numeric",
-                              minute: "2-digit",
-                            }
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        )}
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {/* The full history lives in the Inbox */}
+              <Link
+                href="/dashboard/inbox"
+                onClick={() => setIsOpen(false)}
+                className="block border-t border-gray-100 px-4 py-2.5 text-center text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/[0.06] dark:text-gray-200 dark:hover:bg-white/[0.04]"
+              >
+                View all in Inbox
+              </Link>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </>
   );

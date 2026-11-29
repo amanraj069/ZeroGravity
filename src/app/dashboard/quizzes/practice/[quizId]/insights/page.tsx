@@ -156,7 +156,7 @@ export default function PracticeQuizInsightsPage() {
     : 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
+    <div className="bg-transparent min-h-screen flex flex-col">
       <main className="flex-1 py-8 sm:py-12">
         <div className="max-w-6xl mx-auto px-4">
           {/* Header */}
@@ -201,7 +201,7 @@ export default function PracticeQuizInsightsPage() {
             })()}
 
             {attempts.length > 1 && (
-              <div className="order-3 sm:order-2 flex bg-gray-200/50 dark:bg-[#15151a] p-1.5 rounded-xl shadow-inner border border-gray-200/50 dark:border-gray-800/50 flex-1 sm:flex-none overflow-x-auto hide-scrollbar w-full sm:w-auto mt-1 sm:mt-0">
+              <div className="order-3 sm:order-2 flex bg-gray-200/50 dark:bg-[#1a1a1d] p-1.5 rounded-xl shadow-inner border border-gray-200/50 dark:border-white/10 flex-1 sm:flex-none overflow-x-auto hide-scrollbar w-full sm:w-auto mt-1 sm:mt-0">
                 {attempts.map((a) => {
                   const isActive = selectedAttemptId === a.attemptId;
                   return (
@@ -217,7 +217,7 @@ export default function PracticeQuizInsightsPage() {
                       {isActive && (
                         <motion.div
                           layoutId="active-attempt-tab"
-                          className="absolute inset-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm"
+                          className="absolute inset-0 bg-white dark:bg-[#1f1f23] border border-gray-200 dark:border-white/15 rounded-xl shadow-sm"
                           transition={{
                             type: "spring",
                             stiffness: 400,
@@ -236,7 +236,7 @@ export default function PracticeQuizInsightsPage() {
 
           {/* No attempts state */}
           {!selectedAttempt ? (
-            <div className="bg-white dark:bg-gray-800 p-8 rounded-xl text-center border border-gray-100 dark:border-gray-700">
+            <div className="bg-white dark:bg-[#1f1f23] p-8 rounded-xl text-center border border-gray-100 dark:border-white/15">
               <AlertTriangle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
               <h2 className="text-xl font-semibold text-black dark:text-white">
                 No Attempts Found
@@ -249,7 +249,7 @@ export default function PracticeQuizInsightsPage() {
                   {quiz.questions.map((q, i) => (
                     <div
                       key={q.questionId}
-                      className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-gray-100 dark:border-gray-700"
+                      className="p-4 bg-gray-50 dark:bg-[#2a2a2f]/50 rounded-xl border border-gray-100 dark:border-white/15"
                     >
                       <p className="font-medium text-black dark:text-white mb-2">
                         {i + 1}. {q.text}
@@ -258,7 +258,7 @@ export default function PracticeQuizInsightsPage() {
                         Correct Answer:{" "}
                         {q.options.find((o) => o.key === q.correctKey)?.text}
                       </p>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 bg-white dark:bg-gray-800 p-3 rounded-lg">
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 bg-white dark:bg-[#1f1f23] p-3 rounded-lg">
                         {q.explanation}
                       </p>
                     </div>
@@ -270,9 +270,9 @@ export default function PracticeQuizInsightsPage() {
             <div className="space-y-3 sm:space-y-8">
               {/* Analytics Dashboard */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-6">
-                <div className="md:col-span-2 grid grid-cols-[40%_60%] md:grid-cols-2 gap-0 md:gap-6 bg-white dark:bg-[#15151a] md:bg-transparent md:dark:bg-transparent rounded-xl border border-gray-100 dark:border-gray-800 md:border-none shadow-sm md:shadow-none p-4 sm:p-5 md:p-0">
+                <div className="md:col-span-2 grid grid-cols-[40%_60%] md:grid-cols-2 gap-0 md:gap-6 bg-white dark:bg-[#1a1a1d] md:bg-transparent md:dark:bg-transparent rounded-xl border border-gray-100 dark:border-white/10 md:border-none shadow-sm md:shadow-none p-4 sm:p-5 md:p-0">
                   {/* Main Stats Card */}
-                  <div className="flex flex-col justify-center pr-3 sm:pr-4 border-r border-gray-100 dark:border-gray-800 md:border-none md:bg-white md:dark:bg-[#15151a] md:rounded-xl md:p-6 md:px-6 md:border md:dark:border-gray-800 md:shadow-sm md:h-full md:justify-between">
+                  <div className="flex flex-col justify-center pr-3 sm:pr-4 border-r border-gray-100 dark:border-white/10 md:border-none md:bg-white md:dark:bg-[#1a1a1d] md:rounded-xl md:p-6 md:px-6 md:border md:dark:border-white/10 md:shadow-sm md:h-full md:justify-between">
                     <div className="hidden md:block">
                       <h2 className="text-xl font-medium text-black dark:text-white mb-1">
                         Attempt Summary
@@ -297,7 +297,7 @@ export default function PracticeQuizInsightsPage() {
                           </span>
                         </div>
                       </div>
-                      <div className="flex flex-col pt-4 border-t border-gray-100 dark:border-gray-800 md:flex-row md:items-center md:justify-between">
+                      <div className="flex flex-col pt-4 border-t border-gray-100 dark:border-white/10 md:flex-row md:items-center md:justify-between">
                         <p className="text-[9px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium tracking-widest uppercase mb-1 md:mb-0 flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5" /> Avg Time / Q
                         </p>
@@ -314,7 +314,7 @@ export default function PracticeQuizInsightsPage() {
                   </div>
 
                   {/* Accuracy Chart */}
-                  <div className="flex flex-col items-center justify-center pl-2 sm:pl-4 md:bg-white md:dark:bg-[#15151a] md:rounded-xl md:p-6 md:px-6 md:border md:dark:border-gray-800 md:shadow-sm md:min-h-[280px]">
+                  <div className="flex flex-col items-center justify-center pl-2 sm:pl-4 md:bg-white md:dark:bg-[#1a1a1d] md:rounded-xl md:p-6 md:px-6 md:border md:dark:border-white/10 md:shadow-sm md:min-h-[280px]">
                     <h3 className="hidden md:block text-base font-medium text-black dark:text-white w-full text-left mb-4">
                       Accuracy Ratio
                     </h3>
@@ -362,7 +362,7 @@ export default function PracticeQuizInsightsPage() {
                 </div>
 
                 {/* Progression Chart */}
-                <div className="bg-white dark:bg-[#15151a] rounded-xl p-4 sm:p-6 border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col items-center justify-center min-h-[240px] sm:min-h-[280px]">
+                <div className="bg-white dark:bg-[#1a1a1d] rounded-xl p-4 sm:p-6 border border-gray-100 dark:border-white/10 shadow-sm flex flex-col items-center justify-center min-h-[240px] sm:min-h-[280px]">
                   <h3 className="text-base font-medium text-black dark:text-white w-full text-left mb-4">
                     Attempt Progression
                   </h3>
@@ -465,11 +465,11 @@ export default function PracticeQuizInsightsPage() {
                     return (
                       <div
                         key={question.questionId}
-                        className={`bg-white dark:bg-[#15151a] rounded-xl border transition-colors overflow-hidden ${
+                        className={`bg-white dark:bg-[#1a1a1d] rounded-xl border transition-colors overflow-hidden ${
                           isCorrect
                             ? "border-green-100 dark:border-green-900/30"
                             : isUnanswered
-                              ? "border-gray-100 dark:border-gray-800"
+                              ? "border-gray-100 dark:border-white/10"
                               : "border-red-100 dark:border-red-900/30"
                         }`}
                       >
@@ -521,7 +521,7 @@ export default function PracticeQuizInsightsPage() {
                           className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
                         >
                           <div className="overflow-hidden">
-                            <div className="border-t border-gray-100 dark:border-gray-800 bg-gray-50/30 dark:bg-[#15151a]/50 px-3 sm:px-6 py-3 sm:py-6">
+                            <div className="border-t border-gray-100 dark:border-white/10 bg-gray-50/30 dark:bg-[#1a1a1d]/50 px-3 sm:px-6 py-3 sm:py-6">
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mb-4 sm:mb-6">
                                 {question.options.map((opt) => {
                                   const isSelected = userKeys.has(opt.key);
@@ -529,7 +529,7 @@ export default function PracticeQuizInsightsPage() {
                                     opt.key,
                                   );
                                   let optionClass =
-                                    "border-gray-200 dark:border-gray-800 bg-white dark:bg-[#1c1c21] text-gray-600 dark:text-gray-400";
+                                    "border-gray-200 dark:border-white/10 bg-white dark:bg-[#1f1f23] text-gray-600 dark:text-gray-400";
                                   if (isActualCorrect) {
                                     optionClass =
                                       "border-green-500 bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400";
@@ -548,7 +548,7 @@ export default function PracticeQuizInsightsPage() {
                                             ? "bg-green-200 text-green-800 dark:bg-green-800 dark:text-green-200"
                                             : isSelected
                                               ? "bg-red-200 text-red-800 dark:bg-red-800 dark:text-red-200"
-                                              : "bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400"
+                                              : "bg-gray-100 text-gray-500 dark:bg-[#1f1f23] dark:text-gray-400"
                                         }`}
                                       >
                                         {opt.key}
@@ -580,12 +580,12 @@ export default function PracticeQuizInsightsPage() {
               {/* Unlock Answers CTA — shown only when answers are still locked */}
               {answersLocked && (
                 <motion.div
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={false}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
                   className="pb-3 sm:pb-8"
                 >
-                  <div className="bg-white dark:bg-[#15151a] rounded-xl border border-amber-200 dark:border-amber-800/40 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div className="bg-white dark:bg-[#1a1a1d] rounded-xl border border-amber-200 dark:border-amber-800/40 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-start gap-3">
                       <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 flex items-center justify-center shrink-0">
                         <Lock className="w-4 h-4 text-amber-500 dark:text-amber-400" />
@@ -603,7 +603,7 @@ export default function PracticeQuizInsightsPage() {
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto mt-3 sm:mt-0">
                       <button
                         onClick={() => router.push(`/dashboard/quizzes/practice/${quizId}`)}
-                        className="shrink-0 flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-[#1c1c21] hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-800 text-sm font-medium rounded-lg transition-colors w-full sm:w-auto justify-center"
+                        className="shrink-0 flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-[#1f1f23] hover:bg-gray-200 dark:hover:bg-[#1f1f23] text-gray-900 dark:text-white border border-gray-200 dark:border-white/10 text-sm font-medium rounded-lg transition-colors w-full sm:w-auto justify-center"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         Retake Quiz

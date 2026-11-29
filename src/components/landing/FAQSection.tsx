@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { AnimatedSection, AnimatedFeatureGrid } from "@/components/AnimatedSection";
-import { motion, Variants } from "framer-motion";
+import { Plus } from "lucide-react";
+import { AnimatedSection } from "@/components/AnimatedSection";
 
 const faqs = [
   {
@@ -33,113 +32,53 @@ const faqs = [
   },
 ];
 
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.4, ease: "easeOut" },
-  },
-};
-
 export default function FAQSection() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   return (
-    <section className="relative py-16 sm:py-24 overflow-hidden bg-white dark:bg-[#0a0a0c] border-t border-gray-100 dark:border-white/[0.03] transition-colors duration-1000">
-      {/* Cosmic atmosphere */}
-      <div className="absolute inset-0 pointer-events-none opacity-0 dark:opacity-100 transition-opacity duration-1000">
-        <div className="absolute bottom-[-10%] left-[10%] w-[50%] h-[50%] bg-indigo-600/[0.04] rounded-full blur-[100px] sm:blur-[160px]" />
-        <div className="absolute top-[-10%] right-[5%] w-[40%] h-[40%] bg-purple-600/[0.04] rounded-full blur-[80px] sm:blur-[140px]" />
-        
-        {/* CSS-only starfield - single element replaces 60 DOM nodes */}
-        <div className="absolute inset-0 css-starfield" />
-      </div>
-
-      <div className="max-w-6xl mx-auto px-6 sm:px-8 relative z-10">
-        {/* Section Header — consistent with other landing sections */}
-        <AnimatedSection className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-16 gap-4 text-center md:text-left">
-          <div className="max-w-2xl mx-auto md:mx-0">
-            <div className="flex items-center justify-center md:justify-start gap-4 mb-6">
-              <span className="h-[1px] w-12 bg-black dark:bg-white/20" />
-              <span className="text-[10px] sm:text-xs uppercase tracking-[0.5em] font-bold text-gray-400 dark:text-gray-500">
-                Common Questions
-              </span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-light text-black dark:text-white leading-[1.2] tracking-tight">
-              Frequently Asked{" "}
-              <span className="font-normal italic bg-clip-text text-transparent bg-gradient-to-r from-black via-black to-black dark:from-white dark:via-purple-200 dark:to-blue-200">
-                Questions
-              </span>
-            </h2>
-          </div>
-          <div className="md:max-w-[350px] mx-auto md:mx-0">
-            <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-base font-light leading-relaxed">
-              Everything you need to know about ZeroGravity.
-            </p>
-          </div>
+    <section className="border-t border-gray-200 bg-white py-20 dark:border-white/10 dark:bg-[#0a0a0a] sm:py-28">
+      <div className="mx-auto grid max-w-6xl gap-10 px-6 sm:px-8 lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <AnimatedSection>
+          <h2 className="text-3xl font-light tracking-tight text-gray-900 dark:text-white sm:text-4xl">
+            Frequently asked questions
+          </h2>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-gray-500 dark:text-gray-400 sm:text-base">
+            Everything you need to know about ZeroGravity.
+          </p>
         </AnimatedSection>
 
-        {/* FAQ Accordion — inherited from Quiz Insights */}
-        <AnimatedFeatureGrid className="space-y-3 sm:space-y-4 max-w-6xl mx-auto">
-          {faqs.map((faq, index) => {
+        <AnimatedSection className="divide-y divide-gray-200 border-y border-gray-200 dark:divide-white/10 dark:border-white/10">
+          {faqs.map((faq) => {
             const isExpanded = expandedId === faq.id;
-
             return (
-              <motion.div
-                key={faq.id}
-                variants={cardVariants}
-                className={`bg-white dark:bg-[#15151a] rounded-xl border transition-colors overflow-hidden ${
-                  isExpanded
-                    ? "border-gray-200 dark:border-white/[0.08] shadow-sm"
-                    : "border-gray-100 dark:border-gray-800/60 hover:border-gray-200 dark:hover:border-gray-700"
-                }`}
-              >
+              <div key={faq.id}>
                 <button
-                  onClick={() =>
-                    setExpandedId(isExpanded ? null : faq.id)
-                  }
-                  className="w-full p-3 sm:p-6 flex items-start sm:items-center justify-between gap-2 sm:gap-4 text-left group"
+                  onClick={() => setExpandedId(isExpanded ? null : faq.id)}
+                  aria-expanded={isExpanded}
+                  className="flex w-full items-center justify-between gap-6 py-5 text-left"
                 >
-                  <div className="flex items-center gap-3 sm:gap-4">
-                    <div className="mt-0.5 sm:mt-0 shrink-0">
-                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gray-50 dark:bg-white/[0.03] border border-gray-100 dark:border-white/10 flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:border-gray-200 dark:group-hover:border-white/20">
-                        <span className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400">{index + 1}</span>
-                      </div>
-                    </div>
-                    <div>
-                      <p className="text-[12px] sm:text-base font-medium text-black dark:text-white leading-normal sm:leading-snug">
-                        {faq.question}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="shrink-0 text-gray-400 dark:text-gray-500 transition-transform duration-300">
-                    <ChevronDown
-                      className={`w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 ${
-                        isExpanded ? "rotate-180" : ""
-                      }`}
-                    />
-                  </div>
+                  <span className="text-sm font-medium text-gray-900 dark:text-white sm:text-base">{faq.question}</span>
+                  <Plus
+                    size={18}
+                    className={`shrink-0 text-gray-400 transition-transform duration-300 ${isExpanded ? "rotate-45" : ""}`}
+                  />
                 </button>
-
-                {/* Expandable Answer — smooth CSS grid transition like Quiz Insights */}
+                {/* Smooth height animation via grid rows */}
                 <div
                   className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
                     isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <div className="border-t border-gray-100 dark:border-gray-800 bg-gray-50/30 dark:bg-[#15151a]/50 px-4 sm:px-6 py-4 sm:py-6">
-                      <p className="text-[12px] sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed font-light pl-10 sm:pl-12">
-                        {faq.answer}
-                      </p>
-                    </div>
+                    <p className="pb-5 pr-10 text-sm leading-relaxed text-gray-500 dark:text-gray-400 sm:text-base">
+                      {faq.answer}
+                    </p>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
-        </AnimatedFeatureGrid>
+        </AnimatedSection>
       </div>
     </section>
   );

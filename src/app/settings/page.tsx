@@ -886,7 +886,7 @@ export default function EditProfile() {
                               ? 500
                               : 1000)
                             ? "bg-gray-100 dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-500 cursor-not-allowed opacity-70"
-                            : "bg-transparent border-gray-300 dark:border-gray-700 text-black dark:text-white focus:border-purple-500 dark:focus:border-purple-400 focus:ring-1 focus:ring-purple-500/20"
+                            : "bg-transparent border-gray-300 dark:border-gray-700 text-black dark:text-white focus:border-emerald-500 dark:focus:border-emerald-400 focus:ring-1 focus:ring-emerald-500/20"
                         }`}
                       />
                       {((user?.usernameChangesCount || 0) >= 2 ||

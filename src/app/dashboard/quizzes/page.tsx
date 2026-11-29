@@ -109,7 +109,7 @@ function QuizzesContent() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "draft":
-        return "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300";
+        return "bg-gray-100 dark:bg-[#2a2a2f] text-gray-700 dark:text-gray-300";
       case "published":
         return "bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300";
       case "ended":
@@ -117,7 +117,7 @@ function QuizzesContent() {
       case "active":
         return "bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300";
       default:
-        return "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300";
+        return "bg-gray-100 dark:bg-[#2a2a2f] text-gray-700 dark:text-gray-300";
     }
   };
 
@@ -214,7 +214,7 @@ function QuizzesContent() {
         <div className="max-w-6xl mx-auto px-3 sm:px-4">
           {/* Header */}
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             className="mb-3 sm:mb-8"
@@ -270,7 +270,7 @@ function QuizzesContent() {
                   onClick={() => handleNavigate("/joinQuiz")}
                   onMouseEnter={() => router.prefetch("/joinQuiz")}
                   disabled={navigatingTo !== null}
-                  className="flex items-center justify-center border border-black dark:border-white bg-white dark:bg-[#1C1C22] text-black dark:text-white px-4 sm:px-6 py-2.5 sm:py-3 hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ease-out text-sm font-medium cursor-pointer rounded-xl disabled:opacity-70"
+                  className="flex items-center justify-center border border-black dark:border-white bg-white dark:bg-[#1f1f23] text-black dark:text-white px-4 sm:px-6 py-2.5 sm:py-3 hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ease-out text-sm font-medium cursor-pointer rounded-xl disabled:opacity-70"
                 >
                   {navigatingTo === "/joinQuiz" ? (
                     <div className="w-5 h-5 border-2 border-black dark:border-white border-t-transparent rounded-full animate-spin" />
@@ -300,7 +300,7 @@ function QuizzesContent() {
                   onClick={() => handleNavigate(`/dashboard/quizzes/deleted?type=${activeTab === "hosted" ? "host" : "practice"}`)}
                   onMouseEnter={() => router.prefetch(`/dashboard/quizzes/deleted?type=${activeTab === "hosted" ? "host" : "practice"}`)}
                   disabled={navigatingTo !== null}
-                  className="flex items-center justify-center gap-2 bg-white dark:bg-[#1C1C22] border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 px-4 sm:px-6 py-2.5 sm:py-3 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-sm font-medium cursor-pointer rounded-xl disabled:opacity-70"
+                  className="flex items-center justify-center gap-2 bg-white dark:bg-[#1f1f23] border border-gray-300 dark:border-white/15 text-gray-700 dark:text-gray-300 px-4 sm:px-6 py-2.5 sm:py-3 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-colors text-sm font-medium cursor-pointer rounded-xl disabled:opacity-70"
                 >
                   {navigatingTo?.startsWith("/dashboard/quizzes/deleted") ? (
                     <div className="w-4 h-4 border-2 border-gray-500 dark:border-gray-300 border-t-transparent rounded-full animate-spin" />
@@ -317,7 +317,7 @@ function QuizzesContent() {
           <div className="flex flex-col sm:flex-row sm:items-stretch justify-between gap-2 sm:gap-4 mb-3 sm:mb-6">
             {/* Tabs and Mobile Trash */}
             <div className="flex items-stretch gap-2 w-full sm:flex-[3]">
-              <div className="flex flex-1 bg-gray-100/80 dark:bg-[#121216]/80 backdrop-blur-xl p-1.5 rounded-xl border border-gray-200/50 dark:border-white/5 overflow-hidden relative z-0">
+              <div className="flex flex-1 bg-gray-100/80 dark:bg-[#18181b]/80 backdrop-blur-xl p-1.5 rounded-xl border border-gray-200/50 dark:border-white/5 overflow-hidden relative z-0">
               {(["practice", "hosted"] as const).map((tab) => {
                 const isActive = activeTab === tab;
                 return (
@@ -337,7 +337,7 @@ function QuizzesContent() {
                     {isActive && (
                       <motion.div
                         layoutId="active-quiz-type-tab"
-                        className="absolute inset-0 bg-white dark:bg-[#202028] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-xl"
+                        className="absolute inset-0 bg-white dark:bg-[#232327] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-xl"
                         transition={{ type: "spring", stiffness: 500, damping: 30 }}
                         style={{ zIndex: -1 }}
                       />
@@ -353,7 +353,7 @@ function QuizzesContent() {
                 onClick={() => handleNavigate(`/dashboard/quizzes/deleted?type=${activeTab === "hosted" ? "host" : "practice"}`)}
                 onMouseEnter={() => router.prefetch(`/dashboard/quizzes/deleted?type=${activeTab === "hosted" ? "host" : "practice"}`)}
                 disabled={navigatingTo !== null}
-                className="sm:hidden px-4 shrink-0 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 bg-gray-100/80 dark:bg-[#121216]/80 backdrop-blur-xl border border-gray-200/50 dark:border-white/5 hover:border-red-200 dark:hover:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all rounded-xl box-border disabled:opacity-70"
+                className="sm:hidden px-4 shrink-0 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 bg-gray-100/80 dark:bg-[#18181b]/80 backdrop-blur-xl border border-gray-200/50 dark:border-white/5 hover:border-red-200 dark:hover:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all rounded-xl box-border disabled:opacity-70"
                 aria-label="View Deleted"
                 title="View Deleted"
               >
@@ -367,7 +367,7 @@ function QuizzesContent() {
 
             {/* Global Search Bar */}
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={false}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2, duration: 0.6 }}
               className="relative w-full sm:flex-[2] flex items-center sm:items-stretch gap-2"
@@ -381,11 +381,11 @@ function QuizzesContent() {
                   placeholder={`Search ${activeTab === "hosted" ? "hosted" : "practice"} quizzes...`}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full h-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#15151a] text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 pl-10 pr-4 py-3 sm:py-0 text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 rounded-xl sm:rounded-xl shadow-sm min-h-[48px] sm:min-h-0"
+                  className="w-full h-full border border-gray-300 dark:border-white/15 bg-white dark:bg-[#1a1a1d] text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 pl-10 pr-4 py-3 sm:py-0 text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 rounded-xl sm:rounded-xl shadow-sm min-h-[48px] sm:min-h-0"
                 />
                 {searchLoading && activeTab === "hosted" && (
                   <div className="absolute right-3 top-1/2 transform -translate-y-1/2 z-10">
-                    <div className="w-4 h-4 border-2 border-gray-300 dark:border-gray-700 border-t-black dark:border-t-white animate-spin rounded-full"></div>
+                    <div className="w-4 h-4 border-2 border-gray-300 dark:border-white/15 border-t-black dark:border-t-white animate-spin rounded-full"></div>
                   </div>
                 )}
               </div>
@@ -406,7 +406,7 @@ function QuizzesContent() {
               filteredQuizzes.length === 0 &&
               quizzes.length === 0 && (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
+                  initial={false}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   className="py-8 sm:py-16 px-4"
@@ -448,7 +448,7 @@ function QuizzesContent() {
                             ].map((feature, i) => (
                               <motion.div
                                 key={i}
-                                initial={{ opacity: 0, x: -10 }}
+                                initial={false}
                                 animate={{ opacity: 1, x: 0 }}
                                 transition={{ delay: 0.5 + i * 0.1 }}
                                 className="flex items-center space-x-3"
@@ -527,7 +527,7 @@ function QuizzesContent() {
                   <div className="mt-6">
                     <button
                       onClick={() => setSearchTerm("")}
-                      className="inline-flex items-center justify-center px-6 py-2 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-500 dark:focus:ring-gray-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900 rounded-xl"
+                      className="inline-flex items-center justify-center px-6 py-2 border border-gray-300 dark:border-white/15 text-gray-700 dark:text-gray-300 text-sm font-medium hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-500 dark:focus:ring-gray-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900 rounded-xl"
                     >
                       Clear Search
                     </button>
@@ -544,11 +544,11 @@ function QuizzesContent() {
                 onMouseEnter={() => router.prefetch("/createQuiz")}
                 disabled={navigatingTo !== null}
                 whileHover={{ y: -4 }}
-                className="relative flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-gray-800 bg-white dark:bg-[#15151a]/40 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 shadow-sm hover:shadow-md transition-all duration-200 p-8 rounded-xl group/add disabled:opacity-70"
+                className="relative flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-white/10 bg-white dark:bg-[#1a1a1d]/40 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1f1f23] shadow-sm hover:shadow-md transition-all duration-200 p-8 rounded-xl group/add disabled:opacity-70"
                 style={{ minHeight: "180px" }}
               >
                 {/* Actual button content */}
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gray-50 dark:bg-gray-800 flex items-center justify-center border border-gray-200 dark:border-gray-700 group-hover/add:border-gray-400 transition-colors mb-3">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gray-50 dark:bg-[#1f1f23] flex items-center justify-center border border-gray-200 dark:border-white/15 group-hover/add:border-gray-400 transition-colors mb-3">
                   {navigatingTo === "/createQuiz" ? (
                     <div className="w-5 h-5 sm:w-6 sm:h-6 border-2 border-gray-400 dark:border-gray-500 border-t-transparent rounded-full animate-spin" />
                   ) : (
@@ -559,7 +559,7 @@ function QuizzesContent() {
                   {navigatingTo === "/createQuiz" ? "PREPARING..." : "ADD QUIZ"}
                 </span>
               </motion.button>
-              <AnimatePresence mode="popLayout">
+              <AnimatePresence initial={false} mode="popLayout">
                 {filteredQuizzes.map((quiz) => (
                   <motion.div
                     key={quiz.quizId}
@@ -577,7 +577,7 @@ function QuizzesContent() {
                         : `/dashboard/quizzes/create?quizId=${quiz.quizId}&edit=true`;
                       router.prefetch(path);
                     }}
-                    className="relative flex flex-col h-full bg-white dark:bg-[#15151a] shadow-sm p-5 sm:p-6 transition-all duration-300 ease-out cursor-pointer border border-gray-100 dark:border-gray-800 hover:shadow-xl dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.8)] hover:border-gray-200 dark:hover:border-gray-700/80 group rounded-xl"
+                    className="relative flex flex-col h-full bg-white dark:bg-[#1a1a1d] shadow-sm p-5 sm:p-6 transition-all duration-300 ease-out cursor-pointer border border-gray-100 dark:border-white/10 hover:shadow-xl dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.8)] hover:border-gray-200 dark:hover:border-white/15 group rounded-xl"
                     style={{ minHeight: "180px" }}
                   >
                     {/* Loading overlay */}
@@ -589,7 +589,7 @@ function QuizzesContent() {
                           ? `/dashboard/quizzes/host/${quiz.quizId}${quiz.joinCode ? `?code=${quiz.joinCode}` : ""}`
                           : `/dashboard/quizzes/create?quizId=${quiz.quizId}&edit=true`;
                         return navigatingTo === path ? (
-                          <div className="absolute inset-0 bg-white/50 dark:bg-[#15151a]/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-10 transition-all">
+                          <div className="absolute inset-0 bg-white/50 dark:bg-[#1a1a1d]/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-10 transition-all">
                             <div className="w-8 h-8 border-4 border-black dark:border-white border-t-transparent rounded-full animate-spin" />
                           </div>
                         ) : null;
@@ -642,7 +642,7 @@ function QuizzesContent() {
                     )}
 
                     {/* Quiz Stats */}
-                    <div className="flex items-end justify-between mt-auto pt-4 border-t border-gray-100 dark:border-gray-800">
+                    <div className="flex items-end justify-between mt-auto pt-4 border-t border-gray-100 dark:border-white/10">
                       <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
                         <div className="flex items-center gap-1.5">
                           <span className="font-bold text-black dark:text-white">

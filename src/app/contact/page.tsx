@@ -129,7 +129,7 @@ export default function ContactPage() {
         <motion.div 
           animate={{ x: [0, 30, 0], y: [0, -30, 0] }}
           transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-          className="absolute top-[-5%] right-[-5%] w-[300px] md:w-[600px] h-[300px] md:h-[600px] bg-purple-500/[0.05] dark:bg-indigo-500/[0.08] rounded-full blur-[80px] md:blur-[140px]" 
+          className="absolute top-[-5%] right-[-5%] w-[300px] md:w-[600px] h-[300px] md:h-[600px] bg-emerald-500/[0.05] dark:bg-teal-500/[0.08] rounded-full blur-[80px] md:blur-[140px]" 
         />
         <motion.div 
           animate={{ x: [0, -40, 0], y: [0, 20, 0] }}
@@ -153,7 +153,7 @@ export default function ContactPage() {
                 delay: star.delay,
                 ease: "easeInOut",
               }}
-              className="absolute rounded-full bg-indigo-400 dark:bg-white/40"
+              className="absolute rounded-full bg-teal-400 dark:bg-white/40"
               style={{
                 left: star.left,
                 top: star.top,

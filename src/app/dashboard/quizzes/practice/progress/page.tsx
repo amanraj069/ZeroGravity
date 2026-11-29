@@ -327,7 +327,7 @@ export default function PracticeProgressPage() {
           </div>
 
           {categories.length > 0 && (
-            <div className="flex bg-gray-100/80 dark:bg-[#121216]/80 backdrop-blur-xl p-1.5 rounded-2xl border border-gray-200/50 dark:border-white/5 w-full md:w-auto shrink-0 overflow-x-auto custom-scrollbar relative z-0">
+            <div className="flex bg-gray-100/80 dark:bg-[#18181b]/80 backdrop-blur-xl p-1.5 rounded-2xl border border-gray-200/50 dark:border-white/5 w-full md:w-auto shrink-0 overflow-x-auto custom-scrollbar relative z-0">
               {categories.map((cat) => {
                 const isActive = selectedCategory === cat;
                 return (
@@ -346,7 +346,7 @@ export default function PracticeProgressPage() {
                     {isActive && (
                       <motion.div
                         layoutId="active-category-tab"
-                        className="absolute inset-0 bg-white dark:bg-[#202028] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-xl"
+                        className="absolute inset-0 bg-white dark:bg-[#232327] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-xl"
                         transition={{
                           type: "spring",
                           stiffness: 500,
@@ -364,7 +364,7 @@ export default function PracticeProgressPage() {
         </div>
 
         {attempts.length === 0 ? (
-          <div className="bg-white dark:bg-[#121216] border border-gray-200 dark:border-white/5 rounded-2xl p-6 sm:p-10 text-center flex flex-col items-center justify-center flex-1 min-h-[500px] sm:min-h-[60vh] my-4 shadow-sm">
+          <div className="bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/5 rounded-2xl p-6 sm:p-10 text-center flex flex-col items-center justify-center flex-1 min-h-[500px] sm:min-h-[60vh] my-4 shadow-sm">
             <div className="mb-6 text-gray-300 dark:text-gray-600 flex items-center justify-center">
               <BarChart2 className="w-12 h-12 sm:w-20 sm:h-20 text-gray-300 dark:text-gray-600" />
             </div>
@@ -392,7 +392,7 @@ export default function PracticeProgressPage() {
           <>
             {/* AI Insights Section */}
             {selectedCategory !== "All" && (
-              <div className="bg-white dark:bg-[#121216] border border-gray-200 dark:border-white/5 rounded-2xl p-6 lg:p-8 mb-3 sm:mb-8 relative overflow-hidden">
+              <div className="bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/5 rounded-2xl p-6 lg:p-8 mb-3 sm:mb-8 relative overflow-hidden">
                 <div className="flex items-center justify-between mb-4 sm:mb-8 relative z-10">
                   <div className="flex items-center gap-3">
                     <h3 className="text-lg sm:text-xl font-medium text-black dark:text-white">
@@ -511,7 +511,7 @@ export default function PracticeProgressPage() {
                                     {ts.score}%
                                   </span>
                                 </div>
-                                <div className="w-[85%] h-1.5 bg-gray-100 dark:bg-gray-800/80 rounded-full overflow-hidden">
+                                <div className="w-[85%] h-1.5 bg-gray-100 dark:bg-[#1f1f23]/80 rounded-full overflow-hidden">
                                   <div
                                     className={`h-full rounded-full transition-all duration-1000 ${colors.bg}`}
                                     style={{
@@ -541,7 +541,7 @@ export default function PracticeProgressPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-4">
               {/* Bar Chart: Accuracy over questions */}
-              <div className="lg:col-span-3 bg-white dark:bg-[#121216] border border-gray-200 dark:border-white/5 rounded-2xl p-5">
+              <div className="lg:col-span-3 bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/5 rounded-2xl p-5">
                 <div className="flex flex-row items-center justify-between gap-3 mb-4">
                   <h3 className="text-xs sm:text-base font-medium flex-shrink-0">
                     Accuracy over Questions
@@ -552,7 +552,7 @@ export default function PracticeProgressPage() {
                     <select
                       value={selectedTopic}
                       onChange={(e) => setSelectedTopic(e.target.value)}
-                      className="block sm:hidden bg-gray-100 dark:bg-[#1C1C22] text-xs font-medium text-gray-700 dark:text-gray-300 px-2 sm:px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 outline-none cursor-pointer focus:ring-2 focus:ring-gray-200 dark:focus:ring-white/10 hover:bg-gray-200 dark:hover:bg-[#2C2C35] transition-colors flex-shrink-0"
+                      className="block sm:hidden bg-gray-100 dark:bg-[#1f1f23] text-xs font-medium text-gray-700 dark:text-gray-300 px-2 sm:px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 outline-none cursor-pointer focus:ring-2 focus:ring-gray-200 dark:focus:ring-white/10 hover:bg-gray-200 dark:hover:bg-[#303035] transition-colors flex-shrink-0"
                     >
                       <option value="All">All Quizzes</option>
                       {availableQuizzes.map(([topicKey, displayName]) => (
@@ -569,7 +569,7 @@ export default function PracticeProgressPage() {
                       <select
                         value={selectedTopic}
                         onChange={(e) => setSelectedTopic(e.target.value)}
-                        className="bg-gray-100 dark:bg-[#1C1C22] text-xs font-medium text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 outline-none cursor-pointer focus:ring-2 focus:ring-gray-200 dark:focus:ring-white/10 max-w-[200px]"
+                        className="bg-gray-100 dark:bg-[#1f1f23] text-xs font-medium text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 outline-none cursor-pointer focus:ring-2 focus:ring-gray-200 dark:focus:ring-white/10 max-w-[200px]"
                       >
                         <option value="All">All Quizzes</option>
                         {availableQuizzes.map(([topicKey, displayName]) => (
@@ -579,12 +579,12 @@ export default function PracticeProgressPage() {
                         ))}
                       </select>
                     ) : availableQuizzes.length > 1 ? (
-                      <div className="flex gap-1.5 bg-gray-100 dark:bg-[#1C1C22] p-1 rounded-lg overflow-x-auto custom-scrollbar">
+                      <div className="flex gap-1.5 bg-gray-100 dark:bg-[#1f1f23] p-1 rounded-lg overflow-x-auto custom-scrollbar">
                         <button
                           onClick={() => setSelectedTopic("All")}
                           className={`px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                             selectedTopic === "All"
-                              ? "bg-white dark:bg-[#2C2C35] text-black dark:text-white shadow-[0_2px_4px_rgba(0,0,0,0.04)]"
+                              ? "bg-white dark:bg-[#303035] text-black dark:text-white shadow-[0_2px_4px_rgba(0,0,0,0.04)]"
                               : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
                           }`}
                         >
@@ -596,7 +596,7 @@ export default function PracticeProgressPage() {
                             onClick={() => setSelectedTopic(topicKey)}
                             className={`px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                               selectedTopic === topicKey
-                                ? "bg-white dark:bg-[#2C2C35] text-black dark:text-white shadow-[0_2px_4px_rgba(0,0,0,0.04)]"
+                                ? "bg-white dark:bg-[#303035] text-black dark:text-white shadow-[0_2px_4px_rgba(0,0,0,0.04)]"
                                 : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
                             }`}
                           >
@@ -676,12 +676,12 @@ export default function PracticeProgressPage() {
                 </div>
               </div>
               {/* Category Stats Overview */}
-              <div className="lg:col-span-2 bg-white dark:bg-[#121216] border border-gray-200 dark:border-white/5 rounded-2xl p-5 flex flex-col">
+              <div className="lg:col-span-2 bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/5 rounded-2xl p-5 flex flex-col">
                 <h3 className="text-xs sm:text-base font-medium mb-2 sm:mb-6">
                   {selectedCategory} Stats
                 </h3>
                 <div className="flex-1 grid grid-rows-3 gap-2 sm:gap-4">
-                  <div className="bg-gray-50 dark:bg-[#1C1C22] rounded-xl p-2 sm:p-4 flex items-center justify-between border border-gray-100 dark:border-white/5 transition-all hover:bg-gray-100 dark:hover:bg-[#25252D]">
+                  <div className="bg-gray-50 dark:bg-[#1f1f23] rounded-xl p-2 sm:p-4 flex items-center justify-between border border-gray-100 dark:border-white/5 transition-all hover:bg-gray-100 dark:hover:bg-[#2a2a2f]">
                     <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-medium">
                       Category Attempts
                     </p>
@@ -689,7 +689,7 @@ export default function PracticeProgressPage() {
                       {filteredAttempts.length}
                     </p>
                   </div>
-                  <div className="bg-gray-50 dark:bg-[#1C1C22] rounded-xl p-2 sm:p-4 flex items-center justify-between border border-gray-100 dark:border-white/5 transition-all hover:bg-gray-100 dark:hover:bg-[#25252D]">
+                  <div className="bg-gray-50 dark:bg-[#1f1f23] rounded-xl p-2 sm:p-4 flex items-center justify-between border border-gray-100 dark:border-white/5 transition-all hover:bg-gray-100 dark:hover:bg-[#2a2a2f]">
                     <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-medium">
                       Average Accuracy
                     </p>
@@ -703,7 +703,7 @@ export default function PracticeProgressPage() {
                       %
                     </p>
                   </div>
-                  <div className="bg-gray-50 dark:bg-[#1C1C22] rounded-xl p-2 sm:p-4 flex items-center justify-between border border-gray-100 dark:border-white/5 transition-all hover:bg-gray-100 dark:hover:bg-[#25252D]">
+                  <div className="bg-gray-50 dark:bg-[#1f1f23] rounded-xl p-2 sm:p-4 flex items-center justify-between border border-gray-100 dark:border-white/5 transition-all hover:bg-gray-100 dark:hover:bg-[#2a2a2f]">
                     <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-medium">
                       Topics Covered
                     </p>
@@ -723,7 +723,7 @@ export default function PracticeProgressPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-8">
               {/* Pie Chart: Attempts by Category */}
-              <div className="lg:col-span-2 bg-white dark:bg-[#121216] border border-gray-200 dark:border-white/5 rounded-2xl p-5">
+              <div className="lg:col-span-2 bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/5 rounded-2xl p-5">
                 <h3 className="text-xs sm:text-base font-medium mb-4">
                   Attempts by Category
                 </h3>
@@ -784,7 +784,7 @@ export default function PracticeProgressPage() {
                 </div>
               </div>
               {/* Line Chart: Accuracy Over Trials */}
-              <div className="lg:col-span-3 bg-white dark:bg-[#121216] border border-gray-200 dark:border-white/5 rounded-2xl p-5">
+              <div className="lg:col-span-3 bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/5 rounded-2xl p-5">
                 <div className="flex flex-row items-center justify-between gap-3 mb-6">
                   <h3 className="text-xs sm:text-base font-medium flex-shrink-0">
                     Accuracy Over Trials
@@ -795,7 +795,7 @@ export default function PracticeProgressPage() {
                     <select
                       value={selectedTopic}
                       onChange={(e) => setSelectedTopic(e.target.value)}
-                      className="block sm:hidden bg-gray-100 dark:bg-[#1C1C22] text-xs font-medium text-gray-700 dark:text-gray-300 px-2 sm:px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 outline-none cursor-pointer focus:ring-2 focus:ring-gray-200 dark:focus:ring-white/10 hover:bg-gray-200 dark:hover:bg-[#2C2C35] transition-colors flex-shrink-0"
+                      className="block sm:hidden bg-gray-100 dark:bg-[#1f1f23] text-xs font-medium text-gray-700 dark:text-gray-300 px-2 sm:px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 outline-none cursor-pointer focus:ring-2 focus:ring-gray-200 dark:focus:ring-white/10 hover:bg-gray-200 dark:hover:bg-[#303035] transition-colors flex-shrink-0"
                     >
                       <option value="All">All Quizzes</option>
                       {availableQuizzes.map(([topicKey, displayName]) => (
@@ -812,7 +812,7 @@ export default function PracticeProgressPage() {
                       <select
                         value={selectedTopic}
                         onChange={(e) => setSelectedTopic(e.target.value)}
-                        className="bg-gray-100 dark:bg-[#1C1C22] text-xs font-medium text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 outline-none cursor-pointer focus:ring-2 focus:ring-gray-200 dark:focus:ring-white/10 max-w-[200px]"
+                        className="bg-gray-100 dark:bg-[#1f1f23] text-xs font-medium text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 outline-none cursor-pointer focus:ring-2 focus:ring-gray-200 dark:focus:ring-white/10 max-w-[200px]"
                       >
                         <option value="All">All Quizzes</option>
                         {availableQuizzes.map(([topicKey, displayName]) => (
@@ -822,12 +822,12 @@ export default function PracticeProgressPage() {
                         ))}
                       </select>
                     ) : availableQuizzes.length > 1 ? (
-                      <div className="flex gap-1.5 bg-gray-100 dark:bg-[#1C1C22] p-1 rounded-lg overflow-x-auto custom-scrollbar">
+                      <div className="flex gap-1.5 bg-gray-100 dark:bg-[#1f1f23] p-1 rounded-lg overflow-x-auto custom-scrollbar">
                         <button
                           onClick={() => setSelectedTopic("All")}
                           className={`px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                             selectedTopic === "All"
-                              ? "bg-white dark:bg-[#2C2C35] text-black dark:text-white shadow-[0_2px_4px_rgba(0,0,0,0.04)]"
+                              ? "bg-white dark:bg-[#303035] text-black dark:text-white shadow-[0_2px_4px_rgba(0,0,0,0.04)]"
                               : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
                           }`}
                         >
@@ -839,7 +839,7 @@ export default function PracticeProgressPage() {
                             onClick={() => setSelectedTopic(topicKey)}
                             className={`px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                               selectedTopic === topicKey
-                                ? "bg-white dark:bg-[#2C2C35] text-black dark:text-white shadow-[0_2px_4px_rgba(0,0,0,0.04)]"
+                                ? "bg-white dark:bg-[#303035] text-black dark:text-white shadow-[0_2px_4px_rgba(0,0,0,0.04)]"
                                 : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
                             }`}
                           >

@@ -104,7 +104,7 @@ export default function PracticeQuizDetailsPage() {
   // Although max trials means they can't take it anymore, so they're forced to give up to see insights
   
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
+    <div className="bg-transparent min-h-screen flex flex-col">
       <main className="flex-1 py-8 sm:py-12">
         <div className="max-w-6xl mx-auto px-4">
           <div className="mb-3 sm:mb-8 flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6">
@@ -137,13 +137,13 @@ export default function PracticeQuizDetailsPage() {
                       {quiz.categories && quiz.categories.length > 0 && (
                         <div className="flex items-center gap-1 mt-1 flex-wrap">
                           {quiz.categories.slice(0, 2).map((cat, idx) => (
-                            <span key={idx} className="flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-medium rounded-md border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 bg-white dark:bg-[#15151a] whitespace-nowrap">
+                            <span key={idx} className="flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-medium rounded-md border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-300 bg-white dark:bg-[#1a1a1d] whitespace-nowrap">
                               <Folder className="w-2 h-2 text-gray-400" />
                               {cat}
                             </span>
                           ))}
                           {quiz.categories.length > 2 && (
-                            <span className="px-1.5 py-0.5 text-[9px] font-medium rounded-md border border-gray-200 dark:border-gray-800 text-gray-400 dark:text-gray-500 bg-white dark:bg-[#15151a]">
+                            <span className="px-1.5 py-0.5 text-[9px] font-medium rounded-md border border-gray-200 dark:border-white/10 text-gray-400 dark:text-gray-500 bg-white dark:bg-[#1a1a1d]">
                               +{quiz.categories.length - 2}
                             </span>
                           )}
@@ -204,8 +204,8 @@ export default function PracticeQuizDetailsPage() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#15151a] rounded-lg shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col mb-8 sm:mb-12">
-            <div className="p-5 sm:p-8 grid grid-cols-2 sm:grid-cols-4 gap-y-6 gap-x-4 sm:gap-8 sm:divide-x divide-gray-100 dark:divide-gray-800">
+          <div className="bg-white dark:bg-[#1a1a1d] rounded-lg shadow-sm border border-gray-100 dark:border-white/10 flex flex-col mb-8 sm:mb-12">
+            <div className="p-5 sm:p-8 grid grid-cols-2 sm:grid-cols-4 gap-y-6 gap-x-4 sm:gap-8 sm:divide-x divide-gray-100 dark:divide-white/10">
               <div className="flex flex-col gap-1 sm:pr-8">
                 <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 mb-1 sm:mb-2">
                   <Brain className="w-4 h-4 text-gray-400" />
@@ -220,7 +220,7 @@ export default function PracticeQuizDetailsPage() {
                 </div>
                 <p className="text-xl sm:text-2xl font-semibold text-black dark:text-white">{quiz.timePerQuestion}s</p>
               </div>
-              <div className="flex flex-col gap-1 pt-4 sm:pt-0 border-t sm:border-t-0 border-gray-100 dark:border-gray-800 sm:px-8">
+              <div className="flex flex-col gap-1 pt-4 sm:pt-0 border-t sm:border-t-0 border-gray-100 dark:border-white/10 sm:px-8">
                 <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 mb-1 sm:mb-2">
                   <AlertTriangle className="w-4 h-4 text-gray-400" />
                   <span className="text-xs sm:text-sm font-medium">Trials Left</span>
@@ -229,7 +229,7 @@ export default function PracticeQuizDetailsPage() {
                   {quiz.isGivenUp ? 0 : trialsRemaining} <span className="text-xs sm:text-sm text-gray-400 font-normal">/ {quiz.maxTrials}</span>
                 </p>
               </div>
-              <div className="flex flex-col gap-1 pt-4 sm:pt-0 border-t sm:border-t-0 border-gray-100 dark:border-gray-800 sm:pl-8">
+              <div className="flex flex-col gap-1 pt-4 sm:pt-0 border-t sm:border-t-0 border-gray-100 dark:border-white/10 sm:pl-8">
                 <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 mb-1 sm:mb-2">
                   <Calendar className="w-4 h-4 text-gray-400" />
                   <span className="text-xs sm:text-sm font-medium">Generated</span>
@@ -245,14 +245,14 @@ export default function PracticeQuizDetailsPage() {
             </div>
 
             {/* Bottom Details Footer Strip (Desktop Only) */}
-            <div className="hidden md:flex px-5 sm:px-8 py-4 sm:py-5 border-t border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-[#121216]/50 rounded-b-lg flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-6">
+            <div className="hidden md:flex px-5 sm:px-8 py-4 sm:py-5 border-t border-gray-100 dark:border-white/10 bg-gray-50/50 dark:bg-[#18181b]/50 rounded-b-lg flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-6">
               {/* Categories */}
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase tracking-wider">Categories:</span>
                 <div className="flex items-center gap-2">
                   {quiz.categories && quiz.categories.length > 0 ? (
                     quiz.categories.map((cat, idx) => (
-                      <span key={idx} className="flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-medium rounded-lg border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 bg-white dark:bg-[#15151a]">
+                      <span key={idx} className="flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-medium rounded-lg border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-300 bg-white dark:bg-[#1a1a1d]">
                         <Folder className="w-3 h-3 text-gray-400" />
                         {cat}
                       </span>
@@ -271,10 +271,10 @@ export default function PracticeQuizDetailsPage() {
               <h2 className="text-2xl sm:text-3xl font-light text-black dark:text-white tracking-tight leading-none mb-6">
                 Attempt <span className="font-normal italic">History</span>
               </h2>
-              <div className="bg-white dark:bg-[#15151a] rounded-lg shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
-                <div className="divide-y divide-gray-100 dark:divide-gray-800">
+              <div className="bg-white dark:bg-[#1a1a1d] rounded-lg shadow-sm border border-gray-100 dark:border-white/10 overflow-hidden">
+                <div className="divide-y divide-gray-100 dark:divide-white/10">
                   {attempts.map((attempt) => (
-                    <div key={attempt.attemptId} className="p-4 sm:p-6 flex flex-row items-center justify-between gap-4 hover:bg-gray-50 dark:hover:bg-[#1c1c21] transition-colors">
+                    <div key={attempt.attemptId} className="p-4 sm:p-6 flex flex-row items-center justify-between gap-4 hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-colors">
                       <div>
                         <div className="flex items-center gap-2 mb-0.5 sm:mb-2">
                           <span className="text-[10px] sm:text-sm font-medium text-gray-500 dark:text-gray-400">Attempt #{attempt.trialNumber}</span>

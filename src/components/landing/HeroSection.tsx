@@ -1,182 +1,193 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import {
-  AnimatedHero,
-  AnimatedHeroElement,
-} from "@/components/AnimatedSection";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { AnimatedHero, AnimatedHeroElement } from "@/components/AnimatedSection";
+import { PlanetHorizon, StarField } from "@/components/space/SpaceScene";
 import { useAuth } from "@/contexts/AuthContext";
+import AppWindow, { type WindowMode } from "./AppWindow";
+
+// The space card is dark in both themes (same as the login brand panel), so these never change with the theme.
+// `group` lets the arrow inside nudge on hover; active:scale gives a small press.
+export const primaryButton =
+  "group inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-white px-6 text-sm font-medium text-gray-900 transition-all hover:bg-gray-100 active:scale-[0.98]";
+const secondaryButton =
+  "inline-flex h-11 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] px-6 text-sm font-medium text-white transition-all hover:bg-white/[0.08] active:scale-[0.98]";
+export const buttonArrow = "transition-transform group-hover:translate-x-0.5";
+
+export const spaceCard = "relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#07080c] text-white";
 
 export default function HeroSection() {
   const { isLoggedIn, isLoading } = useAuth();
   const [quizCode, setQuizCode] = useState("");
   const router = useRouter();
+  const reduceMotion = useReducedMotion();
+
+  // Scroll effects: the copy drifts up and fades, the stars drift slower (parallax)
+  const heroRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -120]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.55], [1, 0]);
+  const starsY = useTransform(scrollYProgress, [0, 1], [0, 90]);
+
+  // The dashboard window waits (invisible, space reserved) at the bottom of the hero and pops up
+  // on the first scroll. Once tucked away it only comes back when asked, never on its own.
+  const [windowMode, setWindowMode] = useState<WindowMode>("waiting");
+  const { scrollY } = useScroll();
+  useMotionValueEvent(scrollY, "change", (y) => {
+    if (y > 24) setWindowMode((m) => (m === "waiting" ? "open" : m));
+  });
+  const tuckedAway = windowMode === "minimized" || windowMode === "closed";
 
   const handleQuizJoin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (quizCode.trim()) {
-      router.push(`/joinQuiz?code=${quizCode.trim().toUpperCase()}`);
-    }
+    if (quizCode.trim()) router.push(`/joinQuiz?code=${quizCode.trim().toUpperCase()}`);
   };
 
+
   return (
-    <div className="relative h-[92dvh] flex flex-col items-center justify-center overflow-hidden bg-transparent">
-      {/* Top Banner for Quiz Join - Redesigned as a floating glass bar */}
-      <div className="absolute top-20 lg:top-12 left-0 right-0 z-10 flex justify-center px-4">
+    <section className="bg-white px-3 pt-3 dark:bg-[#0a0a0a]">
+      <div ref={heroRef} className={`${spaceCard} flex min-h-[calc(100dvh-4.75rem)] flex-col`}>
+        <motion.div className="absolute inset-0" style={reduceMotion ? undefined : { y: starsY }}>
+          <StarField count={120} maxTop={78} seed={1} />
+        </motion.div>
+
         <motion.div
-          initial={{ y: -20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.5, duration: 1, ease: "easeOut" }}
-          className="rounded-full bg-white/40 dark:bg-black/40 backdrop-blur-xl py-1.5 pl-5 pr-1.5 border border-white/60 dark:border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-none flex items-center transition-all hover:bg-white/60 dark:hover:bg-black/60 group/quiz"
+          className="relative z-10 flex flex-1 flex-col"
+          style={reduceMotion ? undefined : { y: contentY, opacity: contentOpacity }}
         >
-          <div className="flex items-center gap-4">
-            <p className="text-[9px] font-bold text-gray-500 dark:text-white/40 whitespace-nowrap tracking-[0.2em] uppercase group-hover/quiz:text-black dark:group-hover/quiz:text-white transition-opacity">
-              HERE FOR A QUIZ?
-            </p>
-            <div className="h-4 w-[1px] bg-gray-200 dark:bg-white/10" />
-            <form onSubmit={handleQuizJoin} className="flex items-center gap-3">
-              <input
-                type="text"
-                placeholder="CODE"
-                value={quizCode}
-                onChange={(e) => setQuizCode(e.target.value.toUpperCase())}
-                maxLength={6}
-                className="w-16 sm:w-20 bg-transparent text-black dark:text-white px-0 py-1 focus:outline-none transition-all uppercase placeholder:text-gray-400 dark:placeholder:text-white/40 tracking-[0.2em] text-center text-[10px] font-bold"
-              />
-              <button
-                type="submit"
-                disabled={!quizCode.trim()}
-                className="group/btn relative flex items-center justify-center w-7 h-7 rounded-full bg-black/5 dark:bg-white/5 hover:bg-black dark:hover:bg-white text-black dark:text-white hover:text-white dark:hover:text-black transition-all disabled:opacity-20 disabled:cursor-not-allowed"
-              >
-                <svg
-                  className="w-3.5 h-3.5 transform group-hover/btn:translate-x-0.5 transition-transform"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2.5}
-                    d="M14 5l7 7m0 0l-7 7m7-7H3"
+          {/* Bottom padding keeps the copy clear of the window that rises over the hero's bottom edge */}
+          <AnimatedHero className="flex flex-1 flex-col items-center justify-center px-6 pt-16 pb-[210px] text-center sm:pb-[250px]">
+            <AnimatedHeroElement>
+              {/* Value statement as the headline; the navbar already carries the brand name */}
+              <h1 className="mx-auto max-w-4xl text-5xl font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl">
+                Break free from
+                <br />
+                the ordinary.
+              </h1>
+            </AnimatedHeroElement>
+
+            <AnimatedHeroElement>
+              <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-white/60 sm:text-lg">
+                Plan your day, finish your tasks and keep your streak alive. ZeroGravity brings your goals,
+                quizzes and courses into one place.
+              </p>
+            </AnimatedHeroElement>
+
+            <AnimatedHeroElement>
+              <div className="mt-10 flex min-h-11 w-full flex-col items-center justify-center gap-3 sm:flex-row">
+                {!isLoading &&
+                  (isLoggedIn ? (
+                    <>
+                      <Link href="/dashboard" className={`${primaryButton} w-full sm:w-auto`}>
+                        Go to dashboard
+                        <ArrowRight size={16} className={buttonArrow} />
+                      </Link>
+                      <Link href="/profile" className={`${secondaryButton} w-full sm:w-auto`}>
+                        My profile
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <Link href="/signup" className={`${primaryButton} w-full sm:w-auto`}>
+                        Start for free
+                        <ArrowRight size={16} className={buttonArrow} />
+                      </Link>
+                      <Link href="/login" className={`${secondaryButton} w-full sm:w-auto`}>
+                        Log in
+                      </Link>
+                    </>
+                  ))}
+              </div>
+              {!isLoading && !isLoggedIn && (
+                <p className="mt-4 text-xs text-white/40">Free to use. No credit card needed.</p>
+              )}
+            </AnimatedHeroElement>
+
+            <AnimatedHeroElement>
+              <form onSubmit={handleQuizJoin} className="mt-8 flex items-center gap-3 text-sm">
+                <label htmlFor="quiz-code" className="text-white/50">
+                  Joining a quiz?
+                </label>
+                <div className="flex h-9 items-center rounded-lg border border-white/15 bg-white/[0.04] pl-3 pr-1 transition-colors focus-within:border-white/40">
+                  <input
+                    id="quiz-code"
+                    type="text"
+                    placeholder="Code"
+                    value={quizCode}
+                    onChange={(e) => setQuizCode(e.target.value.toUpperCase())}
+                    maxLength={6}
+                    className="w-20 !bg-transparent text-sm uppercase tracking-widest !text-white placeholder:normal-case placeholder:tracking-normal placeholder:!text-white/40 outline-none"
                   />
-                </svg>
-              </button>
-            </form>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Immersive Background */}
-      <div className="absolute inset-0 z-0">
-        <motion.div
-          initial={{ scale: 1.15, opacity: 0 }}
-          animate={{ scale: 1, opacity: 0.2 }}
-          transition={{ duration: 3, ease: "easeOut" }}
-          className="absolute inset-0 will-change-transform"
-        >
-          <Image
-            src="/landing/zerogravity_bg.webp"
-            alt="ZeroGravity Background"
-            fill
-            className="object-cover"
-            priority
-          />
+                  <button
+                    type="submit"
+                    disabled={!quizCode.trim()}
+                    aria-label="Join quiz"
+                    className="flex h-7 w-7 items-center justify-center rounded-md bg-white text-gray-900 transition-all active:scale-90 disabled:opacity-30"
+                  >
+                    <ArrowRight size={14} />
+                  </button>
+                </div>
+              </form>
+            </AnimatedHeroElement>
+          </AnimatedHero>
         </motion.div>
 
-        {/* Subtle Cosmic Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-transparent to-white/5 dark:from-[#111116] dark:via-transparent dark:to-[#111116]" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full sm:w-[1200px] h-full sm:h-[800px] bg-purple-500/[0.03] dark:bg-indigo-500/[0.05] rounded-full blur-[80px] sm:blur-[160px] pointer-events-none" />
-      </div>
+        {/* Planet rising at the bottom of the hero */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48" aria-hidden>
+          <PlanetHorizon />
+        </div>
 
-      <AnimatedHero className="relative z-10 text-center max-w-5xl mx-auto px-6">
-        <AnimatedHeroElement>
-          <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-light text-black dark:text-white mb-6 tracking-tighter leading-none select-none">
-            Zero<span className="font-normal italic">Gravity</span>
-          </h1>
-        </AnimatedHeroElement>
-
-        <AnimatedHeroElement>
-          <p className="text-base sm:text-lg md:text-xl text-gray-500 dark:text-gray-400 mb-12 sm:mb-16 max-w-2xl mx-auto font-light leading-relaxed tracking-wide opacity-90">
-            Break free from ordinary. <br className="hidden sm:block" />
-            Transcend your limits and reach your goals.
-          </p>
-        </AnimatedHeroElement>
-
-        <AnimatedHeroElement>
-          <div className="flex flex-col sm:flex-row gap-5 items-center justify-center">
-            {!isLoading && (
-              <>
-                {isLoggedIn ? (
-                  <>
-                    <Link
-                      href="/dashboard"
-                      className="group relative inline-flex items-center justify-center px-8 py-3 sm:px-10 sm:py-4 text-sm sm:text-base font-medium tracking-wide text-white dark:text-black transition-all duration-300 w-[85%] sm:w-auto rounded-xl overflow-hidden"
-                    >
-                      <div className="absolute inset-0 bg-black dark:bg-white transition-all duration-300 group-hover:scale-[1.02] shadow-xl dark:shadow-white/5 rounded-xl" />
-                      <span className="relative">Go to Dashboard</span>
-                    </Link>
-                    <Link
-                      href="/profile"
-                      className="group relative inline-flex items-center justify-center px-8 py-3 sm:px-10 sm:py-4 text-sm sm:text-base font-medium tracking-wide text-black dark:text-white transition-all duration-300 w-[85%] sm:w-auto border border-slate-200/80 dark:border-white/10 bg-white/40 dark:bg-white/5 backdrop-blur-xl hover:bg-white/60 dark:hover:bg-white/10 shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.06)] dark:shadow-none rounded-xl"
-                    >
-                      <span className="relative">My Profile</span>
-                    </Link>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      href="/login"
-                      className="group relative inline-flex items-center justify-center px-8 py-3 sm:px-12 sm:py-4 text-sm sm:text-base font-medium tracking-wide text-white dark:text-black transition-all duration-300 w-[85%] sm:w-auto shadow-2xl shadow-black/10 dark:shadow-white/5 rounded-xl overflow-hidden"
-                    >
-                      <div className="absolute inset-0 bg-black dark:bg-white transition-all duration-300 group-hover:scale-[1.02] group-active:scale-[0.98] rounded-xl" />
-                      <span className="relative flex items-center gap-3">
-                        Get Started
-                        <svg
-                          className="w-5 h-5 transition-transform group-hover:translate-x-1"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={1.5}
-                            d="M17 8l4 4m0 0l-4 4m4-4H3"
-                          />
-                        </svg>
-                      </span>
-                    </Link>
-                    <Link
-                      href="/login"
-                      className="group relative inline-flex items-center justify-center px-8 py-3 sm:px-12 sm:py-4 text-sm sm:text-base font-medium tracking-wide text-black dark:text-white transition-all duration-300 w-[85%] sm:w-auto border border-slate-200/80 dark:border-white/10 bg-white/40 dark:bg-white/5 backdrop-blur-xl hover:bg-white/60 dark:hover:bg-white/10 shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.06)] dark:shadow-none rounded-xl"
-                    >
-                      <span className="relative">Log In</span>
-                    </Link>
-                  </>
-                )}
-              </>
+        {/* On the planet's surface: a scroll cue before the window pops up, a button to bring it back after */}
+        <div className="absolute inset-x-0 bottom-8 z-10 flex justify-center sm:bottom-10">
+          <AnimatePresence mode="wait">
+            {windowMode === "waiting" && (
+              <motion.button
+                key="cue"
+                type="button"
+                onClick={() => setWindowMode("open")}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, y: 8 }}
+                className="flex flex-col items-center gap-1 text-sm text-white/60 transition-colors hover:text-white"
+              >
+                Scroll to see how
+                <motion.span
+                  animate={reduceMotion ? undefined : { y: [0, 5, 0] }}
+                  transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <ChevronDown size={18} />
+                </motion.span>
+              </motion.button>
             )}
-          </div>
-        </AnimatedHeroElement>
-      </AnimatedHero>
+            {tuckedAway && (
+              <motion.button
+                key="reopen"
+                type="button"
+                onClick={() => setWindowMode("open")}
+                initial={{ opacity: 0, y: 12, scale: 0.92 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.92 }}
+                transition={{ type: "spring", stiffness: 400, damping: 28, delay: 0.15 }}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.96 }}
+                className="flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-gray-900 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)] transition-colors hover:bg-gray-100"
+              >
+                {/* favicon.ico is a white glyph; invert makes it dark on the white button */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- tiny static icon; next/image adds nothing */}
+                <img src="/favicon.ico" alt="" width={16} height={16} className="h-4 w-4 invert" />
+                See how
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
 
-      {/* Decorative scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2.5, duration: 1.5 }}
-        className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3"
-      >
-        <span className="text-[9px] uppercase tracking-[0.5em] text-gray-400 dark:text-gray-600 font-bold">
-          Discover
-        </span>
-        <div className="w-[1px] h-16 bg-gradient-to-b from-black/20 dark:from-white/20 to-transparent" />
-      </motion.div>
-    </div>
+      {/* The dashboard window, rising over the bottom of the hero */}
+      <AppWindow mode={windowMode} onModeChange={setWindowMode} />
+    </section>
   );
 }

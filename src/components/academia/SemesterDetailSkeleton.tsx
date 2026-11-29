@@ -8,38 +8,38 @@ export function CoursesListSkeleton() {
       {[...Array(4)].map((_, i) => (
         <div
           key={i}
-          className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#050710] shadow-sm rounded-xl p-4 sm:p-6"
+          className="border border-gray-200 dark:border-white/10 bg-white dark:bg-[#151518] shadow-sm rounded-xl p-4 sm:p-6"
         >
           <div className="flex items-start justify-between mb-3 sm:mb-4">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3 mb-3 sm:mb-4">
                 {/* Course Name Skeleton */}
-                <div className="w-40 sm:w-64 h-6 sm:h-7 bg-gray-200 dark:bg-gray-800 animate-pulse rounded-lg" />
+                <div className="w-40 sm:w-64 h-6 sm:h-7 rounded-lg skeleton" />
               </div>
               <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
                 {/* Grade Skeleton */}
                 <div className="flex items-center gap-2">
-                  <div className="w-10 h-3 bg-gray-100 dark:bg-gray-800 animate-pulse rounded" />
-                  <div className="w-8 h-4 sm:h-5 bg-gray-200 dark:bg-gray-700 animate-pulse rounded" />
+                  <div className="w-10 h-3 rounded skeleton" />
+                  <div className="w-8 h-4 sm:h-5 rounded skeleton" />
                 </div>
                 {/* Credits Skeleton */}
                 <div className="flex items-center gap-2">
-                  <div className="w-12 h-3 bg-gray-100 dark:bg-gray-800 animate-pulse rounded" />
-                  <div className="w-4 h-4 sm:h-5 bg-gray-200 dark:bg-gray-700 animate-pulse rounded" />
+                  <div className="w-12 h-3 rounded skeleton" />
+                  <div className="w-4 h-4 sm:h-5 rounded skeleton" />
                 </div>
                 {/* Absents Skeleton */}
                 <div className="flex items-center gap-2">
-                  <div className="w-12 h-3 bg-gray-100 dark:bg-gray-800 animate-pulse rounded" />
-                  <div className="w-4 h-4 sm:h-5 bg-gray-200 dark:bg-gray-700 animate-pulse rounded" />
+                  <div className="w-12 h-3 rounded skeleton" />
+                  <div className="w-4 h-4 sm:h-5 rounded skeleton" />
                 </div>
               </div>
             </div>
             
             {/* Actions Skeleton */}
             <div className="flex gap-2 shrink-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 bg-gray-100 dark:bg-gray-800 animate-pulse rounded-lg" />
-              <div className="w-8 h-8 sm:w-9 sm:h-9 bg-gray-100 dark:bg-gray-800 animate-pulse rounded-lg" />
-              <div className="w-8 h-8 sm:w-9 sm:h-9 bg-gray-100 dark:bg-gray-800 animate-pulse rounded-lg" />
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg skeleton" />
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg skeleton" />
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg skeleton" />
             </div>
           </div>
         </div>
@@ -59,11 +59,11 @@ export default function SemesterDetailSkeleton() {
               <ChevronLeft className="w-6 h-6 sm:w-8 sm:h-8" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="h-7 sm:h-10 w-40 sm:w-56 bg-gray-200 dark:bg-gray-800 animate-pulse rounded-lg mb-1.5 sm:mb-2" />
-              <div className="h-4 sm:h-5 w-32 sm:w-40 bg-gray-100 dark:bg-gray-800 animate-pulse rounded" />
+              <div className="h-7 sm:h-10 w-40 sm:w-56 rounded-lg mb-1.5 sm:mb-2 skeleton" />
+              <div className="h-4 sm:h-5 w-32 sm:w-40 rounded skeleton" />
             </div>
             {/* Add Course Button Skeleton */}
-            <div className="h-9 sm:h-11 w-16 sm:w-32 bg-gray-200 dark:bg-gray-800 animate-pulse rounded-lg shrink-0" />
+            <div className="h-9 sm:h-11 w-16 sm:w-32 rounded-lg shrink-0 skeleton" />
           </div>
         </div>
 

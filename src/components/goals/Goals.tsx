@@ -15,7 +15,6 @@ import {
   Sparkles,
   Loader2,
 } from "lucide-react";
-import { motion } from "framer-motion";
 import { BackButton } from "@/components/BackButton";
 import AddGoalForm from "./AddGoalForm";
 import DailyTasks from "./DailyTasks";
@@ -25,6 +24,7 @@ import { useToast } from "@/contexts/ToastContext";
 import { useGoals, useToggleGoalCompletion, useToggleMilestoneCompletion, useDeleteGoal, useCreateGoal, useUpdateGoal, useDecomposeGoal } from "@/hooks/useGoals";
 import { Goal, CreateGoalData, UpdateGoalData } from "@/services/goalsService";
 import GoalsSkeleton from "./GoalsSkeleton";
+import SlidingTabs from "@/components/ui/SlidingTabs";
 
 type FilterType =
   | "current"
@@ -263,8 +263,9 @@ const Goals: React.FC = () => {
 
     if (error) {
       return (
-        <div className="flex items-center justify-center py-24">
-          <div className="text-center">
+        // Centred in the space below the navbar and the tab bar
+        <div className="flex min-h-[calc(100dvh-14rem)] items-center justify-center px-4">
+          <div className="max-w-md text-center">
             <AlertCircle className="w-8 h-8 text-red-500 dark:text-red-400 mx-auto mb-3" />
             <p className="text-red-600 dark:text-red-400 mb-3">{error.message}</p>
             {!isLoggedIn ? (
@@ -290,7 +291,7 @@ const Goals: React.FC = () => {
     // Goals content
     return (
       <>
-        <div className="bg-white dark:bg-gray-800 p-3 lg:p-4 shadow-sm rounded-lg">
+        <div className="bg-white dark:bg-[#1f1f23] p-3 lg:p-4 shadow-sm rounded-lg">
           <div className="flex items-center justify-between">
             <div className="flex flex-col md:flex-row md:items-center md:gap-4">
               <div className="flex items-center gap-3">
@@ -338,7 +339,7 @@ const Goals: React.FC = () => {
         )}
 
         {/* Mobile-optimized Filter */}
-        <div className="bg-white dark:bg-gray-800 shadow-sm mt-2 rounded-lg overflow-hidden">
+        <div className="bg-white dark:bg-[#1f1f23] shadow-sm mt-2 rounded-lg overflow-hidden">
           <div className="flex overflow-x-auto sm:overflow-visible justify-start scrollbar-hide">
             {(
               [
@@ -354,8 +355,8 @@ const Goals: React.FC = () => {
                 key={filter}
                 onClick={() => setActiveFilter(filter)}
                 className={`px-4 py-3 text-xs sm:text-sm font-medium transition-colors border-b-2 whitespace-nowrap flex-shrink-0 sm:flex-1 sm:flex-shrink ${activeFilter === filter
-                  ? "border-black dark:border-white text-black dark:text-white bg-gray-50 dark:bg-gray-700"
-                  : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                  ? "border-black dark:border-white text-black dark:text-white bg-gray-50 dark:bg-[#2a2a2f]"
+                  : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#2a2a2f]"
                   }`}
               >
                 {filter.charAt(0).toUpperCase() + filter.slice(1)}
@@ -367,7 +368,7 @@ const Goals: React.FC = () => {
         {/* Mobile-optimized Goals Display */}
         <div className="space-y-4">
           {filteredGoals.length === 0 ? (
-            <div className="bg-white dark:bg-gray-800 flex flex-col items-center justify-center min-h-[calc(100dvh-300px)] py-12 pb-16 px-4 text-center shadow-sm relative mt-4 rounded-xl">
+            <div className="bg-white dark:bg-[#1f1f23] flex flex-col items-center justify-center min-h-[calc(100dvh-300px)] py-12 pb-16 px-4 text-center shadow-sm relative mt-4 rounded-xl">
               {/* Dark mode hint - only show in light mode */}
               {theme === "light" && (
                 <div className="absolute top-4 right-4 text-xs text-gray-400 flex items-center gap-1">
@@ -401,7 +402,7 @@ const Goals: React.FC = () => {
               <div
                 key={goal._id}
                 className={`rounded-xl shadow-sm overflow-hidden ${goal.completed
-                  ? "bg-gray-50/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700"
+                  ? "bg-gray-50/50 dark:bg-[#1f1f23]/50 border border-gray-200 dark:border-white/15"
                   : mounted && isGoalOverdue(goal)
                     ? "bg-red-50/40 dark:bg-red-950/30 border-2 border-dashed border-red-400 dark:border-red-600"
                     : goal.priority === "high"
@@ -459,7 +460,7 @@ const Goals: React.FC = () => {
                               decomposingGoalId === goal._id ||
                               decomposeGoalMutation.isPending
                             }
-                            className="flex items-center gap-1 p-1.5 ml-1 text-xs font-medium text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 rounded-md hover:bg-purple-100 dark:hover:bg-purple-900/50 transition-colors disabled:opacity-50"
+                            className="flex items-center gap-1 p-1.5 ml-1 text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 rounded-md hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors disabled:opacity-50"
                             title="Break into tasks with AI"
                           >
                             {decomposingGoalId === goal._id ? (
@@ -493,7 +494,7 @@ const Goals: React.FC = () => {
                               {calculateProgress(goal)}%
                             </span>
                           </div>
-                          <div className="w-full bg-gray-200 dark:bg-gray-700 h-2">
+                          <div className="w-full bg-gray-200 dark:bg-[#2a2a2f] h-2">
                             <div
                               className="bg-black dark:bg-white h-2  transition-all duration-300"
                               style={{ width: `${calculateProgress(goal)}%` }}
@@ -524,7 +525,7 @@ const Goals: React.FC = () => {
                         </span>
 
                         <div className="flex items-center gap-1.5">
-                          <span className="rounded-full text-[10px] text-gray-500 dark:text-gray-400 capitalize bg-gray-100 dark:bg-gray-700 px-2 py-0.5 border border-gray-200 dark:border-gray-600">
+                          <span className="rounded-full text-[10px] text-gray-500 dark:text-gray-400 capitalize bg-gray-100 dark:bg-[#2a2a2f] px-2 py-0.5 border border-gray-200 dark:border-gray-600">
                             {goal.category}
                           </span>
                           <span
@@ -643,45 +644,18 @@ const Goals: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-12">
+    <div className="bg-transparent min-h-screen pb-12">
       <div className="max-w-6xl mx-auto px-4 py-3 sm:py-4 space-y-2 sm:space-y-4">
         {/* Main Navigation - Always visible */}
-        <div className="flex bg-gray-100/80 dark:bg-[#121216]/80 backdrop-blur-xl p-1.5 rounded-xl border border-gray-200/50 dark:border-white/5 overflow-hidden relative z-0 w-full">
-          {(["daily-tasks", "goals"] as const).map((tab) => {
-            const isActive = activeView === tab;
-            return (
-              <button
-                key={tab}
-                onClick={() => handleViewChange(tab)}
-                className={`flex-1 relative flex items-center justify-center gap-2 px-5 py-2 sm:px-8 sm:py-2.5 text-xs sm:text-sm font-medium rounded-xl whitespace-nowrap transition-colors z-10 ${
-                  isActive
-                    ? "text-black dark:text-white"
-                    : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                }`}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="active-goals-tab"
-                    className="absolute inset-0 bg-white dark:bg-[#202028] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-xl"
-                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                    style={{ zIndex: -1 }}
-                  />
-                )}
-                {tab === "daily-tasks" ? (
-                  <>
-                    <Clock className="w-4 h-4" />
-                    <span>Daily Tasks</span>
-                  </>
-                ) : (
-                  <>
-                    <Target className="w-4 h-4" />
-                    <span>Goals</span>
-                  </>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        <SlidingTabs
+          layoutId="active-goals-tab"
+          active={activeView}
+          onChange={handleViewChange}
+          tabs={[
+            { id: "daily-tasks", label: "Daily Tasks", icon: <Clock className="w-4 h-4" /> },
+            { id: "goals", label: "Goals", icon: <Target className="w-4 h-4" /> },
+          ]}
+        />
 
         {/* Dynamic Content */}
         {renderContent()}

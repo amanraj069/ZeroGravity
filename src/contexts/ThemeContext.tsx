@@ -41,8 +41,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     if (newTheme === "dark") {
       root.classList.add("dark");
       root.style.colorScheme = "dark";
-      root.style.backgroundColor = '#111116';
-      document.body.style.backgroundColor = '#111116';
+      root.style.backgroundColor = '#0a0a0a';
+      document.body.style.backgroundColor = '#0a0a0a';
       // Manually update variables to force instant scrollbar update
       root.style.setProperty("--scrollbar-thumb", "rgba(75, 85, 99, 0.4)");
       root.style.setProperty(

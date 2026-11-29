@@ -25,7 +25,7 @@
   --scrollbar-track: transparent;
   --scrollbar-thumb: rgba(75, 85, 99, 0.4);
   --scrollbar-thumb-hover: rgba(107, 114, 128, 0.6);
-  --background: #181820;
+  --background: #0a0a0a;
   --foreground: #ffffff;
   --gray-50: #030712;
   --gray-100: #0d0b14;
@@ -64,7 +64,7 @@ html {
 }
 
 html.dark {
-  background-color: #111116;
+  background-color: #0a0a0a;
   /* Dark theme background */
 }
 
@@ -2063,4 +2063,57 @@ html.dark input[type="date"] {
 /* Override for thin borders (e.g. in leaderboard) */
 .thin-border-override {
   border-width: 2px !important;
+}
+
+/* ── App shell: one entrance animation for every page ─────────────────────
+   CSS (not a JS wrapper) on purpose: with fill-mode "backwards" nothing is left
+   on the element once it finishes, so `position: fixed` popups inside pages
+   keep positioning against the window. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-enter {
+  animation: page-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+}
+
+/* ── Skeletons: one shimmer for every loading state ───────────────────────
+   A soft highlight sweeping left to right, in neutral tones that sit on the
+   app's cards in both themes. Use on any placeholder block: class="skeleton". */
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.skeleton {
+  background-image: linear-gradient(90deg, #ececef 0%, #e2e2e6 40%, #ececef 80%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+.dark .skeleton {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.1) 40%,
+    rgba(255, 255, 255, 0.05) 80%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
 }

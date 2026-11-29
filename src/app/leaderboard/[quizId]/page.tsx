@@ -144,7 +144,7 @@ export default function LeaderboardPage() {
     if (!quiz) return null;
 
     return (
-      <div className="mt-4 sm:mt-6 pt-4 sm:pt-8 border-t border-gray-100 dark:border-gray-800 animate-in slide-in-from-top-4 duration-300 -mx-2 sm:mx-0 px-2 sm:px-0 bg-gray-50/30 dark:bg-gray-800/20 rounded-b-xl">
+      <div className="mt-4 sm:mt-6 pt-4 sm:pt-8 border-t border-gray-100 dark:border-white/10 animate-in slide-in-from-top-4 duration-300 -mx-2 sm:mx-0 px-2 sm:px-0 bg-gray-50/30 dark:bg-[#1c1c1f]/20 rounded-b-xl">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 sm:gap-y-10">
           {quiz.questions.map((q, idx) => {
             // Robust matching: by ID or by Index
@@ -160,13 +160,13 @@ export default function LeaderboardPage() {
             return (
               <div
                 key={q.questionId || idx}
-                className="space-y-2.5 pb-4 sm:pb-8 border-b border-gray-100/50 dark:border-gray-800/30 last:border-0 md:odd:border-r md:odd:pr-8"
+                className="space-y-2.5 pb-4 sm:pb-8 border-b border-gray-100/50 dark:border-white/10 last:border-0 md:odd:border-r md:odd:pr-8"
               >
                 <div className="flex items-start gap-2 sm:gap-3">
                   <span
                     className={`flex-shrink-0 w-5 h-5 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center text-[9px] sm:text-[10px] font-bold ${
                       !hasAnswered
-                        ? "bg-gray-200 dark:bg-gray-700 text-gray-500"
+                        ? "bg-gray-200 dark:bg-[#26262a] text-gray-500"
                         : isCorrect
                           ? "bg-green-500 text-white shadow-sm shadow-green-500/20"
                           : "bg-red-500 text-white shadow-sm shadow-red-500/20"
@@ -242,7 +242,7 @@ export default function LeaderboardPage() {
 
                 <div className="pl-7 sm:pl-10 flex items-center justify-between">
                   {!hasAnswered ? (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-gray-200 dark:bg-gray-700/50 text-gray-500 dark:text-gray-400 text-[8px] font-bold uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-gray-200 dark:bg-[#26262a]/50 text-gray-500 dark:text-gray-400 text-[8px] font-bold uppercase tracking-wider">
                       <AlertCircle size={8} />
                       Skipped
                     </span>
@@ -272,7 +272,7 @@ export default function LeaderboardPage() {
               e.stopPropagation();
               setExpandedUserId(null);
             }}
-            className="px-4 py-1.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full text-[10px] font-medium text-gray-500 hover:text-gray-800 dark:hover:text-white flex items-center gap-1 transition-all hover:border-gray-400 shadow-sm"
+            className="px-4 py-1.5 bg-white dark:bg-[#1c1c1f] border border-gray-200 dark:border-white/15 rounded-full text-[10px] font-medium text-gray-500 hover:text-gray-800 dark:hover:text-white flex items-center gap-1 transition-all hover:border-gray-400 shadow-sm"
           >
             Collapse Report <ChevronDown size={12} className="rotate-180" />
           </button>
@@ -326,13 +326,13 @@ export default function LeaderboardPage() {
                 <div className="flex flex-row gap-1.5 sm:gap-3">
                   <button
                     onClick={handleBackToHosted}
-                    className="px-2 sm:px-5 py-1.5 sm:py-2.5 text-[10px] sm:text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 text-gray-900 dark:text-white font-light transition-colors whitespace-nowrap rounded-lg"
+                    className="px-2 sm:px-5 py-1.5 sm:py-2.5 text-[10px] sm:text-sm bg-white dark:bg-[#1c1c1f] border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 text-gray-900 dark:text-white font-light transition-colors whitespace-nowrap rounded-lg"
                   >
                     ← Back to Control
                   </button>
                   <button
                     onClick={handleBackToPortal}
-                    className="px-2 sm:px-5 py-1.5 sm:py-2.5 text-[10px] sm:text-sm border border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 text-gray-900 dark:text-white font-light transition-colors whitespace-nowrap rounded-lg"
+                    className="px-2 sm:px-5 py-1.5 sm:py-2.5 text-[10px] sm:text-sm border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 text-gray-900 dark:text-white font-light transition-colors whitespace-nowrap rounded-lg"
                   >
                     Portal
                   </button>
@@ -347,7 +347,7 @@ export default function LeaderboardPage() {
           {/* Desktop Leaderboard - Quizizz-style */}
           <div className="hidden lg:block">
             {/* Column Headers */}
-            <div className="flex items-center gap-5 px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-t-xl">
+            <div className="flex items-center gap-5 px-4 py-3 bg-gray-50 dark:bg-[#1c1c1f] border border-gray-200 dark:border-white/15 rounded-t-xl">
               <div className="w-[200px] flex-shrink-0 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                 Participant
               </div>
@@ -363,7 +363,7 @@ export default function LeaderboardPage() {
             </div>
 
             {/* Rows */}
-            <div className="divide-y divide-gray-200 dark:divide-gray-800 border-x border-b border-gray-200 dark:border-gray-800 rounded-b-xl overflow-hidden">
+            <div className="divide-y divide-gray-200 dark:divide-white/10 border-x border-b border-gray-200 dark:border-white/10 rounded-b-xl overflow-hidden">
               {board.length > 0 ? (
                 board
                   .slice()
@@ -386,11 +386,11 @@ export default function LeaderboardPage() {
                         "bg-pink-500",
                         "bg-orange-500",
                         "bg-red-500",
-                        "bg-purple-500",
+                        "bg-emerald-500",
                         "bg-blue-500",
                         "bg-green-500",
                         "bg-yellow-500",
-                        "bg-indigo-500",
+                        "bg-teal-500",
                         "bg-cyan-500",
                         "bg-teal-500",
                       ];
@@ -412,8 +412,8 @@ export default function LeaderboardPage() {
                         className={`py-4 px-4 transition-all duration-300 ${
                           isDeleted
                             ? "opacity-60 cursor-not-allowed"
-                            : "hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer"
-                        } ${expandedUserId === entry.quizUserId ? "bg-gray-50 dark:bg-gray-800/80 shadow-inner" : ""}`}
+                            : "hover:bg-gray-50 dark:hover:bg-[#1c1c1f]/50 cursor-pointer"
+                        } ${expandedUserId === entry.quizUserId ? "bg-gray-50 dark:bg-[#1c1c1f]/80 shadow-inner" : ""}`}
                       >
                         <div className="flex items-center gap-5">
                           {/* Left: Avatar + Name */}
@@ -582,7 +582,7 @@ export default function LeaderboardPage() {
           </div>
 
           {/* Mobile View - Quizizz-style rows */}
-          <div className="lg:hidden divide-y divide-gray-200 dark:divide-gray-800 border-y border-gray-200 dark:border-gray-800">
+          <div className="lg:hidden divide-y divide-gray-200 dark:divide-white/10 border-y border-gray-200 dark:border-white/10">
             {board.length > 0 ? (
               board
                 .slice()
@@ -605,11 +605,11 @@ export default function LeaderboardPage() {
                       "bg-pink-500",
                       "bg-orange-500",
                       "bg-red-500",
-                      "bg-purple-500",
+                      "bg-emerald-500",
                       "bg-blue-500",
                       "bg-green-500",
                       "bg-yellow-500",
-                      "bg-indigo-500",
+                      "bg-teal-500",
                       "bg-cyan-500",
                       "bg-teal-500",
                     ];
@@ -628,9 +628,9 @@ export default function LeaderboardPage() {
                             : entry.quizUserId,
                         );
                       }}
-                      className={`py-4 px-3 transition-all duration-300 ${isDeleted ? "opacity-60" : "active:bg-gray-100 dark:active:bg-gray-800"} ${
+                      className={`py-4 px-3 transition-all duration-300 ${isDeleted ? "opacity-60" : "active:bg-gray-100 dark:active:bg-[#1c1c1f]"} ${
                         expandedUserId === entry.quizUserId
-                          ? "bg-gray-50 dark:bg-gray-800/50"
+                          ? "bg-gray-50 dark:bg-[#1c1c1f]/50"
                           : ""
                       }`}
                     >
@@ -731,7 +731,7 @@ export default function LeaderboardPage() {
                                 (a) => a.questionId === question?.questionId,
                               );
 
-                              let bgColor = "bg-gray-100 dark:bg-gray-800";
+                              let bgColor = "bg-gray-100 dark:bg-[#1c1c1f]";
                               if (answer) {
                                 bgColor = answer.isCorrect
                                   ? "bg-green-500"

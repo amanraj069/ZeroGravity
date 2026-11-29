@@ -19,6 +19,7 @@ import {
   deleteCategory,
   togglePinCategory as togglePinCategoryApi,
 } from "@/services/notesService";
+import { AnimatePresence, motion } from "framer-motion";
 import NotesSidebar from "./NotesSidebar";
 import NoteEditor from "./NoteEditor";
 import NotesGrid from "./NotesGrid";
@@ -62,10 +63,9 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(() => {
-    if (typeof window !== "undefined") return window.innerWidth >= 1024;
-    return true;
-  });
+  // The notes panel (categories, recent, note switching) opens on demand; the app shell's sidebar
+  // is the main navigation, so this no longer sits open permanently.
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   // Prevent URL updates during initial mount / data load
@@ -101,20 +101,6 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
       initializedRef.current = true;
     });
   }, [loadData]);
-
-  // Ensure sidebar opens automatically when switching from mobile to desktop
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    let prevWidth = window.innerWidth;
-    const handleResize = () => {
-      if (prevWidth < 1024 && window.innerWidth >= 1024) {
-        setSidebarOpen(true);
-      }
-      prevWidth = window.innerWidth;
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
 
   // ─── URL sync ─────────────────────────────────────────────
   // Keep the browser URL in sync with the current view state.
@@ -534,60 +520,77 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     return <NotesSkeleton isDocumentView={!!initialDocId} />;
   }
 
-  return (
-    <div className="flex flex-1 h-[calc(100vh-64px)] overflow-hidden bg-white dark:bg-[#0a0a0a]">
-      {/* Click overlay to close sidebar on mobile */}
-      {sidebarOpen && (
-        <div
-          className="fixed top-[65px] left-0 right-0 bottom-0 z-40 bg-black/60 backdrop-blur-xl lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
+  const changeView = (v: SidebarView) => {
+    setSidebarView(v);
+    setActiveNoteId(null);
+    setActiveCategory(null);
+  };
 
-      {/* Sidebar - overlay on mobile, inline on desktop */}
-      <div
-        className={`
-          fixed top-[65px] bottom-0 left-0 z-50 w-64 transition-transform duration-200 ease-in-out
-          ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
-          lg:relative lg:top-auto lg:bottom-auto lg:z-auto lg:translate-x-0 lg:transition-[width,min-width] lg:duration-200
-          ${sidebarOpen ? "lg:w-64 lg:min-w-[256px]" : "lg:w-0 lg:min-w-0 lg:overflow-hidden"}
-        `}
-      >
-        <div className="w-64 min-w-[256px] h-full">
-          <NotesSidebar
-            view={sidebarView}
-            onChangeView={(v: SidebarView) => {
-              setSidebarView(v);
-              setActiveNoteId(null);
-              setActiveCategory(null);
-              if (window.innerWidth < 1024) setSidebarOpen(false);
-            }}
-            categories={categories}
-            activeCategory={activeCategory}
-            onSelectCategory={(name: string | null) => {
-              setActiveCategory(name);
-            }}
-            onCreateCategory={handleCreateCategory}
-            onUpdateCategory={handleUpdateCategory}
-            onDeleteCategory={handleDeleteCategory}
-            onTogglePinCategory={handleTogglePinCategory}
-            allNotes={allNotes}
-            activeNoteId={activeNoteId}
-            onSelectNote={(id: string) => {
-              setActiveNoteId(id);
-              if (window.innerWidth < 1024) setSidebarOpen(false);
-            }}
-            onCreateNote={handleCreateNote}
-            onTrashNote={handleTrashNote}
-            onRestoreNote={handleRestoreNote}
-            onDeleteNote={handleDeleteNote}
-            onCreateNoteInCategory={handleCreateNoteInCategory}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            onCloseSidebar={() => setSidebarOpen(false)}
-          />
-        </div>
-      </div>
+  return (
+    <div className="relative bg-transparent flex flex-1 h-[calc(100vh-64px)] overflow-hidden">
+      {/* Notes panel: slides over the notes area when opened, closes on any pick */}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <>
+            <motion.div
+              key="notes-panel-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="absolute inset-0 z-30 bg-black/20 backdrop-blur-[2px] dark:bg-black/40"
+              onClick={() => setSidebarOpen(false)}
+            />
+            <motion.div
+              key="notes-panel"
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 420, damping: 38 }}
+              className="absolute inset-y-0 left-0 z-40 w-72 max-w-[85%] overflow-hidden border-r border-gray-200 shadow-2xl dark:border-white/[0.08]"
+            >
+              <NotesSidebar
+                view={sidebarView}
+                onChangeView={(v: SidebarView) => {
+                  changeView(v);
+                  setSidebarOpen(false);
+                }}
+                categories={categories}
+                activeCategory={activeCategory}
+                onSelectCategory={(name: string | null) => {
+                  setActiveCategory(name);
+                  setActiveNoteId(null);
+                  setSidebarOpen(false);
+                }}
+                onCreateCategory={handleCreateCategory}
+                onUpdateCategory={handleUpdateCategory}
+                onDeleteCategory={handleDeleteCategory}
+                onTogglePinCategory={handleTogglePinCategory}
+                allNotes={allNotes}
+                activeNoteId={activeNoteId}
+                onSelectNote={(id: string) => {
+                  setActiveNoteId(id);
+                  setSidebarOpen(false);
+                }}
+                onCreateNote={() => {
+                  handleCreateNote();
+                  setSidebarOpen(false);
+                }}
+                onTrashNote={handleTrashNote}
+                onRestoreNote={handleRestoreNote}
+                onDeleteNote={handleDeleteNote}
+                onCreateNoteInCategory={(c: string | null) => {
+                  handleCreateNoteInCategory(c);
+                  setSidebarOpen(false);
+                }}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                onCloseSidebar={() => setSidebarOpen(false)}
+              />
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* Main content: Grid or Editor */}
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -611,19 +614,19 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
             allNotes={allNotes}
             view={sidebarView}
             activeCategory={activeCategory}
-            onSelectNote={(id: string) => {
-              setActiveNoteId(id);
-              if (window.innerWidth < 1024) setSidebarOpen(false);
-            }}
+            onSelectNote={(id: string) => setActiveNoteId(id)}
             onCreateNote={handleCreateNote}
             onTrashNote={handleTrashNote}
             onRestoreNote={handleRestoreNote}
             onDeleteNote={handleDeleteNote}
             onToggleFavorite={handleToggleFavorite}
             onEmptyTrash={handleEmptyTrash}
-            sidebarOpen={sidebarOpen}
-            onToggleSidebar={() => setSidebarOpen((o) => !o)}
+            onChangeView={changeView}
             searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            categories={categories}
+            onSelectCategory={setActiveCategory}
+            onOpenPanel={() => setSidebarOpen(true)}
           />
         )}
       </div>

@@ -158,7 +158,7 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
 
   return (
     <div
-      className="bg-white dark:bg-gray-800 p-4 shadow-sm border border-gray-200 dark:border-gray-700 rounded-xl mt-4"
+      className="bg-white dark:bg-[#1f1f23] p-4 shadow-sm border border-gray-200 dark:border-white/15 rounded-xl mt-4"
       style={{ position: "relative" }}
     >
       <div className="mb-4 flex justify-between items-center">
@@ -204,7 +204,7 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
                 className={`w-full px-3 py-2 border rounded-lg text-sm bg-transparent text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 transition-colors focus:outline-none ${
                   errors.title
                     ? "border-red-300 dark:border-red-700 focus:border-red-500 dark:focus:border-red-400 focus:ring-1 focus:ring-red-500 dark:focus:ring-red-400"
-                    : "border-gray-200 dark:border-gray-700 focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white"
+                    : "border-gray-200 dark:border-white/15 focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white"
                 }`}
                 placeholder="Enter task title"
                 disabled={isSubmitting}
@@ -229,7 +229,7 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
                 name="priority"
                 value={formData.priority}
                 onChange={handleInputChange}
-                className="w-full px-3 py-2 border border-gray-200 dark:border-gray-700 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                className="w-full px-3 py-2 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
                 disabled={isSubmitting}
               >
                 <option value="low">Low</option>
@@ -255,7 +255,7 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
                 name="description"
                 value={formData.description}
                 onChange={handleInputChange}
-                className="w-full px-3 py-2 border border-gray-200 dark:border-gray-700 bg-transparent text-black dark:text-white rounded-lg text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                className="w-full px-3 py-2 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
                 placeholder="Enter task description (optional)"
                 disabled={isSubmitting}
               />
@@ -284,10 +284,10 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
                   className={`w-full px-3 py-2 border rounded-lg text-sm bg-transparent text-black dark:text-white transition-colors focus:outline-none dark:[color-scheme:dark] ${
                     errors.dateStarted
                       ? "border-red-300 dark:border-red-700 focus:border-red-500 dark:focus:border-red-400 focus:ring-1 focus:ring-red-500 dark:focus:ring-red-400"
-                      : "border-gray-200 dark:border-gray-700 focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white"
+                      : "border-gray-200 dark:border-white/15 focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white"
                   } ${
                     editingTask
-                      ? "opacity-60 cursor-not-allowed bg-gray-100 dark:bg-gray-800"
+                      ? "opacity-60 cursor-not-allowed bg-gray-100 dark:bg-[#1f1f23]"
                       : "cursor-pointer"
                   }`}
                   disabled={isSubmitting || !!editingTask}
@@ -334,7 +334,7 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
                   className={`w-full px-3 py-2 border rounded-lg text-sm bg-transparent text-black dark:text-white transition-colors focus:outline-none cursor-pointer dark:[color-scheme:dark] ${
                     errors.dateEnded
                       ? "border-red-300 dark:border-red-700 focus:border-red-500 dark:focus:border-red-400 focus:ring-1 focus:ring-red-500 dark:focus:ring-red-400"
-                      : "border-gray-200 dark:border-gray-700 focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white"
+                      : "border-gray-200 dark:border-white/15 focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white"
                   }`}
                   disabled={isSubmitting}
                 />

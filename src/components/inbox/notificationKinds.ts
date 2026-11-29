@@ -1,0 +1,55 @@
+import { AlarmClock, Info, MessageSquare, Sparkles, Trophy, type LucideIcon } from "lucide-react";
+import type { Notification } from "@/services/notificationService";
+
+export type InboxGroup = "rewards" | "updates" | "agent";
+
+export interface NotificationKind {
+  label: string;
+  icon: LucideIcon;
+  /** Icon tile colours */
+  tile: string;
+  group: InboxGroup;
+}
+
+/**
+ * How each notification type looks in the Inbox. "reminder" and "agent" aren't sent by the
+ * backend yet: they're here so agent reminders and plans render properly the day they arrive.
+ */
+export const NOTIFICATION_KINDS: Record<string, NotificationKind> = {
+  leaderboard_reward: {
+    label: "Reward",
+    icon: Trophy,
+    tile: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    group: "rewards",
+  },
+  message: {
+    label: "Message",
+    icon: MessageSquare,
+    tile: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
+    group: "updates",
+  },
+  system: {
+    label: "Update",
+    icon: Info,
+    tile: "bg-gray-500/10 text-gray-600 dark:text-gray-300",
+    group: "updates",
+  },
+  reminder: {
+    label: "Reminder",
+    icon: AlarmClock,
+    tile: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    group: "agent",
+  },
+  agent: {
+    label: "From your agent",
+    icon: Sparkles,
+    tile: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
+    group: "agent",
+  },
+};
+
+export const kindOf = (n: Pick<Notification, "type">): NotificationKind =>
+  NOTIFICATION_KINDS[n.type] ?? NOTIFICATION_KINDS.system;
+
+/** A notification with unclaimed points counts as a reward whatever its type. */
+export const isReward = (n: Notification) => kindOf(n).group === "rewards" || n.points > 0;

@@ -774,7 +774,7 @@ export default function NoteEditor({
           <button
             onClick={onToggleSidebar}
             className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-white rounded transition-colors flex-shrink-0"
-            title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+            title={sidebarOpen ? "Close notes panel" : "Browse notes and categories"}
           >
             {sidebarOpen ? (
               <PanelLeftClose size={16} />

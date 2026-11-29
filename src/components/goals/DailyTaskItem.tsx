@@ -40,7 +40,7 @@ const DailyTaskItem: React.FC<DailyTaskItemProps> = ({
             className={`rounded-md w-6 h-6 border-2 flex items-center justify-center mt-0.5 transition-all duration-200 relative ${
               task.isCompletedToday
                 ? "bg-green-600 dark:bg-green-700 border-green-600 dark:border-green-700 text-white shadow-sm"
-                : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700"
+                : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-[#2a2a2f]"
             } ${!isToday ? "opacity-70 cursor-not-allowed" : "cursor-pointer"}`}
           >
             {task.isCompletedToday && <CheckCircle className="w-4 h-4" />}
