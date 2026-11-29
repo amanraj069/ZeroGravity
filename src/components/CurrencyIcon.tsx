@@ -5,53 +5,53 @@ interface CurrencyIconProps {
   size?: number;
 }
 
+/**
+ * Osmic Coins: a cut emerald gem in the platform's greens.
+ * Flat facet colours (no gradients) keep it crisp at small sizes and need no SVG ids,
+ * so any number of icons can share a page.
+ */
 export const CurrencyIcon: React.FC<CurrencyIconProps> = ({ className = "", size = 12 }) => {
+  // Drawn a bit larger than `size` so it reads clearly next to numbers, even at small sizes
+  const px = Math.round(size * 1.75);
   return (
-    <div 
-      className={`relative flex items-center justify-center shrink-0 ml-2 ${className}`}
+    <span
+      className={`relative inline-flex items-center justify-center shrink-0 ml-2 ${className}`}
       title="Osmic Coins"
     >
-      {/* Outer Cosmic Glow */}
-      <div 
-        className="absolute inset-0 bg-cyan-400/20 blur-[6px] rounded-full scale-[2.5] animate-pulse"
-        style={{ width: size, height: size }}
+      {/* Soft emerald halo behind the gem */}
+      <span
+        aria-hidden
+        className="absolute rounded-full bg-emerald-300/30 blur-[5px] dark:bg-emerald-400/35 dark:blur-[6px]"
+        style={{ width: px * 0.9, height: px * 0.9 }}
       />
-      <div 
-        className="absolute inset-0 bg-purple-500/20 blur-[4px] rounded-full scale-[1.8]"
-        style={{ width: size, height: size }}
-      />
-      
-      {/* The Space Gem */}
-      <div 
-        className="relative rotate-45 overflow-hidden shadow-[0_0_15px_rgba(34,211,238,0.4)] border-[0.5px] border-white/40"
-        style={{ 
-          width: size, 
-          height: size,
-          background: 'linear-gradient(135deg, #22d3ee 0%, #3b82f6 30%, #8b5cf6 70%, #d946ef 100%)',
-          borderRadius: size * 0.05 // sharper corners for a gem feel
-        }}
+      <svg
+        width={px}
+        height={px}
+        viewBox="0 0 24 24"
+        aria-hidden
+        // Light backgrounds: a crisp small shadow so it doesn't wash out.
+        // Dark backgrounds: a bright tight glow on the edges, then a wider soft one.
+        className="relative [filter:drop-shadow(0_1px_1px_rgba(4,120,87,0.35))_drop-shadow(0_0_3px_rgba(16,185,129,0.35))] dark:[filter:drop-shadow(0_0_1.5px_rgba(167,243,208,0.9))_drop-shadow(0_0_6px_rgba(16,185,129,0.65))]"
       >
-        {/* Main Vertical Facet */}
-        <div 
-          className="absolute inset-0 opacity-40 bg-gradient-to-r from-transparent via-white/50 to-transparent"
-          style={{ transform: 'rotate(-45deg) translateX(-20%)' }}
+        {/* Four outer facets: lit from the top left */}
+        <polygon points="12,1.5 1.5,12 12,12" fill="#6ee7b7" />
+        <polygon points="12,1.5 22.5,12 12,12" fill="#34d399" />
+        <polygon points="1.5,12 12,22.5 12,12" fill="#10b981" />
+        <polygon points="22.5,12 12,22.5 12,12" fill="#047857" />
+        {/* Table (the flat top of the cut) */}
+        <polygon points="12,6.5 17.5,12 12,17.5 6.5,12" fill="#a7f3d0" opacity="0.55" />
+        {/* Crisp edge */}
+        <polygon
+          points="12,1.5 22.5,12 12,22.5 1.5,12"
+          fill="none"
+          // darker edge on light backgrounds, pale edge on dark ones
+          className="stroke-emerald-700/40 dark:stroke-emerald-100/60"
+          strokeWidth="0.75"
+          strokeLinejoin="round"
         />
-        
-        {/* Nebula/Inner Cloud Effect */}
-        <div 
-          className="absolute inset-[10%] bg-white/10 blur-[2px] rounded-full"
-        />
-        
-        {/* Star Glint (The Sparkle) */}
-        <div 
-          className="absolute top-[10%] left-[10%] w-[40%] h-[40%] bg-white rounded-full blur-[1px] opacity-90 shadow-[0_0_8px_white]"
-        />
-        
-        {/* Bottom Shade for Depth */}
-        <div 
-          className="absolute bottom-0 right-0 w-full h-1/2 bg-black/20"
-        />
-      </div>
-    </div>
+        {/* Glint */}
+        <circle cx="9" cy="8.5" r="1.4" fill="#ffffff" opacity="0.9" />
+      </svg>
+    </span>
   );
 };

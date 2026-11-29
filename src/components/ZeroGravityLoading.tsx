@@ -23,7 +23,7 @@ export default function ZeroGravityLoading({
             />
             {/* Inner Orbiting Ring (Reverse) */}
             <div
-              className="absolute w-10 h-10 rounded-full border-2 border-gray-100 dark:border-gray-700 border-b-purple-500 animate-[spin_2s_linear_infinite_reverse]"
+              className="absolute w-10 h-10 rounded-full border-2 border-gray-100 dark:border-gray-700 border-b-emerald-500 animate-[spin_2s_linear_infinite_reverse]"
             />
             {/* Glowing Core */}
             <div

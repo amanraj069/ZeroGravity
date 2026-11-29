@@ -61,7 +61,7 @@ export default function LoadingSpinner({
         />
         {/* Inner Orbiting Ring (Reverse) */}
         <div
-          className={`absolute ${innerRingClasses[size]} rounded-full border border-gray-100 dark:border-gray-700 border-b-purple-500 animate-[spin_2s_linear_infinite_reverse]`}
+          className={`absolute ${innerRingClasses[size]} rounded-full border border-gray-100 dark:border-gray-700 border-b-emerald-500 animate-[spin_2s_linear_infinite_reverse]`}
         />
         {/* Glowing Core */}
         <div
