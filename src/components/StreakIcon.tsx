@@ -9,6 +9,7 @@ import {
 } from "@/services/dailyTasksService";
 import Link from "next/link";
 import { useVisibleInterval } from "@/hooks/useVisibleInterval";
+import StreakFlame from "@/components/StreakFlame";
 
 export default function StreakIcon() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
@@ -124,26 +125,7 @@ export default function StreakIcon() {
           {isFireActive && (
             <div className="absolute inset-0 streak-glow rounded-full" />
           )}
-          <Flame
-            className={`w-5 h-5 transition-all duration-300 ${isFireActive
-              ? "streak-fire-active"
-              : isPartiallyActive
-                ? "streak-fire-partial"
-                : "streak-fire-inactive"
-              }`}
-            fill={isFireActive ? "url(#fireGradient)" : "none"}
-            strokeWidth={isFireActive ? 1.5 : 2}
-          />
-          {/* SVG Gradient Definition */}
-          <svg width="0" height="0" className="absolute">
-            <defs>
-              <linearGradient id="fireGradient" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#f97316" />
-                <stop offset="50%" stopColor="#ef4444" />
-                <stop offset="100%" stopColor="#fbbf24" />
-              </linearGradient>
-            </defs>
-          </svg>
+          <StreakFlame state={isFireActive ? "active" : isPartiallyActive ? "partial" : "inactive"} />
         </div>
 
         {/* Streak Count */}

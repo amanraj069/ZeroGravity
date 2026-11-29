@@ -28,7 +28,7 @@ export default function LandingFooter() {
   const floatingParticles = Array.from({ length: 3 }, (_, i) => i);
 
   return (
-    <AnimatedFooter className="relative overflow-hidden bg-[#050505] border-t border-white/[0.03]">
+    <AnimatedFooter className="relative overflow-hidden bg-[#0a0a0a] border-t border-white/[0.06]">
       <div className="absolute inset-0 overflow-hidden">
         {isClient &&
           floatingParticles.map((i) => (
@@ -52,9 +52,6 @@ export default function LandingFooter() {
           ))}
       </div>
 
-      <div className="absolute inset-0 bg-gradient-to-tr from-[#050505] via-[#080808] to-[#0a0a0a]" />
-      <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] bg-indigo-600/[0.05] rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-violet-600/[0.07] rounded-full blur-[120px] pointer-events-none" />
 
       <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8 py-4 lg:pt-12 lg:pb-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_0.5fr] mb-2 lg:mb-6">
