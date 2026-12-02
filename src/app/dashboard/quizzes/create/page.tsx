@@ -994,7 +994,7 @@ function CreateQuizContent() {
 
       {showJsonModal && (
         <div 
-          className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xl p-4 overflow-hidden"
+          className="fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4 overflow-hidden"
           onClick={() => setShowJsonModal(false)}
         >
           <div 
@@ -1128,7 +1128,7 @@ Give me the final combined JSON array with the new questions added:`;
 
       {showAiModal && (
         <div 
-          className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-40 flex items-center justify-center bg-black/60 backdrop-blur-xl p-4 overflow-hidden"
+          className="fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-40 flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4 overflow-hidden"
           onClick={() => setShowAiModal(false)}
         >
           <div 

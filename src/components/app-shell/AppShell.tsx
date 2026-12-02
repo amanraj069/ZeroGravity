@@ -10,7 +10,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import ThemeToggle from "@/components/ThemeToggle";
 import NotificationBell from "@/components/NotificationBell";
 import StreakIcon from "@/components/StreakIcon";
+import BadgeUnlockWatcher from "@/components/badges/BadgeUnlockWatcher";
+import PointsPopup from "@/components/PointsPopup";
 import { NAV_GROUPS, isActive, sectionFor, type NavItem } from "./navigation";
+import { usePendingNavigation } from "./usePendingNavigation";
 
 const COLLAPSED_KEY = "zg-sidebar-collapsed";
 
@@ -22,17 +25,37 @@ const COLLAPSED_KEY = "zg-sidebar-collapsed";
 function pageKey(pathname: string) {
   return pathname.startsWith("/dashboard/notes") ? "/dashboard/notes" : pathname;
 }
+const samePage = (a: string, b: string) => pageKey(a) === pageKey(b);
+
+/** Shown the moment a link is clicked, until the next page arrives (plain blocks, no detail) */
+function PageSkeleton() {
+  const block = "rounded-xl bg-gray-200/70 dark:bg-white/[0.05]";
+  return (
+    <div className="mx-auto w-full max-w-6xl animate-pulse px-4 py-6 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading page">
+      <div className={`h-8 w-48 ${block}`} />
+      <div className={`mt-3 h-4 w-72 max-w-full ${block}`} />
+      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className={`h-36 ${block}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function NavLink({
   item,
   pathname,
   collapsed,
   onNavigate,
+  roomy = false,
 }: {
   item: NavItem;
   pathname: string;
   collapsed: boolean;
   onNavigate?: () => void;
+  /** Phone drawer: taller rows, larger text and icons for thumbs */
+  roomy?: boolean;
 }) {
   const active = isActive(item, pathname);
   const Icon = item.icon;
@@ -43,7 +66,7 @@ function NavLink({
       title={collapsed ? item.label : undefined}
       aria-current={active ? "page" : undefined}
       // Current section: contrast, not colour (a soft filled pill, full-strength text and icon)
-      className={`group flex h-9 items-center gap-3 rounded-lg text-sm transition-colors ${
+      className={`group flex items-center gap-3 rounded-lg transition-colors ${roomy ? "h-12 text-base sm:h-10 sm:text-[15px]" : "h-9 text-sm"} ${
         collapsed ? "justify-center px-0" : "px-2.5"
       } ${
         active
@@ -52,7 +75,7 @@ function NavLink({
       }`}
     >
       <Icon
-        size={18}
+        size={roomy ? 22 : 18}
         strokeWidth={active ? 2 : 1.75}
         className={`shrink-0 transition-colors ${
           active
@@ -83,7 +106,15 @@ function Avatar({ size = 32 }: { size?: number }) {
 }
 
 /** You, at the bottom of the sidebar, with a menu for profile, settings and log out. */
-function AccountMenu({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
+function AccountMenu({
+  collapsed,
+  onNavigate,
+  roomy = false,
+}: {
+  collapsed: boolean;
+  onNavigate?: () => void;
+  roomy?: boolean;
+}) {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -158,10 +189,10 @@ function AccountMenu({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
         {!collapsed && (
           <>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-gray-900 dark:text-white">
+              <span className={`block truncate font-medium text-gray-900 dark:text-white ${roomy ? "text-base sm:text-sm" : "text-sm"}`}>
                 {user ? `${user.firstName} ${user.lastName}` : " "}
               </span>
-              <span className="block truncate text-xs text-gray-500">{user ? `@${user.username}` : " "}</span>
+              <span className={`block truncate text-gray-500 ${roomy ? "text-sm sm:text-xs" : "text-xs"}`}>{user ? `@${user.username}` : " "}</span>
             </span>
             <ChevronsUpDown size={14} className="shrink-0 text-gray-400" />
           </>
@@ -175,36 +206,48 @@ function SidebarContent({
   pathname,
   collapsed,
   onNavigate,
+  roomy = false,
 }: {
   pathname: string;
   collapsed: boolean;
   onNavigate?: () => void;
+  /** Phone drawer: bigger rows and logo row matching the taller phone top bar */
+  roomy?: boolean;
 }) {
   return (
     <div className="flex h-full flex-col">
-      {/* Logo row: same 64px height as the top bar */}
-      <div className={`flex h-16 shrink-0 items-center ${collapsed ? "justify-center px-0" : "px-4"}`}>
+      {/* Logo row: same height as the top bar */}
+      <div className={`flex shrink-0 items-center ${roomy ? "h-[72px] sm:h-16" : "h-16"} ${collapsed ? "justify-center px-0" : "px-4"}`}>
         <Link
           href="/"
           onClick={onNavigate}
           title="ZeroGravity home"
-          className="text-xl font-light tracking-tight text-gray-900 transition-opacity hover:opacity-80 dark:text-white"
+          className={`font-light tracking-tight text-gray-900 transition-opacity hover:opacity-80 dark:text-white ${roomy ? "text-2xl sm:text-xl" : "text-xl"}`}
         >
           {collapsed ? "Z" : "ZeroGravity"}
         </Link>
       </div>
 
       <nav className={`flex-1 overflow-y-auto pb-4 ${collapsed ? "px-2.5" : "px-3"}`} aria-label="Main">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.label} className="mt-3 first:mt-1">
-            {collapsed ? (
-              <div className="mx-auto my-3 h-px w-6 bg-gray-200 first:hidden dark:bg-white/10" />
-            ) : (
-              <p className="px-2.5 pb-1.5 pt-3 text-xs font-medium text-gray-400 dark:text-gray-500">{group.label}</p>
+        {NAV_GROUPS.map((group, i) => (
+          <div key={group.label} role="group" aria-label={group.label} className="mt-1">
+            {/* A thin line between groups instead of headings, so expanded and collapsed look alike */}
+            {i > 0 && (
+              <div
+                className={`my-3 h-px bg-gray-200 dark:bg-white/[0.08] ${collapsed ? "mx-auto w-6" : "mx-2.5"}`}
+                aria-hidden
+              />
             )}
-            <div className="space-y-0.5">
+            <div className={roomy ? "space-y-1" : "space-y-0.5"}>
               {group.items.map((item) => (
-                <NavLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} onNavigate={onNavigate} />
+                <NavLink
+                  key={item.href}
+                  item={item}
+                  pathname={pathname}
+                  collapsed={collapsed}
+                  onNavigate={onNavigate}
+                  roomy={roomy}
+                />
               ))}
             </div>
           </div>
@@ -213,7 +256,7 @@ function SidebarContent({
 
       {/* You */}
       <div className={`shrink-0 border-t border-gray-200 py-3 dark:border-white/[0.06] ${collapsed ? "px-2.5" : "px-3"}`}>
-        <AccountMenu collapsed={collapsed} onNavigate={onNavigate} />
+        <AccountMenu collapsed={collapsed} onNavigate={onNavigate} roomy={roomy} />
       </div>
     </div>
   );
@@ -227,7 +270,10 @@ export default function AppShell({ children, fullScreen = false }: { children: R
   const pathname = usePathname() || "";
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const section = sectionFor(pathname);
+  // The page that was just clicked, shown straight away while it loads
+  const pendingPath = usePendingNavigation(pathname, samePage);
+  const shownPath = pendingPath ?? pathname;
+  const section = sectionFor(shownPath);
 
   // Remember the collapsed state (read after mount so server and client render the same first)
   useEffect(() => {
@@ -284,7 +330,7 @@ export default function AppShell({ children, fullScreen = false }: { children: R
         data-app-chrome
         className={`fixed inset-y-0 left-0 z-40 hidden bg-gray-100 transition-[width] duration-200 dark:bg-[#09090b] lg:block ${sidebarWidth}`}
       >
-        <SidebarContent pathname={pathname} collapsed={collapsed} />
+        <SidebarContent pathname={shownPath} collapsed={collapsed} />
       </aside>
 
       {/* Mobile drawer */}
@@ -303,17 +349,17 @@ export default function AppShell({ children, fullScreen = false }: { children: R
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 380, damping: 36 }}
-              className="fixed inset-y-0 left-0 z-[70] w-72 border-r border-gray-200 bg-gray-100 shadow-2xl dark:border-white/[0.06] dark:bg-[#09090b]"
+              className="fixed inset-y-0 left-0 z-[70] w-[min(20rem,85vw)] border-r border-gray-200 bg-gray-100 shadow-2xl dark:border-white/[0.06] dark:bg-[#09090b]"
             >
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close menu"
-                className="absolute right-3 top-5 rounded-md p-1 text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                className="absolute right-3 top-[18px] rounded-lg p-2 text-gray-500 hover:bg-gray-200/60 hover:text-gray-900 dark:hover:bg-white/[0.06] dark:hover:text-white sm:top-3"
               >
-                <X size={18} />
+                <X size={20} />
               </button>
-              <SidebarContent pathname={pathname} collapsed={false} onNavigate={() => setMobileOpen(false)} />
+              <SidebarContent pathname={shownPath} collapsed={false} onNavigate={() => setMobileOpen(false)} roomy />
             </motion.aside>
           </div>
         )}
@@ -330,10 +376,10 @@ export default function AppShell({ children, fullScreen = false }: { children: R
             fullScreen ? "min-h-0 overflow-hidden lg:border-b-0" : "lg:mb-2 lg:rounded-b-2xl"
           }`}
         >
-        {/* Top bar: 64px, so pages' existing "below the navbar" offsets still line up */}
+        {/* Top bar: 72px on phones (bigger touch targets), 64px on tablets, 56px + 8px gap on desktop, so overlays start at the same line */}
         <header
           data-app-chrome
-          className={`z-40 flex h-16 shrink-0 items-center gap-3 border-b border-gray-200 bg-[#fafafa]/80 px-4 backdrop-blur-md dark:border-white/[0.06] dark:bg-[#111113]/80 sm:px-6 lg:h-14 lg:rounded-t-2xl ${
+          className={`z-40 flex h-[72px] shrink-0 items-center gap-3 border-b border-gray-200 bg-[#fafafa]/80 px-4 backdrop-blur-md dark:border-white/[0.06] dark:bg-[#111113]/80 sm:h-16 sm:px-6 lg:h-14 lg:rounded-t-2xl ${
             // Full-screen pages (Notes, Orbit) don't scroll the window, so the bar sits in place there
             fullScreen ? "relative" : "sticky top-0 lg:top-2"
           }`}
@@ -342,9 +388,9 @@ export default function AppShell({ children, fullScreen = false }: { children: R
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open menu"
-            className="-ml-1 rounded-md p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/[0.06] dark:hover:text-white lg:hidden"
+            className="-ml-1.5 rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/[0.06] dark:hover:text-white lg:hidden"
           >
-            <Menu size={20} />
+            <Menu className="h-6 w-6" />
           </button>
           <button
             type="button"
@@ -359,8 +405,8 @@ export default function AppShell({ children, fullScreen = false }: { children: R
           {section && (
             <>
               <span className="h-4 w-px bg-gray-200 dark:bg-white/10" aria-hidden />
-              <div className="flex min-w-0 items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
-                {SectionIcon && <SectionIcon size={16} strokeWidth={1.75} className="shrink-0 text-gray-400" />}
+              <div className="flex min-w-0 items-center gap-2.5 text-lg font-medium text-gray-900 dark:text-white sm:gap-2 sm:text-sm">
+                {SectionIcon && <SectionIcon strokeWidth={1.75} className="h-5 w-5 shrink-0 text-gray-400 sm:h-4 sm:w-4" />}
                 <span className="truncate">{section.label}</span>
               </div>
             </>
@@ -371,14 +417,27 @@ export default function AppShell({ children, fullScreen = false }: { children: R
             <NotificationBell />
             <ThemeToggle />
           </div>
+
+          {/* Loading bar while the clicked page is on its way */}
+          {pendingPath && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden" role="progressbar" aria-label="Loading page">
+              <div className="nav-progress h-full w-1/3 rounded-full bg-gray-900/70 dark:bg-white/70" />
+            </div>
+          )}
         </header>
 
         <main className={`flex flex-1 flex-col ${fullScreen ? "min-h-0 overflow-hidden" : ""}`}>
           {/* Keyed by page so the same entrance plays on every page change (query-only changes don't replay) */}
-          <div key={pageKey(pathname)} className={`page-enter flex flex-1 flex-col ${fullScreen ? "min-h-0" : ""}`}>
+          <div
+            key={pageKey(pathname)}
+            className={`page-enter flex flex-1 flex-col ${fullScreen ? "min-h-0" : ""} ${pendingPath ? "hidden" : ""}`}
+          >
             {children}
           </div>
+          {pendingPath && <PageSkeleton />}
         </main>
+        <PointsPopup />
+        <BadgeUnlockWatcher />
         </div>
       </div>
     </div>

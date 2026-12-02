@@ -7,7 +7,7 @@ import { AlertCircle, CheckCheck, Inbox as InboxIcon, Sparkles, X } from "lucide
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard";
 import PageHeader from "@/components/PageHeader";
-import { CurrencyIcon } from "@/components/CurrencyIcon";
+import { showPointsPopup } from "@/components/PointsPopup";
 import { StarField } from "@/components/space/SpaceScene";
 import { notificationService, type Notification } from "@/services/notificationService";
 import { isReward } from "@/components/inbox/notificationKinds";
@@ -67,7 +67,6 @@ export default function InboxPage() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [claiming, setClaiming] = useState<string | null>(null);
-  const [claimedToast, setClaimedToast] = useState<number | null>(null);
   const [now, setNow] = useState(() => new Date());
   // Hidden until we know it wasn't dismissed, so it never flashes for people who closed it
   const [showAgentBanner, setShowAgentBanner] = useState(false);
@@ -97,7 +96,7 @@ export default function InboxPage() {
     setError(null);
     try {
       const data = await notificationService.getNotifications();
-      setItems(data.notifications);
+      setItems(Array.isArray(data?.notifications) ? data.notifications : []);
       setNow(new Date());
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't load your inbox.");
@@ -135,8 +134,7 @@ export default function InboxPage() {
       const wasUnread = items.find((n) => n._id === id)?.isRead === false;
       setItems((prev) => prev.map((n) => (n._id === id ? { ...n, isClaimed: true, isRead: true } : n)));
       if (wasUnread) notificationService.markAsRead(id).catch(() => {});
-      setClaimedToast(res.pointsAdded);
-      setTimeout(() => setClaimedToast(null), 2000);
+      showPointsPopup(res.pointsAdded);
       await refreshPoints();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't claim those points.");
@@ -166,23 +164,6 @@ export default function InboxPage() {
 
   return (
     <DashboardLayout>
-      {/* Points claimed */}
-      <AnimatePresence>
-        {claimedToast !== null && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            className="pointer-events-none fixed left-[calc(50%+var(--shell-left)/2)] top-20 z-[100] -translate-x-1/2"
-          >
-            <div className="flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-[#0c0d11] py-2.5 pl-5 pr-4 text-white shadow-[0_12px_32px_-10px_rgba(16,185,129,0.6)]">
-              <span className="text-lg font-semibold tabular-nums">+{claimedToast.toLocaleString()}</span>
-              <CurrencyIcon size={14} className="!ml-1" />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       <div className="mt-2 w-full sm:mt-4">
         <PageHeader
           title="Inbox"

@@ -13,9 +13,21 @@ export default function GoalsSkeleton({
     <div className={`${includeTabs ? "max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-4 pt-4 sm:pt-8" : ""} space-y-2 sm:space-y-4`}>
       {/* Page header: back button + title */}
       {includeTabs && (
-        <div className="mb-4 flex items-center gap-3 sm:mb-8">
-          <div className="h-6 w-6 rounded skeleton sm:h-8 sm:w-8" />
-          <div className="h-8 w-40 rounded skeleton sm:h-9 sm:w-52" />
+        <div className="mb-4 flex items-center justify-between gap-3 sm:mb-8">
+          <div className="flex items-center gap-3">
+            <div className="h-6 w-6 rounded skeleton sm:h-8 sm:w-8" />
+            <div className="h-8 w-40 rounded skeleton sm:h-9 sm:w-52" />
+          </div>
+          {/* Title-row buttons: icons on phone, labelled from md */}
+          <div className="flex shrink-0 items-center gap-2">
+            {mode === 'daily' && (
+              <>
+                <div className="h-9 w-9 rounded-lg border border-gray-200 dark:border-white/15 md:w-32" />
+                <div className="h-9 w-9 rounded-lg skeleton md:w-28" />
+              </>
+            )}
+            <div className="h-9 w-9 rounded-lg border border-gray-200 dark:border-white/15 md:w-24" />
+          </div>
         </div>
       )}
 
@@ -31,78 +43,26 @@ export default function GoalsSkeleton({
         </div>
       )}
 
-      {/* Header Section Skeleton */}
-      <div className="bg-white dark:bg-[#1f1f23] p-3 lg:p-4 shadow-sm rounded-lg">
-        <div className="flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex flex-col md:flex-row md:items-center md:gap-4 flex-1">
-            <div className="h-6 sm:h-7 w-28 sm:w-36 skeleton" />
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Give Quiz Button with Glow - Only for Daily mode */}
-            {mode === 'daily' && (
-              <div className="hidden sm:block relative">
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500/20 via-pink-500/20 to-red-500/20 blur" />
-                <div className="relative h-9 sm:h-10 w-28 sm:w-32 bg-white dark:bg-[#1f1f23] border border-gray-200 dark:border-white/15 rounded-lg" />
-              </div>
-            )}
-            {/* AI Planner Button with Glow - Only for Daily mode */}
-            {mode === 'daily' && (
-              <div className="hidden sm:block relative">
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500/20 via-pink-500/20 to-red-500/20 blur" />
-                <div className="relative h-9 sm:h-10 w-24 sm:w-32 rounded-lg skeleton" />
-              </div>
-            )}
-            {/* Add Task Button Skeleton */}
-            <div className="h-9 sm:h-10 w-[110px] sm:w-[120px] bg-transparent border border-gray-200 dark:border-white/15 rounded-lg" />
-          </div>
-        </div>
-      </div>
-
       {mode === 'daily' ? (
-        /* Date Selector Skeleton (Daily Tasks) */
-        <div className="bg-white dark:bg-[#1f1f23] p-4 shadow-sm mt-2 sm:mt-4 rounded-lg">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <div className="flex items-center gap-3 w-full sm:w-auto">
-              {/* Mobile Give Quiz Skeleton */}
-              <div className="relative sm:hidden shrink-0">
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500/20 via-pink-500/20 to-red-500/20 blur" />
-                <div className="relative w-[38px] h-[38px] bg-white dark:bg-[#1f1f23] border border-gray-200 dark:border-white/15 rounded-lg" />
-              </div>
-              {/* Mobile AI Planner Skeleton */}
-              <div className="relative sm:hidden flex-1">
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500/20 via-pink-500/20 to-red-500/20 blur" />
-                <div className="relative h-[38px] bg-black dark:bg-white border border-gray-200 dark:border-white/15 rounded-lg" />
-              </div>
-              {/* Date Picker Skeleton */}
-              <div className="h-[38px] flex-1 sm:flex-none sm:w-48 bg-gray-100 dark:bg-[#18181b] border border-gray-200 dark:border-white/10 rounded-lg" />
-            </div>
-            <div className="flex-1 flex gap-1.5 sm:gap-2 overflow-hidden pb-1">
-              {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-                <div
-                  key={i}
-                  className={`flex-1 min-w-0 sm:min-w-[100px] h-10 ${
-                    i === 1
-                      ? "bg-gray-100/80 dark:bg-[#2a2a2f]/50 border-b-2 border-black dark:border-white"
-                      : "bg-white dark:bg-[#1f1f23] border-b-2 border-transparent"
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : (
-        /* Filter Tabs Skeleton (Goals) */
-        <div className="bg-white dark:bg-[#1f1f23] p-0 shadow-sm mt-2 sm:mt-4 rounded-lg overflow-hidden">
-          <div className="flex items-center bg-transparent/50 border-b border-gray-100 dark:border-white/10">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div 
-                key={i} 
-                className={`flex-1 h-12 flex items-center justify-center border-b-2 ${i === 1 ? 'border-black dark:border-white bg-gray-50/50 dark:bg-[#1f1f23]/30' : 'border-transparent'}`}
-              >
-                <div className="h-3 w-12 sm:w-16 skeleton" />
+        /* Date picker + 7-day switcher skeleton (Daily Tasks) */
+        <div className="flex flex-col gap-2 md:flex-row md:items-center">
+          <div className="h-10 w-full shrink-0 rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-[#18181b] md:w-40" />
+          <div className="flex h-10 w-full gap-1 rounded-lg border border-gray-200/50 bg-gray-100/80 p-1 dark:border-white/5 dark:bg-[#18181b]/80">
+            {Array.from({ length: 7 }).map((_, i) => (
+              <div key={i} className={`flex flex-1 items-center justify-center rounded-md ${i === 0 ? "bg-white shadow-sm dark:bg-[#232327]" : ""}`}>
+                <div className="h-3 w-8 sm:w-16 rounded skeleton" />
               </div>
             ))}
           </div>
+        </div>
+      ) : (
+        /* Filter switcher skeleton (Goals) */
+        <div className="flex h-10 w-full gap-1 rounded-lg border border-gray-200/50 bg-gray-100/80 p-1 dark:border-white/5 dark:bg-[#18181b]/80">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className={`flex flex-1 items-center justify-center rounded-md ${i === 0 ? "bg-white shadow-sm dark:bg-[#232327]" : ""}`}>
+              <div className="h-3 w-10 sm:w-14 rounded skeleton" />
+            </div>
+          ))}
         </div>
       )}
 

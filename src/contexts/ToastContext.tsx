@@ -7,7 +7,7 @@ import React, {
   useCallback,
   useRef,
 } from "react";
-import { AlertCircle, CheckCircle, Info, X, AlertTriangle } from "lucide-react";
+import { AlertCircle, Check, CheckCircle, Info, X, AlertTriangle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export type ToastType = "success" | "error" | "info";
@@ -52,6 +52,27 @@ interface ToastContextType {
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
+// How long a toast stays up; hovering pauses it
+const TOAST_DURATION_MS = 4000;
+
+const TOAST_ICON: Record<ToastType, React.ReactNode> = {
+  success: (
+    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
+      <Check className="h-3 w-3" strokeWidth={3} />
+    </span>
+  ),
+  error: (
+    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-500 text-white">
+      <span className="text-[13px] font-bold leading-none">!</span>
+    </span>
+  ),
+  info: (
+    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gray-900 text-white dark:bg-white dark:text-gray-900">
+      <Info className="h-3 w-3" strokeWidth={2.5} />
+    </span>
+  ),
+};
+
 function ToastItem({
   toast,
   onRemove,
@@ -62,52 +83,35 @@ function ToastItem({
   return (
     <motion.div
       layout="position"
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
-      transition={{ type: "spring", stiffness: 400, damping: 25 }}
+      initial={{ opacity: 0, y: -10, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.15 } }}
+      transition={{ type: "spring", stiffness: 500, damping: 34 }}
       drag="x"
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={0.7}
       onDragEnd={(e, { offset, velocity }) => {
-        const swipeThreshold = 75;
-        const velocityThreshold = 500;
-        if (
-          Math.abs(offset.x) > swipeThreshold ||
-          Math.abs(velocity.x) > velocityThreshold
-        ) {
-          onRemove(toast.id);
-        }
+        if (Math.abs(offset.x) > 75 || Math.abs(velocity.x) > 500) onRemove(toast.id);
       }}
-      className={`pointer-events-auto flex items-start sm:items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-xl rounded-xl w-auto max-w-full sm:max-w-md ${
-        toast.type === "error"
-          ? "bg-red-600 text-white"
-          : toast.type === "success"
-            ? "bg-emerald-600 text-white"
-            : "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
-      }`}
+      role={toast.type === "error" ? "alert" : "status"}
+      className="group pointer-events-auto relative flex w-full items-center gap-3 rounded-xl border border-gray-200 bg-white py-3 pl-4 pr-2.5 shadow-lg shadow-black/[0.06] dark:border-white/10 dark:bg-[#18181b] dark:shadow-black/50 sm:w-auto sm:min-w-[300px] sm:max-w-[420px]"
     >
-      <div className="flex items-start gap-2.5 flex-1 min-w-0">
-        <div className="flex-shrink-0 mt-0.5 sm:mt-0">
-          {toast.type === "error" && (
-            <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5" />
-          )}
-          {toast.type === "success" && (
-            <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5" />
-          )}
-          {toast.type === "info" && <Info className="w-4 h-4 sm:w-5 sm:h-5" />}
-        </div>
-        <p className="text-[13px] sm:text-sm font-medium leading-relaxed break-words">
-          {toast.message}
-        </p>
-      </div>
+      {TOAST_ICON[toast.type]}
+      <p className="min-w-0 flex-1 text-sm font-medium text-gray-900 dark:text-gray-100">{toast.message}</p>
       <button
         onClick={() => onRemove(toast.id)}
-        className="flex-shrink-0 p-1.5 sm:p-1.5 hover:bg-black/10 dark:hover:bg-white/10 rounded-full transition-colors mt-0 sm:mt-0"
-        aria-label="Close notification"
+        className="shrink-0 rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-500 dark:hover:bg-white/10 dark:hover:text-white"
+        aria-label="Dismiss"
       >
-        <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+        <X className="h-3.5 w-3.5" />
       </button>
+      {/* Invisible timer: closes the toast when it ends; paused while hovered */}
+      <span
+        aria-hidden
+        className="toast-timer invisible absolute group-hover:[animation-play-state:paused]"
+        style={{ animationDuration: `${TOAST_DURATION_MS}ms` }}
+        onAnimationEnd={() => onRemove(toast.id)}
+      />
     </motion.div>
   );
 }
@@ -127,7 +131,7 @@ function DialogModal({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.15 }}
-      className="fixed inset-0 left-[var(--shell-left)] z-[200] flex items-center justify-center px-4"
+      className="fixed inset-0 left-[var(--shell-left)] z-[200] flex items-center justify-center px-6 sm:px-4"
       style={{
         backdropFilter: "blur(4px)",
         backgroundColor: "rgba(0,0,0,0.4)",
@@ -141,7 +145,7 @@ function DialogModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 12 }}
         transition={{ type: "spring", stiffness: 420, damping: 30 }}
-        className="bg-white dark:bg-[#1c1c24] border border-gray-200 dark:border-gray-700 shadow-2xl rounded-2xl w-full max-w-sm overflow-hidden"
+        className="bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/10 shadow-2xl rounded-2xl w-full max-w-sm overflow-hidden"
       >
         {/* Icon + Header */}
         <div className="px-6 pt-6 pb-4">
@@ -150,7 +154,7 @@ function DialogModal({
               className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${
                 isDanger
                   ? "bg-red-100 dark:bg-red-900/40"
-                  : "bg-gray-100 dark:bg-gray-800"
+                  : "bg-gray-100 dark:bg-white/[0.06]"
               }`}
             >
               {isDanger ? (
@@ -176,7 +180,7 @@ function DialogModal({
         <div className="px-6 pb-5 flex items-center justify-end gap-2.5">
           <button
             onClick={() => onClose(false)}
-            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors"
+            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/10 rounded-lg transition-colors"
           >
             {dialog.cancelLabel || "Cancel"}
           </button>
@@ -216,7 +220,7 @@ function AlertModal({
     },
     info: {
       icon: <Info className="w-5 h-5 text-gray-700 dark:text-gray-300" />,
-      bg: "bg-gray-100 dark:bg-gray-800",
+      bg: "bg-gray-100 dark:bg-white/[0.06]",
     },
   };
   const variant = alert.variant || "info";
@@ -229,7 +233,7 @@ function AlertModal({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.15 }}
-      className="fixed inset-0 left-[var(--shell-left)] z-[200] flex items-center justify-center px-4"
+      className="fixed inset-0 left-[var(--shell-left)] z-[200] flex items-center justify-center px-6 sm:px-4"
       style={{
         backdropFilter: "blur(4px)",
         backgroundColor: "rgba(0,0,0,0.4)",
@@ -243,9 +247,9 @@ function AlertModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 12 }}
         transition={{ type: "spring", stiffness: 420, damping: 30 }}
-        className="bg-white dark:bg-[#1c1c24] border border-gray-200 dark:border-gray-700 shadow-2xl rounded-2xl w-full max-w-sm overflow-hidden"
+        className="bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/10 shadow-2xl rounded-2xl w-full max-w-sm overflow-hidden"
       >
-        <div className="px-4 pt-4 pb-4">
+        <div className="px-6 pt-6 pb-4">
           <div className="flex items-start gap-3">
             <div
               className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${bg}`}
@@ -285,10 +289,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const showToast = useCallback((message: string, type: ToastType = "info") => {
     const id = Math.random().toString(36).substring(2, 9);
-    setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3000);
+    // Newest on top, at most 4 at once; each closes itself when its timer bar runs out.
+    // Repeating the same message (e.g. a double click) replaces it and restarts its timer.
+    setToasts((prev) =>
+      [{ id, message, type }, ...prev.filter((t) => t.message !== message || t.type !== type)].slice(0, 4),
+    );
   }, []);
 
   const showErrorToast = useCallback(
@@ -351,7 +356,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
 
       {/* Global Toast Container */}
-      <div className="fixed top-20 inset-x-0 left-[var(--shell-left)] z-[100] flex flex-col items-center gap-2 pointer-events-none px-4 sm:px-6">
+      {/* Top-right stack, just under the top bar (72px phone / 64px desktop) */}
+      <div className="pointer-events-none fixed inset-x-3 top-[84px] z-[100] flex flex-col items-end gap-2 sm:left-auto sm:right-6 sm:top-[76px]">
         <AnimatePresence>
           {toasts.map((toast) => (
             <ToastItem key={toast.id} toast={toast} onRemove={removeToast} />

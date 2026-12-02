@@ -16,6 +16,7 @@ import {
   FlaskConical,
   Wrench,
 } from "lucide-react";
+import { modalButtonPrimary, modalButtonSecondary, modalField, modalLabel } from "@/components/ui/Modal";
 import {
   dailyTasksService,
   StudyPlanTask,
@@ -199,12 +200,10 @@ export default function StudyPlannerModal({
   const renderStyleSelector = (isCompact = false) => {
     return (
       <div className="flex flex-col gap-2">
-        <label
-          className={`${isCompact ? "text-[11px] font-medium text-gray-500 dark:text-gray-400" : "text-xs font-medium text-gray-700 dark:text-gray-300"}`}
-        >
-          Study Focus Style
+        <label className={isCompact ? "text-xs font-medium text-gray-500 dark:text-gray-400" : `${modalLabel} !mb-0`}>
+          Study focus
         </label>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
           {STUDY_STYLES.map((style) => {
             const isSelected = selectedStyle === style.id;
             return (
@@ -212,10 +211,10 @@ export default function StudyPlannerModal({
                 key={style.id}
                 onClick={() => handleStyleSelect(style)}
                 disabled={spIsGenerating}
-                className={`relative flex flex-col items-start gap-1 p-2.5 sm:p-3 rounded-xl border text-left transition-colors duration-200 z-0 active:scale-[0.98] ${
+                className={`relative flex flex-col items-start gap-1 p-3 rounded-xl border text-left transition-colors duration-200 z-0 active:scale-[0.98] ${
                   isSelected
-                    ? "bg-gray-50 dark:bg-[#1f1f23] border-black dark:border-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.2)]"
-                    : "border-gray-200 dark:border-white/15 bg-transparent hover:border-gray-400 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-[#1f1f23]/50"
+                    ? "bg-gray-50 dark:bg-white/[0.05] border-gray-900 dark:border-white/60"
+                    : "border-gray-200 dark:border-white/10 bg-transparent hover:border-gray-300 dark:hover:border-white/20 hover:bg-gray-50 dark:hover:bg-white/[0.03]"
                 }`}
               >
                 <div className="flex items-center gap-1.5 w-full relative z-10">
@@ -229,7 +228,7 @@ export default function StudyPlannerModal({
                     {style.icon}
                   </span>
                   <span
-                    className={`text-xs font-semibold truncate ${
+                    className={`text-sm font-medium truncate ${
                       isSelected
                         ? "text-gray-900 dark:text-white"
                         : "text-gray-700 dark:text-gray-300"
@@ -244,7 +243,7 @@ export default function StudyPlannerModal({
                   )}
                 </div>
                 <p
-                  className={`hidden sm:block text-[10px] leading-tight relative z-10 ${
+                  className={`hidden sm:block text-xs leading-snug relative z-10 ${
                     isSelected
                       ? "text-gray-600 dark:text-gray-400"
                       : "text-gray-500 dark:text-gray-500"
@@ -383,15 +382,15 @@ export default function StudyPlannerModal({
 
   return createPortal(
     <div
-      className={`fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-40 flex items-center justify-center bg-black/60 p-4 overflow-hidden transition-all duration-300 ease-out ${
+      className={`fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-40 flex items-center justify-center bg-black/60 px-6 py-4 sm:p-4 overflow-hidden transition-all duration-300 ease-out ${
         isOpen && isAnimating
-          ? "opacity-100 backdrop-blur-xl"
+          ? "opacity-100 backdrop-blur-sm"
           : "opacity-0 backdrop-blur-none pointer-events-none"
       }`}
       onClick={onClose}
     >
       <div
-        className={`bg-white dark:bg-[#18181b] w-full max-w-6xl shadow-2xl flex flex-col max-h-full rounded-2xl overflow-hidden relative transition-all duration-300 ease-out ${
+        className={`bg-white dark:bg-[#18181b] w-full max-w-4xl border border-gray-200 dark:border-white/10 shadow-2xl flex flex-col max-h-full rounded-2xl overflow-hidden relative transition-all duration-300 ease-out ${
           isOpen && isAnimating
             ? "scale-100 opacity-100 translate-y-0"
             : "scale-[0.97] opacity-0 translate-y-4"
@@ -399,13 +398,13 @@ export default function StudyPlannerModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200 dark:border-white/15 flex-shrink-0 gap-2 relative z-10">
-          <h2 className="text-base sm:text-xl font-light text-gray-900 dark:text-gray-100 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
-            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-gray-900 dark:text-gray-100 flex-shrink-0" />
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-white/10 flex-shrink-0 gap-2 relative z-10">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2 whitespace-nowrap">
+            <Sparkles className="w-4 h-4 text-gray-900 dark:text-white flex-shrink-0" />
             <span className="truncate">
               AI Planner
               {isPro && (
-                <span className="text-amber-500 dark:text-amber-400 font-light ml-1">
+                <span className="text-amber-500 dark:text-amber-400 ml-1">
                   Pro
                 </span>
               )}
@@ -413,22 +412,23 @@ export default function StudyPlannerModal({
           </h2>
           <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
             {spQuota && (
-              <span className="text-[10px] sm:text-xs font-medium px-1.5 py-0.5 sm:px-2 sm:py-1 bg-gray-100 dark:bg-[#1f1f23] border border-gray-200 dark:border-white/15 text-gray-500 dark:text-gray-400 whitespace-nowrap rounded-full">
+              <span className="text-xs font-medium px-2 py-1 bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-400 whitespace-nowrap rounded-md">
                 {spQuota.remaining}{" "}
                 <span className="hidden sm:inline">plans </span>left
               </span>
             )}
             <button
               onClick={onClose}
-              className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors p-1 -mr-1"
+              aria-label="Close"
+              className="-mr-1.5 rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/10 dark:hover:text-white"
             >
-              <X className="w-4 h-4 sm:w-5 sm:h-5" />
+              <X size={18} />
             </button>
           </div>
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 overflow-hidden flex flex-col p-5 sm:p-6 min-h-0 relative z-10">
+        <div className="flex-1 overflow-hidden flex flex-col p-5 min-h-0 relative z-10">
           {/* Notice Banner (for fallback) */}
           {spNotice && (
             <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-900/50 p-3 flex items-start gap-3 mb-4 animate-in fade-in slide-in-from-top-1 rounded-xl">
@@ -482,11 +482,12 @@ export default function StudyPlannerModal({
           <div className="flex flex-col gap-4 flex-shrink-0">
             {/* Topic */}
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Topic / Subject
+              <label htmlFor="planner-topic" className={modalLabel}>
+                What do you want to study?
               </label>
               <textarea
-                className="w-full p-3 border border-gray-300 dark:border-white/15 bg-transparent text-black dark:text-white text-sm resize-none focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-gray-500 transition-all duration-300 ease-in-out rounded-xl"
+                id="planner-topic"
+                className={`${modalField} resize-none`}
                 rows={
                   spPlan.length > 0 || spIsGenerating
                     ? Math.min(
@@ -502,13 +503,11 @@ export default function StudyPlannerModal({
                             ),
                         ),
                       )
-                    : 8
+                    : 4
                 }
                 value={spTopic}
                 onChange={(e) => setSpTopic(e.target.value)}
-                placeholder={
-                  'Describe what you want to study...\ne.g. "Binary Trees & BST for my DSA exam"'
-                }
+                placeholder={'e.g. "Binary Trees & BST for my DSA exam"'}
                 disabled={spIsGenerating}
                 maxLength={500}
               />
@@ -521,10 +520,10 @@ export default function StudyPlannerModal({
             {spPlan.length === 0 ? (
               /* Before generation: show config fields inline */
               <>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                      Start Date
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="flex flex-col min-w-0">
+                    <label className={modalLabel}>
+                      Start date
                     </label>
                     <input
                       type="date"
@@ -534,13 +533,13 @@ export default function StudyPlannerModal({
                       onClick={(e) =>
                         (e.target as HTMLInputElement).showPicker?.()
                       }
-                      className="px-2 py-2 border border-gray-300 dark:border-white/15 bg-transparent text-black dark:text-white text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-gray-500 cursor-pointer dark:[color-scheme:dark] rounded-lg"
+                      className={`${modalField} cursor-pointer`}
                       disabled={spIsGenerating}
                     />
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                      End Date
+                  <div className="flex flex-col min-w-0">
+                    <label className={modalLabel}>
+                      End date
                     </label>
                     <input
                       type="date"
@@ -550,18 +549,18 @@ export default function StudyPlannerModal({
                       onClick={(e) =>
                         (e.target as HTMLInputElement).showPicker?.()
                       }
-                      className="px-2 py-2 border border-gray-300 dark:border-white/15 bg-transparent text-black dark:text-white text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-gray-500 cursor-pointer dark:[color-scheme:dark] rounded-lg"
+                      className={`${modalField} cursor-pointer`}
                       disabled={spIsGenerating}
                     />
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                      Hours/day
+                  <div className="flex flex-col min-w-0 col-span-2 sm:col-span-1">
+                    <label className={modalLabel}>
+                      Hours per day
                     </label>
                     <select
                       value={spHoursPerDay}
                       onChange={(e) => setSpHoursPerDay(e.target.value)}
-                      className="px-2 py-2 border border-gray-300 dark:border-white/15 bg-transparent text-black dark:text-white text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-gray-500 rounded-lg"
+                      className={`${modalField} cursor-pointer`}
                       disabled={spIsGenerating}
                     >
                       {[1, 2, 3, 4, 5, 6, 8].map((h) => (
@@ -570,23 +569,6 @@ export default function StudyPlannerModal({
                         </option>
                       ))}
                     </select>
-                  </div>
-                  <div className="flex flex-col gap-1 justify-end">
-                    <button
-                      className="w-full px-4 py-2 text-sm bg-black dark:bg-white text-white dark:text-black font-medium hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 h-[38px] rounded-lg"
-                      onClick={handleGenerate}
-                      disabled={
-                        spIsGenerating ||
-                        !spTopic.trim() ||
-                        !!(spQuota && spQuota.used >= spQuota.limit)
-                      }
-                    >
-                      {spQuota && spQuota.used >= spQuota.limit
-                        ? "Out of Credits"
-                        : spIsGenerating
-                          ? "Generating..."
-                          : "Generate"}
-                    </button>
                   </div>
                 </div>
               </>
@@ -600,7 +582,7 @@ export default function StudyPlannerModal({
                   >
                     <span className="flex items-center gap-2">
                       <Settings2 className="w-3.5 h-3.5" />
-                      Configure settings.
+                      Settings
                     </span>
                     {spConfigExpanded ? (
                       <ChevronUp className="w-4 h-4" />
@@ -622,7 +604,7 @@ export default function StudyPlannerModal({
 
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                           <div className="flex flex-col gap-1 min-w-0">
-                            <label className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                            <label className="text-xs font-medium text-gray-500 dark:text-gray-400">
                               Start Date
                             </label>
                             <input
@@ -633,11 +615,11 @@ export default function StudyPlannerModal({
                               onClick={(e) =>
                                 (e.target as HTMLInputElement).showPicker?.()
                               }
-                              className="w-full px-2 py-1.5 border border-gray-300 dark:border-white/15 bg-transparent text-black dark:text-white text-xs focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-gray-500 cursor-pointer dark:[color-scheme:dark] rounded-lg"
+                              className={`${modalField} cursor-pointer !py-2`}
                             />
                           </div>
                           <div className="flex flex-col gap-1 min-w-0">
-                            <label className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                            <label className="text-xs font-medium text-gray-500 dark:text-gray-400">
                               End Date
                             </label>
                             <input
@@ -648,17 +630,17 @@ export default function StudyPlannerModal({
                               onClick={(e) =>
                                 (e.target as HTMLInputElement).showPicker?.()
                               }
-                              className="w-full px-2 py-1.5 border border-gray-300 dark:border-white/15 bg-transparent text-black dark:text-white text-xs focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-gray-500 cursor-pointer dark:[color-scheme:dark] rounded-lg"
+                              className={`${modalField} cursor-pointer !py-2`}
                             />
                           </div>
                           <div className="flex flex-col gap-1 col-span-2 sm:col-span-1">
-                            <label className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                            <label className="text-xs font-medium text-gray-500 dark:text-gray-400">
                               Hours/day
                             </label>
                             <select
                               value={spHoursPerDay}
                               onChange={(e) => setSpHoursPerDay(e.target.value)}
-                              className="w-full px-2 py-1.5 border border-gray-300 dark:border-white/15 bg-transparent text-black dark:text-white text-xs focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-gray-500 rounded-lg"
+                              className={`${modalField} cursor-pointer !py-2`}
                             >
                               {[1, 2, 3, 4, 5, 6, 8].map((h) => (
                                 <option key={h} value={h}>
@@ -804,13 +786,35 @@ export default function StudyPlannerModal({
           )}
         </div>
 
+        {/* Footer before a plan exists: Generate */}
+        {spPlan.length === 0 && (
+          <div className="flex justify-end px-5 py-4 border-t border-gray-200 dark:border-white/10 flex-shrink-0 relative z-10">
+            <button
+              className={`${modalButtonPrimary} w-full sm:w-auto`}
+              onClick={handleGenerate}
+              disabled={
+                spIsGenerating ||
+                !spTopic.trim() ||
+                !!(spQuota && spQuota.used >= spQuota.limit)
+              }
+            >
+              <Sparkles className="w-4 h-4" />
+              {spQuota && spQuota.used >= spQuota.limit
+                ? "Out of credits"
+                : spIsGenerating
+                  ? "Generating..."
+                  : "Generate plan"}
+            </button>
+          </div>
+        )}
+
         {/* Modal Footer */}
         {spPlan.length > 0 && !spIsGenerating && (
-          <div className="px-4 py-3 sm:px-6 sm:py-4 border-t border-gray-200 dark:border-white/15 flex-shrink-0 relative z-10">
+          <div className="px-5 py-4 border-t border-gray-200 dark:border-white/10 flex-shrink-0 relative z-10">
             <div className="flex items-center gap-2">
               {/* Generate New — left */}
               <button
-                className="rounded-lg flex-1 sm:flex-none px-3 sm:px-4 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-colors font-medium truncate"
+                className={`${modalButtonSecondary} flex-1 sm:flex-none truncate`}
                 onClick={() => {
                   setSpPlan([]);
                   setSpTopic("");
@@ -824,7 +828,7 @@ export default function StudyPlannerModal({
 
               {/* Regenerate — small icon button */}
               <button
-                className="rounded-lg flex-shrink-0 w-9 h-9 sm:w-[38px] sm:h-[38px] flex items-center justify-center border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#1f1f23] hover:text-black dark:hover:text-white transition-colors"
+                className={`${modalButtonSecondary} w-10 flex-shrink-0 !px-0`}
                 title="Regenerate plan"
                 onClick={handleRegenerate}
                 disabled={
@@ -836,7 +840,7 @@ export default function StudyPlannerModal({
 
               {/* Add Tasks — right, fills remaining space on mobile */}
               <button
-                className="rounded-lg flex-1 sm:flex-none ml-auto px-3 sm:px-6 py-2 text-xs sm:text-sm bg-black dark:bg-white text-white dark:text-black font-medium hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 truncate"
+                className={`${modalButtonPrimary} flex-1 sm:flex-none ml-auto truncate`}
                 onClick={() => {
                   const selected = spPlan.filter((t) => t.selected);
                   if (selected.length === 0) {

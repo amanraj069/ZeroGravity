@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
+import { useHoldOverlay } from "@/lib/overlayLock";
 import { X, Check, Loader2 } from "lucide-react";
 import { API_ENDPOINTS, apiCallWithAuth } from "@/config/api";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
@@ -31,6 +32,8 @@ export default function LoginStreakBonus({
   onClose,
   onClaimSuccess,
 }: LoginStreakBonusProps) {
+  // One auto pop-up at a time (badge moments wait until this closes)
+  useHoldOverlay("login-bonus");
   const [isClaiming, setIsClaiming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -93,11 +96,19 @@ export default function LoginStreakBonus({
   };
 
   return (
-    <div className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    // The dim + blur fade in first, then the card glides up into place
+    <motion.div
+      className="fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 px-6 py-4 sm:p-4"
+      initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
+      animate={{ opacity: 1, backdropFilter: "blur(8px)" }}
+      exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    >
       <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        initial={{ opacity: 0, scale: 0.97, y: 24 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 300, damping: 28 }}
+        exit={{ opacity: 0, scale: 0.98, y: 10, transition: { duration: 0.2 } }}
+        transition={{ type: "spring", stiffness: 210, damping: 26, mass: 0.9, delay: 0.15 }}
         role="dialog"
         aria-modal="true"
         aria-labelledby="streak-bonus-title"
@@ -144,7 +155,7 @@ export default function LoginStreakBonus({
                   whileHover={isToday ? { y: -3 } : undefined}
                   whileTap={isToday ? { scale: 0.97 } : undefined}
                   onClick={isToday ? handleClaim : undefined}
-                  className={`flex items-center justify-between rounded-xl border px-4 py-3 transition-colors md:min-h-[140px] md:flex-col md:items-stretch md:justify-between md:p-4 ${
+                  className={`flex min-w-0 items-center justify-between rounded-xl border px-4 py-3 transition-colors md:min-h-[140px] md:flex-col md:items-stretch md:justify-between md:px-3 md:py-4 ${
                     isToday
                       ? "cursor-pointer border-gray-900 bg-gray-900 text-white shadow-lg dark:border-white dark:bg-white dark:text-gray-900"
                       : isPastDay
@@ -166,7 +177,7 @@ export default function LoginStreakBonus({
                   </div>
 
                   <span
-                    className={`text-2xl font-semibold tabular-nums tracking-tight md:text-3xl ${
+                    className={`whitespace-nowrap text-2xl font-semibold tabular-nums tracking-tight md:text-[22px] lg:text-2xl ${
                       isToday
                         ? ""
                         : isPastDay
@@ -234,6 +245,6 @@ export default function LoginStreakBonus({
           </div>
         </div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }

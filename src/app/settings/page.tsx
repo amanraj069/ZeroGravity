@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/contexts/ToastContext";
 import { API_ENDPOINTS, apiCallWithAuth } from "@/config/api";
 import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import { DashboardLayout } from "@/components/dashboard";
@@ -35,8 +36,10 @@ export default function EditProfile() {
   // UI state
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  // Results are shown as toasts; empty strings (old "clear" calls) are ignored
+  const { showToast } = useToast();
+  const setError = useCallback((message: string) => message && showToast(message, "error"), [showToast]);
+  const setSuccess = useCallback((message: string) => message && showToast(message, "success"), [showToast]);
   const [showPhotoEditor, setShowPhotoEditor] = useState(false);
   const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
 
@@ -138,7 +141,6 @@ export default function EditProfile() {
         if (data.success && data.user) {
           setUser(data.user);
           setSuccess("Profile picture updated successfully");
-          setTimeout(() => setSuccess(""), 3000);
         }
       } else {
         const errorData = await response.json();
@@ -181,7 +183,6 @@ export default function EditProfile() {
       if (data.success) {
         setUser(data.user);
         setSuccess("Profile updated successfully");
-        setTimeout(() => setSuccess(""), 3000);
       } else {
         setError(data.message || "Failed to update profile");
       }
@@ -228,7 +229,6 @@ export default function EditProfile() {
         if (data.user && setUser) {
           setUser(data.user);
         }
-        setTimeout(() => setSuccess(""), 3000);
       } else {
         setError(data.message || "Failed to update platform settings");
       }
@@ -258,7 +258,6 @@ export default function EditProfile() {
         setSuccess(
           newValue ? "Profile is now public" : "Profile is now private",
         );
-        setTimeout(() => setSuccess(""), 3000);
       } else {
         setError(data.message || "Failed to update privacy setting");
       }
@@ -336,7 +335,6 @@ export default function EditProfile() {
         setOtpError("");
         setError(""); // Clear any previous errors
         setSuccess("OTP sent to your new email address");
-        setTimeout(() => setSuccess(""), 3000);
       } else {
         setError(data.message || "Failed to send OTP");
       }
@@ -403,7 +401,6 @@ export default function EditProfile() {
         setOtpError("");
         setError(""); // Clear any previous errors
         setSuccess("OTP sent to your current email address");
-        setTimeout(() => setSuccess(""), 3000);
       } else {
         setError(data.message || "Failed to send OTP");
       }
@@ -543,7 +540,6 @@ export default function EditProfile() {
             ? "Email updated successfully"
             : "Password updated successfully",
         );
-        setTimeout(() => setSuccess(""), 3000);
       } else {
         setOtpError(data.message || "Verification failed");
       }
@@ -613,7 +609,6 @@ export default function EditProfile() {
         } else {
           setSuccess("OTP resent to your current email address");
         }
-        setTimeout(() => setSuccess(""), 3000);
       } else {
         if (editMode === "email") {
           setError(data.message || "Failed to resend OTP");
@@ -676,19 +671,6 @@ export default function EditProfile() {
             Settings
           </h1>
         </div>
-
-        {/* Messages */}
-        {success && (
-          <div className="p-3 mb-6 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-900 text-green-700 dark:text-green-400 text-sm rounded-lg">
-            {success}
-          </div>
-        )}
-
-        {error && (
-          <div className="p-3 mb-6 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 text-sm rounded-lg">
-            {error}
-          </div>
-        )}
 
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

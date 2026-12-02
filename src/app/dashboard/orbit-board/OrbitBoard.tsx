@@ -77,7 +77,7 @@ function ModalShell({
 }) {
   return (
     <div
-      className="fixed inset-0 left-[var(--shell-left)] bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 left-[var(--shell-left)] bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center px-6 py-4 sm:p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <motion.div
@@ -723,7 +723,7 @@ export default function OrbitBoard() {
       {/* ─── Mobile sidebar overlay backdrop (matching Notes) ─────── */}
       {sidebarOpen && (
         <div
-          className="fixed top-[65px] left-0 right-0 bottom-0 z-40 bg-black/60 backdrop-blur-xl lg:hidden"
+          className="fixed top-[73px] sm:top-[65px] left-0 right-0 bottom-0 z-40 bg-black/60 backdrop-blur-xl lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -731,7 +731,7 @@ export default function OrbitBoard() {
       {/* ─── Sidebar (matching Notes transition pattern exactly) ───── */}
       <div
         className={`
-          fixed top-[65px] bottom-0 left-0 z-50 w-64 transition-transform duration-200 ease-in-out
+          fixed top-[73px] sm:top-[65px] bottom-0 left-0 z-50 w-64 transition-transform duration-200 ease-in-out
           ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
           lg:relative lg:top-auto lg:bottom-auto lg:z-auto lg:translate-x-0 lg:transition-[width,min-width] lg:duration-200
           ${sidebarOpen ? "lg:w-64 lg:min-w-[256px]" : "lg:w-0 lg:min-w-0 lg:overflow-hidden"}

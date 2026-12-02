@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
+import { showPointsPopup } from "@/components/PointsPopup";
 import { getPracticeQuizById, submitPracticeAttempt, PracticeQuiz } from "@/services/practiceQuizService";
 import { motion, AnimatePresence } from "framer-motion";
 import { Clock, X, ChevronRight, AlertTriangle, Play, ArrowLeft } from "lucide-react";
@@ -98,7 +99,7 @@ export default function TakePracticeQuizPage() {
         setScore(response.data.score);
         setPointsEarned(response.data.pointsEarned);
         if (response.data.pointsEarned > 0) {
-          showToast(`+${response.data.pointsEarned} Points!`, "success");
+          showPointsPopup(response.data.pointsEarned);
         }
       } else {
         showToast(response.message || "Failed to submit", "error");

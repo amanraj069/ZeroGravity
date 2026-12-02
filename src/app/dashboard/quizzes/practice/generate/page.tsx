@@ -265,7 +265,7 @@ function GeneratePracticeQuizContent() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 left-[var(--shell-left)] z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-sm"
+                className="fixed inset-0 left-[var(--shell-left)] z-50 flex items-center justify-center px-6 py-4 sm:p-4 bg-black/50 dark:bg-black/70 backdrop-blur-sm"
                 onClick={() => setShowAgentInfo(false)}
               >
                 <motion.div

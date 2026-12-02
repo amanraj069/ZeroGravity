@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plus, AlertCircle, Sparkles, Brain, ChevronDown } from "lucide-react";
+import { motion } from "framer-motion";
+import { Plus, AlertCircle, Sparkles, Brain, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { CurrencyIcon } from "@/components/CurrencyIcon";
+import { showPointsPopup } from "@/components/PointsPopup";
 import {
   dailyTasksService,
   DailyTask,
@@ -18,12 +19,7 @@ import StudyPlannerModal from "./StudyPlannerModal";
 import AddTaskForm from "./AddTaskForm";
 import DailyTaskItem from "./DailyTaskItem";
 import GoalsSkeleton from "./GoalsSkeleton";
-
-interface PointsAnimation {
-  points: number;
-  isDeduction: boolean;
-  taskId: string;
-}
+import SlidingTabs from "@/components/ui/SlidingTabs";
 
 // Helper function to get local date string in YYYY-MM-DD format
 const getLocalDateString = (date: Date = new Date()): string => {
@@ -33,8 +29,8 @@ const getLocalDateString = (date: Date = new Date()): string => {
   return `${year}-${month}-${day}`;
 };
 
-// Helper function to get upcoming days (today + next 6 days = 1 week)
-const getUpcomingDays = (): {
+// 7 days starting `weekOffset` weeks from today (0 = today + the next 6 days)
+const getUpcomingDays = (weekOffset = 0): {
   date: string;
   dayName: string;
   dayNumber: number;
@@ -51,19 +47,39 @@ const getUpcomingDays = (): {
 
   for (let i = 0; i < 7; i++) {
     const date = new Date(today);
-    date.setDate(today.getDate() + i);
+    date.setDate(today.getDate() + weekOffset * 7 + i);
     days.push({
       date: getLocalDateString(date),
       dayName: dayNames[date.getDay()],
       dayNumber: date.getDate(),
-      isToday: i === 0,
+      isToday: weekOffset === 0 && i === 0,
     });
   }
 
   return days;
 };
 
-const DailyTasks: React.FC = () => {
+interface DailyTasksProps {
+  /** Places this tab's buttons beside the page title */
+  renderHeaderActions: (actions: React.ReactNode) => React.ReactNode;
+}
+
+// On phones, Give Quiz and AI Planner sit beside the date picker with their names showing
+// (the header only has room for bare icons there); wider screens keep all three in the header
+const usePhone = () => {
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const update = () => setPhone(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return phone;
+};
+
+const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
+  const phone = usePhone();
   const { isLoggedIn, isLoading: authLoading, refreshPoints } = useAuth();
   const [tasks, setTasks] = useState<DailyTask[]>([]);
   const [selectedDate, setSelectedDate] =
@@ -79,9 +95,18 @@ const DailyTasks: React.FC = () => {
   });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [pointsAnimation, setPointsAnimation] =
-    useState<PointsAnimation | null>(null);
-  const [isMobile, setIsMobile] = useState(false);
+  // Day labels in the 7-day strip: "Thu, 3 Dec" (wide), "Thu 3" (short) or two lines (phone)
+  const [dayLabelSize, setDayLabelSize] = useState<"phone" | "short" | "wide">("short");
+  // Which week the strip shows (0 = this week), and the direction of the last move for the slide
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [weekDirection, setWeekDirection] = useState(0);
+  const weekOffsetRef = useRef(0);
+  const showWeek = (offset: number) => {
+    if (offset === weekOffsetRef.current) return;
+    setWeekDirection(offset > weekOffsetRef.current ? 1 : -1);
+    weekOffsetRef.current = offset;
+    setWeekOffset(offset);
+  };
   const { showErrorToast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -194,15 +219,25 @@ const DailyTasks: React.FC = () => {
   // Check if selected date is today
   const isToday = selectedDate === getLocalDateString();
 
-  // Check if mobile view
+  // Wide screens get longer day labels in the 7-day switcher
   useEffect(() => {
     const checkMobile = () => {
-      setIsMobile(window.innerWidth < 640);
+      setDayLabelSize(window.innerWidth < 640 ? "phone" : window.innerWidth >= 1400 ? "wide" : "short");
     };
     checkMobile();
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
+
+  // When a date is picked (e.g. from the date field), show the week that contains it
+  useEffect(() => {
+    const today = new Date(getLocalDateString() + "T00:00:00");
+    const selected = new Date(selectedDate + "T00:00:00");
+    const diffDays = Math.round((selected.getTime() - today.getTime()) / 86400000);
+    showWeek(Math.floor(diffDays / 7));
+  }, [selectedDate]);
+
+  const shiftWeek = (dir: 1 | -1) => showWeek(weekOffsetRef.current + dir);
 
   // Load tasks when date or auth changes
   useEffect(() => {
@@ -343,24 +378,12 @@ const DailyTasks: React.FC = () => {
 
       // Show points animation if points were awarded
       if (result.pointsAwarded && result.pointsAwarded > 0) {
-        setPointsAnimation({
-          points: result.pointsAwarded,
-          isDeduction: false,
-          taskId,
-        });
-        // Clear animation after 2 seconds (matches CSS animation)
-        setTimeout(() => setPointsAnimation(null), 2000);
+        showPointsPopup(result.pointsAwarded);
       }
 
       // Show points deduction animation if points were deducted
       if (result.pointsDeducted && result.pointsDeducted > 0) {
-        setPointsAnimation({
-          points: result.pointsDeducted,
-          isDeduction: true,
-          taskId,
-        });
-        // Clear animation after 2 seconds (matches CSS animation)
-        setTimeout(() => setPointsAnimation(null), 2000);
+        showPointsPopup(result.pointsDeducted, { deduction: true });
       }
 
       // Refresh user points in context
@@ -387,14 +410,171 @@ const DailyTasks: React.FC = () => {
     }
   };
 
+  // Give Quiz needs today's tasks; the topic picker needs at least two to choose from
+  const quizTopicCount = selectedQuizTasks === null ? tasks.length : selectedQuizTasks.length;
+  const showQuizTopicPicker = !isLoading && tasks.length > 1;
+  const quizDisabledReason = isLoading
+    ? "Loading today's tasks…"
+    : tasks.length === 0
+      ? "Add a task for today to unlock quizzes"
+      : quizTopicCount === 0
+        ? "Pick at least one topic to quiz on"
+        : null;
+
+  // `labelled`: always show the button names (phone row beside the date picker)
+  const aiActions = (labelled: boolean) => (
+    <>
+      {selectedDate === getLocalDateString() && (
+        <div className="relative group group/quiz" ref={dropdownRef}>
+          {!quizDisabledReason && (
+            <div className="ai-glow" aria-hidden />
+          )}
+          <div className={`relative flex ${labelled ? "h-10" : "h-9"} items-stretch rounded-lg bg-white dark:bg-[#111113]`}>
+            <button
+              onClick={() => {
+                if (!quizDisabledReason) handleGiveQuiz();
+              }}
+              aria-disabled={!!quizDisabledReason}
+              className={`z-10 flex ${labelled ? "w-auto px-3" : "w-9 md:w-auto md:px-3"} shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border text-sm font-semibold transition-all duration-200 ease-out ${
+                showQuizTopicPicker ? "md:rounded-r-none md:border-r-0" : ""
+              } ${
+                quizDisabledReason
+                  ? "cursor-not-allowed border-gray-300 text-gray-400 dark:border-white/15 dark:text-gray-500"
+                  : "border-black text-black hover:bg-black hover:text-white active:scale-[0.98] dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-black"
+              }`}
+              aria-label="Give Quiz"
+              aria-describedby={quizDisabledReason ? "give-quiz-hint" : undefined}
+            >
+              <Brain className="w-4 h-4" />
+              {labelled ? (
+                <span>
+                  <span className="hidden min-[400px]:inline">Give </span>Quiz
+                </span>
+              ) : (
+                <span className="hidden md:inline">Give Quiz</span>
+              )}
+            </button>
+            {/* Topic picker only makes sense with 2+ tasks to choose between */}
+            {showQuizTopicPicker && (
+              <>
+                <div className="z-10 hidden w-[1px] bg-black dark:bg-white md:block"></div>
+                <button
+                  onClick={() => setShowQuizDropdown(!showQuizDropdown)}
+                  className="z-10 hidden shrink-0 items-center justify-center rounded-r-lg border-y border-r border-black px-1.5 text-black transition-all duration-200 ease-out hover:bg-black hover:text-white active:scale-[0.98] dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-black md:flex"
+                  aria-label="Choose quiz topics"
+                >
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Why Give Quiz is off: shown on hover, or on tap/focus on touch screens */}
+          {quizDisabledReason && !showQuizDropdown && (
+            <div
+              id="give-quiz-hint"
+              role="tooltip"
+              className="pointer-events-none absolute right-0 top-full z-50 mt-2 w-max whitespace-nowrap rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs leading-snug text-gray-600 opacity-0 shadow-lg transition-opacity duration-150 group-hover/quiz:opacity-100 group-focus-within/quiz:opacity-100 dark:border-white/10 dark:bg-[#18181b] dark:text-gray-300 md:left-0 md:right-auto"
+            >
+              {quizDisabledReason}
+            </div>
+          )}
+
+                {showQuizDropdown && showQuizTopicPicker && (
+                  <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/10 rounded-xl shadow-xl z-50 p-2 backdrop-blur-xl">
+                    <div className="mb-2 px-2 flex items-center justify-between">
+                      <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Select Topics</span>
+                      {selectedQuizTasks === null || selectedQuizTasks.length === tasks.length ? (
+                        <button onClick={() => setSelectedQuizTasks([])} className="text-xs text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300">Deselect All</button>
+                      ) : (
+                        <button onClick={() => setSelectedQuizTasks(null)} className="text-xs text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300">Select All</button>
+                      )}
+                    </div>
+                    <div className="max-h-60 overflow-y-auto space-y-1 custom-scrollbar">
+                      {tasks.map(t => (
+                        <label key={t._id} className="flex items-start gap-2 p-2 hover:bg-gray-50 dark:hover:bg-white/5 rounded-lg cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={selectedQuizTasks === null || selectedQuizTasks.includes(t._id)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                if (selectedQuizTasks !== null) {
+                                  setSelectedQuizTasks([...selectedQuizTasks, t._id]);
+                                }
+                              } else {
+                                if (selectedQuizTasks === null) {
+                                  setSelectedQuizTasks(tasks.map(task => task._id).filter(id => id !== t._id));
+                                } else {
+                                  setSelectedQuizTasks(selectedQuizTasks.filter(id => id !== t._id));
+                                }
+                              }
+                            }}
+                            className="mt-0.5 rounded border-gray-300 text-black dark:text-white focus:ring-black dark:focus:ring-white bg-white dark:bg-[#1f1f23] cursor-pointer"
+                          />
+                          <span className="text-sm text-gray-700 dark:text-gray-200 line-clamp-2 leading-tight">{t.title}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+        </div>
+      )}
+      <div className="relative group">
+        <div className="ai-glow" aria-hidden />
+        <button
+          onClick={() => setShowStudyPlanner(true)}
+          className={`relative flex ${labelled ? "h-10 w-auto px-3" : "h-9 w-9 md:w-auto md:px-3"} shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-black text-sm font-medium text-white transition-colors hover:bg-gray-900 dark:bg-white dark:text-black dark:hover:bg-gray-100`}
+          title="AI Study Planner"
+          aria-label="AI Planner"
+        >
+          <Sparkles className="w-4 h-4" />
+          {labelled ? (
+            <span>
+              <span className="hidden min-[400px]:inline">AI </span>Planner
+            </span>
+          ) : (
+            <span className="hidden md:inline">AI Planner</span>
+          )}
+        </button>
+      </div>
+    </>
+  );
+
+  const addTaskButton = (
+      <button
+        onClick={() => setShowAddTask(true)}
+        className="flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#18181b] dark:text-gray-200 dark:hover:bg-[#1f1f23] dark:hover:text-white md:w-auto md:px-3"
+        aria-label="Add Task"
+      >
+        <Plus size={14} />
+        <span className="hidden md:inline">Add Task</span>
+      </button>
+  );
+
+  const headerActions = phone ? (
+    addTaskButton
+  ) : (
+    <>
+      {aiActions(false)}
+      {addTaskButton}
+    </>
+  );
+
   // Show full page loading state only on initial auth load
   if (authLoading) {
-    return <GoalsSkeleton includeTabs={false} mode="daily" />;
+    return (
+      <>
+        {renderHeaderActions(headerActions)}
+        <GoalsSkeleton includeTabs={false} mode="daily" />
+      </>
+    );
   }
 
   // Show error state
   if (error) {
     return (
+      <>
+        {renderHeaderActions(headerActions)}
       <div className="bg-transparent px-4">
         <div className="max-w-4xl mx-auto">
           {/* Centred in the space below the navbar and the tab bar */}
@@ -454,124 +634,14 @@ const DailyTasks: React.FC = () => {
           </div>
         </div>
       </div>
+      </>
     );
   }
 
   return (
     <>
-      {/* Points Animation - Top Center Popup */}
-      {pointsAnimation && (
-        <div className="fixed top-20 left-[calc(50%+var(--shell-left)/2)] -translate-x-1/2 z-50 pointer-events-none animate-fade-in-down">
-          {/* Dark in both themes (like the home page's cards) so the gem's glow reads well */}
-          <div
-            className={`rounded-full border bg-[#0c0d11] py-2.5 pl-5 pr-4 text-white ${
-              pointsAnimation.isDeduction
-                ? "border-red-500/40 shadow-[0_12px_32px_-10px_rgba(239,68,68,0.5)]"
-                : "border-emerald-400/40 shadow-[0_12px_32px_-10px_rgba(16,185,129,0.6)]"
-            }`}
-          >
-            <div className="flex items-center gap-1.5">
-              <span
-                className={`text-lg font-semibold tabular-nums ${
-                  pointsAnimation.isDeduction ? "text-red-400" : "text-white"
-                }`}
-              >
-                {pointsAnimation.isDeduction ? "-" : "+"}
-                {pointsAnimation.points}
-              </span>
-              <CurrencyIcon size={14} className="shrink-0 !ml-1" />
-            </div>
-          </div>
-        </div>
-      )}
+      {renderHeaderActions(headerActions)}
 
-      {/* Header with Analytics */}
-      <div className="bg-white dark:bg-[#1f1f23] p-3 lg:p-4 shadow-sm rounded-lg">
-        <div className="flex items-center justify-between gap-2 sm:gap-4">
-          <h2 className="text-base sm:text-lg font-medium text-gray-900 dark:text-white">Daily Tasks</h2>
-          <div className="flex items-center gap-3">
-            {selectedDate === getLocalDateString() && (
-              <div className="relative group hidden sm:block" ref={dropdownRef}>
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 opacity-50 blur group-hover:opacity-80 transition duration-500 rounded-lg"></div>
-                <div className="relative flex items-stretch bg-white dark:bg-[#1f1f23] rounded-lg h-9 sm:h-10">
-                  <button
-                    onClick={handleGiveQuiz}
-                    className="flex items-center justify-center gap-1.5 border-y border-l border-black dark:border-white text-black dark:text-white px-3 sm:px-4 text-xs sm:text-sm font-semibold hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ease-out whitespace-nowrap flex-shrink-0 rounded-l-lg z-10"
-                    title="Give Quiz from Tasks"
-                  >
-                    <Brain className="w-4 h-4" />
-                    <span>Give Quiz</span>
-                  </button>
-                  <div className="w-[1px] bg-black dark:bg-white z-10"></div>
-                  <button
-                    onClick={() => setShowQuizDropdown(!showQuizDropdown)}
-                    className="flex items-center justify-center border-y border-r border-black dark:border-white text-black dark:text-white px-1.5 sm:px-2 hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ease-out flex-shrink-0 rounded-r-lg z-10"
-                  >
-                    <ChevronDown className="w-4 h-4" />
-                  </button>
-                </div>
-                
-                {showQuizDropdown && (
-                  <div className="absolute left-0 mt-2 w-72 bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/10 rounded-xl shadow-xl z-50 p-2 backdrop-blur-xl">
-                    <div className="mb-2 px-2 flex items-center justify-between">
-                      <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Select Topics</span>
-                      {selectedQuizTasks === null || selectedQuizTasks.length === tasks.length ? (
-                        <button onClick={() => setSelectedQuizTasks([])} className="text-xs text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300">Deselect All</button>
-                      ) : (
-                        <button onClick={() => setSelectedQuizTasks(null)} className="text-xs text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300">Select All</button>
-                      )}
-                    </div>
-                    <div className="max-h-60 overflow-y-auto space-y-1 custom-scrollbar">
-                      {tasks.map(t => (
-                        <label key={t._id} className="flex items-start gap-2 p-2 hover:bg-gray-50 dark:hover:bg-white/5 rounded-lg cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={selectedQuizTasks === null || selectedQuizTasks.includes(t._id)}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                if (selectedQuizTasks !== null) {
-                                  setSelectedQuizTasks([...selectedQuizTasks, t._id]);
-                                }
-                              } else {
-                                if (selectedQuizTasks === null) {
-                                  setSelectedQuizTasks(tasks.map(task => task._id).filter(id => id !== t._id));
-                                } else {
-                                  setSelectedQuizTasks(selectedQuizTasks.filter(id => id !== t._id));
-                                }
-                              }
-                            }}
-                            className="mt-0.5 rounded border-gray-300 text-black dark:text-white focus:ring-black dark:focus:ring-white bg-white dark:bg-[#1f1f23] cursor-pointer"
-                          />
-                          <span className="text-sm text-gray-700 dark:text-gray-200 line-clamp-2 leading-tight">{t.title}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-            <div className="relative group hidden sm:block">
-              <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 opacity-50 blur group-hover:opacity-80 transition duration-500"></div>
-              <button
-                onClick={() => setShowStudyPlanner(true)}
-                className="relative flex items-center justify-center gap-1.5 bg-black dark:bg-white text-white dark:text-black h-9 sm:h-10 px-3 sm:px-4 text-xs sm:text-sm font-medium hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors whitespace-nowrap flex-shrink-0 rounded-lg"
-                title="AI Study Planner"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span className="hidden sm:inline">AI Planner</span>
-                <span className="sm:hidden">AI Plan</span>
-              </button>
-            </div>
-            <button
-              onClick={() => setShowAddTask(true)}
-              className="flex items-center justify-center gap-1.5 border border-black dark:border-white bg-transparent text-black dark:text-white h-9 sm:h-10 px-3 sm:px-4 text-xs sm:text-sm font-semibold hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ease-out whitespace-nowrap flex-shrink-0 rounded-lg"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Task</span>
-            </button>
-          </div>
-        </div>
-      </div>
 
       {/* Expandable Add/Edit Task Form */}
       {(showAddTask || editingTask) && (
@@ -592,114 +662,84 @@ const DailyTasks: React.FC = () => {
         />
       )}
 
-      {/* Date Selector with Upcoming Days */}
-      <div className="bg-white dark:bg-[#1f1f23] p-4 shadow-sm mt-2 sm:mt-4 rounded-lg">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            {/* Give Quiz Mobile Button */}
-            {selectedDate === getLocalDateString() && (
-              <div className="relative group sm:hidden shrink-0">
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 opacity-50 blur group-hover:opacity-80 transition duration-500"></div>
-                <button
-                  onClick={handleGiveQuiz}
-                  className="relative flex items-center justify-center w-10 h-10 border border-black dark:border-white bg-white dark:bg-[#1f1f23] text-black dark:text-white hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ease-out rounded-lg shrink-0"
-                  title="Give Quiz from Tasks"
-                >
-                  <Brain className="w-4 h-4" />
-                </button>
-              </div>
-            )}
-
-            {/* AI Plan Button - Mobile Only */}
-            <div className="relative group sm:hidden flex-1">
-              <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 opacity-50 blur group-hover:opacity-80 transition duration-500"></div>
-              <button
-                onClick={() => setShowStudyPlanner(true)}
-                className="relative w-full flex h-10 items-center justify-center gap-1.5 bg-black dark:bg-white text-white dark:text-black text-[13px] hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors whitespace-nowrap rounded-lg"
-                title="AI Study Planner"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>AI Planner</span>
-              </button>
-            </div>
-
-            {/* Date Picker */}
-            <input
-              type="date"
-              id="selectedDate"
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
-              className="flex-1 sm:flex-none h-10 px-3 border border-gray-300 dark:border-white/15 bg-transparent text-gray-900 dark:text-gray-100 text-sm focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-gray-500 transition-colors cursor-pointer dark:[color-scheme:dark] min-w-0 rounded-lg"
-            />
-          </div>
-          {/* Upcoming Days - full width */}
-          <div className="flex-1 flex items-center sm:gap-2 overflow-x-auto pb-1">
-            {mounted && getUpcomingDays().map((day) => {
-              const isSelected = selectedDate === day.date;
-              // Format as 'Fri (3rd Dec)'
-              const dateObj = new Date(day.date);
-              const dayName = day.dayName;
-              const dayNumber = dateObj.getDate();
-              const monthName = dateObj.toLocaleString("default", {
-                month: "short",
-              });
-              const suffix = (n: number) => {
-                if (n >= 11 && n <= 13) return "th";
-                switch (n % 10) {
-                  case 1:
-                    return "st";
-                  case 2:
-                    return "nd";
-                  case 3:
-                    return "rd";
-                  default:
-                    return "th";
-                }
-              };
-              // Mobile format: "Sat 13", Desktop format: "Sat (13th Dec)"
-              const formatted = isMobile
-                ? day.isToday
-                  ? "Today"
-                  : `${dayName} ${dayNumber}`
-                : day.isToday
-                  ? `Today (${dayNumber}${suffix(dayNumber)} ${monthName})`
-                  : `${dayName} (${dayNumber}${suffix(dayNumber)} ${monthName})`;
-
-              // Border logic: match the Daily Tasks/Goals toggle style
-              // Selected days get black/white bottom border, today gets purple border, others transparent
-              const borderClass = isSelected
-                ? "border-b-2 border-black dark:border-white"
-                : day.isToday
-                  ? "border-b-2 border-emerald-500"
-                  : "border-b-2 border-transparent";
-
-              return (
-                <button
-                  key={day.date}
-                  onClick={() => setSelectedDate(day.date)}
-                  className={`flex h-10 flex-1 shrink-0 items-center justify-center whitespace-nowrap px-1.5 sm:px-2 transition-all ${borderClass} ${
-                    isSelected
-                      ? "bg-gray-50 dark:bg-[#2a2a2f] text-black dark:text-white"
-                      : day.isToday
-                        ? "bg-emerald-50/30 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400"
-                        : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#2a2a2f]"
-                  }`}
-                >
-                  <span
-                    className={`text-xs font-medium flex items-center gap-1 ${
-                      day.isToday && !isSelected
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : ""
-                    }`}
-                  >
-                    {formatted}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+      {/* Date picker + the next 7 days, in the same gliding switcher as Daily Tasks / Goals */}
+      <div className="flex flex-col gap-2 md:flex-row md:items-center">
+        {/* Phone: date picker with Give Quiz / AI Planner beside it. Wider: just the picker (md:contents) */}
+        <div className="flex min-w-0 items-center gap-2 md:contents">
+        <input
+          type="date"
+          id="selectedDate"
+          value={selectedDate}
+          onChange={(e) => setSelectedDate(e.target.value)}
+          onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
+          aria-label="Pick a date"
+          className="h-10 min-w-0 flex-1 cursor-pointer rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-900 outline-none transition-colors focus:border-gray-400 dark:border-white/10 dark:bg-[#18181b] dark:text-gray-100 dark:[color-scheme:dark] dark:focus:border-white/25 md:w-40 md:flex-none md:shrink-0"
+        />
+        {phone && aiActions(true)}
         </div>
+        {mounted ? (
+          // One bar: ‹ previous week · the 7 days · next week ›
+          <div className="flex h-10 min-w-0 items-center gap-0.5 rounded-lg border border-gray-200/50 bg-gray-100/80 p-1 dark:border-white/5 dark:bg-[#18181b]/80 md:flex-1">
+            <button
+              type="button"
+              onClick={() => shiftWeek(-1)}
+              aria-label="Previous week"
+              className="flex h-8 w-7 shrink-0 items-center justify-center rounded-md text-gray-500 transition-all hover:bg-white hover:text-gray-900 hover:shadow-sm active:scale-90 dark:text-gray-400 dark:hover:bg-[#232327] dark:hover:text-white sm:w-8"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <div className="min-w-0 flex-1 overflow-hidden">
+              <motion.div
+                key={weekOffset}
+                initial={{ opacity: 0, x: weekDirection * 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+              >
+                <SlidingTabs
+                  size="sm"
+                  dense
+                  className="!h-8 !rounded-md !border-0 !bg-transparent !p-0 !backdrop-blur-none"
+                  layoutId="daily-day-tabs"
+                  active={selectedDate}
+                  onChange={setSelectedDate}
+                  tabs={getUpcomingDays(weekOffset).map((day) => {
+                    const dateObj = new Date(day.date + "T00:00:00");
+                    const month = dateObj.toLocaleString("default", { month: "short" });
+                    const highlightToday = day.isToday && selectedDate !== day.date;
+                    const label =
+                      dayLabelSize === "phone" ? (
+                        <span className="flex flex-col items-center leading-none">
+                          <span className="text-[10px] font-normal opacity-70">{day.dayName}</span>
+                          <span className="mt-0.5 text-[13px] font-semibold tabular-nums">{day.dayNumber}</span>
+                        </span>
+                      ) : day.isToday ? (
+                        "Today"
+                      ) : dayLabelSize === "wide" ? (
+                        `${day.dayName}, ${day.dayNumber} ${month}`
+                      ) : (
+                        `${day.dayName} ${day.dayNumber}`
+                      );
+                    return {
+                      id: day.date,
+                      // Today keeps its green tint while another day is selected
+                      label: highlightToday ? <span className="text-emerald-600 dark:text-emerald-400">{label}</span> : label,
+                    };
+                  })}
+                />
+              </motion.div>
+            </div>
+            <button
+              type="button"
+              onClick={() => shiftWeek(1)}
+              aria-label="Next week"
+              className="flex h-8 w-7 shrink-0 items-center justify-center rounded-md text-gray-500 transition-all hover:bg-white hover:text-gray-900 hover:shadow-sm active:scale-90 dark:text-gray-400 dark:hover:bg-[#232327] dark:hover:text-white sm:w-8"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        ) : (
+          <div className="h-10 flex-1 rounded-lg border border-gray-200/50 bg-gray-100/80 dark:border-white/5 dark:bg-[#18181b]/80" />
+        )}
       </div>
 
       {/* Read-only indicator for non-today dates */}
