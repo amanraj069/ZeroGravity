@@ -3,13 +3,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, Check, CheckCheck, Inbox as InboxIcon, Loader2, Sparkles } from "lucide-react";
+import { AlertCircle, CheckCheck, Inbox as InboxIcon, Sparkles, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard";
+import PageHeader from "@/components/PageHeader";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { StarField } from "@/components/space/SpaceScene";
 import { notificationService, type Notification } from "@/services/notificationService";
-import { isReward, kindOf } from "@/components/inbox/notificationKinds";
+import { isReward } from "@/components/inbox/notificationKinds";
+import NotificationRow from "@/components/inbox/NotificationRow";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 
 type Filter = "all" | "unread" | "rewards" | "updates";
@@ -28,6 +30,9 @@ const EMPTY_COPY: Record<Filter, { title: string; body: string }> = {
   updates: { title: "No updates", body: "Messages and updates from ZeroGravity will appear here." },
 };
 
+/** Remembered per browser once the agent banner is closed. */
+const AGENT_BANNER_KEY = "inbox:agentBannerDismissed";
+
 // ── date helpers ────────────────────────────────────────────────────────────
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
@@ -45,99 +50,12 @@ function timeLabel(iso: string, now: Date) {
   if (mins < 1) return "Just now";
   if (mins < 60) return `${mins}m ago`;
   if (startOfDay(d) === startOfDay(now)) return `${Math.floor(mins / 60)}h ago`;
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-}
-
-// ── row ─────────────────────────────────────────────────────────────────────
-function InboxRow({
-  n,
-  now,
-  claiming,
-  onRead,
-  onClaim,
-}: {
-  n: Notification;
-  now: Date;
-  claiming: boolean;
-  onRead: (id: string) => void;
-  onClaim: (id: string) => void;
-}) {
-  const kind = kindOf(n);
-  const Icon = kind.icon;
-  const canClaim = n.points > 0 && !n.isClaimed;
-
-  return (
-    <motion.li
-      layout
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      onClick={() => !n.isRead && onRead(n._id)}
-      className={`group relative flex gap-3.5 px-4 py-4 transition-colors hover:bg-gray-50 dark:hover:bg-white/[0.03] sm:px-5 ${
-        n.isRead ? "" : "cursor-pointer"
-      }`}
-    >
-      {!n.isRead && (
-        <span className="absolute left-1.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-emerald-500" aria-label="Unread" />
-      )}
-
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${kind.tile}`}>
-        <Icon size={17} strokeWidth={1.75} />
-      </span>
-
-      <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-3">
-          <p
-            className={`text-sm ${
-              n.isRead ? "text-gray-600 dark:text-gray-400" : "font-medium text-gray-900 dark:text-white"
-            }`}
-          >
-            {n.title}
-          </p>
-          <span className="shrink-0 text-xs text-gray-400 dark:text-gray-500">{timeLabel(n.createdAt, now)}</span>
-        </div>
-        <p className="mt-0.5 text-sm leading-relaxed text-gray-500 dark:text-gray-400">{n.message}</p>
-
-        {(n.points > 0 || !n.isRead) && (
-          <div className="mt-3 flex items-center gap-3">
-            {canClaim && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onClaim(n._id);
-                }}
-                disabled={claiming}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gray-900 px-3 text-xs font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] disabled:opacity-60 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
-              >
-                {claiming ? <Loader2 size={13} className="animate-spin" /> : null}
-                Claim {n.points.toLocaleString()}
-                <CurrencyIcon size={9} className="!ml-0.5" />
-              </button>
-            )}
-            {n.points > 0 && n.isClaimed && (
-              <span className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
-                <Check size={13} strokeWidth={2.5} /> Claimed {n.points.toLocaleString()}
-              </span>
-            )}
-            {!n.isRead && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onRead(n._id);
-                }}
-                className="text-xs text-gray-500 opacity-100 transition-opacity hover:text-gray-900 dark:text-gray-400 dark:hover:text-white sm:opacity-0 sm:group-hover:opacity-100"
-              >
-                Mark as read
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-    </motion.li>
-  );
+  return d.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
 
 // ── page ────────────────────────────────────────────────────────────────────
@@ -151,6 +69,25 @@ export default function InboxPage() {
   const [claiming, setClaiming] = useState<string | null>(null);
   const [claimedToast, setClaimedToast] = useState<number | null>(null);
   const [now, setNow] = useState(() => new Date());
+  // Hidden until we know it wasn't dismissed, so it never flashes for people who closed it
+  const [showAgentBanner, setShowAgentBanner] = useState(false);
+
+  useEffect(() => {
+    try {
+      setShowAgentBanner(localStorage.getItem(AGENT_BANNER_KEY) !== "1");
+    } catch {
+      setShowAgentBanner(true);
+    }
+  }, []);
+
+  const dismissAgentBanner = () => {
+    setShowAgentBanner(false);
+    try {
+      localStorage.setItem(AGENT_BANNER_KEY, "1");
+    } catch {
+      /* private mode: it just comes back next visit */
+    }
+  };
 
   useEffect(() => {
     if (!authLoading && !isLoggedIn) router.push("/login");
@@ -236,7 +173,7 @@ export default function InboxPage() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="pointer-events-none fixed left-1/2 top-20 z-[100] -translate-x-1/2"
+            className="pointer-events-none fixed left-[calc(50%+var(--shell-left)/2)] top-20 z-[100] -translate-x-1/2"
           >
             <div className="flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-[#0c0d11] py-2.5 pl-5 pr-4 text-white shadow-[0_12px_32px_-10px_rgba(16,185,129,0.6)]">
               <span className="text-lg font-semibold tabular-nums">+{claimedToast.toLocaleString()}</span>
@@ -246,47 +183,63 @@ export default function InboxPage() {
         )}
       </AnimatePresence>
 
-      {/* Same width as every other app page (DashboardLayout sets it) */}
-      <div className="w-full py-4 sm:py-6">
-        {/* Header */}
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white sm:text-3xl">Inbox</h1>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              {loading ? "Loading…" : unread > 0 ? `${unread} unread` : "You're all caught up"}
-            </p>
-          </div>
-          {unread > 0 && (
-            <button
-              type="button"
-              onClick={markAllRead}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 active:scale-[0.98] dark:border-white/10 dark:bg-[#18181b] dark:text-gray-200 dark:hover:bg-[#1f1f23]"
-            >
-              <CheckCheck size={15} /> Mark all read
-            </button>
-          )}
-        </div>
+      <div className="mt-2 w-full sm:mt-4">
+        <PageHeader
+          title="Inbox"
+          subtitle={loading ? "Loading…" : unread > 0 ? `${unread} unread` : "You're all caught up"}
+          actions={
+            unread > 0 && (
+              <button
+                type="button"
+                onClick={markAllRead}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 active:scale-[0.98] dark:border-white/10 dark:bg-[#18181b] dark:text-gray-200 dark:hover:bg-[#1f1f23]"
+              >
+                <CheckCheck size={15} /> Mark all read
+              </button>
+            )
+          }
+        />
 
         {/* Where the agent's reminders and plans will land */}
-        <div className="relative mt-6 overflow-hidden rounded-2xl bg-[#07080c] px-5 py-4 text-white ring-1 ring-white/[0.06]">
-          <StarField count={28} maxTop={100} seed={6} />
-          <div className="relative flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-purple-500/15 text-purple-300">
-              <Sparkles size={17} strokeWidth={1.75} />
-            </span>
-            <div>
-              <p className="text-sm font-medium">Reminders from your agent will land here</p>
-              <p className="mt-0.5 text-sm text-white/55">
-                Soon you&apos;ll be able to say &ldquo;I have an exam on Friday&rdquo; or &ldquo;remind me at 6pm&rdquo;, and
-                ZeroGravity will plan it and check in with you right here.
-              </p>
-            </div>
-          </div>
-        </div>
+        <AnimatePresence initial={false}>
+          {showAgentBanner && (
+            <motion.div
+              key="agent-banner"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              className="overflow-hidden"
+            >
+              <div className="relative mb-6 overflow-hidden rounded-2xl bg-[#07080c] py-4 pl-5 pr-12 text-white ring-1 ring-white/[0.06]">
+                <StarField count={28} maxTop={100} seed={6} />
+                <button
+                  type="button"
+                  onClick={dismissAgentBanner}
+                  aria-label="Dismiss"
+                  className="absolute right-3 top-3 z-10 rounded-md p-1.5 text-white/40 transition-colors hover:bg-white/10 hover:text-white"
+                >
+                  <X size={15} />
+                </button>
+                <div className="relative flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-purple-500/15 text-purple-300">
+                    <Sparkles size={17} strokeWidth={1.75} />
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium">Reminders from your agent will land here</p>
+                    <p className="mt-0.5 text-sm text-white/55">
+                      Soon you&apos;ll be able to say &ldquo;I have an exam on Friday&rdquo; or &ldquo;remind me at
+                      6pm&rdquo;, and ZeroGravity will plan it and check in with you right here.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Filters: the same gliding switcher as the Goals page */}
         <SlidingTabs
-          className="mt-6"
           layoutId="inbox-filter"
           active={filter}
           onChange={setFilter}
@@ -350,10 +303,10 @@ export default function InboxPage() {
                   <ul className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:divide-white/[0.06] dark:border-white/[0.07] dark:bg-[#18181b]">
                     <AnimatePresence initial={false}>
                       {g.items.map((n) => (
-                        <InboxRow
+                        <NotificationRow
                           key={n._id}
                           n={n}
-                          now={now}
+                          time={timeLabel(n.createdAt, now)}
                           claiming={claiming === n._id}
                           onRead={markRead}
                           onClaim={claim}

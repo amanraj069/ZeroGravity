@@ -183,7 +183,7 @@ const AddDailyTaskModal: React.FC<AddDailyTaskModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed top-[53px] sm:top-[64px] left-0 right-0 bottom-0 bg-black/60 backdrop-blur-xl flex items-center justify-center z-50 p-4">
+    <div className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 bg-black/60 backdrop-blur-xl flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-[#1f1f23] shadow-lg max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-xl">
         <div className="p-4 border-b border-gray-100 dark:border-white/15">
           <div className="flex items-center justify-between">

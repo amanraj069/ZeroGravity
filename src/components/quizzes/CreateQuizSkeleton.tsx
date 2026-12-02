@@ -4,7 +4,7 @@ import React from "react";
 
 export default function CreateQuizSkeleton() {
   return (
-    <div className="bg-transparent min-h-screen flex flex-col overflow-hidden">
+    <div className="bg-transparent flex-1 flex flex-col overflow-hidden">
       {/* Header Skeleton */}
       <div className="bg-transparent border-b border-gray-100 dark:border-white/10 shrink-0">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 py-3 sm:py-4">

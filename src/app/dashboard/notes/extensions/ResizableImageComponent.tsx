@@ -160,7 +160,7 @@ export default function ResizableImageComponent({
                 draggable={false}
                 className="max-w-full h-auto rounded"
                 style={{
-                  maxHeight: "70vh",
+                  maxHeight: "70dvh",
                 }}
               />
             </ReactCrop>

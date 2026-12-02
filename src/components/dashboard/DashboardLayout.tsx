@@ -13,7 +13,7 @@ export default function DashboardLayout({
   background = "bg-transparent", // the app shell's panel provides the page tone
 }: DashboardLayoutProps) {
   return (
-    <div className={`${background} min-h-screen pb-12 sm:pb-16 flex flex-col transition-colors duration-500`}>
+    <div className={`${background} flex-1 pb-12 sm:pb-16 flex flex-col transition-colors duration-500`}>
       <main className="flex-1 max-w-6xl mx-auto lg:px-4 px-4 sm:px-6 py-2 sm:py-4 w-full">
         {children}
 

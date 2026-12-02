@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Plus, AlertCircle, Sparkles, Brain, ChevronDown } from "lucide-react";
-import { BackButton } from "@/components/BackButton";
 import { useAuth } from "@/contexts/AuthContext";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import {
@@ -462,7 +461,7 @@ const DailyTasks: React.FC = () => {
     <>
       {/* Points Animation - Top Center Popup */}
       {pointsAnimation && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none animate-fade-in-down">
+        <div className="fixed top-20 left-[calc(50%+var(--shell-left)/2)] -translate-x-1/2 z-50 pointer-events-none animate-fade-in-down">
           {/* Dark in both themes (like the home page's cards) so the gem's glow reads well */}
           <div
             className={`rounded-full border bg-[#0c0d11] py-2.5 pl-5 pr-4 text-white ${
@@ -489,14 +488,7 @@ const DailyTasks: React.FC = () => {
       {/* Header with Analytics */}
       <div className="bg-white dark:bg-[#1f1f23] p-3 lg:p-4 shadow-sm rounded-lg">
         <div className="flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex flex-col md:flex-row md:items-center md:gap-4">
-            <div className="flex items-center gap-3">
-              <BackButton />
-              <h1 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">
-                Daily Tasks
-              </h1>
-            </div>
-          </div>
+          <h2 className="text-base sm:text-lg font-medium text-gray-900 dark:text-white">Daily Tasks</h2>
           <div className="flex items-center gap-3">
             {selectedDate === getLocalDateString() && (
               <div className="relative group hidden sm:block" ref={dropdownRef}>
@@ -610,7 +602,7 @@ const DailyTasks: React.FC = () => {
                 <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 opacity-50 blur group-hover:opacity-80 transition duration-500"></div>
                 <button
                   onClick={handleGiveQuiz}
-                  className="relative flex items-center justify-center w-[38px] h-[38px] border border-black dark:border-white bg-white dark:bg-[#1f1f23] text-black dark:text-white hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ease-out rounded-lg shrink-0"
+                  className="relative flex items-center justify-center w-10 h-10 border border-black dark:border-white bg-white dark:bg-[#1f1f23] text-black dark:text-white hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ease-out rounded-lg shrink-0"
                   title="Give Quiz from Tasks"
                 >
                   <Brain className="w-4 h-4" />
@@ -623,7 +615,7 @@ const DailyTasks: React.FC = () => {
               <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 opacity-50 blur group-hover:opacity-80 transition duration-500"></div>
               <button
                 onClick={() => setShowStudyPlanner(true)}
-                className="relative w-full flex items-center justify-center gap-1.5 bg-black dark:bg-white text-white dark:text-black py-2 text-[13px] hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors whitespace-nowrap rounded-lg"
+                className="relative w-full flex h-10 items-center justify-center gap-1.5 bg-black dark:bg-white text-white dark:text-black text-[13px] hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors whitespace-nowrap rounded-lg"
                 title="AI Study Planner"
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -638,11 +630,11 @@ const DailyTasks: React.FC = () => {
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
               onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
-              className="flex-1 sm:flex-none px-3 py-2 border border-gray-300 dark:border-white/15 bg-transparent text-gray-900 dark:text-gray-100 text-sm focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-gray-500 transition-colors cursor-pointer dark:[color-scheme:dark] min-w-0 rounded-lg"
+              className="flex-1 sm:flex-none h-10 px-3 border border-gray-300 dark:border-white/15 bg-transparent text-gray-900 dark:text-gray-100 text-sm focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-gray-500 transition-colors cursor-pointer dark:[color-scheme:dark] min-w-0 rounded-lg"
             />
           </div>
           {/* Upcoming Days - full width */}
-          <div className="flex-1 flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="flex-1 flex items-center sm:gap-2 overflow-x-auto pb-1">
             {mounted && getUpcomingDays().map((day) => {
               const isSelected = selectedDate === day.date;
               // Format as 'Fri (3rd Dec)'
@@ -665,11 +657,11 @@ const DailyTasks: React.FC = () => {
                     return "th";
                 }
               };
-              // Mobile format: "Sat (13D)", Desktop format: "Sat (13th Dec)"
+              // Mobile format: "Sat 13", Desktop format: "Sat (13th Dec)"
               const formatted = isMobile
                 ? day.isToday
                   ? "Today"
-                  : `${dayName} (${dayNumber}D)`
+                  : `${dayName} ${dayNumber}`
                 : day.isToday
                   ? `Today (${dayNumber}${suffix(dayNumber)} ${monthName})`
                   : `${dayName} (${dayNumber}${suffix(dayNumber)} ${monthName})`;
@@ -686,7 +678,7 @@ const DailyTasks: React.FC = () => {
                 <button
                   key={day.date}
                   onClick={() => setSelectedDate(day.date)}
-                  className={`flex flex-col items-center px-2 py-2 flex-1 min-w-0 transition-all ${borderClass} ${
+                  className={`flex h-10 flex-1 shrink-0 items-center justify-center whitespace-nowrap px-1.5 sm:px-2 transition-all ${borderClass} ${
                     isSelected
                       ? "bg-gray-50 dark:bg-[#2a2a2f] text-black dark:text-white"
                       : day.isToday

@@ -81,7 +81,7 @@ export default function LoadingSpinner({
 
   if (fullScreen) {
     return (
-      <div className="min-h-screen flex flex-col bg-transparent">
+      <div className="flex-1 flex flex-col bg-transparent">
         <div className="flex-1 flex items-center justify-center">{spinner}</div>
       </div>
     );

@@ -314,13 +314,13 @@ export default function PracticeProgressPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent text-black dark:text-white overflow-x-hidden">
+    <div className="flex-1 flex flex-col bg-transparent text-black dark:text-white overflow-x-hidden">
       <main className="py-6 sm:py-10 px-4 max-w-6xl mx-auto w-full flex-1 flex flex-col">
         <div className="mb-3 sm:mb-6 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
             <BackButton />
             <div className="flex-1 min-w-0">
-              <h1 className="text-2xl sm:text-4xl font-light text-black dark:text-white mb-0.5 sm:mb-1">
+              <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white mb-0.5 sm:mb-1">
                 Practice Progress
               </h1>
             </div>
@@ -364,7 +364,7 @@ export default function PracticeProgressPage() {
         </div>
 
         {attempts.length === 0 ? (
-          <div className="bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/5 rounded-2xl p-6 sm:p-10 text-center flex flex-col items-center justify-center flex-1 min-h-[500px] sm:min-h-[60vh] my-4 shadow-sm">
+          <div className="bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/5 rounded-2xl p-6 sm:p-10 text-center flex flex-col items-center justify-center flex-1 min-h-[500px] sm:min-h-[60dvh] my-4 shadow-sm">
             <div className="mb-6 text-gray-300 dark:text-gray-600 flex items-center justify-center">
               <BarChart2 className="w-12 h-12 sm:w-20 sm:h-20 text-gray-300 dark:text-gray-600" />
             </div>

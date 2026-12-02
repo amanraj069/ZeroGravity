@@ -175,16 +175,16 @@ export default function NotesSidebar({
 
   // ─── Render ──────────────────────────────────────────────
   return (
-    <div className="w-64 h-full bg-gray-50 dark:bg-[#111111] border-r border-gray-200 dark:border-gray-800 flex flex-col select-none">
+    <div className="w-full h-full bg-white dark:bg-[#141416] flex flex-col select-none">
       {/* ── Header ───────────────────────────────────────── */}
-      <div className="px-4 min-h-[42px] border-b border-gray-200 dark:border-gray-800 flex items-center justify-between flex-shrink-0">
-        <h2 className="text-sm font-semibold text-gray-900 dark:text-white tracking-wide uppercase">
+      <div className="px-4 min-h-[42px] border-b border-gray-200 dark:border-white/[0.06] flex items-center justify-between flex-shrink-0">
+        <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
           Notes
         </h2>
         <div className="flex items-center gap-1">
           <button
             onClick={onCreateNote}
-            className="flex items-center gap-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors px-2 py-1 rounded hover:bg-gray-200 dark:hover:bg-gray-800"
+            className="flex items-center gap-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors px-2 py-1 rounded hover:bg-gray-200 dark:hover:bg-white/[0.04]"
             title="New note (⌘N)"
           >
             <Plus size={13} />
@@ -192,8 +192,8 @@ export default function NotesSidebar({
           </button>
           <button
             onClick={onCloseSidebar}
-            className="p-1 text-gray-400 hover:text-gray-700 dark:hover:text-white rounded transition-colors lg:hidden"
-            title="Close sidebar"
+            className="p-1 text-gray-400 hover:text-gray-700 dark:hover:text-white rounded transition-colors"
+            title="Close"
           >
             <X size={16} />
           </button>
@@ -201,7 +201,7 @@ export default function NotesSidebar({
       </div>
 
       {/* ── Search ───────────────────────────────────────── */}
-      <div className="px-3 min-h-[38px] border-b border-gray-200 dark:border-gray-800 flex-shrink-0 flex items-center">
+      <div className="px-3 min-h-[38px] border-b border-gray-200 dark:border-white/[0.06] flex-shrink-0 flex items-center">
         <div className="relative w-full">
           <Search
             size={13}
@@ -212,7 +212,7 @@ export default function NotesSidebar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search notes..."
-            className="w-full text-xs pl-7 pr-3 py-1.5 bg-gray-100 dark:bg-[#1a1a1a] border border-gray-300 dark:border-gray-700 rounded text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-blue-400 dark:focus:border-gray-500 focus:ring-1 focus:ring-blue-400/20 transition-colors"
+            className="w-full text-xs pl-7 pr-3 py-1.5 !bg-gray-50 dark:!bg-white/[0.04] border border-gray-200 dark:border-white/10 rounded-md text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-gray-400 dark:focus:border-white/25 transition-colors"
           />
         </div>
       </div>
@@ -231,10 +231,10 @@ export default function NotesSidebar({
               <button
                 key={item.id}
                 onClick={() => onChangeView(item.id)}
-                className={`w-full flex items-center justify-between px-4 py-1.5 text-[13px] transition-all ${
+                className={`mx-2 flex w-[calc(100%-1rem)] items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
                   active
-                    ? "bg-gray-200/80 dark:bg-gray-800 text-gray-900 dark:text-white font-medium border-l-2 border-blue-500"
-                    : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800/50 hover:text-gray-900 dark:hover:text-white border-l-2 border-transparent"
+                    ? "bg-gray-100 dark:bg-white/[0.07] text-gray-900 dark:text-white font-medium"
+                    : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/[0.04] hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -250,10 +250,10 @@ export default function NotesSidebar({
         </nav>
 
         {/* ── Categories section (scrollable) ──────── */}
-        <div className="flex-1 overflow-y-auto border-t border-gray-200 dark:border-gray-800">
+        <div className="flex-1 overflow-y-auto border-t border-gray-200 dark:border-white/[0.06]">
           <div
             onClick={() => setCategoriesExpanded((e) => !e)}
-            className="sticky top-0 z-10 bg-gray-50 dark:bg-[#111111] w-full flex items-center justify-between px-4 py-2 text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider hover:text-gray-600 dark:hover:text-gray-300 cursor-pointer"
+            className="sticky top-0 z-10 bg-white dark:bg-[#141416] w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 cursor-pointer"
           >
             <span className="flex items-center gap-2">
               <FolderOpen size={13} />
@@ -266,7 +266,7 @@ export default function NotesSidebar({
                   setAddingCategory(true);
                   setCategoriesExpanded(true);
                 }}
-                className="p-0.5 hover:bg-gray-200 dark:hover:bg-gray-700 rounded cursor-pointer"
+                className="p-0.5 hover:bg-gray-200 dark:hover:bg-white/[0.06] rounded cursor-pointer"
                 title="Add category"
               >
                 <Plus size={11} />
@@ -297,7 +297,7 @@ export default function NotesSidebar({
                     }}
                     autoFocus
                     placeholder="Category name"
-                    className="flex-1 min-w-0 text-xs px-2 py-1 bg-white dark:bg-[#1a1a1a] border border-gray-300 dark:border-gray-600 rounded text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-blue-500"
+                    className="flex-1 min-w-0 text-xs px-2 py-1 !bg-white dark:!bg-white/[0.04] border border-gray-200 dark:border-white/15 rounded text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-gray-400 dark:focus:border-white/30"
                   />
                   <button
                     onClick={handleAddCategory}
@@ -342,7 +342,7 @@ export default function NotesSidebar({
                           }
                         }}
                         autoFocus
-                        className="flex-1 min-w-0 text-xs px-2 py-1 bg-white dark:bg-[#1a1a1a] border border-gray-300 dark:border-gray-600 rounded text-gray-900 dark:text-white focus:outline-none focus:border-blue-500"
+                        className="flex-1 min-w-0 text-xs px-2 py-1 !bg-white dark:!bg-white/[0.04] border border-gray-200 dark:border-white/15 rounded text-gray-900 dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/30"
                       />
                       <button
                         onClick={() => handleSaveEditCategory(cat._id)}
@@ -368,8 +368,8 @@ export default function NotesSidebar({
                     <div
                       className={`group flex items-center justify-between px-4 py-1.5 cursor-pointer transition-colors ${
                         activeCategory === cat.name
-                          ? "bg-gray-200/70 dark:bg-gray-800/80 text-gray-900 dark:text-white"
-                          : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800/40 hover:text-gray-900 dark:hover:text-white"
+                          ? "bg-gray-200/70 dark:bg-white/[0.07] text-gray-900 dark:text-white"
+                          : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.04] hover:text-gray-900 dark:hover:text-white"
                       }`}
                     >
                       <div
@@ -393,7 +393,7 @@ export default function NotesSidebar({
                         {cat.pinned && (
                           <Pin
                             size={10}
-                            className="flex-shrink-0 text-blue-500 fill-blue-500 -rotate-45"
+                            className="flex-shrink-0 text-gray-500 fill-gray-500 dark:text-gray-300 dark:fill-gray-300 -rotate-45"
                           />
                         )}
                         <span className="text-[13px] truncate">{cat.name}</span>
@@ -409,8 +409,8 @@ export default function NotesSidebar({
                           }}
                           className={`p-0.5 rounded ${
                             cat.pinned
-                              ? "text-blue-500 hover:bg-blue-100 dark:hover:bg-blue-900/30"
-                              : "hover:bg-gray-300 dark:hover:bg-gray-700"
+                              ? "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.06]"
+                              : "hover:bg-gray-300 dark:hover:bg-white/[0.06]"
                           }`}
                           title={cat.pinned ? "Unpin category" : "Pin category"}
                         >
@@ -418,7 +418,7 @@ export default function NotesSidebar({
                             size={11}
                             className={
                               cat.pinned
-                                ? "fill-blue-500 -rotate-45"
+                                ? "fill-current -rotate-45"
                                 : "-rotate-45"
                             }
                           />
@@ -429,7 +429,7 @@ export default function NotesSidebar({
                             setEditingCategoryId(cat._id);
                             setEditCategoryName(cat.name);
                           }}
-                          className="p-0.5 hover:bg-gray-300 dark:hover:bg-gray-700 rounded"
+                          className="p-0.5 hover:bg-gray-300 dark:hover:bg-white/[0.06] rounded"
                         >
                           <Pencil size={11} />
                         </button>
@@ -446,7 +446,7 @@ export default function NotesSidebar({
                     </div>
 
                     {isExpanded && catNotes.length > 0 && (
-                      <div className="ml-4 border-l border-gray-200 dark:border-gray-700/50">
+                      <div className="ml-4 border-l border-gray-200 dark:border-white/[0.06]">
                         {catNotes.map((n) => (
                           <NoteRow
                             key={n._id}
@@ -465,7 +465,7 @@ export default function NotesSidebar({
                             e.stopPropagation();
                             onCreateNoteInCategory(cat.name);
                           }}
-                          className="w-full text-left pl-4 pr-3 py-1.5 text-[11px] text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-800/30 transition-colors flex items-center gap-1.5"
+                          className="w-full text-left pl-4 pr-3 py-1.5 text-[11px] text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/[0.04] transition-colors flex items-center gap-1.5"
                         >
                           <Plus size={11} />
                           New note
@@ -473,7 +473,7 @@ export default function NotesSidebar({
                       </div>
                     )}
                     {isExpanded && catNotes.length === 0 && (
-                      <div className="ml-4 border-l border-gray-200 dark:border-gray-700/50">
+                      <div className="ml-4 border-l border-gray-200 dark:border-white/[0.06]">
                         <p className="pl-4 py-1 text-[10px] text-gray-400 dark:text-gray-600 italic">
                           No notes
                         </p>
@@ -482,7 +482,7 @@ export default function NotesSidebar({
                             e.stopPropagation();
                             onCreateNoteInCategory(cat.name);
                           }}
-                          className="w-full text-left pl-4 pr-3 py-1.5 text-[11px] text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-800/30 transition-colors flex items-center gap-1.5"
+                          className="w-full text-left pl-4 pr-3 py-1.5 text-[11px] text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/[0.04] transition-colors flex items-center gap-1.5"
                         >
                           <Plus size={11} />
                           New note
@@ -498,8 +498,8 @@ export default function NotesSidebar({
                 <div
                   className={`group flex items-center justify-between px-4 py-1.5 cursor-pointer transition-colors ${
                     activeCategory === "__uncategorised"
-                      ? "bg-gray-200/70 dark:bg-gray-800/80 text-gray-900 dark:text-white"
-                      : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800/40 hover:text-gray-900 dark:hover:text-white"
+                      ? "bg-gray-200/70 dark:bg-white/[0.07] text-gray-900 dark:text-white"
+                      : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.04] hover:text-gray-900 dark:hover:text-white"
                   }`}
                   onClick={() => {
                     onSelectCategory("__uncategorised");
@@ -534,7 +534,7 @@ export default function NotesSidebar({
 
                 {expandedCats.has("__uncategorised") &&
                   uncategorisedNotes.length > 0 && (
-                    <div className="ml-4 border-l border-gray-200 dark:border-gray-700/50">
+                    <div className="ml-4 border-l border-gray-200 dark:border-white/[0.06]">
                       {uncategorisedNotes.map((n) => (
                         <NoteRow
                           key={n._id}
@@ -553,7 +553,7 @@ export default function NotesSidebar({
                           e.stopPropagation();
                           onCreateNoteInCategory(null);
                         }}
-                        className="w-full text-left pl-4 pr-3 py-1.5 text-[11px] text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-800/30 transition-colors flex items-center gap-1.5"
+                        className="w-full text-left pl-4 pr-3 py-1.5 text-[11px] text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/[0.04] transition-colors flex items-center gap-1.5"
                       >
                         <Plus size={11} />
                         New note
@@ -562,7 +562,7 @@ export default function NotesSidebar({
                   )}
                 {expandedCats.has("__uncategorised") &&
                   uncategorisedNotes.length === 0 && (
-                    <div className="ml-4 border-l border-gray-200 dark:border-gray-700/50">
+                    <div className="ml-4 border-l border-gray-200 dark:border-white/[0.06]">
                       <p className="pl-4 py-1 text-[10px] text-gray-400 dark:text-gray-600 italic">
                         No notes
                       </p>
@@ -571,7 +571,7 @@ export default function NotesSidebar({
                           e.stopPropagation();
                           onCreateNoteInCategory(null);
                         }}
-                        className="w-full text-left pl-4 pr-3 py-1.5 text-[11px] text-gray-400 dark:text-gray-500 hover:text-blue-500 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-800/30 transition-colors flex items-center gap-1.5"
+                        className="w-full text-left pl-4 pr-3 py-1.5 text-[11px] text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/[0.04] transition-colors flex items-center gap-1.5"
                       >
                         <Plus size={11} />
                         New note
@@ -593,10 +593,10 @@ export default function NotesSidebar({
       </div>
 
       {/* ── Bottom section: Recent (~40%) ────────────────── */}
-      <div className="flex-[4] flex flex-col min-h-0 border-t border-gray-200 dark:border-gray-800">
-        <div className="px-4 py-2 flex items-center gap-2 bg-gray-50 dark:bg-[#111111] flex-shrink-0">
+      <div className="flex-[4] flex flex-col min-h-0 border-t border-gray-200 dark:border-white/[0.06]">
+        <div className="px-4 py-2 flex items-center gap-2 bg-white dark:bg-[#141416] flex-shrink-0">
           <Clock size={13} className="text-gray-400 dark:text-gray-500" />
-          <span className="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+          <span className="text-xs font-medium text-gray-400 dark:text-gray-500">
             Recent
           </span>
         </div>
@@ -617,8 +617,8 @@ export default function NotesSidebar({
                 }}
                 className={`w-full text-left px-4 py-1.5 transition-all group ${
                   activeNoteId === n._id
-                    ? "bg-gray-200/60 dark:bg-gray-800/60"
-                    : "hover:bg-gray-100 dark:hover:bg-gray-800/30"
+                    ? "bg-gray-200/60 dark:bg-white/[0.07]"
+                    : "hover:bg-gray-100 dark:hover:bg-white/[0.04]"
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -653,9 +653,9 @@ export default function NotesSidebar({
       </div>
 
       {/* ── Footer ──────────────────────────────────────── */}
-      <div className="px-4 h-[33px] border-t border-gray-200 dark:border-gray-800 text-[10px] text-gray-400 dark:text-gray-600 hidden lg:flex items-center gap-3 flex-shrink-0">
+      <div className="px-4 h-[33px] border-t border-gray-200 dark:border-white/[0.06] text-[10px] text-gray-400 dark:text-gray-600 hidden lg:flex items-center gap-3 flex-shrink-0">
         <span className="flex items-center gap-1">
-          <kbd className="px-1 py-0.5 bg-gray-200 dark:bg-gray-800 rounded text-[9px] font-mono">
+          <kbd className="px-1 py-0.5 bg-gray-200 dark:bg-white/[0.07] rounded text-[9px] font-mono">
             ⌘N
           </kbd>{" "}
           New note
@@ -692,8 +692,8 @@ function NoteRow({
         compact ? "pl-4 pr-3 py-1.5" : "px-4 py-2"
       } ${
         isActive
-          ? "bg-blue-50/80 dark:bg-blue-900/15 text-blue-700 dark:text-blue-400"
-          : "text-gray-500 dark:text-gray-500 hover:text-gray-800 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/30"
+          ? "bg-gray-100 dark:bg-white/[0.07] text-gray-900 dark:text-white font-medium"
+          : "text-gray-500 dark:text-gray-500 hover:text-gray-800 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.04]"
       }`}
       title={note.title || "Untitled"}
     >

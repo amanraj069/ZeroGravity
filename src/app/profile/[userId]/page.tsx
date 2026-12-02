@@ -144,7 +144,7 @@ export default function PublicProfile() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2 lg:mb-6">
           <div className="flex items-center gap-3">
             <BackButton className="text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors" />
-            <h1 className="text-xl md:text-3xl font-light text-black dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">
               Profile
             </h1>
             {currentUser?.userId === user.userId && (

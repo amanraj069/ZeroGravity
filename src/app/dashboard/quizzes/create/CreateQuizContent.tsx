@@ -237,7 +237,7 @@ export default function CreateQuizContent({
   const q = questions[currentIndex];
 
   return (
-    <div className="bg-transparent min-h-screen flex flex-col">
+    <div className="bg-transparent flex-1 flex flex-col">
       {/* Full-width header matching website design theme */}
       <div className="bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-6xl mx-auto px-6 py-4">
@@ -511,8 +511,8 @@ export default function CreateQuizContent({
       </main>
 
       {showJsonModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-transparent w-full max-w-4xl p-6 shadow-xl flex flex-col gap-4 max-h-[90vh] rounded-xl">
+        <div className="fixed inset-0 left-[var(--shell-left)] z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="bg-transparent w-full max-w-4xl p-6 shadow-xl flex flex-col gap-4 max-h-[90dvh] rounded-xl">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-light text-gray-900 dark:text-gray-100">
                 Add Questions with JSON

@@ -169,7 +169,7 @@ export default function ShopPage() {
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <BackButton />
-              <h1 className="text-xl md:text-3xl font-light text-black dark:text-white">Shop</h1>
+              <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">Shop</h1>
             </div>
             <div className="flex items-center px-3 py-1.5 border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-xl">
               <span className="text-sm md:text-lg font-semibold text-black dark:text-white">{userPoints.toLocaleString()}</span>

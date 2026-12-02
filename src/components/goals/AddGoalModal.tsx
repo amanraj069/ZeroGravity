@@ -157,7 +157,7 @@ const AddGoalModal: React.FC<AddGoalModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed top-[53px] sm:top-[64px] left-0 right-0 bottom-0 bg-black/60 backdrop-blur-xl flex items-center justify-center z-50 p-4 transition-all">
+    <div className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 bg-black/60 backdrop-blur-xl flex items-center justify-center z-50 p-4 transition-all">
       <div className="goal-modal-shell relative w-full max-w-2xl max-h-[85dvh] overflow-y-auto border border-white/20 bg-[#0a0a0a]/95 shadow-[0_0_45px_rgba(26,110,255,0.35)] overflow-hidden rounded-2xl">
         <style
           dangerouslySetInnerHTML={{

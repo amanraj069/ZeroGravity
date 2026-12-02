@@ -394,7 +394,7 @@ export default function HostQuizPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent">
+    <div className="flex-1 flex flex-col bg-transparent">
       <main className="flex-1">
         <div className="max-w-7xl mx-auto p-3 sm:p-6 py-6 lg:py-6 space-y-4 sm:space-y-6">
           <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
@@ -1303,7 +1303,7 @@ export default function HostQuizPage() {
       {/* QR Code Popup Modal */}
       {showQRPopup && (
         <div
-          className="fixed top-[53px] sm:top-[64px] left-0 right-0 bottom-0 bg-black/60 backdrop-blur-xl flex items-center justify-center z-50"
+          className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 bg-black/60 backdrop-blur-xl flex items-center justify-center z-50"
           onClick={() => setShowQRPopup(false)}
         >
           <div

@@ -204,7 +204,7 @@ export default function StudentsHub() {
           <div className="flex items-center gap-3 text-left">
             <BackButton href="/dashboard" />
             <div>
-              <h1 className="text-3xl sm:text-4xl font-light text-black dark:text-white mb-1 sm:mb-2">
+              <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white mb-1 sm:mb-2">
                 Students Hub
               </h1>
               <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">

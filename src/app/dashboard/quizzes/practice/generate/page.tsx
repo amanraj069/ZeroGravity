@@ -198,7 +198,7 @@ function GeneratePracticeQuizContent() {
   const isDisabled = loading || (quota ? quota.remaining <= 0 : false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent">
+    <div className="flex-1 flex flex-col bg-transparent">
       <main className="flex-1 py-8 sm:py-12">
         <div className="max-w-6xl mx-auto px-4">
           <div className="flex items-center justify-between mb-4 sm:mb-8">
@@ -265,7 +265,7 @@ function GeneratePracticeQuizContent() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-sm"
+                className="fixed inset-0 left-[var(--shell-left)] z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-sm"
                 onClick={() => setShowAgentInfo(false)}
               >
                 <motion.div

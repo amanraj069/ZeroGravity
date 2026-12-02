@@ -214,7 +214,7 @@ export default function TakePracticeQuizPage() {
   if (authLoading || loading) return <ZeroGravityLoading title="Loading Quiz" showNavigation={false} />;
   if (!quiz || !quiz.questions || quiz.questions.length === 0) {
     return (
-      <div className="bg-transparent min-h-screen flex flex-col items-center justify-center p-4">
+      <div className="bg-transparent flex-1 flex flex-col items-center justify-center p-4">
         <div className="bg-white dark:bg-[#1f1f23] p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-white/15 max-w-md w-full text-center">
           <div className="w-14 h-14 bg-red-50 dark:bg-red-900/20 rounded-xl flex items-center justify-center mx-auto mb-4">
             <AlertTriangle className="w-7 h-7 text-red-500" />
@@ -238,7 +238,7 @@ export default function TakePracticeQuizPage() {
     const isGodMode = quiz.difficulty === "god";
     const isHardOrGod = quiz.difficulty === "hard" || quiz.difficulty === "god";
     return (
-      <div className="bg-transparent min-h-screen flex flex-col items-center justify-center p-4">
+      <div className="bg-transparent flex-1 flex flex-col items-center justify-center p-4">
         <motion.div 
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -297,7 +297,7 @@ export default function TakePracticeQuizPage() {
 
   if (isFinished) {
     return (
-      <div className="bg-transparent min-h-screen flex flex-col items-center justify-center p-4">
+      <div className="bg-transparent flex-1 flex flex-col items-center justify-center p-4">
         <motion.div 
           initial={{ scale: 0.9, opacity: 0, y: 20 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -354,7 +354,7 @@ export default function TakePracticeQuizPage() {
   const selectedKeys = isMultiSelect ? new Set(currentAnswer.split(",").filter(Boolean)) : null;
 
   return (
-    <div className="min-h-screen bg-transparent flex flex-col">
+    <div className="flex-1 bg-transparent flex flex-col">
       {/* Top Header */}
       <header className="bg-white dark:bg-[#1f1f23] border-b border-gray-100 dark:border-white/15 px-4 sm:px-6 py-3 sm:py-4 sticky top-0 z-10 shadow-sm">
         <div className="max-w-6xl mx-auto w-full flex items-center justify-between">

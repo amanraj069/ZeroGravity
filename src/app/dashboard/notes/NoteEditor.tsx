@@ -837,7 +837,7 @@ export default function NoteEditor({
               {showCategoryDropdown && (
                 <>
                   <div
-                    className="fixed inset-0 z-10"
+                    className="fixed inset-0 left-[var(--shell-left)] z-10"
                     onClick={() => setShowCategoryDropdown(false)}
                   />
                   <div className="absolute right-0 top-full mt-1 z-20 min-w-[140px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg py-1 rounded-md">
@@ -1042,7 +1042,7 @@ export default function NoteEditor({
                   {showTablePicker && !isTableActive && (
                     <>
                       <div
-                        className="fixed inset-0 z-40"
+                        className="fixed inset-0 left-[var(--shell-left)] z-40"
                         onClick={() => setShowTablePicker(false)}
                       />
                       <div
@@ -1132,7 +1132,7 @@ export default function NoteEditor({
                   {showHighlightPicker && (
                     <>
                       <div
-                        className="fixed inset-0 z-40"
+                        className="fixed inset-0 left-[var(--shell-left)] z-40"
                         onClick={() => setShowHighlightPicker(false)}
                       />
                       <div
@@ -1220,7 +1220,7 @@ export default function NoteEditor({
                   {showTextColorPicker && (
                     <>
                       <div
-                        className="fixed inset-0 z-40"
+                        className="fixed inset-0 left-[var(--shell-left)] z-40"
                         onClick={() => setShowTextColorPicker(false)}
                       />
                       <div
@@ -1322,7 +1322,7 @@ export default function NoteEditor({
                   {showVerticalAlign && isTableActive && (
                     <>
                       <div
-                        className="fixed inset-0 z-40"
+                        className="fixed inset-0 left-[var(--shell-left)] z-40"
                         onClick={() => setShowVerticalAlign(false)}
                       />
                       <div
@@ -1402,7 +1402,7 @@ export default function NoteEditor({
                   {showLineSpacing && (
                     <>
                       <div
-                        className="fixed inset-0 z-40"
+                        className="fixed inset-0 left-[var(--shell-left)] z-40"
                         onClick={() => setShowLineSpacing(false)}
                       />
                       <div

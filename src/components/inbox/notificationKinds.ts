@@ -53,3 +53,10 @@ export const kindOf = (n: Pick<Notification, "type">): NotificationKind =>
 
 /** A notification with unclaimed points counts as a reward whatever its type. */
 export const isReward = (n: Notification) => kindOf(n).group === "rewards" || n.points > 0;
+
+/**
+ * Titles from the backend often start with an emoji ("🎉 Weekly Leaderboard 1st Place!"). The
+ * kind icon already says what it is, so drop it rather than show an emoji beside a line icon.
+ */
+export const displayTitle = (title: string) =>
+  title.replace(/^[\p{Extended_Pictographic}\p{Emoji_Modifier}‍️\s]+/u, "") || title;

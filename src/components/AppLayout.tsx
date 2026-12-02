@@ -45,17 +45,25 @@ export default function AppLayout({ children }: AppLayoutProps) {
   return (
     <div
       className={`flex flex-col bg-transparent ${
-        isFullScreenPage ? "h-[100dvh] overflow-hidden" : "min-h-screen"
+        isFullScreenPage ? "h-[100dvh] overflow-hidden" : "min-h-dvh"
       }`}
     >
-      {!hideNavigation && <Navbar />}
+      {!hideNavigation && (
+        <div data-app-chrome>
+          <Navbar />
+        </div>
+      )}
       <main
         className={`flex-grow flex flex-col ${!hideNavigation ? "pt-16" : ""} ${isFullScreenPage ? "overflow-hidden min-h-0" : ""}`}
       >
         {children}
       </main>
 
-      {isFullScreenPage || hideNavigation ? null : <Footer />}
+      {isFullScreenPage || hideNavigation ? null : (
+        <div data-app-chrome>
+          <Footer />
+        </div>
+      )}
     </div>
   );
 }
