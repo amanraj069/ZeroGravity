@@ -15,6 +15,7 @@ import { BorderPreview } from "@/components/borders";
 import { BackButton } from "@/components/BackButton";
 import { Check } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
+import { useToast } from "@/contexts/ToastContext";
 
 export default function ShopPage() {
   const { user, isLoggedIn, isLoading: authLoading, refreshPoints } = useAuth();
@@ -25,8 +26,12 @@ export default function ShopPage() {
   const [purchasing, setPurchasing] = useState<string | null>(null);
   const [equipping, setEquipping] = useState<string | null>(null);
   const [purchasedBorderId, setPurchasedBorderId] = useState<string | null>(null);
+  // Frame preview that just got bought or equipped (plays a short pop)
+  const [poppedBorderId, setPoppedBorderId] = useState<string | null>(null);
   const [purchasedPowerUpId, setPurchasedPowerUpId] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const { showToast } = useToast();
+  // Purchase / equip / use results show as toasts, so the page never shifts
+  const notify = (m: { type: "success" | "error"; text: string }) => showToast(m.text, m.type);
 
   // Power-ups
   const [inventory, setInventory] = useState<PowerUpInventory | null>(null);
@@ -42,16 +47,10 @@ export default function ShopPage() {
     else if (isLoggedIn) { fetchShopItems(); fetchInventory(); }
   }, [isLoggedIn, authLoading, router]);
 
-  useEffect(() => {
-    if (message) {
-      const timer = setTimeout(() => setMessage(null), 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [message]);
 
   const fetchShopItems = async () => {
     setLoading(true);
-    try { const d = await getShopItems(); if (d?.success) { setBorders(d.data.borders); setUserPoints(d.data.userPoints); } }
+    try { const d = await getShopItems(); if (d?.success) { setBorders([...d.data.borders].sort((a, b) => a.price - b.price)); setUserPoints(d.data.userPoints); } }
     finally { setLoading(false); }
   };
   const fetchInventory = async () => {
@@ -63,42 +62,48 @@ export default function ShopPage() {
   };
 
   const handlePurchase = async (borderId: string) => {
-    setPurchasing(borderId); setMessage(null);
+    setPurchasing(borderId);
     try {
       const r = await purchaseBorder(borderId);
-      if (r?.success) { setMessage({ type: "success", text: r.message }); setUserPoints(r.data?.newPoints || userPoints); setBorders(p => p.map(b => b.id === borderId ? { ...b, owned: true } : b)); setPurchasedBorderId(borderId); setTimeout(() => setPurchasedBorderId(null), 2000); await refreshPoints(); }
-      else setMessage({ type: "error", text: r?.message || "Failed" });
-    } catch { setMessage({ type: "error", text: "Error" }); } finally { setPurchasing(null); }
+      if (r?.success) { notify({ type: "success", text: r.message }); setUserPoints(r.data?.newPoints || userPoints); setBorders(p => p.map(b => b.id === borderId ? { ...b, owned: true } : b)); setPurchasedBorderId(borderId); setPoppedBorderId(borderId); setTimeout(() => { setPurchasedBorderId(null); setPoppedBorderId(null); }, 2000); await refreshPoints(); }
+      else notify({ type: "error", text: r?.message || "That didn't go through. Please try again." });
+    } catch { notify({ type: "error", text: "Something went wrong. Please try again." }); } finally { setPurchasing(null); }
   };
   const handleEquip = async (borderId: string) => {
-    setEquipping(borderId); setMessage(null);
+    setEquipping(borderId);
     try {
       const r = await equipBorder(borderId);
-      if (r?.success) { setBorders(p => p.map(b => ({ ...b, equipped: b.id === borderId }))); await refreshPoints(); router.push("/profile"); }
-      else setMessage({ type: "error", text: r?.message || "Failed" });
-    } catch { setMessage({ type: "error", text: "Error" }); } finally { setEquipping(null); }
+      if (r?.success) {
+        setBorders(p => p.map(b => ({ ...b, equipped: b.id === borderId })));
+        // Let the frame pop on its card for a moment, then show it on the profile
+        setPoppedBorderId(borderId);
+        await Promise.all([refreshPoints(), new Promise(res => setTimeout(res, 550))]);
+        router.push("/profile");
+      }
+      else notify({ type: "error", text: r?.message || "That didn't go through. Please try again." });
+    } catch { notify({ type: "error", text: "Something went wrong. Please try again." }); } finally { setEquipping(null); }
   };
 
   const handleBuy = async (type: "timeTravelTicket" | "futureVoyager") => {
-    setBuying(type); setMessage(null);
+    setBuying(type);
     try {
       const r = await buyPowerUp(type);
       if (r?.success) { 
-        setMessage({ type: "success", text: r.message }); 
+        notify({ type: "success", text: r.message }); 
         setUserPoints(r.data?.newPoints || userPoints); 
         setPurchasedPowerUpId(type);
         setTimeout(() => setPurchasedPowerUpId(null), 1500);
         await refreshPoints(); 
         await fetchInventory(); 
       }
-      else setMessage({ type: "error", text: r?.message || "Failed" });
-    } catch { setMessage({ type: "error", text: "Error" }); } finally { setBuying(null); }
+      else notify({ type: "error", text: r?.message || "That didn't go through. Please try again." });
+    } catch { notify({ type: "error", text: "Something went wrong. Please try again." }); } finally { setBuying(null); }
   };
 
   // Uses one ticket per date, oldest first so each bridged day can join the streak
   const handleUseTickets = async (dates: string[]) => {
     if (dates.length === 0) return;
-    setUsingTicket(true); setMessage(null);
+    setUsingTicket(true);
 
     let bridged = 0;
     let lastResult: Awaited<ReturnType<typeof consumeTimeTravelTicket>> = null;
@@ -106,11 +111,17 @@ export default function ShopPage() {
     try {
       for (const date of [...dates].sort()) {
         const r = await consumeTimeTravelTicket(date);
-        if (!r?.success) { error = `${date}: ${r?.message || "Failed"}`; break; }
+        if (!r?.success) {
+          // Name the day only when several were picked, e.g. "Apr 25: <reason>"
+          const day = new Date(date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+          const reason = r?.message || "That didn't go through. Please try again.";
+          error = dates.length > 1 ? `${day}: ${reason}` : reason;
+          break;
+        }
         bridged++;
         lastResult = r;
       }
-    } catch { error = "Error"; }
+    } catch { error = "Something went wrong. Please try again."; }
 
     if (bridged > 0) {
       setShowCalendar(false);
@@ -122,39 +133,49 @@ export default function ShopPage() {
 
     if (error) {
       const prefix = bridged > 0 ? `Bridged ${bridged} of ${dates.length} days. ` : "";
-      setMessage({ type: "error", text: prefix + error });
+      notify({ type: "error", text: prefix + error });
     } else if (bridged === 1) {
-      setMessage({ type: "success", text: lastResult?.message || "Bridged!" });
+      notify({ type: "success", text: lastResult?.message || "Bridged!" });
     } else {
       const gap = lastResult?.data?.remainingGap || 0;
       const streakNow = lastResult?.data?.currentStreak || 0;
       const detail = gap > 0
         ? ` ${gap} day${gap > 1 ? "s" : ""} still missing to connect to today.`
         : streakNow > 0 ? ` Your current streak is ${streakNow} days.` : "";
-      setMessage({ type: "success", text: `Bridged ${bridged} days!${detail}` });
+      notify({ type: "success", text: `Bridged ${bridged} days!${detail}` });
     }
     setUsingTicket(false);
   };
 
   const handleUseVoyager = async () => {
     if (!futureDate) return;
-    setUsingVoyager(true); setMessage(null);
+    setUsingVoyager(true);
     try {
       const r = await consumeFutureVoyager(futureDate);
-      if (r?.success) { setMessage({ type: "success", text: r.message }); await refreshPoints(); await fetchInventory(); setShowDatePicker(false); setFutureDate(""); window.dispatchEvent(new Event("streak-updated")); }
-      else setMessage({ type: "error", text: r?.message || "Failed" });
-    } catch { setMessage({ type: "error", text: "Error" }); } finally { setUsingVoyager(false); }
+      if (r?.success) { notify({ type: "success", text: r.message }); await refreshPoints(); await fetchInventory(); setShowDatePicker(false); setFutureDate(""); window.dispatchEvent(new Event("streak-updated")); }
+      else notify({ type: "error", text: r?.message || "That didn't go through. Please try again." });
+    } catch { notify({ type: "error", text: "Something went wrong. Please try again." }); } finally { setUsingVoyager(false); }
   };
 
-  const tomorrowObj = new Date();
-  tomorrowObj.setDate(tomorrowObj.getDate() + 1);
-  const tomorrowValue = tomorrowObj.toISOString().split("T")[0];
-  const tomorrowLabel = `Tomorrow (${tomorrowObj.getDate().toString().padStart(2, '0')}/${(tomorrowObj.getMonth() + 1).toString().padStart(2, '0')}/${tomorrowObj.getFullYear().toString().slice(-2)})`;
-
-  const dayAfterObj = new Date();
-  dayAfterObj.setDate(dayAfterObj.getDate() + 2);
-  const dayAfterValue = dayAfterObj.toISOString().split("T")[0];
-  const dayAfterLabel = `Day After (${dayAfterObj.getDate().toString().padStart(2, '0')}/${(dayAfterObj.getMonth() + 1).toString().padStart(2, '0')}/${dayAfterObj.getFullYear().toString().slice(-2)})`;
+  // Dates for Future Voyager, counted from today in IST like the server does. (toISOString() on a
+  // local date gives the UTC day, which is still "yesterday" between 00:00 and 05:30 IST, so
+  // "Tomorrow" used to be sent as today and rejected.)
+  const istDay = (offset: number) => {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+    const [y, m, d] = today.split("-").map(Number);
+    const day = new Date(Date.UTC(y, m - 1, d + offset));
+    const pad = (n: number) => n.toString().padStart(2, "0");
+    return {
+      value: `${day.getUTCFullYear()}-${pad(day.getUTCMonth() + 1)}-${pad(day.getUTCDate())}`,
+      short: `${pad(day.getUTCDate())}/${pad(day.getUTCMonth() + 1)}/${day.getUTCFullYear().toString().slice(-2)}`,
+    };
+  };
+  const tomorrow = istDay(1);
+  const dayAfter = istDay(2);
+  const tomorrowValue = tomorrow.value;
+  const tomorrowLabel = `Tomorrow (${tomorrow.short})`;
+  const dayAfterValue = dayAfter.value;
+  const dayAfterLabel = `Day After (${dayAfter.short})`;
 
   if (authLoading || !isLoggedIn || !user) return <ZeroGravityLoading title="Loading" subtitle="Preparing shop..." showNavigation={false} />;
 
@@ -177,12 +198,6 @@ export default function ShopPage() {
             </div>
           </div>
         </div>
-
-        {message && (
-          <div className={`p-2.5 text-xs md:text-sm ${message.type === "success" ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-300 dark:border-green-700" : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-300 dark:border-red-700"}`}>
-            {message.text}
-          </div>
-        )}
 
         {loading ? (
           <div className="flex items-center justify-center py-20">
@@ -362,7 +377,7 @@ export default function ShopPage() {
                         <span>{border.equipped ? "Equipped" : "Owned"}</span>
                       </div>
                     )}
-                    <div className="flex justify-center mb-3 md:mb-6 mt-6 md:mt-8">
+                    <div className={`flex justify-center mb-3 md:mb-6 mt-6 md:mt-8 ${poppedBorderId === border.id ? "animate-frame-pop" : ""}`}>
                       <BorderPreview border={border} profilePicture={user.profilePicture} firstName={user.firstName} lastName={user.lastName} size="sm" className="w-20 h-20 sm:w-28 sm:h-28 md:w-36 md:h-36" />
                     </div>
                     <div className="text-center flex-grow">

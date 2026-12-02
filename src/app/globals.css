@@ -384,30 +384,32 @@ textarea::placeholder {
 .animate-purchase-premium {
   animation: purchase-premium 1.2s cubic-bezier(0.2, 0, 0, 1) forwards;
   position: relative;
-  overflow: hidden !important;
   z-index: 50;
   border-color: #22c55e !important;
   transition: border-color 0.4s ease;
 }
 
 .animate-purchase-premium::before {
+  /* A light sweep drawn inside the card (no overflow clipping, so frame glows stay visible) */
   content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.05) 45%,
-    rgba(255, 255, 255, 0.2) 50%,
-    rgba(255, 255, 255, 0.05) 55%,
-    transparent 100%
-  );
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.16) 50%, transparent 60%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
   z-index: 5;
-  animation: purchase-glint 1s ease-in-out forwards;
+  animation: purchase-sweep 1s ease-in-out forwards;
   pointer-events: none;
+}
+
+@keyframes purchase-sweep {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
 }
 
 @keyframes subtle-shake {
@@ -538,312 +540,123 @@ textarea::placeholder {
 @keyframes aurora-glow {
   0% {
     box-shadow:
-      0 0 8px #00ff88,
-      0 0 15px rgba(0, 255, 136, 0.6),
-      0 0 25px rgba(0, 200, 255, 0.4),
-      0 0 35px rgba(100, 255, 150, 0.2);
-    border-color: #00ff88;
+      0 0 8px rgba(0, 255, 136, 0.6),
+      0 0 10.5px rgba(0, 255, 136, 0.36),
+      0 0 17.5px rgba(0, 200, 255, 0.24),
+      0 0 24.5px rgba(100, 255, 150, 0.12);
+    border-color: #34d399;
   }
 
   33% {
     box-shadow:
-      0 0 8px #00d4ff,
-      0 0 15px rgba(0, 212, 255, 0.6),
-      0 0 25px rgba(0, 255, 136, 0.4),
-      0 0 35px rgba(138, 43, 226, 0.2);
-    border-color: #00d4ff;
+      0 0 8px rgba(0, 212, 255, 0.6),
+      0 0 10.5px rgba(0, 212, 255, 0.36),
+      0 0 17.5px rgba(0, 255, 136, 0.24),
+      0 0 24.5px rgba(138, 43, 226, 0.12);
+    border-color: #38bdf8;
   }
 
   66% {
     box-shadow:
-      0 0 8px #7b68ee,
-      0 0 15px rgba(123, 104, 238, 0.6),
-      0 0 25px rgba(0, 212, 255, 0.4),
-      0 0 35px rgba(0, 255, 136, 0.2);
-    border-color: #7b68ee;
+      0 0 8px rgba(123, 104, 238, 0.6),
+      0 0 10.5px rgba(123, 104, 238, 0.36),
+      0 0 17.5px rgba(0, 212, 255, 0.24),
+      0 0 24.5px rgba(0, 255, 136, 0.12);
+    border-color: #8b7cf6;
   }
 
   100% {
     box-shadow:
-      0 0 8px #00ff88,
-      0 0 15px rgba(0, 255, 136, 0.6),
-      0 0 25px rgba(0, 200, 255, 0.4),
-      0 0 35px rgba(100, 255, 150, 0.2);
-    border-color: #00ff88;
+      0 0 8px rgba(0, 255, 136, 0.6),
+      0 0 10.5px rgba(0, 255, 136, 0.36),
+      0 0 17.5px rgba(0, 200, 255, 0.24),
+      0 0 24.5px rgba(100, 255, 150, 0.12);
+    border-color: #34d399;
   }
 }
 
 .animate-aurora-glow {
   animation: aurora-glow 5s ease-in-out infinite;
-  border: 3px solid #00ff88 !important;
+  border: 3px solid #34d399 !important;
 }
 
 /* Quantum border - Ultimate quantum field with dense particle effects */
 @keyframes quantum-field {
   0% {
     box-shadow:
-      0 0 8px #001f3f,
-      0 0 15px #003d7a,
-      0 0 25px rgba(0, 61, 122, 0.8),
-      0 0 40px rgba(0, 100, 200, 0.6),
-      0 0 60px rgba(0, 150, 255, 0.4),
-      0 0 80px rgba(64, 180, 255, 0.3),
-      inset 0 0 20px rgba(0, 31, 63, 0.3);
+      0 0 8px rgba(0, 31, 63, 0.55),
+      0 0 9px rgba(0, 61, 122, 0.55),
+      0 0 15px rgba(0, 61, 122, 0.44),
+      0 0 24px rgba(0, 100, 200, 0.33),
+      0 0 36px rgba(0, 150, 255, 0.22),
+      0 0 48px rgba(64, 180, 255, 0.165),
+      inset 0 0 12px rgba(0, 31, 63, 0.165);
     border-color: #001f3f;
   }
 
   20% {
     box-shadow:
-      0 0 8px #003366,
-      0 0 16px #004d99,
-      0 0 28px rgba(0, 77, 153, 0.8),
-      0 0 45px rgba(0, 100, 200, 0.6),
-      0 0 65px rgba(0, 150, 255, 0.4),
-      0 0 85px rgba(64, 180, 255, 0.3),
-      inset 0 0 22px rgba(0, 51, 102, 0.3);
+      0 0 8px rgba(0, 51, 102, 0.55),
+      0 0 9.6px rgba(0, 77, 153, 0.55),
+      0 0 16.8px rgba(0, 77, 153, 0.44),
+      0 0 27px rgba(0, 100, 200, 0.33),
+      0 0 39px rgba(0, 150, 255, 0.22),
+      0 0 51px rgba(64, 180, 255, 0.165),
+      inset 0 0 13.2px rgba(0, 51, 102, 0.165);
     border-color: #003366;
   }
 
   40% {
     box-shadow:
-      0 0 8px #004080,
-      0 0 17px #0066cc,
-      0 0 30px rgba(0, 102, 204, 0.8),
-      0 0 48px rgba(0, 150, 255, 0.6),
-      0 0 68px rgba(64, 180, 255, 0.4),
-      0 0 88px rgba(100, 200, 255, 0.3),
-      inset 0 0 24px rgba(0, 64, 128, 0.3);
+      0 0 8px rgba(0, 64, 128, 0.55),
+      0 0 10.2px rgba(0, 102, 204, 0.55),
+      0 0 18px rgba(0, 102, 204, 0.44),
+      0 0 28.8px rgba(0, 150, 255, 0.33),
+      0 0 40.8px rgba(64, 180, 255, 0.22),
+      0 0 52.8px rgba(100, 200, 255, 0.165),
+      inset 0 0 14.4px rgba(0, 64, 128, 0.165);
     border-color: #004080;
   }
 
   60% {
     box-shadow:
-      0 0 8px #003366,
-      0 0 16px #004d99,
-      0 0 28px rgba(0, 77, 153, 0.8),
-      0 0 45px rgba(0, 100, 200, 0.6),
-      0 0 65px rgba(0, 150, 255, 0.4),
-      0 0 85px rgba(64, 180, 255, 0.3),
-      inset 0 0 22px rgba(0, 51, 102, 0.3);
+      0 0 8px rgba(0, 51, 102, 0.55),
+      0 0 9.6px rgba(0, 77, 153, 0.55),
+      0 0 16.8px rgba(0, 77, 153, 0.44),
+      0 0 27px rgba(0, 100, 200, 0.33),
+      0 0 39px rgba(0, 150, 255, 0.22),
+      0 0 51px rgba(64, 180, 255, 0.165),
+      inset 0 0 13.2px rgba(0, 51, 102, 0.165);
     border-color: #003366;
   }
 
   80% {
     box-shadow:
-      0 0 8px #001f3f,
-      0 0 15px #003d7a,
-      0 0 25px rgba(0, 61, 122, 0.8),
-      0 0 40px rgba(0, 100, 200, 0.6),
-      0 0 60px rgba(0, 150, 255, 0.4),
-      0 0 80px rgba(64, 180, 255, 0.3),
-      inset 0 0 20px rgba(0, 31, 63, 0.3);
+      0 0 8px rgba(0, 31, 63, 0.55),
+      0 0 9px rgba(0, 61, 122, 0.55),
+      0 0 15px rgba(0, 61, 122, 0.44),
+      0 0 24px rgba(0, 100, 200, 0.33),
+      0 0 36px rgba(0, 150, 255, 0.22),
+      0 0 48px rgba(64, 180, 255, 0.165),
+      inset 0 0 12px rgba(0, 31, 63, 0.165);
     border-color: #001f3f;
   }
 
   100% {
     box-shadow:
-      0 0 8px #001f3f,
-      0 0 15px #003d7a,
-      0 0 25px rgba(0, 61, 122, 0.8),
-      0 0 40px rgba(0, 100, 200, 0.6),
-      0 0 60px rgba(0, 150, 255, 0.4),
-      0 0 80px rgba(64, 180, 255, 0.3),
-      inset 0 0 20px rgba(0, 31, 63, 0.3);
+      0 0 8px rgba(0, 31, 63, 0.55),
+      0 0 9px rgba(0, 61, 122, 0.55),
+      0 0 15px rgba(0, 61, 122, 0.44),
+      0 0 24px rgba(0, 100, 200, 0.33),
+      0 0 36px rgba(0, 150, 255, 0.22),
+      0 0 48px rgba(64, 180, 255, 0.165),
+      inset 0 0 12px rgba(0, 31, 63, 0.165);
     border-color: #001f3f;
-  }
-}
-
-/* Quantum particles layer 1 - dense field */
-@keyframes quantum-particles-1 {
-  0%,
-  100% {
-    box-shadow:
-      -65px -25px 2px 1px rgba(0, 31, 63, 0),
-      48px -68px 3px 1px rgba(0, 77, 153, 0),
-      -28px 72px 2px 1px rgba(0, 100, 200, 0),
-      75px 32px 2px 1px rgba(0, 150, 255, 0),
-      -72px 50px 3px 1px rgba(0, 31, 63, 0),
-      18px -70px 2px 1px rgba(0, 77, 153, 0),
-      68px -45px 2px 1px rgba(0, 100, 200, 0),
-      -55px -58px 3px 1px rgba(0, 150, 255, 0),
-      8px 74px 2px 1px rgba(0, 31, 63, 0),
-      -78px -8px 2px 1px rgba(0, 77, 153, 0),
-      52px 58px 2px 1px rgba(0, 100, 200, 0),
-      -42px 65px 2px 1px rgba(0, 150, 255, 0);
-  }
-
-  15% {
-    box-shadow:
-      -72px -28px 2px 1px rgba(0, 31, 63, 0.95),
-      52px -75px 3px 1px rgba(0, 77, 153, 0.9),
-      -32px 78px 2px 1px rgba(0, 100, 200, 0.95),
-      82px 35px 2px 1px rgba(0, 150, 255, 0.9),
-      -78px 55px 3px 1px rgba(0, 31, 63, 0.95),
-      22px -77px 2px 1px rgba(0, 77, 153, 0.9),
-      75px -50px 2px 1px rgba(0, 100, 200, 0.95),
-      -60px -63px 3px 1px rgba(0, 150, 255, 0.9),
-      12px 80px 2px 1px rgba(0, 31, 63, 0.95),
-      -85px -12px 2px 1px rgba(0, 77, 153, 0.9),
-      58px 63px 2px 1px rgba(0, 100, 200, 0.95),
-      -48px 72px 2px 1px rgba(0, 150, 255, 0.9);
-  }
-
-  50% {
-    box-shadow:
-      -95px -38px 2px 1px rgba(0, 31, 63, 0.5),
-      68px -98px 3px 1px rgba(0, 77, 153, 0.45),
-      -42px 102px 2px 1px rgba(0, 100, 200, 0.5),
-      108px 48px 2px 1px rgba(0, 150, 255, 0.45),
-      -102px 72px 3px 1px rgba(0, 31, 63, 0.5),
-      32px -100px 2px 1px rgba(0, 77, 153, 0.45),
-      98px -68px 2px 1px rgba(0, 100, 200, 0.5),
-      -78px -82px 3px 1px rgba(0, 150, 255, 0.45),
-      18px 108px 2px 1px rgba(0, 31, 63, 0.5),
-      -112px -20px 2px 1px rgba(0, 77, 153, 0.45),
-      75px 85px 2px 1px rgba(0, 100, 200, 0.5),
-      -62px 95px 2px 1px rgba(0, 150, 255, 0.45);
-  }
-
-  100% {
-    box-shadow:
-      -125px -50px 2px 1px rgba(0, 31, 63, 0),
-      88px -128px 3px 1px rgba(0, 77, 153, 0),
-      -55px 132px 2px 1px rgba(0, 100, 200, 0),
-      142px 62px 2px 1px rgba(0, 150, 255, 0),
-      -135px 95px 3px 1px rgba(0, 31, 63, 0),
-      42px -132px 2px 1px rgba(0, 77, 153, 0),
-      128px -88px 2px 1px rgba(0, 100, 200, 0),
-      -102px -108px 3px 1px rgba(0, 150, 255, 0),
-      25px 142px 2px 1px rgba(0, 31, 63, 0),
-      -148px -28px 2px 1px rgba(0, 77, 153, 0),
-      98px 112px 2px 1px rgba(0, 100, 200, 0),
-      -80px 125px 2px 1px rgba(0, 150, 255, 0);
   }
 }
 
 /* Quantum particles layer 2 - offset positions */
-@keyframes quantum-particles-2 {
-  0%,
-  100% {
-    box-shadow:
-      -45px -70px 2px 1px rgba(0, 100, 200, 0),
-      70px -15px 3px 1px rgba(0, 150, 255, 0),
-      -70px 38px 2px 1px rgba(0, 31, 63, 0),
-      38px 72px 2px 1px rgba(0, 77, 153, 0),
-      62px -60px 3px 1px rgba(0, 100, 200, 0),
-      -75px -38px 2px 1px rgba(0, 150, 255, 0),
-      15px 70px 2px 1px rgba(0, 31, 63, 0),
-      -12px -74px 3px 1px rgba(0, 77, 153, 0),
-      68px 48px 2px 1px rgba(0, 100, 200, 0),
-      -25px 72px 2px 1px rgba(0, 150, 255, 0);
-  }
-
-  18% {
-    box-shadow:
-      -52px -80px 2px 1px rgba(0, 100, 200, 0.9),
-      80px -18px 3px 1px rgba(0, 150, 255, 0.85),
-      -80px 42px 2px 1px rgba(0, 31, 63, 0.9),
-      42px 82px 2px 1px rgba(0, 77, 153, 0.85),
-      72px -68px 3px 1px rgba(0, 100, 200, 0.9),
-      -85px -42px 2px 1px rgba(0, 150, 255, 0.85),
-      18px 80px 2px 1px rgba(0, 31, 63, 0.9),
-      -15px -84px 3px 1px rgba(0, 77, 153, 0.85),
-      78px 55px 2px 1px rgba(0, 100, 200, 0.9),
-      -30px 82px 2px 1px rgba(0, 150, 255, 0.85);
-  }
-
-  55% {
-    box-shadow:
-      -72px -108px 2px 1px rgba(0, 100, 200, 0.4),
-      108px -25px 3px 1px rgba(0, 150, 255, 0.35),
-      -108px 58px 2px 1px rgba(0, 31, 63, 0.4),
-      58px 112px 2px 1px rgba(0, 77, 153, 0.35),
-      98px -92px 3px 1px rgba(0, 100, 200, 0.4),
-      -115px -58px 2px 1px rgba(0, 150, 255, 0.35),
-      25px 110px 2px 1px rgba(0, 31, 63, 0.4),
-      -22px -114px 3px 1px rgba(0, 77, 153, 0.35),
-      108px 75px 2px 1px rgba(0, 100, 200, 0.4),
-      -42px 112px 2px 1px rgba(0, 150, 255, 0.35);
-  }
-
-  100% {
-    box-shadow:
-      -95px -142px 2px 1px rgba(0, 100, 200, 0),
-      142px -35px 3px 1px rgba(0, 150, 255, 0),
-      -142px 78px 2px 1px rgba(0, 31, 63, 0),
-      78px 148px 2px 1px rgba(0, 77, 153, 0),
-      128px -120px 3px 1px rgba(0, 100, 200, 0),
-      -152px -78px 2px 1px rgba(0, 150, 255, 0),
-      35px 146px 2px 1px rgba(0, 31, 63, 0),
-      -30px -150px 3px 1px rgba(0, 77, 153, 0),
-      142px 98px 2px 1px rgba(0, 100, 200, 0),
-      -58px 148px 2px 1px rgba(0, 150, 255, 0);
-  }
-}
-
 /* Quantum particles layer 3 - more scattered */
-@keyframes quantum-particles-3 {
-  0%,
-  100% {
-    box-shadow:
-      -58px -52px 3px 1px rgba(0, 150, 255, 0),
-      52px -65px 2px 1px rgba(0, 31, 63, 0),
-      75px 5px 2px 1px rgba(0, 100, 200, 0),
-      -12px 75px 3px 1px rgba(0, 77, 153, 0),
-      -72px 15px 2px 1px rgba(0, 150, 255, 0),
-      42px 68px 2px 1px rgba(0, 100, 200, 0),
-      -38px -72px 3px 1px rgba(0, 31, 63, 0),
-      72px -32px 2px 1px rgba(0, 77, 153, 0);
-  }
-
-  22% {
-    box-shadow:
-      -68px -60px 3px 1px rgba(0, 150, 255, 0.85),
-      60px -75px 2px 1px rgba(0, 31, 63, 0.9),
-      88px 8px 2px 1px rgba(0, 100, 200, 0.85),
-      -15px 88px 3px 1px rgba(0, 77, 153, 0.9),
-      -85px 18px 2px 1px rgba(0, 150, 255, 0.85),
-      50px 78px 2px 1px rgba(0, 100, 200, 0.9),
-      -45px -85px 3px 1px rgba(0, 31, 63, 0.85),
-      85px -38px 2px 1px rgba(0, 77, 153, 0.9);
-  }
-
-  60% {
-    box-shadow:
-      -92px -82px 3px 1px rgba(0, 150, 255, 0.4),
-      82px -102px 2px 1px rgba(0, 31, 63, 0.35),
-      118px 12px 2px 1px rgba(0, 100, 200, 0.4),
-      -20px 118px 3px 1px rgba(0, 77, 153, 0.35),
-      -115px 25px 2px 1px rgba(0, 150, 255, 0.4),
-      68px 108px 2px 1px rgba(0, 100, 200, 0.35),
-      -62px -118px 3px 1px rgba(0, 31, 63, 0.4),
-      115px -52px 2px 1px rgba(0, 77, 153, 0.35);
-  }
-
-  100% {
-    box-shadow:
-      -120px -108px 3px 1px rgba(0, 150, 255, 0),
-      108px -135px 2px 1px rgba(0, 31, 63, 0),
-      152px 18px 2px 1px rgba(0, 100, 200, 0),
-      -28px 152px 3px 1px rgba(0, 77, 153, 0),
-      -150px 35px 2px 1px rgba(0, 150, 255, 0),
-      92px 142px 2px 1px rgba(0, 100, 200, 0),
-      -82px -155px 3px 1px rgba(0, 31, 63, 0),
-      150px -70px 2px 1px rgba(0, 77, 153, 0);
-  }
-}
-
-@keyframes quantum-twinkle {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.6;
-  }
-}
-
 .animate-quantum-glow {
   position: relative;
   animation: quantum-field 10s ease-in-out infinite;
@@ -851,326 +664,95 @@ textarea::placeholder {
   overflow: visible !important;
 }
 
-/* Multiple quantum particle layers for dense field effect */
+/* Quantum particles: fireflies drifting up the sides, like Nebula's, in blue */
 .animate-quantum-glow::before {
   content: "";
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 2px;
-  height: 2px;
+  width: calc(2px * var(--star-scale, 1));
+  height: calc(2px * var(--star-scale, 1));
   background: transparent;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  animation:
-    quantum-particles-1 7s linear infinite,
-    quantum-particles-3 9s linear infinite 2s,
-    quantum-twinkle 2s ease-in-out infinite;
+  animation: quantum-fireflies 9s linear infinite;
   pointer-events: none;
   z-index: 10;
 }
 
-.animate-quantum-glow::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 2px;
-  height: 2px;
-  background: transparent;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  animation:
-    quantum-particles-2 8s linear infinite 1s,
-    quantum-twinkle 2.5s ease-in-out infinite 0.5s;
-  pointer-events: none;
-  z-index: 10;
-}
 
 /* Galaxy border - Ultimate mythic cosmic frame */
 @keyframes galaxy-nebula {
   0% {
     box-shadow:
-      0 0 5px #fff,
-      0 0 10px #fff,
-      0 0 20px #a855f7,
-      0 0 35px #7c3aed,
-      0 0 50px rgba(139, 92, 246, 0.7),
-      0 0 70px rgba(236, 72, 153, 0.4),
-      0 0 90px rgba(59, 130, 246, 0.3),
-      inset 0 0 20px rgba(139, 92, 246, 0.3);
+      0 0 5px rgba(255, 255, 255, 0.6),
+      0 0 10px rgba(255, 255, 255, 0.6),
+      0 0 14px rgba(168, 85, 247, 0.6),
+      0 0 24.5px rgba(124, 58, 237, 0.6),
+      0 0 35px rgba(139, 92, 246, 0.42),
+      0 0 49px rgba(236, 72, 153, 0.24),
+      0 0 63px rgba(59, 130, 246, 0.18),
+      inset 0 0 14px rgba(139, 92, 246, 0.18);
     border-color: #c4b5fd;
   }
 
   25% {
     box-shadow:
-      0 0 5px #fff,
-      0 0 12px #fff,
-      0 0 22px #ec4899,
-      0 0 38px #a855f7,
-      0 0 55px rgba(236, 72, 153, 0.7),
-      0 0 75px rgba(139, 92, 246, 0.4),
-      0 0 95px rgba(59, 130, 246, 0.3),
-      inset 0 0 22px rgba(236, 72, 153, 0.3);
+      0 0 5px rgba(255, 255, 255, 0.6),
+      0 0 12px rgba(255, 255, 255, 0.6),
+      0 0 15.4px rgba(236, 72, 153, 0.6),
+      0 0 26.6px rgba(168, 85, 247, 0.6),
+      0 0 38.5px rgba(236, 72, 153, 0.42),
+      0 0 52.5px rgba(139, 92, 246, 0.24),
+      0 0 66.5px rgba(59, 130, 246, 0.18),
+      inset 0 0 15.4px rgba(236, 72, 153, 0.18);
     border-color: #f0abfc;
   }
 
   50% {
     box-shadow:
-      0 0 5px #fff,
-      0 0 11px #fff,
-      0 0 21px #3b82f6,
-      0 0 36px #8b5cf6,
-      0 0 52px rgba(59, 130, 246, 0.7),
-      0 0 72px rgba(139, 92, 246, 0.4),
-      0 0 92px rgba(236, 72, 153, 0.3),
-      inset 0 0 21px rgba(59, 130, 246, 0.3);
+      0 0 5px rgba(255, 255, 255, 0.6),
+      0 0 11px rgba(255, 255, 255, 0.6),
+      0 0 14.7px rgba(59, 130, 246, 0.6),
+      0 0 25.2px rgba(139, 92, 246, 0.6),
+      0 0 36.4px rgba(59, 130, 246, 0.42),
+      0 0 50.4px rgba(139, 92, 246, 0.24),
+      0 0 64.4px rgba(236, 72, 153, 0.18),
+      inset 0 0 14.7px rgba(59, 130, 246, 0.18);
     border-color: #a5b4fc;
   }
 
   75% {
     box-shadow:
-      0 0 5px #fff,
-      0 0 10px #fff,
-      0 0 20px #8b5cf6,
-      0 0 35px #ec4899,
-      0 0 50px rgba(139, 92, 246, 0.7),
-      0 0 70px rgba(59, 130, 246, 0.4),
-      0 0 90px rgba(236, 72, 153, 0.3),
-      inset 0 0 20px rgba(139, 92, 246, 0.3);
+      0 0 5px rgba(255, 255, 255, 0.6),
+      0 0 10px rgba(255, 255, 255, 0.6),
+      0 0 14px rgba(139, 92, 246, 0.6),
+      0 0 24.5px rgba(236, 72, 153, 0.6),
+      0 0 35px rgba(139, 92, 246, 0.42),
+      0 0 49px rgba(59, 130, 246, 0.24),
+      0 0 63px rgba(236, 72, 153, 0.18),
+      inset 0 0 14px rgba(139, 92, 246, 0.18);
     border-color: #ddd6fe;
   }
 
   100% {
     box-shadow:
-      0 0 5px #fff,
-      0 0 10px #fff,
-      0 0 20px #a855f7,
-      0 0 35px #7c3aed,
-      0 0 50px rgba(139, 92, 246, 0.7),
-      0 0 70px rgba(236, 72, 153, 0.4),
-      0 0 90px rgba(59, 130, 246, 0.3),
-      inset 0 0 20px rgba(139, 92, 246, 0.3);
+      0 0 5px rgba(255, 255, 255, 0.6),
+      0 0 10px rgba(255, 255, 255, 0.6),
+      0 0 14px rgba(168, 85, 247, 0.6),
+      0 0 24.5px rgba(124, 58, 237, 0.6),
+      0 0 35px rgba(139, 92, 246, 0.42),
+      0 0 49px rgba(236, 72, 153, 0.24),
+      0 0 63px rgba(59, 130, 246, 0.18),
+      inset 0 0 14px rgba(139, 92, 246, 0.18);
     border-color: #c4b5fd;
   }
 }
 
 /* Continuous star stream - Layer 1 */
-@keyframes galaxy-stars-1 {
-  0%,
-  100% {
-    box-shadow:
-      calc(-72px * var(--star-scale, 1)) calc(-20px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.95),
-      calc(45px * var(--star-scale, 1)) calc(-70px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(199, 210, 254, 0.9),
-      calc(-30px * var(--star-scale, 1)) calc(72px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(251, 207, 232, 0.95),
-      calc(78px * var(--star-scale, 1)) calc(28px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.9),
-      calc(-65px * var(--star-scale, 1)) calc(52px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(196, 181, 253, 0.95),
-      calc(20px * var(--star-scale, 1)) calc(-75px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.9),
-      calc(70px * var(--star-scale, 1)) calc(-45px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(199, 210, 254, 0.95),
-      calc(-55px * var(--star-scale, 1)) calc(-60px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(251, 207, 232, 0.9),
-      calc(5px * var(--star-scale, 1)) calc(74px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.95),
-      calc(-78px * var(--star-scale, 1)) calc(-5px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(196, 181, 253, 0.9);
-  }
-
-  50% {
-    box-shadow:
-      calc(-105px * var(--star-scale, 1)) calc(-30px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.4),
-      calc(65px * var(--star-scale, 1)) calc(-102px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(199, 210, 254, 0.35),
-      calc(-44px * var(--star-scale, 1)) calc(105px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(251, 207, 232, 0.4),
-      calc(114px * var(--star-scale, 1)) calc(41px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.35),
-      calc(-95px * var(--star-scale, 1)) calc(76px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(196, 181, 253, 0.4),
-      calc(29px * var(--star-scale, 1)) calc(-110px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.35),
-      calc(102px * var(--star-scale, 1)) calc(-66px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(199, 210, 254, 0.4),
-      calc(-80px * var(--star-scale, 1)) calc(-88px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(251, 207, 232, 0.35),
-      calc(7px * var(--star-scale, 1)) calc(108px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.4),
-      calc(-114px * var(--star-scale, 1)) calc(-7px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(196, 181, 253, 0.35);
-  }
-}
-
 /* Continuous star stream - Layer 2 (offset positions) */
-@keyframes galaxy-stars-2 {
-  0%,
-  100% {
-    box-shadow:
-      calc(-48px * var(--star-scale, 1)) calc(-68px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.9),
-      calc(72px * var(--star-scale, 1)) calc(-15px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(196, 181, 253, 0.95),
-      calc(-70px * var(--star-scale, 1)) calc(35px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.9),
-      calc(38px * var(--star-scale, 1)) calc(70px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(199, 210, 254, 0.95),
-      calc(60px * var(--star-scale, 1)) calc(-58px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(251, 207, 232, 0.9),
-      calc(-75px * var(--star-scale, 1)) calc(-40px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.95),
-      calc(15px * var(--star-scale, 1)) calc(72px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(196, 181, 253, 0.9),
-      calc(68px * var(--star-scale, 1)) calc(48px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.95),
-      calc(-25px * var(--star-scale, 1)) calc(-72px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(199, 210, 254, 0.9),
-      calc(-68px * var(--star-scale, 1)) calc(62px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(251, 207, 232, 0.95);
-  }
-
-  50% {
-    box-shadow:
-      calc(-70px * var(--star-scale, 1)) calc(-99px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.35),
-      calc(105px * var(--star-scale, 1)) calc(-22px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(196, 181, 253, 0.4),
-      calc(-102px * var(--star-scale, 1)) calc(51px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.35),
-      calc(55px * var(--star-scale, 1)) calc(102px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(199, 210, 254, 0.4),
-      calc(88px * var(--star-scale, 1)) calc(-85px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(251, 207, 232, 0.35),
-      calc(-110px * var(--star-scale, 1)) calc(-58px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.4),
-      calc(22px * var(--star-scale, 1)) calc(105px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(196, 181, 253, 0.35),
-      calc(99px * var(--star-scale, 1)) calc(70px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.4),
-      calc(-36px * var(--star-scale, 1)) calc(-105px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(199, 210, 254, 0.35),
-      calc(-99px * var(--star-scale, 1)) calc(91px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(251, 207, 232, 0.4);
-  }
-}
-
 /* Continuous star stream - Layer 3 (more offset) */
-@keyframes galaxy-stars-3 {
-  0%,
-  100% {
-    box-shadow:
-      calc(-58px * var(--star-scale, 1)) calc(-52px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(199, 210, 254, 0.95),
-      calc(52px * var(--star-scale, 1)) calc(-65px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.9),
-      calc(75px * var(--star-scale, 1)) calc(5px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(251, 207, 232, 0.95),
-      calc(-12px * var(--star-scale, 1)) calc(75px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.9),
-      calc(-72px * var(--star-scale, 1)) calc(15px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(196, 181, 253, 0.95),
-      calc(42px * var(--star-scale, 1)) calc(68px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.9),
-      calc(-38px * var(--star-scale, 1)) calc(-72px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(199, 210, 254, 0.95),
-      calc(72px * var(--star-scale, 1)) calc(-32px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(251, 207, 232, 0.9);
-  }
-
-  50% {
-    box-shadow:
-      calc(-85px * var(--star-scale, 1)) calc(-76px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(199, 210, 254, 0.4),
-      calc(76px * var(--star-scale, 1)) calc(-95px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.35),
-      calc(110px * var(--star-scale, 1)) calc(7px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(251, 207, 232, 0.4),
-      calc(-18px * var(--star-scale, 1)) calc(110px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.35),
-      calc(-105px * var(--star-scale, 1)) calc(22px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(196, 181, 253, 0.4),
-      calc(61px * var(--star-scale, 1)) calc(99px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(255, 255, 255, 0.35),
-      calc(-55px * var(--star-scale, 1)) calc(-105px * var(--star-scale, 1))
-        calc(3px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(199, 210, 254, 0.4),
-      calc(105px * var(--star-scale, 1)) calc(-47px * var(--star-scale, 1))
-        calc(2px * var(--star-scale, 1)) calc(1px * var(--star-scale, 1))
-        rgba(251, 207, 232, 0.35);
-  }
-}
-
 /* Twinkling effect */
-@keyframes galaxy-twinkle {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.7;
-  }
-}
-
 .animate-titan-glow {
   position: relative;
   animation: galaxy-nebula 8s ease-in-out infinite;
@@ -1180,7 +762,7 @@ textarea::placeholder {
   --star-scale: 1;
 }
 
-/* Multiple star layers for dense, continuous starfield */
+/* Galaxy particles: fireflies drifting up the sides, like Nebula's, in violet and pink */
 .animate-titan-glow::before {
   content: "";
   position: absolute;
@@ -1191,30 +773,11 @@ textarea::placeholder {
   background: transparent;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  animation:
-    galaxy-stars-1 8s ease-in-out infinite,
-    galaxy-stars-3 10s ease-in-out infinite 2s,
-    galaxy-twinkle 3s ease-in-out infinite;
+  animation: galaxy-fireflies 9s linear infinite;
   pointer-events: none;
   z-index: 10;
 }
 
-.animate-titan-glow::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: calc(2px * var(--star-scale, 1));
-  height: calc(2px * var(--star-scale, 1));
-  background: transparent;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  animation:
-    galaxy-stars-2 9s ease-in-out infinite 1s,
-    galaxy-twinkle 2.5s ease-in-out infinite 0.5s;
-  pointer-events: none;
-  z-index: 10;
-}
 
 /* Date picker styling for dark mode */
 input[type="date"] {
@@ -2069,6 +1632,19 @@ html.dark input[type="date"] {
    CSS (not a JS wrapper) on purpose: with fill-mode "backwards" nothing is left
    on the element once it finishes, so `position: fixed` popups inside pages
    keep positioning against the window. */
+/* Top-bar loading bar shown while a clicked page loads */
+@keyframes nav-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+.nav-progress {
+  animation: nav-progress 1.1s ease-in-out infinite;
+}
+
 @keyframes page-enter {
   from {
     opacity: 0;
@@ -2140,4 +1716,1217 @@ html:has([data-fullscreen-page]) [data-app-chrome] {
   .skeleton {
     animation: none;
   }
+}
+
+/* AI buttons (Give Quiz, AI Planner): a soft violet glow that drifts slowly, a little brighter on hover */
+@keyframes ai-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.ai-glow {
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  border-radius: 0.6rem;
+  background: linear-gradient(90deg, #8b5cf6, #d946ef, #6366f1, #8b5cf6);
+  background-size: 200% 100%;
+  filter: blur(8px);
+  opacity: 0.4;
+  animation: ai-flow 10s linear infinite;
+  transition: opacity 0.4s ease;
+}
+
+.group:hover > .ai-glow {
+  opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-glow {
+    animation: none;
+  }
+}
+
+/* Toast countdown bar: shrinks to nothing, then the toast closes (see ToastContext) */
+@keyframes toast-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.toast-timer {
+  animation-name: toast-timer;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* ── Profile frames: Nebula ────────────────────────────────────── */
+@property --frame-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes frame-orbit {
+  to {
+    --frame-angle: 360deg;
+  }
+}
+
+/* Nebula (mythic, top of the shop): an emerald comet circles the edge and its
+   glow swings around with it, while fireflies drift up the sides */
+@keyframes nebula-fireflies {
+  0.0% {
+    box-shadow:
+      calc(-80.0px * var(--star-scale, 1)) calc(60.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.0),
+      calc(84.8px * var(--star-scale, 1)) calc(29.5px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.98),
+      calc(-92.9px * var(--star-scale, 1)) calc(-8.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.65),
+      calc(79.6px * var(--star-scale, 1)) calc(-0.8px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.35),
+      calc(-75.9px * var(--star-scale, 1)) calc(-33.3px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.79),
+      calc(94.1px * var(--star-scale, 1)) calc(-60.6px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.21),
+      calc(-29.2px * var(--star-scale, 1)) calc(-94.7px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.98),
+      calc(21.0px * var(--star-scale, 1)) calc(-83.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.1),
+      calc(-96.3px * var(--star-scale, 1)) calc(44.8px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.9),
+      calc(87.0px * var(--star-scale, 1)) calc(32.3px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.02),
+      calc(-85.4px * var(--star-scale, 1)) calc(-54.8px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.21),
+      calc(62.8px * var(--star-scale, 1)) calc(-95.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.5);
+  }
+  5.0% {
+    box-shadow:
+      calc(-78.6px * var(--star-scale, 1)) calc(57.7px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.02),
+      calc(86.1px * var(--star-scale, 1)) calc(27.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 1.0),
+      calc(-92.3px * var(--star-scale, 1)) calc(-10.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.5),
+      calc(78.3px * var(--star-scale, 1)) calc(-3.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.5),
+      calc(-74.6px * var(--star-scale, 1)) calc(-35.2px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.9),
+      calc(94.9px * var(--star-scale, 1)) calc(-62.4px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.1),
+      calc(-27.9px * var(--star-scale, 1)) calc(-96.4px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.9),
+      calc(21.2px * var(--star-scale, 1)) calc(-84.5px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.21),
+      calc(-95.2px * var(--star-scale, 1)) calc(42.7px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.79),
+      calc(92.6px * var(--star-scale, 1)) calc(76.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.0),
+      calc(-84.0px * var(--star-scale, 1)) calc(-56.4px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.35),
+      calc(63.0px * var(--star-scale, 1)) calc(-96.4px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.35);
+  }
+  10.0% {
+    box-shadow:
+      calc(-77.6px * var(--star-scale, 1)) calc(55.4px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.1),
+      calc(86.8px * var(--star-scale, 1)) calc(24.5px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.98),
+      calc(-91.1px * var(--star-scale, 1)) calc(-12.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.35),
+      calc(76.9px * var(--star-scale, 1)) calc(-5.2px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.65),
+      calc(-73.5px * var(--star-scale, 1)) calc(-37.1px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.98),
+      calc(95.0px * var(--star-scale, 1)) calc(-64.2px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.02),
+      calc(-27.2px * var(--star-scale, 1)) calc(-98.1px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.79),
+      calc(22.1px * var(--star-scale, 1)) calc(-86.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.35),
+      calc(-93.8px * var(--star-scale, 1)) calc(40.6px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.65),
+      calc(91.7px * var(--star-scale, 1)) calc(73.7px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.02),
+      calc(-82.6px * var(--star-scale, 1)) calc(-58.0px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.5),
+      calc(62.5px * var(--star-scale, 1)) calc(-97.8px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.21);
+  }
+  15.0% {
+    box-shadow:
+      calc(-77.0px * var(--star-scale, 1)) calc(53.1px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.21),
+      calc(87.0px * var(--star-scale, 1)) calc(22.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.9),
+      calc(-89.7px * var(--star-scale, 1)) calc(-14.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.21),
+      calc(75.7px * var(--star-scale, 1)) calc(-7.4px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.79),
+      calc(-73.0px * var(--star-scale, 1)) calc(-39.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 1.0),
+      calc(89.6px * var(--star-scale, 1)) calc(-30.0px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.0),
+      calc(-27.0px * var(--star-scale, 1)) calc(-99.8px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.65),
+      calc(23.3px * var(--star-scale, 1)) calc(-87.5px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.5),
+      calc(-92.5px * var(--star-scale, 1)) calc(38.5px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.5),
+      calc(90.4px * var(--star-scale, 1)) calc(71.4px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.1),
+      calc(-81.6px * var(--star-scale, 1)) calc(-59.6px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.65),
+      calc(61.4px * var(--star-scale, 1)) calc(-99.2px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.1);
+  }
+  20.0% {
+    box-shadow:
+      calc(-77.1px * var(--star-scale, 1)) calc(50.8px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.35),
+      calc(86.5px * var(--star-scale, 1)) calc(19.5px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.79),
+      calc(-88.4px * var(--star-scale, 1)) calc(-16.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.1),
+      calc(75.1px * var(--star-scale, 1)) calc(-9.6px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.9),
+      calc(-73.2px * var(--star-scale, 1)) calc(-40.9px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.98),
+      calc(90.6px * var(--star-scale, 1)) calc(-31.8px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.02),
+      calc(-27.5px * var(--star-scale, 1)) calc(-101.5px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.5),
+      calc(24.7px * var(--star-scale, 1)) calc(-89.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.65),
+      calc(-91.5px * var(--star-scale, 1)) calc(36.4px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.35),
+      calc(89.0px * var(--star-scale, 1)) calc(69.1px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.21),
+      calc(-81.0px * var(--star-scale, 1)) calc(-61.2px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.79),
+      calc(60.1px * var(--star-scale, 1)) calc(-100.6px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.02);
+  }
+  25.0% {
+    box-shadow:
+      calc(-77.9px * var(--star-scale, 1)) calc(48.5px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.5),
+      calc(85.4px * var(--star-scale, 1)) calc(17.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.65),
+      calc(-87.4px * var(--star-scale, 1)) calc(-18.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.02),
+      calc(75.1px * var(--star-scale, 1)) calc(-11.8px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.98),
+      calc(-73.9px * var(--star-scale, 1)) calc(-42.8px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.9),
+      calc(92.0px * var(--star-scale, 1)) calc(-33.6px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.1),
+      calc(-28.6px * var(--star-scale, 1)) calc(-103.2px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.35),
+      calc(26.0px * var(--star-scale, 1)) calc(-90.5px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.79),
+      calc(-91.0px * var(--star-scale, 1)) calc(34.3px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.21),
+      calc(87.8px * var(--star-scale, 1)) calc(66.8px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.35),
+      calc(-81.1px * var(--star-scale, 1)) calc(-62.8px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.9),
+      calc(61.3px * var(--star-scale, 1)) calc(-74.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.0);
+  }
+  30.0% {
+    box-shadow:
+      calc(-79.1px * var(--star-scale, 1)) calc(46.2px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.65),
+      calc(84.1px * var(--star-scale, 1)) calc(14.5px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.5),
+      calc(-93.0px * var(--star-scale, 1)) calc(20.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.0),
+      calc(75.7px * var(--star-scale, 1)) calc(-14.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 1.0),
+      calc(-75.2px * var(--star-scale, 1)) calc(-44.7px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.79),
+      calc(93.4px * var(--star-scale, 1)) calc(-35.4px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.21),
+      calc(-29.9px * var(--star-scale, 1)) calc(-104.9px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.21),
+      calc(26.8px * var(--star-scale, 1)) calc(-92.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.9),
+      calc(-91.2px * var(--star-scale, 1)) calc(32.2px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.1),
+      calc(87.1px * var(--star-scale, 1)) calc(64.5px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.5),
+      calc(-81.9px * var(--star-scale, 1)) calc(-64.4px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.98),
+      calc(62.4px * var(--star-scale, 1)) calc(-75.4px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.02);
+  }
+  35.0% {
+    box-shadow:
+      calc(-80.5px * var(--star-scale, 1)) calc(43.9px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.79),
+      calc(82.7px * var(--star-scale, 1)) calc(12.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.35),
+      calc(-92.8px * var(--star-scale, 1)) calc(18.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.02),
+      calc(76.8px * var(--star-scale, 1)) calc(-16.2px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.98),
+      calc(-76.6px * var(--star-scale, 1)) calc(-46.6px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.65),
+      calc(94.4px * var(--star-scale, 1)) calc(-37.2px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.35),
+      calc(-31.3px * var(--star-scale, 1)) calc(-106.6px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.1),
+      calc(27.0px * var(--star-scale, 1)) calc(-93.5px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.98),
+      calc(-92.0px * var(--star-scale, 1)) calc(30.1px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.02),
+      calc(87.1px * var(--star-scale, 1)) calc(62.2px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.65),
+      calc(-83.1px * var(--star-scale, 1)) calc(-66.0px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 1.0),
+      calc(62.9px * var(--star-scale, 1)) calc(-76.8px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.1);
+  }
+  40.0% {
+    box-shadow:
+      calc(-81.8px * var(--star-scale, 1)) calc(41.6px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.9),
+      calc(81.6px * var(--star-scale, 1)) calc(9.5px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.21),
+      calc(-91.9px * var(--star-scale, 1)) calc(16.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.1),
+      calc(78.2px * var(--star-scale, 1)) calc(-18.4px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.9),
+      calc(-77.8px * var(--star-scale, 1)) calc(-48.5px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.5),
+      calc(95.0px * var(--star-scale, 1)) calc(-39.0px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.5),
+      calc(-32.4px * var(--star-scale, 1)) calc(-108.3px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.02),
+      calc(26.5px * var(--star-scale, 1)) calc(-95.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 1.0),
+      calc(-94.7px * var(--star-scale, 1)) calc(70.0px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.0),
+      calc(87.6px * var(--star-scale, 1)) calc(59.9px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.79),
+      calc(-84.5px * var(--star-scale, 1)) calc(-67.6px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.98),
+      calc(62.9px * var(--star-scale, 1)) calc(-78.2px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.21);
+  }
+  45.0% {
+    box-shadow:
+      calc(-82.7px * var(--star-scale, 1)) calc(39.3px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.98),
+      calc(81.1px * var(--star-scale, 1)) calc(7.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.1),
+      calc(-90.7px * var(--star-scale, 1)) calc(14.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.21),
+      calc(79.5px * var(--star-scale, 1)) calc(-20.6px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.79),
+      calc(-78.7px * var(--star-scale, 1)) calc(-50.4px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.35),
+      calc(94.9px * var(--star-scale, 1)) calc(-40.8px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.65),
+      calc(-27.1px * var(--star-scale, 1)) calc(-76.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.0),
+      calc(25.5px * var(--star-scale, 1)) calc(-96.5px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.98),
+      calc(-93.3px * var(--star-scale, 1)) calc(67.9px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.02),
+      calc(88.7px * var(--star-scale, 1)) calc(57.6px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.9),
+      calc(-85.8px * var(--star-scale, 1)) calc(-69.2px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.9),
+      calc(62.2px * var(--star-scale, 1)) calc(-79.6px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.35);
+  }
+  50.0% {
+    box-shadow:
+      calc(-83.0px * var(--star-scale, 1)) calc(37.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 1.0),
+      calc(81.1px * var(--star-scale, 1)) calc(4.5px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.02),
+      calc(-89.3px * var(--star-scale, 1)) calc(12.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.35),
+      calc(80.5px * var(--star-scale, 1)) calc(-22.8px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.65),
+      calc(-79.0px * var(--star-scale, 1)) calc(-52.3px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.21),
+      calc(94.1px * var(--star-scale, 1)) calc(-42.6px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.79),
+      calc(-27.1px * var(--star-scale, 1)) calc(-77.7px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.02),
+      calc(24.2px * var(--star-scale, 1)) calc(-98.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.9),
+      calc(-92.1px * var(--star-scale, 1)) calc(65.8px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.1),
+      calc(90.1px * var(--star-scale, 1)) calc(55.3px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.98),
+      calc(-86.7px * var(--star-scale, 1)) calc(-70.8px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.79),
+      calc(61.0px * var(--star-scale, 1)) calc(-81.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.5);
+  }
+  55.0% {
+    box-shadow:
+      calc(-82.7px * var(--star-scale, 1)) calc(34.7px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.98),
+      calc(86.2px * var(--star-scale, 1)) calc(52.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.0),
+      calc(-88.0px * var(--star-scale, 1)) calc(10.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.5),
+      calc(81.0px * var(--star-scale, 1)) calc(-25.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.5),
+      calc(-78.6px * var(--star-scale, 1)) calc(-54.2px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.1),
+      calc(92.9px * var(--star-scale, 1)) calc(-44.4px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.9),
+      calc(-27.8px * var(--star-scale, 1)) calc(-79.4px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.1),
+      calc(22.8px * var(--star-scale, 1)) calc(-99.5px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.79),
+      calc(-91.2px * var(--star-scale, 1)) calc(63.7px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.21),
+      calc(91.4px * var(--star-scale, 1)) calc(53.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 1.0),
+      calc(-87.0px * var(--star-scale, 1)) calc(-72.4px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.65),
+      calc(59.6px * var(--star-scale, 1)) calc(-82.4px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.65);
+  }
+  60.0% {
+    box-shadow:
+      calc(-81.8px * var(--star-scale, 1)) calc(32.4px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.9),
+      calc(85.0px * var(--star-scale, 1)) calc(49.5px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.02),
+      calc(-87.2px * var(--star-scale, 1)) calc(8.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.65),
+      calc(80.8px * var(--star-scale, 1)) calc(-27.2px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.35),
+      calc(-77.7px * var(--star-scale, 1)) calc(-56.1px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.02),
+      calc(91.5px * var(--star-scale, 1)) calc(-46.2px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.98),
+      calc(-29.0px * var(--star-scale, 1)) calc(-81.1px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.21),
+      calc(21.7px * var(--star-scale, 1)) calc(-101.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.65),
+      calc(-91.0px * var(--star-scale, 1)) calc(61.6px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.35),
+      calc(92.5px * var(--star-scale, 1)) calc(50.7px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.98),
+      calc(-86.7px * var(--star-scale, 1)) calc(-74.0px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.5),
+      calc(58.3px * var(--star-scale, 1)) calc(-83.8px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.79);
+  }
+  65.0% {
+    box-shadow:
+      calc(-80.5px * var(--star-scale, 1)) calc(30.1px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.79),
+      calc(83.6px * var(--star-scale, 1)) calc(47.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.1),
+      calc(-87.0px * var(--star-scale, 1)) calc(6.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.79),
+      calc(80.0px * var(--star-scale, 1)) calc(-29.4px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.21),
+      calc(-75.6px * var(--star-scale, 1)) calc(-20.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.0),
+      calc(90.2px * var(--star-scale, 1)) calc(-48.0px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 1.0),
+      calc(-30.4px * var(--star-scale, 1)) calc(-82.8px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.35),
+      calc(21.1px * var(--star-scale, 1)) calc(-102.5px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.5),
+      calc(-91.4px * var(--star-scale, 1)) calc(59.5px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.5),
+      calc(93.0px * var(--star-scale, 1)) calc(48.4px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.9),
+      calc(-85.8px * var(--star-scale, 1)) calc(-75.6px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.35),
+      calc(57.4px * var(--star-scale, 1)) calc(-85.2px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.9);
+  }
+  70.0% {
+    box-shadow:
+      calc(-79.1px * var(--star-scale, 1)) calc(27.8px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.65),
+      calc(82.3px * var(--star-scale, 1)) calc(44.5px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.21),
+      calc(-87.5px * var(--star-scale, 1)) calc(4.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.9),
+      calc(78.7px * var(--star-scale, 1)) calc(-31.6px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.1),
+      calc(-77.0px * var(--star-scale, 1)) calc(-21.9px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.02),
+      calc(89.3px * var(--star-scale, 1)) calc(-49.8px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.98),
+      calc(-31.7px * var(--star-scale, 1)) calc(-84.5px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.5),
+      calc(21.1px * var(--star-scale, 1)) calc(-104.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.35),
+      calc(-92.4px * var(--star-scale, 1)) calc(57.4px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.65),
+      calc(92.8px * var(--star-scale, 1)) calc(46.1px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.79),
+      calc(-84.5px * var(--star-scale, 1)) calc(-77.2px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.21),
+      calc(57.0px * var(--star-scale, 1)) calc(-86.6px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.98);
+  }
+  75.0% {
+    box-shadow:
+      calc(-77.9px * var(--star-scale, 1)) calc(25.5px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.5),
+      calc(81.4px * var(--star-scale, 1)) calc(42.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.35),
+      calc(-88.5px * var(--star-scale, 1)) calc(2.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.98),
+      calc(77.3px * var(--star-scale, 1)) calc(-33.8px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.02),
+      calc(-78.2px * var(--star-scale, 1)) calc(-23.8px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.1),
+      calc(89.0px * var(--star-scale, 1)) calc(-51.6px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.9),
+      calc(-32.6px * var(--star-scale, 1)) calc(-86.2px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.65),
+      calc(21.7px * var(--star-scale, 1)) calc(-105.5px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.21),
+      calc(-93.7px * var(--star-scale, 1)) calc(55.3px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.79),
+      calc(92.1px * var(--star-scale, 1)) calc(43.8px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.65),
+      calc(-83.1px * var(--star-scale, 1)) calc(-78.8px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.1),
+      calc(57.3px * var(--star-scale, 1)) calc(-88.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 1.0);
+  }
+  80.0% {
+    box-shadow:
+      calc(-77.1px * var(--star-scale, 1)) calc(23.2px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.35),
+      calc(81.0px * var(--star-scale, 1)) calc(39.5px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.5),
+      calc(-89.8px * var(--star-scale, 1)) calc(0.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 1.0),
+      calc(79.9px * var(--star-scale, 1)) calc(8.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.0),
+      calc(-78.9px * var(--star-scale, 1)) calc(-25.7px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.21),
+      calc(89.3px * var(--star-scale, 1)) calc(-53.4px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.79),
+      calc(-33.0px * var(--star-scale, 1)) calc(-87.9px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.79),
+      calc(22.9px * var(--star-scale, 1)) calc(-107.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.1),
+      calc(-95.1px * var(--star-scale, 1)) calc(53.2px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.9),
+      calc(90.8px * var(--star-scale, 1)) calc(41.5px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.5),
+      calc(-81.9px * var(--star-scale, 1)) calc(-80.4px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.02),
+      calc(58.2px * var(--star-scale, 1)) calc(-89.4px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.98);
+  }
+  85.0% {
+    box-shadow:
+      calc(-77.0px * var(--star-scale, 1)) calc(20.9px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.21),
+      calc(81.3px * var(--star-scale, 1)) calc(37.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.65),
+      calc(-91.2px * var(--star-scale, 1)) calc(-2.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.98),
+      calc(80.8px * var(--star-scale, 1)) calc(5.8px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.02),
+      calc(-78.9px * var(--star-scale, 1)) calc(-27.6px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.35),
+      calc(90.2px * var(--star-scale, 1)) calc(-55.2px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.65),
+      calc(-32.7px * var(--star-scale, 1)) calc(-89.6px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.9),
+      calc(24.3px * var(--star-scale, 1)) calc(-108.5px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.02),
+      calc(-96.3px * var(--star-scale, 1)) calc(51.1px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.98),
+      calc(89.4px * var(--star-scale, 1)) calc(39.2px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.35),
+      calc(-86.9px * var(--star-scale, 1)) calc(-50.0px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.0),
+      calc(59.4px * var(--star-scale, 1)) calc(-90.8px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.9);
+  }
+  90.0% {
+    box-shadow:
+      calc(-77.6px * var(--star-scale, 1)) calc(18.6px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.1),
+      calc(82.2px * var(--star-scale, 1)) calc(34.5px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.79),
+      calc(-92.3px * var(--star-scale, 1)) calc(-4.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.9),
+      calc(81.0px * var(--star-scale, 1)) calc(3.6px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.1),
+      calc(-78.4px * var(--star-scale, 1)) calc(-29.5px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.5),
+      calc(91.5px * var(--star-scale, 1)) calc(-57.0px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.5),
+      calc(-31.8px * var(--star-scale, 1)) calc(-91.3px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.98),
+      calc(22.4px * var(--star-scale, 1)) calc(-80.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.0),
+      calc(-96.9px * var(--star-scale, 1)) calc(49.0px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 1.0),
+      calc(88.2px * var(--star-scale, 1)) calc(36.9px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.21),
+      calc(-87.0px * var(--star-scale, 1)) calc(-51.6px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.02),
+      calc(60.8px * var(--star-scale, 1)) calc(-92.2px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.79);
+  }
+  95.0% {
+    box-shadow:
+      calc(-78.6px * var(--star-scale, 1)) calc(16.3px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.02),
+      calc(83.4px * var(--star-scale, 1)) calc(32.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.9),
+      calc(-92.9px * var(--star-scale, 1)) calc(-6.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.79),
+      calc(80.6px * var(--star-scale, 1)) calc(1.4px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.21),
+      calc(-77.3px * var(--star-scale, 1)) calc(-31.4px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.65),
+      calc(92.9px * var(--star-scale, 1)) calc(-58.8px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.35),
+      calc(-30.6px * var(--star-scale, 1)) calc(-93.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 1.0),
+      calc(21.4px * var(--star-scale, 1)) calc(-81.5px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.02),
+      calc(-96.9px * var(--star-scale, 1)) calc(46.9px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.98),
+      calc(87.3px * var(--star-scale, 1)) calc(34.6px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.1),
+      calc(-86.4px * var(--star-scale, 1)) calc(-53.2px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.1),
+      calc(62.1px * var(--star-scale, 1)) calc(-93.6px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.65);
+  }
+  100.0% {
+    box-shadow:
+      calc(-80.0px * var(--star-scale, 1)) calc(60.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.0),
+      calc(84.8px * var(--star-scale, 1)) calc(29.5px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.98),
+      calc(-92.9px * var(--star-scale, 1)) calc(-8.0px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.65),
+      calc(79.6px * var(--star-scale, 1)) calc(-0.8px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.35),
+      calc(-75.9px * var(--star-scale, 1)) calc(-33.3px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.79),
+      calc(94.1px * var(--star-scale, 1)) calc(-60.6px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.21),
+      calc(-29.2px * var(--star-scale, 1)) calc(-94.7px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.98),
+      calc(21.0px * var(--star-scale, 1)) calc(-83.0px * var(--star-scale, 1)) 2px 1.5px rgba(190, 242, 100, 0.1),
+      calc(-96.3px * var(--star-scale, 1)) calc(44.8px * var(--star-scale, 1)) 2px 1px rgba(236, 253, 245, 0.9),
+      calc(87.0px * var(--star-scale, 1)) calc(32.3px * var(--star-scale, 1)) 2px 1px rgba(167, 243, 208, 0.02),
+      calc(-85.4px * var(--star-scale, 1)) calc(-54.8px * var(--star-scale, 1)) 2px 1px rgba(190, 242, 100, 0.21),
+      calc(62.8px * var(--star-scale, 1)) calc(-95.0px * var(--star-scale, 1)) 2px 1px rgba(110, 231, 183, 0.5);
+  }
+}
+
+@keyframes galaxy-fireflies {
+  0.0% {
+    box-shadow:
+      calc(80.0px * var(--star-scale, 1)) calc(60.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.0),
+      calc(-84.8px * var(--star-scale, 1)) calc(29.5px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.98),
+      calc(92.9px * var(--star-scale, 1)) calc(-8.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.65),
+      calc(-79.6px * var(--star-scale, 1)) calc(-0.8px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.35),
+      calc(75.9px * var(--star-scale, 1)) calc(-33.3px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.79),
+      calc(-94.1px * var(--star-scale, 1)) calc(-60.6px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.21),
+      calc(29.2px * var(--star-scale, 1)) calc(-94.7px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.98),
+      calc(-21.0px * var(--star-scale, 1)) calc(-83.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.1),
+      calc(96.3px * var(--star-scale, 1)) calc(44.8px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.9),
+      calc(-87.0px * var(--star-scale, 1)) calc(32.3px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.02),
+      calc(85.4px * var(--star-scale, 1)) calc(-54.8px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.21),
+      calc(-62.8px * var(--star-scale, 1)) calc(-95.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.5);
+  }
+  5.0% {
+    box-shadow:
+      calc(78.6px * var(--star-scale, 1)) calc(57.7px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.02),
+      calc(-86.1px * var(--star-scale, 1)) calc(27.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 1.0),
+      calc(92.3px * var(--star-scale, 1)) calc(-10.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.5),
+      calc(-78.3px * var(--star-scale, 1)) calc(-3.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.5),
+      calc(74.6px * var(--star-scale, 1)) calc(-35.2px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.9),
+      calc(-94.9px * var(--star-scale, 1)) calc(-62.4px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.1),
+      calc(27.9px * var(--star-scale, 1)) calc(-96.4px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.9),
+      calc(-21.2px * var(--star-scale, 1)) calc(-84.5px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.21),
+      calc(95.2px * var(--star-scale, 1)) calc(42.7px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.79),
+      calc(-92.6px * var(--star-scale, 1)) calc(76.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.0),
+      calc(84.0px * var(--star-scale, 1)) calc(-56.4px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.35),
+      calc(-63.0px * var(--star-scale, 1)) calc(-96.4px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.35);
+  }
+  10.0% {
+    box-shadow:
+      calc(77.6px * var(--star-scale, 1)) calc(55.4px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.1),
+      calc(-86.8px * var(--star-scale, 1)) calc(24.5px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.98),
+      calc(91.1px * var(--star-scale, 1)) calc(-12.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.35),
+      calc(-76.9px * var(--star-scale, 1)) calc(-5.2px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.65),
+      calc(73.5px * var(--star-scale, 1)) calc(-37.1px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.98),
+      calc(-95.0px * var(--star-scale, 1)) calc(-64.2px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.02),
+      calc(27.2px * var(--star-scale, 1)) calc(-98.1px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.79),
+      calc(-22.1px * var(--star-scale, 1)) calc(-86.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.35),
+      calc(93.8px * var(--star-scale, 1)) calc(40.6px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.65),
+      calc(-91.7px * var(--star-scale, 1)) calc(73.7px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.02),
+      calc(82.6px * var(--star-scale, 1)) calc(-58.0px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.5),
+      calc(-62.5px * var(--star-scale, 1)) calc(-97.8px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.21);
+  }
+  15.0% {
+    box-shadow:
+      calc(77.0px * var(--star-scale, 1)) calc(53.1px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.21),
+      calc(-87.0px * var(--star-scale, 1)) calc(22.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.9),
+      calc(89.7px * var(--star-scale, 1)) calc(-14.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.21),
+      calc(-75.7px * var(--star-scale, 1)) calc(-7.4px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.79),
+      calc(73.0px * var(--star-scale, 1)) calc(-39.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 1.0),
+      calc(-89.6px * var(--star-scale, 1)) calc(-30.0px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.0),
+      calc(27.0px * var(--star-scale, 1)) calc(-99.8px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.65),
+      calc(-23.3px * var(--star-scale, 1)) calc(-87.5px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.5),
+      calc(92.5px * var(--star-scale, 1)) calc(38.5px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.5),
+      calc(-90.4px * var(--star-scale, 1)) calc(71.4px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.1),
+      calc(81.6px * var(--star-scale, 1)) calc(-59.6px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.65),
+      calc(-61.4px * var(--star-scale, 1)) calc(-99.2px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.1);
+  }
+  20.0% {
+    box-shadow:
+      calc(77.1px * var(--star-scale, 1)) calc(50.8px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.35),
+      calc(-86.5px * var(--star-scale, 1)) calc(19.5px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.79),
+      calc(88.4px * var(--star-scale, 1)) calc(-16.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.1),
+      calc(-75.1px * var(--star-scale, 1)) calc(-9.6px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.9),
+      calc(73.2px * var(--star-scale, 1)) calc(-40.9px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.98),
+      calc(-90.6px * var(--star-scale, 1)) calc(-31.8px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.02),
+      calc(27.5px * var(--star-scale, 1)) calc(-101.5px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.5),
+      calc(-24.7px * var(--star-scale, 1)) calc(-89.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.65),
+      calc(91.5px * var(--star-scale, 1)) calc(36.4px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.35),
+      calc(-89.0px * var(--star-scale, 1)) calc(69.1px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.21),
+      calc(81.0px * var(--star-scale, 1)) calc(-61.2px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.79),
+      calc(-60.1px * var(--star-scale, 1)) calc(-100.6px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.02);
+  }
+  25.0% {
+    box-shadow:
+      calc(77.9px * var(--star-scale, 1)) calc(48.5px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.5),
+      calc(-85.4px * var(--star-scale, 1)) calc(17.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.65),
+      calc(87.4px * var(--star-scale, 1)) calc(-18.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.02),
+      calc(-75.1px * var(--star-scale, 1)) calc(-11.8px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.98),
+      calc(73.9px * var(--star-scale, 1)) calc(-42.8px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.9),
+      calc(-92.0px * var(--star-scale, 1)) calc(-33.6px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.1),
+      calc(28.6px * var(--star-scale, 1)) calc(-103.2px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.35),
+      calc(-26.0px * var(--star-scale, 1)) calc(-90.5px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.79),
+      calc(91.0px * var(--star-scale, 1)) calc(34.3px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.21),
+      calc(-87.8px * var(--star-scale, 1)) calc(66.8px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.35),
+      calc(81.1px * var(--star-scale, 1)) calc(-62.8px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.9),
+      calc(-61.3px * var(--star-scale, 1)) calc(-74.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.0);
+  }
+  30.0% {
+    box-shadow:
+      calc(79.1px * var(--star-scale, 1)) calc(46.2px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.65),
+      calc(-84.1px * var(--star-scale, 1)) calc(14.5px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.5),
+      calc(93.0px * var(--star-scale, 1)) calc(20.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.0),
+      calc(-75.7px * var(--star-scale, 1)) calc(-14.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 1.0),
+      calc(75.2px * var(--star-scale, 1)) calc(-44.7px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.79),
+      calc(-93.4px * var(--star-scale, 1)) calc(-35.4px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.21),
+      calc(29.9px * var(--star-scale, 1)) calc(-104.9px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.21),
+      calc(-26.8px * var(--star-scale, 1)) calc(-92.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.9),
+      calc(91.2px * var(--star-scale, 1)) calc(32.2px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.1),
+      calc(-87.1px * var(--star-scale, 1)) calc(64.5px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.5),
+      calc(81.9px * var(--star-scale, 1)) calc(-64.4px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.98),
+      calc(-62.4px * var(--star-scale, 1)) calc(-75.4px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.02);
+  }
+  35.0% {
+    box-shadow:
+      calc(80.5px * var(--star-scale, 1)) calc(43.9px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.79),
+      calc(-82.7px * var(--star-scale, 1)) calc(12.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.35),
+      calc(92.8px * var(--star-scale, 1)) calc(18.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.02),
+      calc(-76.8px * var(--star-scale, 1)) calc(-16.2px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.98),
+      calc(76.6px * var(--star-scale, 1)) calc(-46.6px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.65),
+      calc(-94.4px * var(--star-scale, 1)) calc(-37.2px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.35),
+      calc(31.3px * var(--star-scale, 1)) calc(-106.6px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.1),
+      calc(-27.0px * var(--star-scale, 1)) calc(-93.5px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.98),
+      calc(92.0px * var(--star-scale, 1)) calc(30.1px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.02),
+      calc(-87.1px * var(--star-scale, 1)) calc(62.2px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.65),
+      calc(83.1px * var(--star-scale, 1)) calc(-66.0px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 1.0),
+      calc(-62.9px * var(--star-scale, 1)) calc(-76.8px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.1);
+  }
+  40.0% {
+    box-shadow:
+      calc(81.8px * var(--star-scale, 1)) calc(41.6px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.9),
+      calc(-81.6px * var(--star-scale, 1)) calc(9.5px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.21),
+      calc(91.9px * var(--star-scale, 1)) calc(16.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.1),
+      calc(-78.2px * var(--star-scale, 1)) calc(-18.4px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.9),
+      calc(77.8px * var(--star-scale, 1)) calc(-48.5px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.5),
+      calc(-95.0px * var(--star-scale, 1)) calc(-39.0px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.5),
+      calc(32.4px * var(--star-scale, 1)) calc(-108.3px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.02),
+      calc(-26.5px * var(--star-scale, 1)) calc(-95.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 1.0),
+      calc(94.7px * var(--star-scale, 1)) calc(70.0px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.0),
+      calc(-87.6px * var(--star-scale, 1)) calc(59.9px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.79),
+      calc(84.5px * var(--star-scale, 1)) calc(-67.6px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.98),
+      calc(-62.9px * var(--star-scale, 1)) calc(-78.2px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.21);
+  }
+  45.0% {
+    box-shadow:
+      calc(82.7px * var(--star-scale, 1)) calc(39.3px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.98),
+      calc(-81.1px * var(--star-scale, 1)) calc(7.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.1),
+      calc(90.7px * var(--star-scale, 1)) calc(14.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.21),
+      calc(-79.5px * var(--star-scale, 1)) calc(-20.6px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.79),
+      calc(78.7px * var(--star-scale, 1)) calc(-50.4px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.35),
+      calc(-94.9px * var(--star-scale, 1)) calc(-40.8px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.65),
+      calc(27.1px * var(--star-scale, 1)) calc(-76.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.0),
+      calc(-25.5px * var(--star-scale, 1)) calc(-96.5px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.98),
+      calc(93.3px * var(--star-scale, 1)) calc(67.9px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.02),
+      calc(-88.7px * var(--star-scale, 1)) calc(57.6px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.9),
+      calc(85.8px * var(--star-scale, 1)) calc(-69.2px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.9),
+      calc(-62.2px * var(--star-scale, 1)) calc(-79.6px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.35);
+  }
+  50.0% {
+    box-shadow:
+      calc(83.0px * var(--star-scale, 1)) calc(37.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 1.0),
+      calc(-81.1px * var(--star-scale, 1)) calc(4.5px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.02),
+      calc(89.3px * var(--star-scale, 1)) calc(12.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.35),
+      calc(-80.5px * var(--star-scale, 1)) calc(-22.8px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.65),
+      calc(79.0px * var(--star-scale, 1)) calc(-52.3px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.21),
+      calc(-94.1px * var(--star-scale, 1)) calc(-42.6px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.79),
+      calc(27.1px * var(--star-scale, 1)) calc(-77.7px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.02),
+      calc(-24.2px * var(--star-scale, 1)) calc(-98.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.9),
+      calc(92.1px * var(--star-scale, 1)) calc(65.8px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.1),
+      calc(-90.1px * var(--star-scale, 1)) calc(55.3px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.98),
+      calc(86.7px * var(--star-scale, 1)) calc(-70.8px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.79),
+      calc(-61.0px * var(--star-scale, 1)) calc(-81.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.5);
+  }
+  55.0% {
+    box-shadow:
+      calc(82.7px * var(--star-scale, 1)) calc(34.7px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.98),
+      calc(-86.2px * var(--star-scale, 1)) calc(52.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.0),
+      calc(88.0px * var(--star-scale, 1)) calc(10.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.5),
+      calc(-81.0px * var(--star-scale, 1)) calc(-25.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.5),
+      calc(78.6px * var(--star-scale, 1)) calc(-54.2px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.1),
+      calc(-92.9px * var(--star-scale, 1)) calc(-44.4px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.9),
+      calc(27.8px * var(--star-scale, 1)) calc(-79.4px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.1),
+      calc(-22.8px * var(--star-scale, 1)) calc(-99.5px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.79),
+      calc(91.2px * var(--star-scale, 1)) calc(63.7px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.21),
+      calc(-91.4px * var(--star-scale, 1)) calc(53.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 1.0),
+      calc(87.0px * var(--star-scale, 1)) calc(-72.4px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.65),
+      calc(-59.6px * var(--star-scale, 1)) calc(-82.4px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.65);
+  }
+  60.0% {
+    box-shadow:
+      calc(81.8px * var(--star-scale, 1)) calc(32.4px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.9),
+      calc(-85.0px * var(--star-scale, 1)) calc(49.5px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.02),
+      calc(87.2px * var(--star-scale, 1)) calc(8.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.65),
+      calc(-80.8px * var(--star-scale, 1)) calc(-27.2px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.35),
+      calc(77.7px * var(--star-scale, 1)) calc(-56.1px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.02),
+      calc(-91.5px * var(--star-scale, 1)) calc(-46.2px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.98),
+      calc(29.0px * var(--star-scale, 1)) calc(-81.1px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.21),
+      calc(-21.7px * var(--star-scale, 1)) calc(-101.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.65),
+      calc(91.0px * var(--star-scale, 1)) calc(61.6px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.35),
+      calc(-92.5px * var(--star-scale, 1)) calc(50.7px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.98),
+      calc(86.7px * var(--star-scale, 1)) calc(-74.0px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.5),
+      calc(-58.3px * var(--star-scale, 1)) calc(-83.8px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.79);
+  }
+  65.0% {
+    box-shadow:
+      calc(80.5px * var(--star-scale, 1)) calc(30.1px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.79),
+      calc(-83.6px * var(--star-scale, 1)) calc(47.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.1),
+      calc(87.0px * var(--star-scale, 1)) calc(6.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.79),
+      calc(-80.0px * var(--star-scale, 1)) calc(-29.4px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.21),
+      calc(75.6px * var(--star-scale, 1)) calc(-20.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.0),
+      calc(-90.2px * var(--star-scale, 1)) calc(-48.0px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 1.0),
+      calc(30.4px * var(--star-scale, 1)) calc(-82.8px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.35),
+      calc(-21.1px * var(--star-scale, 1)) calc(-102.5px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.5),
+      calc(91.4px * var(--star-scale, 1)) calc(59.5px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.5),
+      calc(-93.0px * var(--star-scale, 1)) calc(48.4px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.9),
+      calc(85.8px * var(--star-scale, 1)) calc(-75.6px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.35),
+      calc(-57.4px * var(--star-scale, 1)) calc(-85.2px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.9);
+  }
+  70.0% {
+    box-shadow:
+      calc(79.1px * var(--star-scale, 1)) calc(27.8px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.65),
+      calc(-82.3px * var(--star-scale, 1)) calc(44.5px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.21),
+      calc(87.5px * var(--star-scale, 1)) calc(4.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.9),
+      calc(-78.7px * var(--star-scale, 1)) calc(-31.6px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.1),
+      calc(77.0px * var(--star-scale, 1)) calc(-21.9px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.02),
+      calc(-89.3px * var(--star-scale, 1)) calc(-49.8px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.98),
+      calc(31.7px * var(--star-scale, 1)) calc(-84.5px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.5),
+      calc(-21.1px * var(--star-scale, 1)) calc(-104.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.35),
+      calc(92.4px * var(--star-scale, 1)) calc(57.4px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.65),
+      calc(-92.8px * var(--star-scale, 1)) calc(46.1px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.79),
+      calc(84.5px * var(--star-scale, 1)) calc(-77.2px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.21),
+      calc(-57.0px * var(--star-scale, 1)) calc(-86.6px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.98);
+  }
+  75.0% {
+    box-shadow:
+      calc(77.9px * var(--star-scale, 1)) calc(25.5px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.5),
+      calc(-81.4px * var(--star-scale, 1)) calc(42.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.35),
+      calc(88.5px * var(--star-scale, 1)) calc(2.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.98),
+      calc(-77.3px * var(--star-scale, 1)) calc(-33.8px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.02),
+      calc(78.2px * var(--star-scale, 1)) calc(-23.8px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.1),
+      calc(-89.0px * var(--star-scale, 1)) calc(-51.6px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.9),
+      calc(32.6px * var(--star-scale, 1)) calc(-86.2px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.65),
+      calc(-21.7px * var(--star-scale, 1)) calc(-105.5px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.21),
+      calc(93.7px * var(--star-scale, 1)) calc(55.3px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.79),
+      calc(-92.1px * var(--star-scale, 1)) calc(43.8px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.65),
+      calc(83.1px * var(--star-scale, 1)) calc(-78.8px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.1),
+      calc(-57.3px * var(--star-scale, 1)) calc(-88.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 1.0);
+  }
+  80.0% {
+    box-shadow:
+      calc(77.1px * var(--star-scale, 1)) calc(23.2px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.35),
+      calc(-81.0px * var(--star-scale, 1)) calc(39.5px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.5),
+      calc(89.8px * var(--star-scale, 1)) calc(0.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 1.0),
+      calc(-79.9px * var(--star-scale, 1)) calc(8.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.0),
+      calc(78.9px * var(--star-scale, 1)) calc(-25.7px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.21),
+      calc(-89.3px * var(--star-scale, 1)) calc(-53.4px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.79),
+      calc(33.0px * var(--star-scale, 1)) calc(-87.9px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.79),
+      calc(-22.9px * var(--star-scale, 1)) calc(-107.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.1),
+      calc(95.1px * var(--star-scale, 1)) calc(53.2px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.9),
+      calc(-90.8px * var(--star-scale, 1)) calc(41.5px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.5),
+      calc(81.9px * var(--star-scale, 1)) calc(-80.4px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.02),
+      calc(-58.2px * var(--star-scale, 1)) calc(-89.4px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.98);
+  }
+  85.0% {
+    box-shadow:
+      calc(77.0px * var(--star-scale, 1)) calc(20.9px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.21),
+      calc(-81.3px * var(--star-scale, 1)) calc(37.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.65),
+      calc(91.2px * var(--star-scale, 1)) calc(-2.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.98),
+      calc(-80.8px * var(--star-scale, 1)) calc(5.8px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.02),
+      calc(78.9px * var(--star-scale, 1)) calc(-27.6px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.35),
+      calc(-90.2px * var(--star-scale, 1)) calc(-55.2px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.65),
+      calc(32.7px * var(--star-scale, 1)) calc(-89.6px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.9),
+      calc(-24.3px * var(--star-scale, 1)) calc(-108.5px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.02),
+      calc(96.3px * var(--star-scale, 1)) calc(51.1px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.98),
+      calc(-89.4px * var(--star-scale, 1)) calc(39.2px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.35),
+      calc(86.9px * var(--star-scale, 1)) calc(-50.0px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.0),
+      calc(-59.4px * var(--star-scale, 1)) calc(-90.8px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.9);
+  }
+  90.0% {
+    box-shadow:
+      calc(77.6px * var(--star-scale, 1)) calc(18.6px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.1),
+      calc(-82.2px * var(--star-scale, 1)) calc(34.5px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.79),
+      calc(92.3px * var(--star-scale, 1)) calc(-4.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.9),
+      calc(-81.0px * var(--star-scale, 1)) calc(3.6px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.1),
+      calc(78.4px * var(--star-scale, 1)) calc(-29.5px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.5),
+      calc(-91.5px * var(--star-scale, 1)) calc(-57.0px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.5),
+      calc(31.8px * var(--star-scale, 1)) calc(-91.3px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.98),
+      calc(-22.4px * var(--star-scale, 1)) calc(-80.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.0),
+      calc(96.9px * var(--star-scale, 1)) calc(49.0px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 1.0),
+      calc(-88.2px * var(--star-scale, 1)) calc(36.9px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.21),
+      calc(87.0px * var(--star-scale, 1)) calc(-51.6px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.02),
+      calc(-60.8px * var(--star-scale, 1)) calc(-92.2px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.79);
+  }
+  95.0% {
+    box-shadow:
+      calc(78.6px * var(--star-scale, 1)) calc(16.3px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.02),
+      calc(-83.4px * var(--star-scale, 1)) calc(32.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.9),
+      calc(92.9px * var(--star-scale, 1)) calc(-6.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.79),
+      calc(-80.6px * var(--star-scale, 1)) calc(1.4px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.21),
+      calc(77.3px * var(--star-scale, 1)) calc(-31.4px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.65),
+      calc(-92.9px * var(--star-scale, 1)) calc(-58.8px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.35),
+      calc(30.6px * var(--star-scale, 1)) calc(-93.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 1.0),
+      calc(-21.4px * var(--star-scale, 1)) calc(-81.5px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.02),
+      calc(96.9px * var(--star-scale, 1)) calc(46.9px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.98),
+      calc(-87.3px * var(--star-scale, 1)) calc(34.6px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.1),
+      calc(86.4px * var(--star-scale, 1)) calc(-53.2px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.1),
+      calc(-62.1px * var(--star-scale, 1)) calc(-93.6px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.65);
+  }
+  100.0% {
+    box-shadow:
+      calc(80.0px * var(--star-scale, 1)) calc(60.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.0),
+      calc(-84.8px * var(--star-scale, 1)) calc(29.5px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.98),
+      calc(92.9px * var(--star-scale, 1)) calc(-8.0px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.65),
+      calc(-79.6px * var(--star-scale, 1)) calc(-0.8px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.35),
+      calc(75.9px * var(--star-scale, 1)) calc(-33.3px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.79),
+      calc(-94.1px * var(--star-scale, 1)) calc(-60.6px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.21),
+      calc(29.2px * var(--star-scale, 1)) calc(-94.7px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.98),
+      calc(-21.0px * var(--star-scale, 1)) calc(-83.0px * var(--star-scale, 1)) 2px 1.5px rgba(249, 168, 212, 0.1),
+      calc(96.3px * var(--star-scale, 1)) calc(44.8px * var(--star-scale, 1)) 2px 1px rgba(250, 245, 255, 0.9),
+      calc(-87.0px * var(--star-scale, 1)) calc(32.3px * var(--star-scale, 1)) 2px 1px rgba(221, 214, 254, 0.02),
+      calc(85.4px * var(--star-scale, 1)) calc(-54.8px * var(--star-scale, 1)) 2px 1px rgba(249, 168, 212, 0.21),
+      calc(-62.8px * var(--star-scale, 1)) calc(-95.0px * var(--star-scale, 1)) 2px 1px rgba(196, 181, 253, 0.5);
+  }
+}
+
+@keyframes quantum-fireflies {
+  0.0% {
+    box-shadow:
+      calc(80.0px * var(--star-scale, 1)) calc(60.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.0),
+      calc(-84.8px * var(--star-scale, 1)) calc(29.5px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.98),
+      calc(92.9px * var(--star-scale, 1)) calc(-8.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.65),
+      calc(-79.6px * var(--star-scale, 1)) calc(-0.8px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.35),
+      calc(75.9px * var(--star-scale, 1)) calc(-33.3px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.79),
+      calc(-94.1px * var(--star-scale, 1)) calc(-60.6px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.21),
+      calc(29.2px * var(--star-scale, 1)) calc(-94.7px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.98),
+      calc(-21.0px * var(--star-scale, 1)) calc(-83.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.1),
+      calc(96.3px * var(--star-scale, 1)) calc(44.8px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.9),
+      calc(-87.0px * var(--star-scale, 1)) calc(32.3px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.02),
+      calc(85.4px * var(--star-scale, 1)) calc(-54.8px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.21),
+      calc(-62.8px * var(--star-scale, 1)) calc(-95.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.5);
+  }
+  5.0% {
+    box-shadow:
+      calc(78.6px * var(--star-scale, 1)) calc(57.7px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.02),
+      calc(-86.1px * var(--star-scale, 1)) calc(27.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 1.0),
+      calc(92.3px * var(--star-scale, 1)) calc(-10.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.5),
+      calc(-78.3px * var(--star-scale, 1)) calc(-3.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.5),
+      calc(74.6px * var(--star-scale, 1)) calc(-35.2px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.9),
+      calc(-94.9px * var(--star-scale, 1)) calc(-62.4px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.1),
+      calc(27.9px * var(--star-scale, 1)) calc(-96.4px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.9),
+      calc(-21.2px * var(--star-scale, 1)) calc(-84.5px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.21),
+      calc(95.2px * var(--star-scale, 1)) calc(42.7px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.79),
+      calc(-92.6px * var(--star-scale, 1)) calc(76.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.0),
+      calc(84.0px * var(--star-scale, 1)) calc(-56.4px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.35),
+      calc(-63.0px * var(--star-scale, 1)) calc(-96.4px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.35);
+  }
+  10.0% {
+    box-shadow:
+      calc(77.6px * var(--star-scale, 1)) calc(55.4px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.1),
+      calc(-86.8px * var(--star-scale, 1)) calc(24.5px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.98),
+      calc(91.1px * var(--star-scale, 1)) calc(-12.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.35),
+      calc(-76.9px * var(--star-scale, 1)) calc(-5.2px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.65),
+      calc(73.5px * var(--star-scale, 1)) calc(-37.1px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.98),
+      calc(-95.0px * var(--star-scale, 1)) calc(-64.2px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.02),
+      calc(27.2px * var(--star-scale, 1)) calc(-98.1px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.79),
+      calc(-22.1px * var(--star-scale, 1)) calc(-86.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.35),
+      calc(93.8px * var(--star-scale, 1)) calc(40.6px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.65),
+      calc(-91.7px * var(--star-scale, 1)) calc(73.7px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.02),
+      calc(82.6px * var(--star-scale, 1)) calc(-58.0px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.5),
+      calc(-62.5px * var(--star-scale, 1)) calc(-97.8px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.21);
+  }
+  15.0% {
+    box-shadow:
+      calc(77.0px * var(--star-scale, 1)) calc(53.1px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.21),
+      calc(-87.0px * var(--star-scale, 1)) calc(22.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.9),
+      calc(89.7px * var(--star-scale, 1)) calc(-14.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.21),
+      calc(-75.7px * var(--star-scale, 1)) calc(-7.4px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.79),
+      calc(73.0px * var(--star-scale, 1)) calc(-39.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 1.0),
+      calc(-89.6px * var(--star-scale, 1)) calc(-30.0px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.0),
+      calc(27.0px * var(--star-scale, 1)) calc(-99.8px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.65),
+      calc(-23.3px * var(--star-scale, 1)) calc(-87.5px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.5),
+      calc(92.5px * var(--star-scale, 1)) calc(38.5px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.5),
+      calc(-90.4px * var(--star-scale, 1)) calc(71.4px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.1),
+      calc(81.6px * var(--star-scale, 1)) calc(-59.6px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.65),
+      calc(-61.4px * var(--star-scale, 1)) calc(-99.2px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.1);
+  }
+  20.0% {
+    box-shadow:
+      calc(77.1px * var(--star-scale, 1)) calc(50.8px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.35),
+      calc(-86.5px * var(--star-scale, 1)) calc(19.5px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.79),
+      calc(88.4px * var(--star-scale, 1)) calc(-16.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.1),
+      calc(-75.1px * var(--star-scale, 1)) calc(-9.6px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.9),
+      calc(73.2px * var(--star-scale, 1)) calc(-40.9px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.98),
+      calc(-90.6px * var(--star-scale, 1)) calc(-31.8px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.02),
+      calc(27.5px * var(--star-scale, 1)) calc(-101.5px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.5),
+      calc(-24.7px * var(--star-scale, 1)) calc(-89.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.65),
+      calc(91.5px * var(--star-scale, 1)) calc(36.4px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.35),
+      calc(-89.0px * var(--star-scale, 1)) calc(69.1px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.21),
+      calc(81.0px * var(--star-scale, 1)) calc(-61.2px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.79),
+      calc(-60.1px * var(--star-scale, 1)) calc(-100.6px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.02);
+  }
+  25.0% {
+    box-shadow:
+      calc(77.9px * var(--star-scale, 1)) calc(48.5px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.5),
+      calc(-85.4px * var(--star-scale, 1)) calc(17.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.65),
+      calc(87.4px * var(--star-scale, 1)) calc(-18.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.02),
+      calc(-75.1px * var(--star-scale, 1)) calc(-11.8px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.98),
+      calc(73.9px * var(--star-scale, 1)) calc(-42.8px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.9),
+      calc(-92.0px * var(--star-scale, 1)) calc(-33.6px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.1),
+      calc(28.6px * var(--star-scale, 1)) calc(-103.2px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.35),
+      calc(-26.0px * var(--star-scale, 1)) calc(-90.5px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.79),
+      calc(91.0px * var(--star-scale, 1)) calc(34.3px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.21),
+      calc(-87.8px * var(--star-scale, 1)) calc(66.8px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.35),
+      calc(81.1px * var(--star-scale, 1)) calc(-62.8px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.9),
+      calc(-61.3px * var(--star-scale, 1)) calc(-74.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.0);
+  }
+  30.0% {
+    box-shadow:
+      calc(79.1px * var(--star-scale, 1)) calc(46.2px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.65),
+      calc(-84.1px * var(--star-scale, 1)) calc(14.5px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.5),
+      calc(93.0px * var(--star-scale, 1)) calc(20.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.0),
+      calc(-75.7px * var(--star-scale, 1)) calc(-14.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 1.0),
+      calc(75.2px * var(--star-scale, 1)) calc(-44.7px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.79),
+      calc(-93.4px * var(--star-scale, 1)) calc(-35.4px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.21),
+      calc(29.9px * var(--star-scale, 1)) calc(-104.9px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.21),
+      calc(-26.8px * var(--star-scale, 1)) calc(-92.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.9),
+      calc(91.2px * var(--star-scale, 1)) calc(32.2px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.1),
+      calc(-87.1px * var(--star-scale, 1)) calc(64.5px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.5),
+      calc(81.9px * var(--star-scale, 1)) calc(-64.4px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.98),
+      calc(-62.4px * var(--star-scale, 1)) calc(-75.4px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.02);
+  }
+  35.0% {
+    box-shadow:
+      calc(80.5px * var(--star-scale, 1)) calc(43.9px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.79),
+      calc(-82.7px * var(--star-scale, 1)) calc(12.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.35),
+      calc(92.8px * var(--star-scale, 1)) calc(18.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.02),
+      calc(-76.8px * var(--star-scale, 1)) calc(-16.2px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.98),
+      calc(76.6px * var(--star-scale, 1)) calc(-46.6px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.65),
+      calc(-94.4px * var(--star-scale, 1)) calc(-37.2px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.35),
+      calc(31.3px * var(--star-scale, 1)) calc(-106.6px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.1),
+      calc(-27.0px * var(--star-scale, 1)) calc(-93.5px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.98),
+      calc(92.0px * var(--star-scale, 1)) calc(30.1px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.02),
+      calc(-87.1px * var(--star-scale, 1)) calc(62.2px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.65),
+      calc(83.1px * var(--star-scale, 1)) calc(-66.0px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 1.0),
+      calc(-62.9px * var(--star-scale, 1)) calc(-76.8px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.1);
+  }
+  40.0% {
+    box-shadow:
+      calc(81.8px * var(--star-scale, 1)) calc(41.6px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.9),
+      calc(-81.6px * var(--star-scale, 1)) calc(9.5px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.21),
+      calc(91.9px * var(--star-scale, 1)) calc(16.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.1),
+      calc(-78.2px * var(--star-scale, 1)) calc(-18.4px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.9),
+      calc(77.8px * var(--star-scale, 1)) calc(-48.5px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.5),
+      calc(-95.0px * var(--star-scale, 1)) calc(-39.0px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.5),
+      calc(32.4px * var(--star-scale, 1)) calc(-108.3px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.02),
+      calc(-26.5px * var(--star-scale, 1)) calc(-95.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 1.0),
+      calc(94.7px * var(--star-scale, 1)) calc(70.0px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.0),
+      calc(-87.6px * var(--star-scale, 1)) calc(59.9px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.79),
+      calc(84.5px * var(--star-scale, 1)) calc(-67.6px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.98),
+      calc(-62.9px * var(--star-scale, 1)) calc(-78.2px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.21);
+  }
+  45.0% {
+    box-shadow:
+      calc(82.7px * var(--star-scale, 1)) calc(39.3px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.98),
+      calc(-81.1px * var(--star-scale, 1)) calc(7.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.1),
+      calc(90.7px * var(--star-scale, 1)) calc(14.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.21),
+      calc(-79.5px * var(--star-scale, 1)) calc(-20.6px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.79),
+      calc(78.7px * var(--star-scale, 1)) calc(-50.4px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.35),
+      calc(-94.9px * var(--star-scale, 1)) calc(-40.8px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.65),
+      calc(27.1px * var(--star-scale, 1)) calc(-76.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.0),
+      calc(-25.5px * var(--star-scale, 1)) calc(-96.5px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.98),
+      calc(93.3px * var(--star-scale, 1)) calc(67.9px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.02),
+      calc(-88.7px * var(--star-scale, 1)) calc(57.6px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.9),
+      calc(85.8px * var(--star-scale, 1)) calc(-69.2px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.9),
+      calc(-62.2px * var(--star-scale, 1)) calc(-79.6px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.35);
+  }
+  50.0% {
+    box-shadow:
+      calc(83.0px * var(--star-scale, 1)) calc(37.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 1.0),
+      calc(-81.1px * var(--star-scale, 1)) calc(4.5px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.02),
+      calc(89.3px * var(--star-scale, 1)) calc(12.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.35),
+      calc(-80.5px * var(--star-scale, 1)) calc(-22.8px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.65),
+      calc(79.0px * var(--star-scale, 1)) calc(-52.3px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.21),
+      calc(-94.1px * var(--star-scale, 1)) calc(-42.6px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.79),
+      calc(27.1px * var(--star-scale, 1)) calc(-77.7px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.02),
+      calc(-24.2px * var(--star-scale, 1)) calc(-98.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.9),
+      calc(92.1px * var(--star-scale, 1)) calc(65.8px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.1),
+      calc(-90.1px * var(--star-scale, 1)) calc(55.3px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.98),
+      calc(86.7px * var(--star-scale, 1)) calc(-70.8px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.79),
+      calc(-61.0px * var(--star-scale, 1)) calc(-81.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.5);
+  }
+  55.0% {
+    box-shadow:
+      calc(82.7px * var(--star-scale, 1)) calc(34.7px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.98),
+      calc(-86.2px * var(--star-scale, 1)) calc(52.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.0),
+      calc(88.0px * var(--star-scale, 1)) calc(10.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.5),
+      calc(-81.0px * var(--star-scale, 1)) calc(-25.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.5),
+      calc(78.6px * var(--star-scale, 1)) calc(-54.2px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.1),
+      calc(-92.9px * var(--star-scale, 1)) calc(-44.4px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.9),
+      calc(27.8px * var(--star-scale, 1)) calc(-79.4px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.1),
+      calc(-22.8px * var(--star-scale, 1)) calc(-99.5px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.79),
+      calc(91.2px * var(--star-scale, 1)) calc(63.7px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.21),
+      calc(-91.4px * var(--star-scale, 1)) calc(53.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 1.0),
+      calc(87.0px * var(--star-scale, 1)) calc(-72.4px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.65),
+      calc(-59.6px * var(--star-scale, 1)) calc(-82.4px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.65);
+  }
+  60.0% {
+    box-shadow:
+      calc(81.8px * var(--star-scale, 1)) calc(32.4px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.9),
+      calc(-85.0px * var(--star-scale, 1)) calc(49.5px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.02),
+      calc(87.2px * var(--star-scale, 1)) calc(8.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.65),
+      calc(-80.8px * var(--star-scale, 1)) calc(-27.2px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.35),
+      calc(77.7px * var(--star-scale, 1)) calc(-56.1px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.02),
+      calc(-91.5px * var(--star-scale, 1)) calc(-46.2px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.98),
+      calc(29.0px * var(--star-scale, 1)) calc(-81.1px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.21),
+      calc(-21.7px * var(--star-scale, 1)) calc(-101.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.65),
+      calc(91.0px * var(--star-scale, 1)) calc(61.6px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.35),
+      calc(-92.5px * var(--star-scale, 1)) calc(50.7px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.98),
+      calc(86.7px * var(--star-scale, 1)) calc(-74.0px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.5),
+      calc(-58.3px * var(--star-scale, 1)) calc(-83.8px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.79);
+  }
+  65.0% {
+    box-shadow:
+      calc(80.5px * var(--star-scale, 1)) calc(30.1px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.79),
+      calc(-83.6px * var(--star-scale, 1)) calc(47.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.1),
+      calc(87.0px * var(--star-scale, 1)) calc(6.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.79),
+      calc(-80.0px * var(--star-scale, 1)) calc(-29.4px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.21),
+      calc(75.6px * var(--star-scale, 1)) calc(-20.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.0),
+      calc(-90.2px * var(--star-scale, 1)) calc(-48.0px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 1.0),
+      calc(30.4px * var(--star-scale, 1)) calc(-82.8px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.35),
+      calc(-21.1px * var(--star-scale, 1)) calc(-102.5px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.5),
+      calc(91.4px * var(--star-scale, 1)) calc(59.5px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.5),
+      calc(-93.0px * var(--star-scale, 1)) calc(48.4px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.9),
+      calc(85.8px * var(--star-scale, 1)) calc(-75.6px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.35),
+      calc(-57.4px * var(--star-scale, 1)) calc(-85.2px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.9);
+  }
+  70.0% {
+    box-shadow:
+      calc(79.1px * var(--star-scale, 1)) calc(27.8px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.65),
+      calc(-82.3px * var(--star-scale, 1)) calc(44.5px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.21),
+      calc(87.5px * var(--star-scale, 1)) calc(4.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.9),
+      calc(-78.7px * var(--star-scale, 1)) calc(-31.6px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.1),
+      calc(77.0px * var(--star-scale, 1)) calc(-21.9px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.02),
+      calc(-89.3px * var(--star-scale, 1)) calc(-49.8px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.98),
+      calc(31.7px * var(--star-scale, 1)) calc(-84.5px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.5),
+      calc(-21.1px * var(--star-scale, 1)) calc(-104.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.35),
+      calc(92.4px * var(--star-scale, 1)) calc(57.4px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.65),
+      calc(-92.8px * var(--star-scale, 1)) calc(46.1px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.79),
+      calc(84.5px * var(--star-scale, 1)) calc(-77.2px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.21),
+      calc(-57.0px * var(--star-scale, 1)) calc(-86.6px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.98);
+  }
+  75.0% {
+    box-shadow:
+      calc(77.9px * var(--star-scale, 1)) calc(25.5px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.5),
+      calc(-81.4px * var(--star-scale, 1)) calc(42.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.35),
+      calc(88.5px * var(--star-scale, 1)) calc(2.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.98),
+      calc(-77.3px * var(--star-scale, 1)) calc(-33.8px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.02),
+      calc(78.2px * var(--star-scale, 1)) calc(-23.8px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.1),
+      calc(-89.0px * var(--star-scale, 1)) calc(-51.6px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.9),
+      calc(32.6px * var(--star-scale, 1)) calc(-86.2px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.65),
+      calc(-21.7px * var(--star-scale, 1)) calc(-105.5px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.21),
+      calc(93.7px * var(--star-scale, 1)) calc(55.3px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.79),
+      calc(-92.1px * var(--star-scale, 1)) calc(43.8px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.65),
+      calc(83.1px * var(--star-scale, 1)) calc(-78.8px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.1),
+      calc(-57.3px * var(--star-scale, 1)) calc(-88.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 1.0);
+  }
+  80.0% {
+    box-shadow:
+      calc(77.1px * var(--star-scale, 1)) calc(23.2px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.35),
+      calc(-81.0px * var(--star-scale, 1)) calc(39.5px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.5),
+      calc(89.8px * var(--star-scale, 1)) calc(0.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 1.0),
+      calc(-79.9px * var(--star-scale, 1)) calc(8.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.0),
+      calc(78.9px * var(--star-scale, 1)) calc(-25.7px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.21),
+      calc(-89.3px * var(--star-scale, 1)) calc(-53.4px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.79),
+      calc(33.0px * var(--star-scale, 1)) calc(-87.9px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.79),
+      calc(-22.9px * var(--star-scale, 1)) calc(-107.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.1),
+      calc(95.1px * var(--star-scale, 1)) calc(53.2px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.9),
+      calc(-90.8px * var(--star-scale, 1)) calc(41.5px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.5),
+      calc(81.9px * var(--star-scale, 1)) calc(-80.4px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.02),
+      calc(-58.2px * var(--star-scale, 1)) calc(-89.4px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.98);
+  }
+  85.0% {
+    box-shadow:
+      calc(77.0px * var(--star-scale, 1)) calc(20.9px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.21),
+      calc(-81.3px * var(--star-scale, 1)) calc(37.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.65),
+      calc(91.2px * var(--star-scale, 1)) calc(-2.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.98),
+      calc(-80.8px * var(--star-scale, 1)) calc(5.8px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.02),
+      calc(78.9px * var(--star-scale, 1)) calc(-27.6px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.35),
+      calc(-90.2px * var(--star-scale, 1)) calc(-55.2px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.65),
+      calc(32.7px * var(--star-scale, 1)) calc(-89.6px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.9),
+      calc(-24.3px * var(--star-scale, 1)) calc(-108.5px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.02),
+      calc(96.3px * var(--star-scale, 1)) calc(51.1px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.98),
+      calc(-89.4px * var(--star-scale, 1)) calc(39.2px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.35),
+      calc(86.9px * var(--star-scale, 1)) calc(-50.0px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.0),
+      calc(-59.4px * var(--star-scale, 1)) calc(-90.8px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.9);
+  }
+  90.0% {
+    box-shadow:
+      calc(77.6px * var(--star-scale, 1)) calc(18.6px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.1),
+      calc(-82.2px * var(--star-scale, 1)) calc(34.5px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.79),
+      calc(92.3px * var(--star-scale, 1)) calc(-4.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.9),
+      calc(-81.0px * var(--star-scale, 1)) calc(3.6px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.1),
+      calc(78.4px * var(--star-scale, 1)) calc(-29.5px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.5),
+      calc(-91.5px * var(--star-scale, 1)) calc(-57.0px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.5),
+      calc(31.8px * var(--star-scale, 1)) calc(-91.3px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.98),
+      calc(-22.4px * var(--star-scale, 1)) calc(-80.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.0),
+      calc(96.9px * var(--star-scale, 1)) calc(49.0px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 1.0),
+      calc(-88.2px * var(--star-scale, 1)) calc(36.9px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.21),
+      calc(87.0px * var(--star-scale, 1)) calc(-51.6px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.02),
+      calc(-60.8px * var(--star-scale, 1)) calc(-92.2px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.79);
+  }
+  95.0% {
+    box-shadow:
+      calc(78.6px * var(--star-scale, 1)) calc(16.3px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.02),
+      calc(-83.4px * var(--star-scale, 1)) calc(32.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.9),
+      calc(92.9px * var(--star-scale, 1)) calc(-6.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.79),
+      calc(-80.6px * var(--star-scale, 1)) calc(1.4px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.21),
+      calc(77.3px * var(--star-scale, 1)) calc(-31.4px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.65),
+      calc(-92.9px * var(--star-scale, 1)) calc(-58.8px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.35),
+      calc(30.6px * var(--star-scale, 1)) calc(-93.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 1.0),
+      calc(-21.4px * var(--star-scale, 1)) calc(-81.5px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.02),
+      calc(96.9px * var(--star-scale, 1)) calc(46.9px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.98),
+      calc(-87.3px * var(--star-scale, 1)) calc(34.6px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.1),
+      calc(86.4px * var(--star-scale, 1)) calc(-53.2px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.1),
+      calc(-62.1px * var(--star-scale, 1)) calc(-93.6px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.65);
+  }
+  100.0% {
+    box-shadow:
+      calc(80.0px * var(--star-scale, 1)) calc(60.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.0),
+      calc(-84.8px * var(--star-scale, 1)) calc(29.5px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.98),
+      calc(92.9px * var(--star-scale, 1)) calc(-8.0px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.65),
+      calc(-79.6px * var(--star-scale, 1)) calc(-0.8px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.35),
+      calc(75.9px * var(--star-scale, 1)) calc(-33.3px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.79),
+      calc(-94.1px * var(--star-scale, 1)) calc(-60.6px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.21),
+      calc(29.2px * var(--star-scale, 1)) calc(-94.7px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.98),
+      calc(-21.0px * var(--star-scale, 1)) calc(-83.0px * var(--star-scale, 1)) 2px 1.5px rgba(103, 232, 249, 0.1),
+      calc(96.3px * var(--star-scale, 1)) calc(44.8px * var(--star-scale, 1)) 2px 1px rgba(224, 242, 254, 0.9),
+      calc(-87.0px * var(--star-scale, 1)) calc(32.3px * var(--star-scale, 1)) 2px 1px rgba(147, 197, 253, 0.02),
+      calc(85.4px * var(--star-scale, 1)) calc(-54.8px * var(--star-scale, 1)) 2px 1px rgba(103, 232, 249, 0.21),
+      calc(-62.8px * var(--star-scale, 1)) calc(-95.0px * var(--star-scale, 1)) 2px 1px rgba(96, 165, 250, 0.5);
+  }
+}
+
+.animate-nebula-flow {
+  position: relative;
+  overflow: visible !important;
+  border: 4px solid transparent !important;
+  background:
+    linear-gradient(#04140e, #04140e) padding-box,
+    conic-gradient(
+        from var(--frame-angle),
+        #064e3b 0deg,
+        #065f46 120deg,
+        #2dd4bf 160deg,
+        #065f46 200deg,
+        #047857 250deg,
+        #10b981 300deg,
+        #a7f3d0 330deg,
+        #ffffff 340deg,
+        #064e3b 360deg
+      )
+      border-box !important;
+  box-shadow:
+    0 0 0 1px rgba(167, 243, 208, 0.09),
+    0 0 13.5px rgba(16, 185, 129, 0.27),
+    0 0 30px rgba(16, 185, 129, 0.12);
+  animation: frame-orbit 6s linear infinite;
+  /* Scaled to the frame's size by getBorderStyle (1 = 128px) */
+  --star-scale: 1;
+}
+
+/* The glow follows the comet (its head sits at 340deg on the ring) */
+@supports (width: calc(sin(1deg) * 1px)) {
+  .animate-nebula-flow {
+    box-shadow:
+      0 0 0 1px rgba(167, 243, 208, 0.09),
+      calc(sin(var(--frame-angle) + 340deg) * 5px * var(--star-scale, 1))
+        calc(cos(var(--frame-angle) + 340deg) * -5px * var(--star-scale, 1))
+        12px rgba(209, 250, 229, 0.45),
+      calc(sin(var(--frame-angle) + 340deg) * 14px * var(--star-scale, 1))
+        calc(cos(var(--frame-angle) + 340deg) * -14px * var(--star-scale, 1))
+        30px rgba(52, 211, 153, 0.36),
+      calc(sin(var(--frame-angle) + 160deg) * 8px * var(--star-scale, 1))
+        calc(cos(var(--frame-angle) + 160deg) * -8px * var(--star-scale, 1))
+        22px rgba(45, 212, 191, 0.168),
+      0 0 34.5px rgba(16, 185, 129, 0.132);
+  }
+}
+
+.animate-nebula-flow::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(2px * var(--star-scale, 1));
+  height: calc(2px * var(--star-scale, 1));
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 10;
+  animation: nebula-fireflies 9s linear infinite;
+}
+
+/* ── Shop: purchase & equip feedback ─────────────────────────────────────── */
+/* The frame preview pops and brightens when it's bought or equipped */
+@keyframes frame-pop {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  35% {
+    transform: scale(1.1);
+    filter: brightness(1.35);
+  }
+  65% {
+    transform: scale(0.98);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+.animate-frame-pop {
+  animation: frame-pop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-nebula-flow,
+  .animate-nebula-flow::before,
+  .animate-titan-glow::before,
+  .animate-quantum-glow::before,
+  .animate-frame-pop {
+    animation: none;
+  }
+}
+
+/* ── Badges: sparkles drifting around the emblem ─────────────────────────── */
+@keyframes badge-sparkle {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.4);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-50%, -4px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.5);
+  }
+}
+
+.badge-sparkle {
+  opacity: 0;
+  filter: drop-shadow(0 0 3px currentColor);
+  animation: badge-sparkle 4s ease-out infinite;
+}
+
+/* Off screen or behind a dialog: hold still */
+.badge-still .badge-sparkle {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-sparkle {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* Visible scrollbar for scrollable panels inside dialogs */
+.scrollbar-panel {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(156, 163, 175, 0.45) transparent;
+  scrollbar-gutter: stable;
+}
+
+.scrollbar-panel::-webkit-scrollbar {
+  width: 10px;
+}
+
+.scrollbar-panel::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px 0;
+}
+
+.scrollbar-panel::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.4);
+  border: 3px solid transparent;
+  border-radius: 9999px;
+  background-clip: padding-box;
+}
+
+.scrollbar-panel::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.65);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+/* ── Hidden ("mystery") badges ───────────────────────────────────────────── */
+@keyframes mystery-q {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.mystery-q {
+  animation: mystery-q 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgba(165, 180, 252, 0.45));
+}
+
+.group:hover .mystery-q {
+  opacity: 1;
+  filter: drop-shadow(0 0 10px rgba(165, 180, 252, 0.8));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mystery-q {
+    animation: none;
+  }
+}
+
+/* Premium, not flashy: particle layers on the animated frames are kept faint */
+.animate-quantum-glow::before,
+.animate-titan-glow::before {
+  filter: opacity(0.6) blur(0.3px);
+}
+
+.animate-nebula-flow::before {
+  filter: opacity(0.6) blur(0.3px);
 }
