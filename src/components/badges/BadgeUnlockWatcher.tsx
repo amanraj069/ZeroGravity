@@ -33,6 +33,8 @@ type Moment = { kind: "reveal" | "unlock"; badge: BadgeProgress };
 const SEEN_KEY = (userId: string) => `zg_seen_badges_${userId}`;
 const REVEALED_KEY = (userId: string) => `zg_revealed_badges_${userId}`;
 const BRONZE_KEY = (userId: string) => `zg_bronze_seeded_${userId}`;
+const WELCOME_KEY = (userId: string) => `zg_welcome_shown_${userId}`;
+const WELCOME_ID = "welcome-aboard";
 const NEW_ACCOUNT_MS = 24 * 60 * 60 * 1000;
 const RECHECK_MS = 30_000;
 
@@ -55,6 +57,13 @@ const readIds = (key: string): string[] | null => {
   } catch {
     return null;
   }
+};
+const removeId = (key: string, id: string) => {
+  const ids = readIds(key);
+  if (!ids?.includes(id)) return;
+  try {
+    localStorage.setItem(key, JSON.stringify(ids.filter((x) => x !== id)));
+  } catch {}
 };
 const addId = (key: string, id: string) => {
   const ids = readIds(key) ?? [];
@@ -106,6 +115,12 @@ export default function BadgeUnlockWatcher() {
             });
           }
           localStorage.setItem(BRONZE_KEY(userId), "1");
+        }
+        // Every account gets the Welcome Aboard moment once, older ones included (the quiet
+        // seeding above used to swallow it for accounts that existed before the badge)
+        if (!localStorage.getItem(WELCOME_KEY(userId)) && unlocked.some((b) => b.id === WELCOME_ID)) {
+          removeId(SEEN_KEY(userId), WELCOME_ID);
+          localStorage.setItem(WELCOME_KEY(userId), "1");
         }
         const seen = readIds(SEEN_KEY(userId));
         const seenRevealed = readIds(REVEALED_KEY(userId));
