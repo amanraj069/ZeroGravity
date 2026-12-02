@@ -10,6 +10,7 @@ import {
 } from "@/services/notificationService";
 import { useAuth } from "@/contexts/AuthContext";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
+import NotificationRow from "@/components/inbox/NotificationRow";
 import { useVisibleInterval } from "@/hooks/useVisibleInterval";
 
 interface PointsAnimation {
@@ -163,7 +164,7 @@ export default function NotificationBell() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="pointer-events-none fixed left-1/2 top-20 z-[100] -translate-x-1/2"
+            className="pointer-events-none fixed left-[calc(50%+var(--shell-left)/2)] top-20 z-[100] -translate-x-1/2"
           >
             <div className="flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-[#0c0d11] py-2.5 pl-5 pr-4 text-white shadow-[0_12px_32px_-10px_rgba(16,185,129,0.6)]">
               <span className="text-lg font-semibold tabular-nums">+{pointsAnimation.points}</span>
@@ -184,7 +185,7 @@ export default function NotificationBell() {
         >
           <Bell className="h-5 w-5" />
           {hasNewNotifications && (
-            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-[#fafafa] dark:ring-[#111113]" />
+            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-[#fafafa] dark:ring-[#111113]" aria-label="Unread notifications" />
           )}
         </button>
 
@@ -234,52 +235,18 @@ export default function NotificationBell() {
                   <p className="px-4 py-10 text-center text-sm text-gray-500 dark:text-gray-400">You&apos;re all caught up</p>
                 ) : (
                   <ul className="divide-y divide-gray-100 dark:divide-white/[0.06]">
-                    {notifications.map((notification) => (
-                      <li key={notification._id} className="relative px-4 py-3.5 transition-colors hover:bg-gray-50 dark:hover:bg-white/[0.03]">
-                        {!notification.isRead && (
-                          <span className="absolute left-1.5 top-5 h-1.5 w-1.5 rounded-full bg-emerald-500" aria-label="Unread" />
-                        )}
-                        <div className="flex items-start justify-between gap-3">
-                          <p
-                            className={`text-sm ${
-                              notification.isRead ? "text-gray-600 dark:text-gray-400" : "font-medium text-gray-900 dark:text-white"
-                            }`}
-                          >
-                            {notification.title}
-                          </p>
-                          <span className="shrink-0 text-xs text-gray-400 dark:text-gray-500">
-                            {new Date(notification.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-                          {notification.message}
-                        </p>
-                        {(notification.points > 0 || !notification.isRead) && (
-                          <div className="mt-2.5 flex items-center gap-3">
-                            {notification.points > 0 && !notification.isClaimed && (
-                              <button
-                                onClick={() => handleClaimPoints(notification._id)}
-                                className="inline-flex h-7 items-center gap-1 rounded-md bg-gray-900 px-2.5 text-xs font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
-                              >
-                                Claim {notification.points}
-                                <CurrencyIcon size={9} className="!ml-0.5" />
-                              </button>
-                            )}
-                            {notification.points > 0 && notification.isClaimed && (
-                              <span className="text-xs text-emerald-600 dark:text-emerald-400">✓ Claimed</span>
-                            )}
-                            {!notification.isRead && (
-                              <button
-                                onClick={() => handleMarkAsRead(notification._id)}
-                                className="text-xs text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                              >
-                                Mark as read
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </li>
-                    ))}
+                    <AnimatePresence initial={false}>
+                      {notifications.map((notification) => (
+                        <NotificationRow
+                          key={notification._id}
+                          n={notification}
+                          compact
+                          time={new Date(notification.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                          onRead={handleMarkAsRead}
+                          onClaim={handleClaimPoints}
+                        />
+                      ))}
+                    </AnimatePresence>
                   </ul>
                 )}
               </div>
