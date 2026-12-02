@@ -1,112 +1,145 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Rocket, ArrowLeft } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { NAV_GROUPS } from "@/components/app-shell/navigation";
+
+/** The zero of "404", drawn as an orbit with one small body travelling along it. */
+function OrbitZero({ still }: { still: boolean }) {
+  // Sized in em so it lines up with the numerals around it at every breakpoint
+  const ring = "M30 3 A25.5 33 0 1 1 29.99 3 Z";
+  return (
+    <svg
+      viewBox="0 0 60 72"
+      className="mx-[0.02em] inline-block h-[0.72em] w-[0.6em] overflow-visible"
+      aria-hidden
+    >
+      <path d={ring} fill="none" stroke="currentColor" strokeWidth={4} />
+      <circle
+        r={5.5}
+        fill="currentColor"
+        {...(still ? { cx: 51, cy: 17 } : {})}
+      >
+        {!still && (
+          <animateMotion
+            dur="9s"
+            repeatCount="indefinite"
+            path={ring}
+            rotate="auto"
+          />
+        )}
+      </circle>
+    </svg>
+  );
+}
 
 export default function NotFound() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { isLoggedIn } = useAuth();
+  const reduceMotion = useReducedMotion() ?? false;
+  const [canGoBack, setCanGoBack] = useState(false);
+
+  // Read after mount so the server and browser render the same first frame
+  useEffect(() => setCanGoBack(window.history.length > 1), []);
+
+  // The page covers the whole window, so the navbar, footer or sidebar underneath shouldn't scroll
+  useEffect(() => {
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => {
+      root.style.overflow = prev;
+    };
+  }, []);
+
+  const shortcuts = isLoggedIn
+    ? NAV_GROUPS.flatMap((g) => g.items).filter((i) =>
+        ["Notes", "Tasks & goals", "Quizzes", "Leaderboard"].includes(i.label),
+      )
+    : [];
+
   return (
-    <div className="min-h-[90dvh] flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      {/* Decorative floating stars/particles */}
-      <div className="absolute inset-0 pointer-events-none -z-10 opacity-30 dark:opacity-20">
-        {[...Array(15)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-1 h-1 sm:w-1.5 sm:h-1.5 bg-black dark:bg-white rounded-full"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              y: [0, Math.random() * -100 - 50],
-              x: [0, (Math.random() - 0.5) * 50],
-              opacity: [0, 0.8, 0],
-              scale: [0, 1.5, 0],
-            }}
-            transition={{
-              duration: Math.random() * 10 + 10,
-              repeat: Infinity,
-              ease: "linear",
-              delay: Math.random() * 10,
-            }}
-          />
-        ))}
+    // Drawn over the app's own chrome (navbar, footer or sidebar) so the 404 fills the window
+    <div
+      data-fullscreen-page
+      className="fixed inset-0 z-[150] flex flex-col overflow-y-auto bg-[#f9fafb] dark:bg-[#0a0a0a]"
+    >
+      <div className="px-5 py-4 sm:px-8 sm:py-5">
+        <Link
+          href={isLoggedIn ? "/dashboard" : "/"}
+          className="text-xl font-light text-black transition-colors hover:text-gray-600 dark:text-white dark:hover:text-gray-300 sm:text-2xl"
+        >
+          ZeroGravity
+        </Link>
       </div>
-
-      <div className="relative text-center max-w-lg mx-auto z-10">
+      <div className="flex flex-1 items-center justify-center px-4 pb-24 pt-8">
         <motion.div
-          initial={{ y: 0 }}
-          animate={{ y: [-15, 15, -15] }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="flex justify-center mb-6 sm:mb-8"
-        >
-          <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gray-50/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg border border-gray-100 dark:border-gray-700 relative">
-            <Rocket className="w-10 h-10 sm:w-12 sm:h-12 text-black dark:text-white transform -rotate-45" />
-
-            {/* Little floating moon next to rocket */}
-            <motion.div
-              className="absolute -right-3 -top-3 sm:-right-3 sm:-top-3 w-6 h-6 sm:w-6 sm:h-6 rounded-full bg-gray-200 dark:bg-gray-600 border border-gray-300 dark:border-gray-500 shadow-sm"
-              animate={{
-                y: [-5, 5, -5],
-                x: [-2, 2, -2],
-              }}
-              transition={{
-                duration: 5,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            >
-              {/* Moon craters */}
-              <div className="absolute top-1 left-1.5 sm:left-1.5 w-1.5 h-1.5 sm:w-1.5 sm:h-1.5 rounded-full bg-gray-300 dark:bg-gray-700" />
-              <div className="absolute bottom-1.5 right-1 w-1 h-1 sm:w-1 sm:h-1 rounded-full bg-gray-300 dark:bg-gray-700" />
-            </motion.div>
-          </div>
-        </motion.div>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="text-6xl sm:text-7xl font-light text-black dark:text-white mb-2 sm:mb-3 tracking-tighter"
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full max-w-md text-center"
         >
-          404
-        </motion.h1>
-
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-xl sm:text-2xl font-light text-gray-800 dark:text-gray-200 mb-4 sm:mb-5 tracking-wide"
-        >
-          Lost in Zero Gravity
-        </motion.h2>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="text-gray-500 dark:text-gray-400 mb-8 sm:mb-8 text-sm sm:text-base leading-relaxed max-w-xs sm:max-w-sm mx-auto font-light px-4 sm:px-0"
-        >
-          The page you&apos;re looking for has drifted into the void.
-          Let&apos;s guide you back to familiar space.
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-        >
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-2 px-6 py-3 sm:px-6 sm:py-3 bg-black dark:bg-white text-white dark:text-black rounded-xl hover:bg-gray-800 dark:hover:bg-gray-200 transition-all duration-300 font-medium text-sm sm:text-sm group shadow-sm hover:shadow-lg hover:-translate-y-1"
+          <p
+            aria-label="404"
+            className="flex items-center justify-center text-[7.5rem] font-extralight leading-none tracking-tight text-gray-900 dark:text-white sm:text-[10rem]"
           >
-            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1.5 transition-transform duration-300" />
-            Return to Earth
-          </Link>
+            <span aria-hidden>4</span>
+            <OrbitZero still={reduceMotion} />
+            <span aria-hidden>4</span>
+          </p>
+
+          <h1 className="mt-8 text-2xl font-light text-black dark:text-white sm:text-3xl">
+            This page drifted out of orbit
+          </h1>
+          <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed [text-wrap:balance] text-gray-600 dark:text-gray-400 sm:text-base">
+            There&apos;s nothing at{" "}
+            <code className="break-all rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[0.85em] text-gray-800 dark:bg-white/[0.06] dark:text-gray-200">
+              {pathname}
+            </code>
+            . The link may be broken, or the page may have moved.
+          </p>
+
+          <div className="mt-8 flex items-center justify-center gap-2">
+            {canGoBack && (
+              <button
+                type="button"
+                onClick={() => router.back()}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.04] dark:hover:text-white"
+              >
+                <ArrowLeft size={15} />
+                Go back
+              </button>
+            )}
+            <Link
+              href={isLoggedIn ? "/dashboard" : "/"}
+              className="inline-flex h-9 items-center rounded-lg bg-gray-900 px-4 text-sm font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
+            >
+              {isLoggedIn ? "Go to dashboard" : "Go home"}
+            </Link>
+          </div>
+
+          {shortcuts.length > 0 && (
+            <nav
+              aria-label="Other places"
+              className="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-gray-200 pt-6 dark:border-white/[0.08]"
+            >
+              {shortcuts.map(({ label, href, icon: Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="inline-flex items-center gap-1.5 text-sm text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                >
+                  <Icon size={14} strokeWidth={1.75} />
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          )}
         </motion.div>
       </div>
     </div>

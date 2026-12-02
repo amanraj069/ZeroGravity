@@ -4,7 +4,7 @@ import { useState, useMemo } from "react";
 import { Note, NoteCategory } from "@/services/notesService";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import { SidebarView } from "./NotesApp";
-import { BackButton } from "@/components/BackButton";
+import PageHeader from "@/components/PageHeader";
 import {
   FileText,
   Star,
@@ -186,379 +186,379 @@ export default function NotesGrid({
   }, [allNotes, view, activeCategory, sortBy, searchQuery]);
 
   return (
-    <div className="flex flex-col flex-1 h-full min-h-0 bg-transparent">
-      {/* Header: title, actions, and the controls that used to live in the notes sidebar */}
-      <div className="flex-shrink-0 space-y-3 border-b border-gray-200 px-4 py-4 dark:border-white/[0.06] sm:px-6">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <BackButton className="text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors shrink-0 max-sm:hidden" />
-            <div className="min-w-0">
-              <h1 className="truncate text-lg font-semibold text-gray-900 dark:text-white">{viewTitle}</h1>
-              <p className="mt-0.5 text-xs text-gray-400 dark:text-gray-500">
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-y-auto bg-transparent">
+      {/* Same column as every other app page (see DashboardLayout) */}
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-2 sm:px-6 sm:py-4 lg:px-4">
+        <div className="mt-2 sm:mt-4">
+          <PageHeader
+            title={viewTitle}
+            subtitle={
+              <>
                 {filteredNotes.length} {filteredNotes.length === 1 ? "note" : "notes"}
-                {!isTrash && ` · sorted by ${sortLabel.toLowerCase()}`}
-              </p>
-            </div>
-          </div>
-
-          {/* Rightside: Action Buttons */}
-          <div className="flex flex-row items-center gap-2 mt-0 ml-auto">
-            {/* Sort dropdown */}
-            <div className="relative">
-              <button
-                onClick={() => setShowSortMenu((s) => !s)}
-                className="flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-2.5 py-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                title="Sort by"
-              >
-                <ArrowUpDown size={13} />
-                {sortLabel}
-                <ChevronDown size={11} />
-              </button>
-              {showSortMenu && (
-                <>
-                  <div
-                    className="fixed inset-0 z-10"
-                    onClick={() => setShowSortMenu(false)}
-                  />
-                  <div className="absolute right-0 top-full mt-1 z-20 min-w-[130px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg py-1 rounded-md">
-                    {(["recent", "title", "oldest"] as SortOption[]).map(
-                      (opt) => (
-                        <button
-                          key={opt}
-                          onClick={() => {
-                            setSortBy(opt);
-                            setShowSortMenu(false);
-                          }}
-                          className={`w-full text-left px-3 py-1.5 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 ${
-                            sortBy === opt
-                              ? "text-gray-900 dark:text-white font-medium"
-                              : "text-gray-600 dark:text-gray-400"
-                          }`}
-                        >
-                          {opt === "recent"
-                            ? "Recent"
-                            : opt === "title"
-                              ? "Title A-Z"
-                              : "Oldest first"}
-                        </button>
-                      ),
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-            {isTrash && filteredNotes.length > 0 && (
-              <button
-                onClick={onEmptyTrash}
-                className="flex items-center gap-1.5 text-xs font-medium text-red-500 hover:text-red-600 px-3 py-1.5 rounded-md border border-red-200 dark:border-red-900/40 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors"
-              >
-                <Trash size={13} />
-                Empty Trash
-              </button>
-            )}
-            {!isTrash && (
-              <button
-                onClick={onCreateNote}
-                className="flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white px-3 py-1.5 rounded-md border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              >
-                <Plus size={13} />
-                New Note
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2 md:flex-row md:items-center">
-          {/* Views: the same gliding switcher as Goals and Inbox */}
-          <SlidingTabs
-            className="md:max-w-md"
-            layoutId="notes-view"
-            active={view}
-            onChange={onChangeView}
-            tabs={[
-              { id: "notes", label: "All", icon: <FileText className="h-4 w-4" />, badge: <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.notes}</span> },
-              { id: "favorites", label: "Favorites", icon: <Star className="h-4 w-4" />, badge: counts.favorites ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.favorites}</span> : undefined },
-              { id: "trash", label: "Trash", icon: <Trash2 className="h-4 w-4" />, badge: counts.trash ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.trash}</span> : undefined },
-            ]}
+                {!isTrash && <span className="hidden sm:inline"> · sorted by {sortLabel.toLowerCase()}</span>}
+              </>
+            }
+            actions={
+              <>
+                {/* Sort dropdown */}
+                <div className="relative">
+                  <button
+                    onClick={() => setShowSortMenu((s) => !s)}
+                    className="flex h-9 items-center gap-1.5 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                    title="Sort by"
+                  >
+                    <ArrowUpDown size={13} />
+                    {sortLabel}
+                    <ChevronDown size={11} />
+                  </button>
+                  {showSortMenu && (
+                    <>
+                      <div
+                        className="fixed inset-0 left-[var(--shell-left)] z-10"
+                        onClick={() => setShowSortMenu(false)}
+                      />
+                      <div className="absolute right-0 top-full mt-1 z-20 min-w-[130px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg py-1 rounded-md">
+                        {(["recent", "title", "oldest"] as SortOption[]).map(
+                          (opt) => (
+                            <button
+                              key={opt}
+                              onClick={() => {
+                                setSortBy(opt);
+                                setShowSortMenu(false);
+                              }}
+                              className={`w-full text-left px-3 py-1.5 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                                sortBy === opt
+                                  ? "text-gray-900 dark:text-white font-medium"
+                                  : "text-gray-600 dark:text-gray-400"
+                              }`}
+                            >
+                              {opt === "recent"
+                                ? "Recent"
+                                : opt === "title"
+                                  ? "Title A-Z"
+                                  : "Oldest first"}
+                            </button>
+                          ),
+                        )}
+                      </div>
+                    </>
+                  )}
+                </div>
+                {isTrash && filteredNotes.length > 0 && (
+                  <button
+                    onClick={onEmptyTrash}
+                    className="flex h-9 items-center gap-1.5 text-sm font-medium text-red-500 hover:text-red-600 px-3 rounded-lg border border-red-200 dark:border-red-900/40 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors"
+                  >
+                    <Trash size={13} />
+                    Empty Trash
+                  </button>
+                )}
+                {!isTrash && (
+                  <button
+                    onClick={onCreateNote}
+                    className="flex h-9 items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white px-3 rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-[#18181b] hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-colors"
+                  >
+                    <Plus size={13} />
+                    New Note
+                  </button>
+                )}
+              </>
+            }
           />
 
-          <div className="flex flex-1 items-center gap-2">
-            {/* Search */}
-            <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-[#18181b] dark:focus-within:border-white/25">
-              <Search size={15} className="shrink-0 text-gray-400" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search notes…"
-                className="min-w-0 flex-1 !bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-white"
-              />
-            </label>
+          <div className="flex flex-col gap-2 md:flex-row md:items-center">
+            {/* Views: the same gliding switcher as Goals and Inbox */}
+            <SlidingTabs
+              size="sm"
+              className="md:max-w-md"
+              layoutId="notes-view"
+              active={view}
+              onChange={onChangeView}
+              tabs={[
+                { id: "notes", label: "All", icon: <FileText className="h-4 w-4" />, badge: <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.notes}</span> },
+                { id: "favorites", label: "Favorites", icon: <Star className="h-4 w-4" />, badge: counts.favorites ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.favorites}</span> : undefined },
+                { id: "trash", label: "Trash", icon: <Trash2 className="h-4 w-4" />, badge: counts.trash ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.trash}</span> : undefined },
+              ]}
+            />
 
-            {/* Category filter */}
-            {view === "notes" && (
-              <div className="relative shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setShowCategoryMenu((o) => !o)}
-                  className={`flex h-10 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors ${
-                    activeCategory
-                      ? "border-gray-300 bg-gray-100 text-gray-900 dark:border-white/20 dark:bg-white/[0.08] dark:text-white"
-                      : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-white/10 dark:bg-[#18181b] dark:text-gray-300 dark:hover:bg-[#1f1f23]"
-                  }`}
-                >
-                  <FolderOpen size={15} className="shrink-0 text-gray-400" />
-                  <span className="max-w-[9rem] truncate">{categoryLabel}</span>
-                  <ChevronDown size={13} className="shrink-0 text-gray-400" />
-                </button>
-                {showCategoryMenu && (
-                  <>
-                    <div className="fixed inset-0 z-10" onClick={() => setShowCategoryMenu(false)} />
-                    <div className="absolute right-0 top-full z-20 mt-1.5 max-h-80 w-60 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#18181b]">
-                      {[
-                        { key: null as string | null, label: "All categories", count: counts.notes },
-                        ...(counts.uncategorised ? [{ key: "__uncategorised", label: "Uncategorised", count: counts.uncategorised }] : []),
-                        ...sortedCategories.map((c) => ({ key: c.name, label: c.name, count: counts.byCategory[c.name] || 0 })),
-                      ].map((opt) => (
+            <div className="flex flex-1 items-center gap-2">
+              {/* Search */}
+              <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-[#18181b] dark:focus-within:border-white/25">
+                <Search size={15} className="shrink-0 text-gray-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  placeholder="Search notes…"
+                  className="min-w-0 flex-1 !bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-white"
+                />
+              </label>
+
+              {/* Category filter */}
+              {view === "notes" && (
+                <div className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setShowCategoryMenu((o) => !o)}
+                    className={`flex h-10 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors ${
+                      activeCategory
+                        ? "border-gray-300 bg-gray-100 text-gray-900 dark:border-white/20 dark:bg-white/[0.08] dark:text-white"
+                        : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-white/10 dark:bg-[#18181b] dark:text-gray-300 dark:hover:bg-[#1f1f23]"
+                    }`}
+                  >
+                    <FolderOpen size={15} className="shrink-0 text-gray-400" />
+                    <span className="max-w-[9rem] truncate">{categoryLabel}</span>
+                    <ChevronDown size={13} className="shrink-0 text-gray-400" />
+                  </button>
+                  {showCategoryMenu && (
+                    <>
+                      <div className="fixed inset-0 left-[var(--shell-left)] z-10" onClick={() => setShowCategoryMenu(false)} />
+                      <div className="absolute right-0 top-full z-20 mt-1.5 max-h-80 w-60 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#18181b]">
+                        {[
+                          { key: null as string | null, label: "All categories", count: counts.notes },
+                          ...(counts.uncategorised ? [{ key: "__uncategorised", label: "Uncategorised", count: counts.uncategorised }] : []),
+                          ...sortedCategories.map((c) => ({ key: c.name, label: c.name, count: counts.byCategory[c.name] || 0 })),
+                        ].map((opt) => (
+                          <button
+                            key={opt.key ?? "__all"}
+                            type="button"
+                            onClick={() => {
+                              onSelectCategory(opt.key);
+                              setShowCategoryMenu(false);
+                            }}
+                            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/[0.06]"
+                          >
+                            <span className="flex-1 truncate">{opt.label}</span>
+                            <span className="text-xs tabular-nums text-gray-400">{opt.count}</span>
+                            {activeCategory === opt.key && <Check size={14} className="text-emerald-500" />}
+                          </button>
+                        ))}
+                        <div className="my-1 h-px bg-gray-100 dark:bg-white/[0.06]" />
                         <button
-                          key={opt.key ?? "__all"}
                           type="button"
                           onClick={() => {
-                            onSelectCategory(opt.key);
                             setShowCategoryMenu(false);
+                            onOpenPanel();
                           }}
-                          className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/[0.06]"
+                          className="w-full rounded-md px-2.5 py-2 text-left text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
                         >
-                          <span className="flex-1 truncate">{opt.label}</span>
-                          <span className="text-xs tabular-nums text-gray-400">{opt.count}</span>
-                          {activeCategory === opt.key && <Check size={14} className="text-emerald-500" />}
+                          Manage categories…
                         </button>
-                      ))}
-                      <div className="my-1 h-px bg-gray-100 dark:bg-white/[0.06]" />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowCategoryMenu(false);
-                          onOpenPanel();
-                        }}
-                        className="w-full rounded-md px-2.5 py-2 text-left text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
-                      >
-                        Manage categories…
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Grid */}
-      <div
-        className={`flex-1 overflow-y-auto p-4 sm:p-6 ${filteredNotes.length === 0 ? "flex items-center justify-center" : ""}`}
-      >
-        {filteredNotes.length === 0 ? (
-          <div className="flex flex-col items-center justify-center text-gray-400 dark:text-gray-600 select-none py-20">
-            <FileText size={48} strokeWidth={1} className="opacity-40" />
-            <p className="mt-4 text-sm">
-              {isTrash
-                ? "Trash is empty"
-                : view === "favorites"
-                  ? "No favorite notes yet"
-                  : "No notes yet"}
-            </p>
-            {!isTrash && view !== "favorites" && (
-              <button
-                onClick={onCreateNote}
-                className="mt-3 text-xs text-gray-500 hover:text-gray-900 dark:hover:text-white underline transition-colors"
-              >
-                Create your first note
-              </button>
-            )}
-            {view === "favorites" && (
-              <p className="mt-3 text-xs text-gray-500">
-                Click the <Star size={11} className="inline -mt-0.5" /> star on
-                any note to add it to your favorites
+        {/* Grid */}
+        <div
+          className={`flex-1 pt-4 sm:pt-6 ${filteredNotes.length === 0 ? "flex items-center justify-center" : ""}`}
+        >
+          {filteredNotes.length === 0 ? (
+            <div className="flex flex-col items-center justify-center text-gray-400 dark:text-gray-600 select-none py-20">
+              <FileText size={48} strokeWidth={1} className="opacity-40" />
+              <p className="mt-4 text-sm">
+                {isTrash
+                  ? "Trash is empty"
+                  : view === "favorites"
+                    ? "No favorite notes yet"
+                    : "No notes yet"}
               </p>
-            )}
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
-            {/* New note card (not in trash) */}
-            {!isTrash && (
-              <button
-                onClick={onCreateNote}
-                className="group flex flex-col items-center justify-center h-44 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-all hover:bg-gray-50 dark:hover:bg-gray-800/30"
-              >
-                <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center group-hover:bg-gray-200 dark:group-hover:bg-gray-700 transition-colors">
-                  <Plus
-                    size={20}
-                    className="text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300"
-                  />
-                </div>
-                <span className="text-xs text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 mt-2.5 font-medium transition-colors">
-                  New Note
-                </span>
-              </button>
-            )}
-
-            {/* Note cards */}
-            {filteredNotes.map((note) => {
-              const preview = getPreview(note.content);
-              return (
-                <div
-                  key={note._id}
-                  onClick={() => onSelectNote(note._id)}
-                  className="group relative flex flex-col h-44 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-[#141414] shadow-sm dark:shadow-none hover:border-gray-400 dark:hover:border-gray-600 hover:shadow-md hover:shadow-gray-200/80 dark:hover:shadow-black/30 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer overflow-hidden border-t-2 border-t-transparent hover:border-t-blue-400/60"
+              {!isTrash && view !== "favorites" && (
+                <button
+                  onClick={onCreateNote}
+                  className="mt-3 text-xs text-gray-500 hover:text-gray-900 dark:hover:text-white underline transition-colors"
                 >
-                  {/* Document icon header */}
-                  <div className="flex items-center gap-2 px-3.5 pt-3.5 pb-2 flex-shrink-0">
-                    <div className="w-7 h-8 rounded-sm bg-gray-100 dark:bg-gray-800 flex items-center justify-center flex-shrink-0">
-                      <FileText
-                        size={14}
-                        className="text-gray-400 dark:text-gray-500"
-                      />
+                  Create your first note
+                </button>
+              )}
+              {view === "favorites" && (
+                <p className="mt-3 text-xs text-gray-500">
+                  Click the <Star size={11} className="inline -mt-0.5" /> star on
+                  any note to add it to your favorites
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {/* New note card (not in trash) */}
+              {!isTrash && (
+                <button
+                  onClick={onCreateNote}
+                  className="group flex flex-col items-center justify-center h-44 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-all hover:bg-gray-50 dark:hover:bg-gray-800/30"
+                >
+                  <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center group-hover:bg-gray-200 dark:group-hover:bg-gray-700 transition-colors">
+                    <Plus
+                      size={20}
+                      className="text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300"
+                    />
+                  </div>
+                  <span className="text-xs text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 mt-2.5 font-medium transition-colors">
+                    New Note
+                  </span>
+                </button>
+              )}
+
+              {/* Note cards */}
+              {filteredNotes.map((note) => {
+                const preview = getPreview(note.content);
+                return (
+                  <div
+                    key={note._id}
+                    onClick={() => onSelectNote(note._id)}
+                    className="group relative flex flex-col h-44 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-[#141414] shadow-sm dark:shadow-none hover:border-gray-400 dark:hover:border-gray-600 hover:shadow-md hover:shadow-gray-200/80 dark:hover:shadow-black/30 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer overflow-hidden"
+                  >
+                    {/* Document icon header */}
+                    <div className="flex items-center gap-2 px-3.5 pt-3.5 pb-2 flex-shrink-0">
+                      <div className="w-7 h-8 rounded-sm bg-gray-100 dark:bg-gray-800 flex items-center justify-center flex-shrink-0">
+                        <FileText
+                          size={14}
+                          className="text-gray-400 dark:text-gray-500"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-[13px] font-medium text-gray-900 dark:text-white truncate leading-tight">
+                          {note.title || "Untitled"}
+                        </h3>
+                        <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5 tabular-nums">
+                          {formatDate(note.lastUpdatedDate)}
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-[13px] font-medium text-gray-900 dark:text-white truncate leading-tight">
-                        {note.title || "Untitled"}
-                      </h3>
-                      <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5 tabular-nums">
-                        {formatDate(note.lastUpdatedDate)}
+
+                    {/* Preview text */}
+                    <div className="flex-1 px-3.5 overflow-hidden">
+                      <p className="text-[11px] leading-relaxed text-gray-500 dark:text-gray-500 line-clamp-4">
+                        {preview || "Empty note"}
                       </p>
                     </div>
-                  </div>
 
-                  {/* Preview text */}
-                  <div className="flex-1 px-3.5 overflow-hidden">
-                    <p className="text-[11px] leading-relaxed text-gray-500 dark:text-gray-500 line-clamp-4">
-                      {preview || "Empty note"}
-                    </p>
-                  </div>
-
-                  {/* Bottom bar: category + fav + trash actions */}
-                  <div className="flex items-center justify-between px-3.5 py-2 border-t border-gray-100 dark:border-gray-800/60 flex-shrink-0">
-                    <div className="flex items-center gap-1.5">
-                      {note.category && (
-                        <span className="text-[9px] px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded font-medium">
-                          {note.category}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-0.5">
-                      {isTrash ? (
-                        <>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onRestoreNote(note._id);
-                            }}
-                            className="p-1 text-gray-400 hover:text-green-600 rounded transition-colors"
-                            title="Restore"
-                          >
-                            <RotateCcw size={12} />
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onDeleteNote(note._id);
-                            }}
-                            className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors"
-                            title="Delete permanently"
-                          >
-                            <Trash2 size={12} />
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <div className="hidden sm:block">
-                            {note.favorite && (
-                              <Star
-                                size={11}
-                                className="text-yellow-500 fill-yellow-500 flex-shrink-0"
-                              />
-                            )}
-                          </div>
-                          <div className="flex sm:hidden items-center gap-1">
+                    {/* Bottom bar: category + fav + trash actions */}
+                    <div className="flex min-h-[2.25rem] items-center justify-between px-3.5 py-2 flex-shrink-0">
+                      <div className="flex items-center gap-1.5">
+                        {note.category && (
+                          <span className="text-[9px] px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded font-medium">
+                            {note.category}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-0.5">
+                        {isTrash ? (
+                          <>
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                onToggleFavorite(note._id);
+                                onRestoreNote(note._id);
                               }}
-                              className="p-1 text-gray-400 hover:text-yellow-500 rounded transition-colors"
-                              title={
-                                note.favorite
-                                  ? "Remove from favorites"
-                                  : "Add to favorites"
-                              }
+                              className="p-1 text-gray-400 hover:text-green-600 rounded transition-colors"
+                              title="Restore"
                             >
-                              <Star
-                                size={12}
-                                className={
-                                  note.favorite
-                                    ? "fill-yellow-500 text-yellow-500"
-                                    : ""
-                                }
-                              />
+                              <RotateCcw size={12} />
                             </button>
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                onTrashNote(note._id);
+                                onDeleteNote(note._id);
                               }}
                               className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors"
-                              title="Move to trash"
+                              title="Delete permanently"
                             >
                               <Trash2 size={12} />
                             </button>
-                          </div>
-                        </>
-                      )}
+                          </>
+                        ) : (
+                          <>
+                            <div className="hidden sm:block">
+                              {note.favorite && (
+                                <Star
+                                  size={11}
+                                  className="text-yellow-500 fill-yellow-500 flex-shrink-0"
+                                />
+                              )}
+                            </div>
+                            <div className="flex sm:hidden items-center gap-1">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onToggleFavorite(note._id);
+                                }}
+                                className="p-1 text-gray-400 hover:text-yellow-500 rounded transition-colors"
+                                title={
+                                  note.favorite
+                                    ? "Remove from favorites"
+                                    : "Add to favorites"
+                                }
+                              >
+                                <Star
+                                  size={12}
+                                  className={
+                                    note.favorite
+                                      ? "fill-yellow-500 text-yellow-500"
+                                      : ""
+                                  }
+                                />
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onTrashNote(note._id);
+                                }}
+                                className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors"
+                                title="Move to trash"
+                              >
+                                <Trash2 size={12} />
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Hover actions (non-trash only) */}
-                  {!isTrash && (
-                    <div className="absolute top-2 right-2 hidden sm:group-hover:flex items-center gap-0.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-sm px-0.5 py-0.5">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onToggleFavorite(note._id);
-                        }}
-                        className="p-1 text-gray-400 hover:text-yellow-500 rounded transition-colors"
-                        title={
-                          note.favorite
-                            ? "Remove from favorites"
-                            : "Add to favorites"
-                        }
-                      >
-                        <Star
-                          size={12}
-                          className={
+                    {/* Hover actions (non-trash only) */}
+                    {!isTrash && (
+                      <div className="absolute top-2 right-2 hidden sm:group-hover:flex items-center gap-0.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-sm px-0.5 py-0.5">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleFavorite(note._id);
+                          }}
+                          className="p-1 text-gray-400 hover:text-yellow-500 rounded transition-colors"
+                          title={
                             note.favorite
-                              ? "fill-yellow-500 text-yellow-500"
-                              : ""
+                              ? "Remove from favorites"
+                              : "Add to favorites"
                           }
-                        />
-                      </button>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onTrashNote(note._id);
-                        }}
-                        className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors"
-                        title="Move to trash"
-                      >
-                        <Trash2 size={12} />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
+                        >
+                          <Star
+                            size={12}
+                            className={
+                              note.favorite
+                                ? "fill-yellow-500 text-yellow-500"
+                                : ""
+                            }
+                          />
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onTrashNote(note._id);
+                          }}
+                          className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors"
+                          title="Move to trash"
+                        >
+                          <Trash2 size={12} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

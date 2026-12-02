@@ -122,7 +122,13 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
       }
       const newUrl = `/dashboard/notes?${params.toString()}`;
       if (window.location.pathname + window.location.search !== newUrl) {
-        window.history.pushState(null, "", newUrl);
+        // Leaving a note is a new history entry; a tab or category change on the grid (or
+        // filling in ?tab= after Back) only rewrites it, so Forward still returns to the note.
+        if (window.location.pathname === "/dashboard/notes") {
+          window.history.replaceState(null, "", newUrl);
+        } else {
+          window.history.pushState(null, "", newUrl);
+        }
       }
     }
   }, [activeNoteId, sidebarView, activeCategory]);
@@ -527,7 +533,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
   };
 
   return (
-    <div className="relative bg-transparent flex flex-1 h-[calc(100vh-64px)] overflow-hidden">
+    <div className="relative bg-transparent flex flex-1 h-[calc(100dvh-64px)] overflow-hidden">
       {/* Notes panel: slides over the notes area when opened, closes on any pick */}
       <AnimatePresence>
         {sidebarOpen && (
@@ -538,7 +544,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
-              className="absolute inset-0 z-30 bg-black/20 backdrop-blur-[2px] dark:bg-black/40"
+              className="absolute inset-0 z-30 bg-black/5 dark:bg-black/30"
               onClick={() => setSidebarOpen(false)}
             />
             <motion.div
@@ -547,7 +553,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 420, damping: 38 }}
-              className="absolute inset-y-0 left-0 z-40 w-72 max-w-[85%] overflow-hidden border-r border-gray-200 shadow-2xl dark:border-white/[0.08]"
+              className="absolute inset-y-2 left-2 z-40 w-72 max-w-[85%] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#141416]"
             >
               <NotesSidebar
                 view={sidebarView}

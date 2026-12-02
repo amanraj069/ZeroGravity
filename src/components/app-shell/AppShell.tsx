@@ -14,6 +14,15 @@ import { NAV_GROUPS, isActive, sectionFor, type NavItem } from "./navigation";
 
 const COLLAPSED_KEY = "zg-sidebar-collapsed";
 
+/**
+ * Which page the entrance animation (and remount) is keyed on. Notes switches notes by
+ * rewriting the URL itself (/dashboard/notes/<id>), so all of Notes counts as one page:
+ * keying on the full path would remount it and throw away the note that was just opened.
+ */
+function pageKey(pathname: string) {
+  return pathname.startsWith("/dashboard/notes") ? "/dashboard/notes" : pathname;
+}
+
 function NavLink({
   item,
   pathname,
@@ -234,6 +243,15 @@ export default function AppShell({ children, fullScreen = false }: { children: R
       return !c;
     });
 
+  // Tell page overlays how wide the sidebar is (--shell-left in globals.css)
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.shell = collapsed ? "collapsed" : "open";
+    return () => {
+      delete root.dataset.shell;
+    };
+  }, [collapsed]);
+
   // ⌘B / Ctrl+B toggles the sidebar
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -263,6 +281,7 @@ export default function AppShell({ children, fullScreen = false }: { children: R
 
       {/* Desktop sidebar */}
       <aside
+        data-app-chrome
         className={`fixed inset-y-0 left-0 z-40 hidden bg-gray-100 transition-[width] duration-200 dark:bg-[#09090b] lg:block ${sidebarWidth}`}
       >
         <SidebarContent pathname={pathname} collapsed={collapsed} />
@@ -313,6 +332,7 @@ export default function AppShell({ children, fullScreen = false }: { children: R
         >
         {/* Top bar: 64px, so pages' existing "below the navbar" offsets still line up */}
         <header
+          data-app-chrome
           className={`z-40 flex h-16 shrink-0 items-center gap-3 border-b border-gray-200 bg-[#fafafa]/80 px-4 backdrop-blur-md dark:border-white/[0.06] dark:bg-[#111113]/80 sm:px-6 lg:h-14 lg:rounded-t-2xl ${
             // Full-screen pages (Notes, Orbit) don't scroll the window, so the bar sits in place there
             fullScreen ? "relative" : "sticky top-0 lg:top-2"
@@ -354,8 +374,8 @@ export default function AppShell({ children, fullScreen = false }: { children: R
         </header>
 
         <main className={`flex flex-1 flex-col ${fullScreen ? "min-h-0 overflow-hidden" : ""}`}>
-          {/* Keyed by path so the same entrance plays on every page change (query-only changes don't replay) */}
-          <div key={pathname} className={`page-enter flex flex-1 flex-col ${fullScreen ? "min-h-0" : ""}`}>
+          {/* Keyed by page so the same entrance plays on every page change (query-only changes don't replay) */}
+          <div key={pageKey(pathname)} className={`page-enter flex flex-1 flex-col ${fullScreen ? "min-h-0" : ""}`}>
             {children}
           </div>
         </main>

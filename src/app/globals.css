@@ -2082,9 +2082,33 @@ html.dark input[type="date"] {
 .page-enter {
   animation: page-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
+/* A transform would pin a full-window page (the 404) to this box instead of the window */
+.page-enter:has([data-fullscreen-page]) {
+  animation: none;
+}
+/* A full-window page (the 404) replaces the navbar, footer and sidebar instead of covering them */
+html:has([data-fullscreen-page]) [data-app-chrome] {
+  display: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
   .page-enter {
     animation: none;
+  }
+}
+
+/* ── App shell: where the content area starts ─────────────────────────────
+   The sidebar's width (0 on mobile and outside the shell). Fixed overlays and
+   toasts use it to centre on the content area instead of the whole window:
+   overlays with left-[var(--shell-left)], toasts with left-[calc(50%+var(--shell-left)/2)]. */
+:root {
+  --shell-left: 0px;
+}
+@media (min-width: 1024px) {
+  html[data-shell="open"] {
+    --shell-left: 15rem;
+  }
+  html[data-shell="collapsed"] {
+    --shell-left: 68px;
   }
 }
 
