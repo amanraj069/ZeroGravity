@@ -263,6 +263,45 @@ function SidebarContent({
 }
 
 /**
+ * The phone/tablet menu: the full sidebar sliding in from the left. Shared by the app shell and the
+ * home page's top bar, so there is one menu everywhere.
+ */
+export function MobileNavDrawer({ open, onClose, pathname }: { open: boolean; onClose: () => void; pathname: string }) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <div className="lg:hidden">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm"
+          />
+          <motion.aside
+            initial={{ x: "-100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "-100%" }}
+            transition={{ type: "spring", stiffness: 380, damping: 36 }}
+            className="fixed inset-y-0 left-0 z-[70] w-[min(20rem,85vw)] border-r border-gray-200 bg-gray-100 shadow-2xl dark:border-white/[0.06] dark:bg-[#09090b]"
+          >
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close menu"
+              className="absolute right-3 top-[18px] rounded-lg p-2 text-gray-500 hover:bg-gray-200/60 hover:text-gray-900 dark:hover:bg-white/[0.06] dark:hover:text-white sm:top-3"
+            >
+              <X size={20} />
+            </button>
+            <SidebarContent pathname={pathname} collapsed={false} onNavigate={onClose} roomy />
+          </motion.aside>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/**
  * The frame for every logged-in app page: a sidebar with all sections (collapsible on desktop,
  * a drawer on mobile) and a 64px top bar. Pages render inside unchanged.
  */
@@ -334,36 +373,7 @@ export default function AppShell({ children, fullScreen = false }: { children: R
       </aside>
 
       {/* Mobile drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <div className="lg:hidden">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm"
-            />
-            <motion.aside
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ type: "spring", stiffness: 380, damping: 36 }}
-              className="fixed inset-y-0 left-0 z-[70] w-[min(20rem,85vw)] border-r border-gray-200 bg-gray-100 shadow-2xl dark:border-white/[0.06] dark:bg-[#09090b]"
-            >
-              <button
-                type="button"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Close menu"
-                className="absolute right-3 top-[18px] rounded-lg p-2 text-gray-500 hover:bg-gray-200/60 hover:text-gray-900 dark:hover:bg-white/[0.06] dark:hover:text-white sm:top-3"
-              >
-                <X size={20} />
-              </button>
-              <SidebarContent pathname={shownPath} collapsed={false} onNavigate={() => setMobileOpen(false)} roomy />
-            </motion.aside>
-          </div>
-        )}
-      </AnimatePresence>
+      <MobileNavDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} pathname={shownPath} />
 
       {/* Content column */}
       <div
