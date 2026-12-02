@@ -8,6 +8,8 @@ import { DashboardLayout } from "@/components/dashboard";
 import { InteractiveLink } from "@/components/InteractiveLink";
 import Image from "next/image";
 import { Flame, ShoppingBag, Share2, Settings } from "lucide-react";
+import BadgeArt from "@/components/badges/BadgeArt";
+import { ShowcaseBadge } from "@/components/badges/BadgeSparkles";
 import { BackButton } from "@/components/BackButton";
 import ActivityGraph from "@/components/ActivityGraph";
 import {
@@ -20,7 +22,6 @@ import {
   BADGE_VISUALS,
   BadgeData,
 } from "@/services/badgeService";
-import { RandomStars } from "@/components/RandomStars";
 
 export default function PublicProfile() {
   const { user: currentUser, isLoggedIn, isLoading: authLoading } = useAuth();
@@ -234,17 +235,13 @@ export default function PublicProfile() {
                     <h2 className="text-lg md:text-2xl font-bold text-black dark:text-white truncate">
                       {user.firstName} {user.lastName}
                     </h2>
-                    {user.highestBadgeId && (
+                    {user.highestBadgeId && BADGE_VISUALS[user.highestBadgeId] && (
                       <div className="flex">
                         <div
                           className={`inline-flex flex-shrink-0 items-center gap-1.5 px-2 py-0.5 bg-gradient-to-r ${BADGE_VISUALS[user.highestBadgeId].bgLight} ${BADGE_VISUALS[user.highestBadgeId].bgDark} rounded-full whitespace-nowrap`}
                           title={`Highest Badge: ${user.highestBadgeId}`}
                         >
-                          <span
-                            className={`text-[11px] font-bold bg-gradient-to-r ${BADGE_VISUALS[user.highestBadgeId].gradient} bg-clip-text text-transparent`}
-                          >
-                            {BADGE_VISUALS[user.highestBadgeId].icon}
-                          </span>
+                          <BadgeArt badgeId={user.highestBadgeId} className="h-4 w-4 shrink-0" />
                           <span
                             className={`text-[10px] font-semibold ${BADGE_VISUALS[user.highestBadgeId].textColor}`}
                           >
@@ -318,21 +315,7 @@ export default function PublicProfile() {
                     >
                       {badgeId && badgeVisual ? (
                         <>
-                          <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 relative flex items-center justify-center text-2xl sm:text-3xl font-bold shrink-0 transition-opacity rounded-lg overflow-hidden bg-[#050b14] border border-gray-800/80 shadow-[inset_0_2px_4px_rgba(255,255,255,0.05)]">
-                            <RandomStars />
-                            <div
-                              className={
-                                (badgeVisual.dropShadow || "") +
-                                " relative z-10"
-                              }
-                            >
-                              <span
-                                className={`bg-gradient-to-br ${badgeVisual.gradient} bg-clip-text text-transparent`}
-                              >
-                                {badgeVisual.icon || "·"}
-                              </span>
-                            </div>
-                          </div>
+                          <ShowcaseBadge badgeId={badgeId} className="h-12 w-12 sm:h-14 sm:w-14 md:h-16 md:w-16" />
                           <div className="text-center w-full overflow-hidden">
                             <div className="text-[8px] sm:text-[9px] md:text-[10px] font-bold text-gray-900 dark:text-white truncate">
                               {badgeName}

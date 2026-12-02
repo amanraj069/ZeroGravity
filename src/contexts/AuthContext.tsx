@@ -511,6 +511,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           equippedBorder: data.data.equippedBorder,
         });
       }
+      // Points change after tasks, quizzes, goals… which can also unlock badges
+      window.dispatchEvent(new Event("zg:check-badges"));
     } catch (error) {
       console.error("Error refreshing points:", error);
     }

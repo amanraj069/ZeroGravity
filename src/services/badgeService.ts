@@ -4,13 +4,27 @@ export interface BadgeProgress {
   id: string;
   name: string;
   description: string;
-  category: "streak" | "time" | "tasks" | "goals" | "practice";
+  category: "streak" | "time" | "tasks" | "goals" | "practice" | "start";
   requirement: number;
   current: number;
   progress: number; // 0–1
   unlocked: boolean;
   metric: string;
+  /** When it was earned (ISO date), if known */
+  earnedAt?: string | null;
+  /** Still a mystery: the server sent only its category, tier and rough progress */
+  hidden?: boolean;
+  tier?: "bronze" | "silver" | "gold" | "diamond" | "cosmic";
 }
+
+export const CATEGORY_LABEL: Record<BadgeProgress["category"], string> = {
+  start: "Getting started",
+  streak: "Streak",
+  tasks: "Tasks",
+  time: "Time",
+  goals: "Goals",
+  practice: "Practice",
+};
 
 export interface BadgeMetrics {
   maxStreak: number;
@@ -21,6 +35,12 @@ export interface BadgeMetrics {
   completedGoalsCount: number;
   perfectDaysCount: number;
   practiceQuizzesCount: number;
+  // Bronze "getting started" checks (0 or 1)
+  joined?: number;
+  tasksCreatedCount?: number;
+  goalsCreatedCount?: number;
+  notesCreatedCount?: number;
+  practiceQuizzesCreatedCount?: number;
 }
 
 export interface BadgeData {
@@ -275,28 +295,260 @@ export const BADGE_VISUALS: Record<string, BadgeVisual> = {
     bgLight: "from-gray-50 via-slate-50 to-gray-100",
     prestigeRank: 10,
   },
+  // SILVER TIER (added)
+  "spark": {
+    id: "spark",
+    icon: "⚡",
+    gradient: "from-gray-300 via-slate-300 to-gray-400",
+    border: "border-gray-300/60",
+    glow: "shadow-[0_0_18px_2px_rgba(209,213,219,0.4)]",
+    dropShadow:
+      "drop-shadow-[0_0_10px_rgba(255,255,255,0.6)] drop-shadow-[0_0_15px_rgba(203,213,225,0.4)]",
+    textColor: "text-gray-400",
+    bgDark: "dark:from-gray-800/40 dark:via-slate-800/30 dark:to-gray-900/40",
+    bgLight: "from-gray-50 via-slate-50 to-gray-100",
+    prestigeRank: 11,
+  },  // SILVER TIER (added)
+  "first-light": {
+    id: "first-light",
+    icon: "✓",
+    gradient: "from-gray-300 via-slate-300 to-gray-400",
+    border: "border-gray-300/60",
+    glow: "shadow-[0_0_18px_2px_rgba(209,213,219,0.4)]",
+    dropShadow:
+      "drop-shadow-[0_0_10px_rgba(255,255,255,0.6)] drop-shadow-[0_0_15px_rgba(203,213,225,0.4)]",
+    textColor: "text-gray-400",
+    bgDark: "dark:from-gray-800/40 dark:via-slate-800/30 dark:to-gray-900/40",
+    bgLight: "from-gray-50 via-slate-50 to-gray-100",
+    prestigeRank: 11,
+  },  // SILVER TIER (added)
+  "trailblazer": {
+    id: "trailblazer",
+    icon: "⚑",
+    gradient: "from-gray-300 via-slate-300 to-gray-400",
+    border: "border-gray-300/60",
+    glow: "shadow-[0_0_18px_2px_rgba(209,213,219,0.4)]",
+    dropShadow:
+      "drop-shadow-[0_0_10px_rgba(255,255,255,0.6)] drop-shadow-[0_0_15px_rgba(203,213,225,0.4)]",
+    textColor: "text-gray-400",
+    bgDark: "dark:from-gray-800/40 dark:via-slate-800/30 dark:to-gray-900/40",
+    bgLight: "from-gray-50 via-slate-50 to-gray-100",
+    prestigeRank: 10,
+  },  // SILVER TIER (added)
+  "curious-mind": {
+    id: "curious-mind",
+    icon: "📖",
+    gradient: "from-gray-300 via-slate-300 to-gray-400",
+    border: "border-gray-300/60",
+    glow: "shadow-[0_0_18px_2px_rgba(209,213,219,0.4)]",
+    dropShadow:
+      "drop-shadow-[0_0_10px_rgba(255,255,255,0.6)] drop-shadow-[0_0_15px_rgba(203,213,225,0.4)]",
+    textColor: "text-gray-400",
+    bgDark: "dark:from-gray-800/40 dark:via-slate-800/30 dark:to-gray-900/40",
+    bgLight: "from-gray-50 via-slate-50 to-gray-100",
+    prestigeRank: 11,
+  },  // SILVER TIER (added)
+  "clean-sweep": {
+    id: "clean-sweep",
+    icon: "☑",
+    gradient: "from-gray-300 via-slate-300 to-gray-400",
+    border: "border-gray-300/60",
+    glow: "shadow-[0_0_18px_2px_rgba(209,213,219,0.4)]",
+    dropShadow:
+      "drop-shadow-[0_0_10px_rgba(255,255,255,0.6)] drop-shadow-[0_0_15px_rgba(203,213,225,0.4)]",
+    textColor: "text-gray-400",
+    bgDark: "dark:from-gray-800/40 dark:via-slate-800/30 dark:to-gray-900/40",
+    bgLight: "from-gray-50 via-slate-50 to-gray-100",
+    prestigeRank: 8,
+  },  // GOLD TIER (added)
+  "unbreakable": {
+    id: "unbreakable",
+    icon: "⚓",
+    gradient: "from-yellow-500 via-amber-400 to-yellow-600",
+    border: "border-yellow-400/60",
+    glow: "shadow-[0_0_18px_2px_rgba(250,204,21,0.45)]",
+    dropShadow:
+      "drop-shadow-[0_0_10px_rgba(168,85,247,0.75)] drop-shadow-[0_0_18px_rgba(147,51,234,0.5)]",
+    textColor: "text-yellow-500",
+    bgDark:
+      "dark:from-yellow-950/40 dark:via-amber-950/30 dark:to-yellow-950/40",
+    bgLight: "from-yellow-50 via-amber-50 to-yellow-100",
+    prestigeRank: 4,
+  },  // GOLD TIER (added)
+  "relentless": {
+    id: "relentless",
+    icon: "⛰",
+    gradient: "from-yellow-500 via-amber-400 to-yellow-600",
+    border: "border-yellow-400/60",
+    glow: "shadow-[0_0_18px_2px_rgba(250,204,21,0.45)]",
+    dropShadow:
+      "drop-shadow-[0_0_10px_rgba(168,85,247,0.75)] drop-shadow-[0_0_18px_rgba(147,51,234,0.5)]",
+    textColor: "text-yellow-500",
+    bgDark:
+      "dark:from-yellow-950/40 dark:via-amber-950/30 dark:to-yellow-950/40",
+    bgLight: "from-yellow-50 via-amber-50 to-yellow-100",
+    prestigeRank: 5,
+  },  // DIAMOND TIER (added)
+  "visionary": {
+    id: "visionary",
+    icon: "🧭",
+    gradient: "from-sky-300 via-indigo-300 to-cyan-300",
+    border: "border-sky-300/60",
+    glow: "shadow-[0_0_18px_2px_rgba(125,211,252,0.45)]",
+    dropShadow:
+      "drop-shadow-[0_0_5px_rgba(255,255,255,0.9)] drop-shadow-[0_0_12px_rgba(59,130,246,0.7)] drop-shadow-[0_0_20px_rgba(168,85,247,0.5)]",
+    textColor: "text-sky-300",
+    bgDark: "dark:from-sky-950/40 dark:via-indigo-950/30 dark:to-cyan-950/40",
+    bgLight: "from-sky-50 via-indigo-50 to-cyan-50",
+    prestigeRank: 2,
+  },  // DIAMOND TIER (added)
+  "flawless": {
+    id: "flawless",
+    icon: "✧",
+    gradient: "from-sky-300 via-indigo-300 to-cyan-300",
+    border: "border-sky-300/60",
+    glow: "shadow-[0_0_18px_2px_rgba(125,211,252,0.45)]",
+    dropShadow:
+      "drop-shadow-[0_0_5px_rgba(255,255,255,0.9)] drop-shadow-[0_0_12px_rgba(59,130,246,0.7)] drop-shadow-[0_0_20px_rgba(168,85,247,0.5)]",
+    textColor: "text-sky-300",
+    bgDark: "dark:from-sky-950/40 dark:via-indigo-950/30 dark:to-cyan-950/40",
+    bgLight: "from-sky-50 via-indigo-50 to-cyan-50",
+    prestigeRank: 1,
+  },
+  // BRONZE TIER (getting started)
+  "north-star": {
+    id: "north-star",
+    icon: "🚩",
+    gradient: "from-orange-300 via-amber-600 to-orange-400",
+    border: "border-orange-400/50",
+    glow: "shadow-[0_0_16px_2px_rgba(217,140,90,0.4)]",
+    dropShadow: "drop-shadow-[0_0_8px_rgba(253,186,116,0.5)]",
+    textColor: "text-orange-300",
+    bgDark: "dark:from-orange-950/30 dark:via-amber-950/20 dark:to-orange-950/30",
+    bgLight: "from-orange-50 via-amber-50 to-orange-100",
+    prestigeRank: 12,
+  },
+  // BRONZE TIER (getting started)
+  "warm-up": {
+    id: "warm-up",
+    icon: "🪄",
+    gradient: "from-orange-300 via-amber-600 to-orange-400",
+    border: "border-orange-400/50",
+    glow: "shadow-[0_0_16px_2px_rgba(217,140,90,0.4)]",
+    dropShadow: "drop-shadow-[0_0_8px_rgba(253,186,116,0.5)]",
+    textColor: "text-orange-300",
+    bgDark: "dark:from-orange-950/30 dark:via-amber-950/20 dark:to-orange-950/30",
+    bgLight: "from-orange-50 via-amber-50 to-orange-100",
+    prestigeRank: 12,
+  },
+  // BRONZE TIER (getting started)
+  "first-draft": {
+    id: "first-draft",
+    icon: "✍️",
+    gradient: "from-orange-300 via-amber-600 to-orange-400",
+    border: "border-orange-400/50",
+    glow: "shadow-[0_0_16px_2px_rgba(217,140,90,0.4)]",
+    dropShadow: "drop-shadow-[0_0_8px_rgba(253,186,116,0.5)]",
+    textColor: "text-orange-300",
+    bgDark: "dark:from-orange-950/30 dark:via-amber-950/20 dark:to-orange-950/30",
+    bgLight: "from-orange-50 via-amber-50 to-orange-100",
+    prestigeRank: 12,
+  },
+  // BRONZE TIER (getting started)
+  "liftoff": {
+    id: "liftoff",
+    icon: "📝",
+    gradient: "from-orange-300 via-amber-600 to-orange-400",
+    border: "border-orange-400/50",
+    glow: "shadow-[0_0_16px_2px_rgba(217,140,90,0.4)]",
+    dropShadow: "drop-shadow-[0_0_8px_rgba(253,186,116,0.5)]",
+    textColor: "text-orange-300",
+    bgDark: "dark:from-orange-950/30 dark:via-amber-950/20 dark:to-orange-950/30",
+    bgLight: "from-orange-50 via-amber-50 to-orange-100",
+    prestigeRank: 12,
+  },
+  // BRONZE TIER (getting started)
+  "first-step": {
+    id: "first-step",
+    icon: "👣",
+    gradient: "from-orange-300 via-amber-600 to-orange-400",
+    border: "border-orange-400/50",
+    glow: "shadow-[0_0_16px_2px_rgba(217,140,90,0.4)]",
+    dropShadow: "drop-shadow-[0_0_8px_rgba(253,186,116,0.5)]",
+    textColor: "text-orange-300",
+    bgDark: "dark:from-orange-950/30 dark:via-amber-950/20 dark:to-orange-950/30",
+    bgLight: "from-orange-50 via-amber-50 to-orange-100",
+    prestigeRank: 12,
+  },
+  // BRONZE TIER (getting started)
+  "welcome-aboard": {
+    id: "welcome-aboard",
+    icon: "🚀",
+    gradient: "from-rose-300 via-sky-300 to-violet-300",
+    border: "border-slate-300/60",
+    glow: "shadow-[0_0_16px_2px_rgba(226,232,240,0.45)]",
+    dropShadow: "drop-shadow-[0_0_8px_rgba(253,186,116,0.5)]",
+    textColor: "text-slate-200",
+    bgDark: "dark:from-orange-950/30 dark:via-amber-950/20 dark:to-orange-950/30",
+    bgLight: "from-orange-50 via-amber-50 to-orange-100",
+    prestigeRank: 12,
+  },
 };
 
+// Same order as the backend (utils/badgeUtils.js PRESTIGE_ORDER), most prestigious first
 export const PRESTIGE_ORDER = [
   "zero-gravity",
   "the-omniscient",
   "the-infinite",
   "the-mastermind",
   "the-immortal",
+  "flawless",
   "the-guardian",
+  "visionary",
   "the-scholar",
   "the-perfectionist",
+  "unbreakable",
   "the-keeper",
   "millennial",
+  "relentless",
   "goal-crusher",
   "full-house",
+  "clean-sweep",
   "the-novice",
   "centurion",
   "night-owl",
   "early-bird",
+  "trailblazer",
+  "curious-mind",
+  "first-light",
+  "spark",
+  "north-star",
+  "warm-up",
+  "first-draft",
+  "liftoff",
+  "first-step",
+  "welcome-aboard",
 ];
 
 /** Fetch badge progress from the API */
+/** Locked badges stay a mystery (no name, shape or icon) until this share of progress */
+export const REVEAL_AT = 0.5;
+
+/** True while a badge is still hidden from the user */
+// "Getting started" (bronze) badges are never hidden: they show new users what to try first
+export const isBadgeHidden = (b: Pick<BadgeProgress, "unlocked" | "progress" | "category" | "hidden">) =>
+  !!b.hidden || (b.category !== "start" && !b.unlocked && (b.progress ?? 0) < REVEAL_AT);
+
+/** Vague hint for a hidden badge, by category */
+export const MYSTERY_HINT: Record<BadgeProgress["category"], string> = {
+  streak: "Hidden somewhere in your streaks",
+  tasks: "Hidden among the tasks you finish",
+  time: "Hidden in the hours you keep",
+  goals: "Hidden at the end of your goals",
+  practice: "Hidden in your practice",
+  start: "Part of getting started",
+};
+
 export const fetchBadgeProgress = async (): Promise<BadgeData | null> => {
   try {
     const response = await apiCallWithAuth(API_ENDPOINTS.BADGES.PROGRESS);
