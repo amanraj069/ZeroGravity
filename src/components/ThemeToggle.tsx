@@ -26,8 +26,8 @@ export default function ThemeToggle() {
         duration={750}
         toggled={isDark}
         toggle={toggleTheme}
-        className="text-black dark:text-white"
-        style={{ fontSize: "1.5rem" }}
+        // A touch larger on phones, to match the rest of the phone top bar
+        className="text-[1.75rem] text-black dark:text-white sm:text-[1.5rem]"
       />
     </div>
   );

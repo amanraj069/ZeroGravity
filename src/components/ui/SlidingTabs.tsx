@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export interface SlidingTab<T extends string> {
   id: T;
@@ -10,34 +10,77 @@ export interface SlidingTab<T extends string> {
   badge?: React.ReactNode;
 }
 
+// useLayoutEffect warns during server rendering; the pill is only placed in the browser anyway
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 /**
  * Segmented tabs whose active pill glides between options (the Goals page switcher).
- * `layoutId` must be unique per tab group on a page so pills don't jump between groups.
+ * The pill is placed from the selected tab's position inside this bar, so whatever else on the
+ * page changes at the same moment (content swapping below, header buttons) can't throw it off.
  * `size="sm"` is a 40px version for toolbars, to line up with h-10 search fields and selects.
+ * `dense` tightens each option's padding so many short options (e.g. 7 days) fit on a phone.
+ * `layoutId` is accepted for older callers but no longer needed.
  */
 export default function SlidingTabs<T extends string>({
   tabs,
   active,
   onChange,
-  layoutId,
   className = "",
   size = "md",
+  dense = false,
 }: {
   tabs: SlidingTab<T>[];
   active: T;
   onChange: (id: T) => void;
-  layoutId: string;
+  layoutId?: string;
   className?: string;
   size?: "md" | "sm";
+  dense?: boolean;
 }) {
   const sm = size === "sm";
+  const listRef = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  // No glide on the very first placement, only when the selection moves
+  const [glide, setGlide] = useState(false);
+
+  useIsoLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const measure = () => {
+      const tab = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+      setPill(tab ? { x: tab.offsetLeft, y: tab.offsetTop, w: tab.offsetWidth, h: tab.offsetHeight } : null);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(list);
+    list.querySelectorAll('[role="tab"]').forEach((t) => ro.observe(t));
+    return () => ro.disconnect();
+  }, [active, tabs.length]);
+
+  useEffect(() => {
+    if (!pill || glide) return;
+    const id = requestAnimationFrame(() => setGlide(true));
+    return () => cancelAnimationFrame(id);
+  }, [pill, glide]);
+
   return (
     <div
+      ref={listRef}
       role="tablist"
       className={`relative z-0 flex w-full overflow-x-auto border border-gray-200/50 bg-gray-100/80 backdrop-blur-xl dark:border-white/5 dark:bg-[#18181b]/80 ${
         sm ? "h-10 shrink-0 rounded-lg p-1" : "rounded-xl p-1.5"
       } ${className}`}
     >
+      {pill && (
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute left-0 top-0 border border-gray-200/50 ${sm ? "rounded-md" : "rounded-xl"} bg-white shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-[#232327] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] ${
+            glide ? "transition-[transform,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" : ""
+          }`}
+          // Behind every label, so text stays visible mid-glide
+          style={{ zIndex: -1, width: pill.w, height: pill.h, transform: `translate3d(${pill.x}px, ${pill.y}px, 0)` }}
+        />
+      )}
       {tabs.map((tab) => {
         const isActive = active === tab.id;
         return (
@@ -47,22 +90,18 @@ export default function SlidingTabs<T extends string>({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
-            className={`relative z-10 flex flex-1 items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors ${
-              sm ? "rounded-md px-3 text-sm sm:px-5" : "rounded-xl px-5 py-2 text-xs sm:px-8 sm:py-2.5 sm:text-sm"
+            className={`relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors ${
+              dense
+                ? `${sm ? "rounded-md" : "rounded-xl py-2 sm:py-2.5"} px-1.5 text-xs sm:px-3 sm:text-sm`
+                : sm
+                  ? "rounded-md px-3 text-sm sm:px-5"
+                  : "rounded-xl px-5 py-2 text-xs sm:px-8 sm:py-2.5 sm:text-sm"
             } ${
               isActive
                 ? "text-black dark:text-white"
                 : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
             }`}
           >
-            {isActive && (
-              <motion.div
-                layoutId={layoutId}
-                className={`absolute inset-0 border border-gray-200/50 ${sm ? "rounded-md" : "rounded-xl"} bg-white shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-[#232327] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)]`}
-                transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                style={{ zIndex: -1 }}
-              />
-            )}
             {tab.icon}
             <span>{tab.label}</span>
             {tab.badge}

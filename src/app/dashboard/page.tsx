@@ -7,7 +7,7 @@ import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import LoginStreakBonus from "@/components/LoginStreakBonus";
 import StreakBrokenPopup from "@/components/StreakBrokenPopup";
 import { getPowerUpInventory, StreakStatus } from "@/services/shopService";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ShoppingBag,
   Target,
@@ -18,6 +18,8 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
+import { showPointsPopup } from "@/components/PointsPopup";
+import { claimOverlay, overlayBusy, useOverlayFree } from "@/lib/overlayLock";
 import { DashboardLayout } from "@/components/dashboard";
 import DashboardSkeleton from "./DashboardSkeleton";
 
@@ -35,9 +37,6 @@ export default function Dashboard() {
   const [showStreakBroken, setShowStreakBroken] = useState(false);
   const [streakStatus, setStreakStatus] = useState<StreakStatus | null>(null);
   const [ticketCount, setTicketCount] = useState(0);
-  const [pointsAnimation, setPointsAnimation] = useState<{
-    points: number;
-  } | null>(null);
   const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
 
   const handleNavigate = (path: string) => {
@@ -103,22 +102,6 @@ export default function Dashboard() {
     if (!authLoading && !isLoggedIn) {
       router.push("/login");
     } else if (isLoggedIn && user) {
-      // Bug 19 fix: only show the streak bonus once per browser session.
-      // Without this guard it re-fires on every hard refresh because the
-      // server-side loginStreakClaimed flag only changes after the user claims.
-      const streakSeenKey = `streakBonusSeen_${user.userId || ""}`;
-      const alreadySeenThisSession = sessionStorage.getItem(streakSeenKey);
-
-      if (
-        user.loginStreakDay !== undefined &&
-        user.loginStreakDay > 0 &&
-        user.loginStreakClaimed === false &&
-        !alreadySeenThisSession
-      ) {
-        setShowStreakBonus(true);
-        sessionStorage.setItem(streakSeenKey, "true");
-      }
-
       // Check for broken daily task streak
       const checkStreakRestore = async () => {
         try {
@@ -148,10 +131,58 @@ export default function Dashboard() {
     }
   }, [isLoggedIn, authLoading, user, router]);
 
+  // Daily login bonus. Opened only after the dashboard has rendered and settled (data, fonts,
+  // layout), so the modal glides in over a still page instead of popping up mid-load.
+  // Bug 19 fix: only shown once per browser session; without this guard it re-fires on every
+  // hard refresh because the server-side loginStreakClaimed flag only changes after claiming.
+  const bonusDue =
+    isLoggedIn &&
+    !!user &&
+    user.loginStreakDay !== undefined &&
+    user.loginStreakDay > 0 &&
+    user.loginStreakClaimed === false;
+  const bonusUserId = user?.userId || "";
+  // The broken-streak notice also waits its turn behind other pop-ups
+  const brokenFree = useOverlayFree("streak-broken");
+  useEffect(() => {
+    if (!bonusDue) return;
+    const streakSeenKey = `streakBonusSeen_${bonusUserId}`;
+    if (sessionStorage.getItem(streakSeenKey)) return;
+    let cancelled = false;
+    let waiting = false;
+    // Opens now, or as soon as another pop-up (e.g. a badge moment) closes
+    const tryOpen = () => {
+      if (cancelled || sessionStorage.getItem(streakSeenKey)) return;
+      if (overlayBusy("login-bonus")) {
+        if (!waiting) {
+          waiting = true;
+          window.addEventListener("zg:overlay-change", onOverlayChange);
+        }
+        return;
+      }
+      window.removeEventListener("zg:overlay-change", onOverlayChange);
+      claimOverlay("login-bonus");
+      sessionStorage.setItem(streakSeenKey, "true");
+      setShowStreakBonus(true);
+    };
+    // Small pause after the other pop-up leaves, so they don't feel chained together
+    const onOverlayChange = () => {
+      if (!overlayBusy("login-bonus")) setTimeout(tryOpen, 450);
+    };
+    const timer = setTimeout(async () => {
+      await document.fonts?.ready;
+      requestAnimationFrame(tryOpen);
+    }, 900);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      window.removeEventListener("zg:overlay-change", onOverlayChange);
+    };
+  }, [bonusDue, bonusUserId]);
+
   const handleClaimSuccess = async (pointsAwarded?: number) => {
     if (pointsAwarded && pointsAwarded > 0) {
-      setPointsAnimation({ points: pointsAwarded });
-      setTimeout(() => setPointsAnimation(null), 2000);
+      showPointsPopup(pointsAwarded);
     }
     await refreshPoints();
     await checkSession(true);
@@ -177,26 +208,11 @@ export default function Dashboard() {
 
   return (
     <DashboardLayout>
-      {/* Points Animation Popup */}
-      {pointsAnimation && (
-        <div className="fixed top-24 left-[calc(50%+var(--shell-left)/2)] -translate-x-1/2 z-[100] pointer-events-none">
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -20, opacity: 0 }}
-            className="px-6 py-3 bg-black dark:bg-white text-white dark:text-black shadow-2xl flex items-center justify-center rounded-xl"
-          >
-            <span className="text-xl font-bold flex items-center gap-1.5">
-              +{pointsAnimation.points}
-              <CurrencyIcon size={16} className="shrink-0 !ml-1.5" />
-            </span>
-          </motion.div>
-        </div>
-      )}
-
       {/* Login Streak Bonus Modal */}
+      <AnimatePresence>
       {showStreakBonus && user && (
         <LoginStreakBonus
+          key="streak-bonus"
           streakInfo={{
             currentDay: user.loginStreakDay || 0,
             completed: user.loginStreakCompleted || false,
@@ -207,9 +223,10 @@ export default function Dashboard() {
           onClaimSuccess={handleClaimSuccess}
         />
       )}
+      </AnimatePresence>
 
       {/* Streak Broken Popup */}
-      {showStreakBroken && streakStatus && !showStreakBonus && (
+      {showStreakBroken && streakStatus && !showStreakBonus && brokenFree && (
         <StreakBrokenPopup
           streakStatus={streakStatus}
           ticketCount={ticketCount}

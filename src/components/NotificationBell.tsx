@@ -9,13 +9,9 @@ import {
   Notification,
 } from "@/services/notificationService";
 import { useAuth } from "@/contexts/AuthContext";
-import { CurrencyIcon } from "@/components/CurrencyIcon";
+import { showPointsPopup } from "@/components/PointsPopup";
 import NotificationRow from "@/components/inbox/NotificationRow";
 import { useVisibleInterval } from "@/hooks/useVisibleInterval";
-
-interface PointsAnimation {
-  points: number;
-}
 
 export default function NotificationBell() {
   const { refreshPoints } = useAuth();
@@ -23,8 +19,6 @@ export default function NotificationBell() {
   const [hasNewNotifications, setHasNewNotifications] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [pointsAnimation, setPointsAnimation] =
-    useState<PointsAnimation | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const fetchNotifications = useCallback(async () => {
@@ -131,8 +125,7 @@ export default function NotificationBell() {
 
       // Show points animation
       if (pointsToClaim > 0) {
-        setPointsAnimation({ points: pointsToClaim });
-        setTimeout(() => setPointsAnimation(null), 2000);
+        showPointsPopup(pointsToClaim);
       }
 
       await refreshPoints();
@@ -157,23 +150,6 @@ export default function NotificationBell() {
 
   return (
     <>
-      {/* Points claimed: the same dark pill as the rest of the app */}
-      <AnimatePresence>
-        {pointsAnimation && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            className="pointer-events-none fixed left-[calc(50%+var(--shell-left)/2)] top-20 z-[100] -translate-x-1/2"
-          >
-            <div className="flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-[#0c0d11] py-2.5 pl-5 pr-4 text-white shadow-[0_12px_32px_-10px_rgba(16,185,129,0.6)]">
-              <span className="text-lg font-semibold tabular-nums">+{pointsAnimation.points}</span>
-              <CurrencyIcon size={14} className="!ml-1" />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       <div className="relative" ref={dropdownRef}>
         <button
           onClick={handleToggle}
@@ -183,7 +159,7 @@ export default function NotificationBell() {
           aria-label="Notifications"
           aria-expanded={isOpen}
         >
-          <Bell className="h-5 w-5" />
+          <Bell className="h-6 w-6 sm:h-5 sm:w-5" />
           {hasNewNotifications && (
             <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-[#fafafa] dark:ring-[#111113]" aria-label="Unread notifications" />
           )}

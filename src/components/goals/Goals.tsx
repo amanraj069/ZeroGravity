@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   Target,
@@ -252,18 +253,41 @@ const Goals: React.FC = () => {
   };
 
   // If showing daily tasks, render the DailyTasks component inside the layout
+  // The title row and tab switcher stay mounted across tabs (so the pill glides);
+  // each tab portals its own buttons into this slot beside the title.
+  const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null);
+  const renderHeaderActions = (actions: React.ReactNode) => (actionsSlot ? createPortal(actions, actionsSlot) : null);
+
+  const addGoalButton = (
+    <button
+      onClick={() => setShowAddGoal(true)}
+      className="flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#18181b] dark:text-gray-200 dark:hover:bg-[#1f1f23] dark:hover:text-white md:w-auto md:px-3"
+      aria-label="Add Goal"
+    >
+      <Plus size={14} />
+      <span className="hidden md:inline">Add Goal</span>
+    </button>
+  );
+
   const renderContent = () => {
     if (activeView === "daily-tasks") {
-      return <DailyTasks />;
+      return <DailyTasks renderHeaderActions={renderHeaderActions} />;
     }
 
     if (authLoading || (activeView === "goals" && isLoading)) {
-      return <GoalsSkeleton includeTabs={false} mode="goals" />;
+      return (
+        <>
+          {renderHeaderActions(addGoalButton)}
+          <GoalsSkeleton includeTabs={false} mode="goals" />
+        </>
+      );
     }
 
     if (error) {
       return (
         // Centred in the space below the navbar and the tab bar
+        <>
+        {renderHeaderActions(addGoalButton)}
         <div className="flex min-h-[calc(100dvh-14rem)] items-center justify-center px-4">
           <div className="max-w-md text-center">
             <AlertCircle className="w-8 h-8 text-red-500 dark:text-red-400 mx-auto mb-3" />
@@ -285,24 +309,14 @@ const Goals: React.FC = () => {
             )}
           </div>
         </div>
+        </>
       );
     }
 
     // Goals content
     return (
       <>
-        <div className="bg-white dark:bg-[#1f1f23] p-3 lg:p-4 shadow-sm rounded-lg">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base sm:text-lg font-medium text-gray-900 dark:text-white">Goals</h2>
-            <button
-              onClick={() => setShowAddGoal(true)}
-              className="flex items-center justify-center gap-1.5 border border-black dark:border-white bg-transparent text-black dark:text-white h-9 sm:h-10 px-3 sm:px-4 text-xs sm:text-sm font-semibold hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ease-out whitespace-nowrap flex-shrink-0 rounded-lg"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Goal
-            </button>
-          </div>
-        </div>
+        {renderHeaderActions(addGoalButton)}
 
         {/* Inline Goal Form (like DailyTasks) - before filter */}
         {(showAddGoal || editingGoal) && (
@@ -331,32 +345,18 @@ const Goals: React.FC = () => {
           />
         )}
 
-        {/* Mobile-optimized Filter */}
-        <div className="bg-white dark:bg-[#1f1f23] shadow-sm mt-2 rounded-lg overflow-hidden">
-          <div className="flex overflow-x-auto sm:overflow-visible justify-start scrollbar-hide">
-            {(
-              [
-                "current",
-                "all",
-                "weekly",
-                "monthly",
-                "quarterly",
-                "yearly",
-              ] as FilterType[]
-            ).map((filter) => (
-              <button
-                key={filter}
-                onClick={() => setActiveFilter(filter)}
-                className={`px-4 py-3 text-xs sm:text-sm font-medium transition-colors border-b-2 whitespace-nowrap flex-shrink-0 sm:flex-1 sm:flex-shrink ${activeFilter === filter
-                  ? "border-black dark:border-white text-black dark:text-white bg-gray-50 dark:bg-[#2a2a2f]"
-                  : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#2a2a2f]"
-                  }`}
-              >
-                {filter.charAt(0).toUpperCase() + filter.slice(1)}
-              </button>
-            ))}
-          </div>
-        </div>
+        {/* Filter, in the same gliding switcher as Daily Tasks / Goals */}
+        <SlidingTabs
+          size="sm"
+          dense
+          layoutId="goals-filter-tabs"
+          active={activeFilter}
+          onChange={setActiveFilter}
+          tabs={(["current", "all", "weekly", "monthly", "quarterly", "yearly"] as FilterType[]).map((filter) => ({
+            id: filter,
+            label: filter.charAt(0).toUpperCase() + filter.slice(1),
+          }))}
+        />
 
         {/* Mobile-optimized Goals Display */}
         <div className="space-y-4">
@@ -639,7 +639,10 @@ const Goals: React.FC = () => {
   return (
     <div className="bg-transparent flex-1 pb-12">
       <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-4 pt-4 sm:pt-8 space-y-2 sm:space-y-4">
-        <PageHeader title="Tasks & goals" />
+        <PageHeader
+          title="Tasks & goals"
+          actions={<div ref={setActionsSlot} className="flex items-center gap-2" />}
+        />
 
         {/* Main Navigation - Always visible */}
         <SlidingTabs

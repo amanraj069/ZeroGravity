@@ -31,7 +31,8 @@ import {
 } from "@/services/shopService";
 import { BorderPreview } from "@/components/borders";
 import PhotoEditor from "@/components/PhotoEditor";
-import { RandomStars } from "@/components/RandomStars";
+import BadgeArt, { compareRarity } from "@/components/badges/BadgeArt";
+import { ShowcaseBadge } from "@/components/badges/BadgeSparkles";
 import {
   fetchBadgeProgress,
   getDefaultSelectedBadges,
@@ -528,6 +529,7 @@ export default function Profile() {
                           displayBadge || getHighestBadge(badgeData.badges);
                         if (!badge) return null;
                         const v = BADGE_VISUALS[badge.id];
+                        if (!v) return null; // badge id the app no longer knows about
                         return (
                           <div
                             className="flex relative"
@@ -542,11 +544,7 @@ export default function Profile() {
                               className={`inline-flex flex-shrink-0 items-center gap-2 px-2.5 py-1 bg-gradient-to-r ${v.bgLight} ${v.bgDark} rounded-full whitespace-nowrap group/title transition-all hover:ring-1 hover:ring-gray-400/30 dark:hover:ring-white/20`}
                               title="Click to change display badge"
                             >
-                              <span
-                                className={`text-[11px] font-bold bg-gradient-to-r ${v.gradient} bg-clip-text text-transparent`}
-                              >
-                                {v.icon}
-                              </span>
+                              <BadgeArt badgeId={badge.id} className="h-4 w-4 shrink-0" />
                               <span
                                 className={`text-[10px] font-semibold ${v.textColor}`}
                               >
@@ -587,7 +585,6 @@ export default function Profile() {
                                       );
                                     })
                                     .map((b) => {
-                                      const bv = BADGE_VISUALS[b.id];
                                       const isSelected =
                                         (displayBadgeId || badge.id) === b.id;
                                       return (
@@ -603,11 +600,7 @@ export default function Profile() {
                                             : "hover:bg-gray-50 dark:hover:bg-gray-800/60"
                                             }`}
                                         >
-                                          <span
-                                            className={`text-sm font-bold bg-gradient-to-r ${bv.gradient} bg-clip-text text-transparent flex-shrink-0 w-5 text-center`}
-                                          >
-                                            {bv.icon}
-                                          </span>
+                                          <BadgeArt badgeId={b.id} className="h-5 w-5 shrink-0" />
                                           <span
                                             className={`text-xs font-medium ${isSelected ? "text-black dark:text-white" : "text-gray-600 dark:text-gray-400"} truncate`}
                                           >
@@ -694,7 +687,6 @@ export default function Profile() {
                     const badge = badgeId
                       ? badgeData.badges.find((b) => b.id === badgeId)
                       : null;
-                    const visual = badge ? BADGE_VISUALS[badge.id] : null;
                     return (
                       <div
                         key={slot}
@@ -721,31 +713,7 @@ export default function Profile() {
                               <Pencil className="w-3 h-3" />
                             </button>
 
-                            <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 relative flex items-center justify-center text-2xl sm:text-3xl font-bold shrink-0 transition-opacity rounded-lg overflow-hidden bg-[#050b14] border border-gray-800/80 shadow-[inset_0_2px_4px_rgba(255,255,255,0.05)]">
-                              <RandomStars />
-                              <div
-                                className={
-                                  (visual?.dropShadow || "") + " relative z-10"
-                                }
-                              >
-                                <span
-                                  className={`bg-gradient-to-br ${visual?.gradient} bg-clip-text text-transparent`}
-                                  style={
-                                    badge?.id === "the-perfectionist" ||
-                                      badge?.id === "full-house"
-                                      ? { fontSize: "1.15em" }
-                                      : badge?.id === "the-keeper" ||
-                                        badge?.id === "goal-crusher"
-                                        ? {
-                                          WebkitTextStroke: "1px transparent",
-                                        }
-                                        : {}
-                                  }
-                                >
-                                  {visual?.icon || "·"}
-                                </span>
-                              </div>
-                            </div>
+                            <ShowcaseBadge badgeId={badge.id} className="h-12 w-12 sm:h-14 sm:w-14 md:h-16 md:w-16" />
                             <div className="text-center w-full overflow-hidden">
                               <div className="text-[8px] sm:text-[9px] md:text-[10px] font-bold text-gray-900 dark:text-white truncate">
                                 {badge.name}
@@ -942,7 +910,7 @@ export default function Profile() {
       {/* Border Picker Modal — locks body scroll, closes on backdrop click */}
       {showBorderPicker && (
         <div
-          className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-4"
+          className="fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4"
           onClick={() => setShowBorderPicker(false)}
         >
           <div
@@ -1030,14 +998,14 @@ export default function Profile() {
       {/* Badge Picker Modal */}
       {editingBadgeSlot !== null && badgeData && (
         <div
-          className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-4"
+          className="fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4"
           onClick={() => setEditingBadgeSlot(null)}
         >
           <div
-            className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 w-full max-w-4xl max-h-[75dvh] overflow-hidden rounded-xl"
+            className="flex w-full max-w-4xl max-h-[75dvh] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-6 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between shadow-sm">
+            <div className="p-6 border-b border-gray-200 dark:border-gray-800 flex shrink-0 items-center justify-between shadow-sm">
               <h2 className="text-xl font-bold text-black dark:text-white">
                 Choose Badge for Slot {editingBadgeSlot + 1}
               </h2>
@@ -1050,7 +1018,8 @@ export default function Profile() {
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto">
+            {/* The list scrolls inside the dialog (header stays put) */}
+            <div className="scrollbar-panel min-h-0 flex-1 overflow-y-auto p-6">
               <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-4 uppercase tracking-wider">
                 Select a Badge
               </h3>
@@ -1077,8 +1046,9 @@ export default function Profile() {
 
                   {badgeData.badges
                     .filter((b) => b.unlocked)
+                    // Rarest first
+                    .sort((a, b) => compareRarity(a.id, b.id))
                     .map((badge) => {
-                      const visual = BADGE_VISUALS[badge.id];
                       // Check if already equipped anywhere
                       const isEquippedElsewhere =
                         selectedBadgeIds.findIndex(
@@ -1098,23 +1068,7 @@ export default function Profile() {
                           `}
                           title={badge.description}
                         >
-                          <div
-                            className={`w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 relative flex items-center justify-center text-2xl sm:text-3xl font-bold shrink-0 transition-opacity rounded-lg overflow-hidden mt-1
-                              ${visual ? `bg-[#050b14] border border-gray-800/80 shadow-[inset_0_2px_4px_rgba(255,255,255,0.05)]` : "bg-gray-100 dark:bg-gray-800"}`}
-                          >
-                            {visual && <RandomStars />}
-                            <div
-                              className={
-                                (visual?.dropShadow || "") + " relative z-10"
-                              }
-                            >
-                              <span
-                                className={`bg-gradient-to-br ${visual?.gradient} bg-clip-text text-transparent`}
-                              >
-                                {visual?.icon || "·"}
-                              </span>
-                            </div>
-                          </div>
+                          <BadgeArt badgeId={badge.id} className="h-12 w-12 shrink-0 sm:h-14 sm:w-14 md:h-16 md:w-16" />
 
                           <div className="w-full mt-auto">
                             <div className="text-[8px] sm:text-[9px] md:text-[10px] font-bold text-gray-900 dark:text-white truncate">

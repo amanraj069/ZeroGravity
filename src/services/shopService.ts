@@ -82,6 +82,33 @@ const BORDER_STYLES: Record<string, BorderStyleConfig> = {
       border: "4px solid #001f3f",
     },
   },
+  // Gradient-edge set: drawn with the padding-box / border-box trick
+  platinum: {
+    width: 4,
+    color: "#e4e4e7",
+    customStyle: {
+      border: "4px solid transparent",
+      background:
+        "linear-gradient(#18181b, #18181b) padding-box, linear-gradient(135deg, #ffffff, #71717a 25%, #f4f4f5 45%, #52525b 70%, #e4e4e7 90%, #a1a1aa) border-box",
+      boxShadow: "0 0 0 1px rgba(113, 113, 122, 0.5), 0 0 12px rgba(255, 255, 255, 0.35), 0 0 24px rgba(212, 212, 216, 0.15)",
+    },
+  },
+  midnight: {
+    width: 4,
+    color: "#6366f1",
+    customStyle: {
+      border: "4px solid transparent",
+      background:
+        "linear-gradient(#0b0b14, #0b0b14) padding-box, linear-gradient(160deg, #c7d2fe, #6366f1 25%, #312e81 55%, #1e1b4b 75%, #818cf8) border-box",
+      boxShadow: "0 0 10px rgba(99, 102, 241, 0.55), 0 0 26px rgba(79, 70, 229, 0.3)",
+    },
+  },
+  // Animated ones are drawn by CSS classes (see ANIMATION_CLASSES / globals.css)
+  nebula: {
+    width: 4,
+    color: "#10b981",
+    customStyle: { border: "4px solid transparent" },
+  },
   titan: {
     width: 4,
     color: "#c4b5fd",
@@ -301,9 +328,13 @@ export const consumeFutureVoyager = async (
  * Get border style configuration for a given border ID
  * Uses a configuration-driven approach for maintainability
  */
+const RETIRED_BORDERS = new Set(["obsidian", "eclipse"]);
+
 export const getBorderStyleConfig = (
   borderId: string
 ): BorderStyleConfig | null => {
+  // Frames retired from the shop (Obsidian, Graphite/"eclipse") fall back to the plain default
+  if (RETIRED_BORDERS.has(borderId)) return BORDER_STYLES.default;
   return BORDER_STYLES[borderId] || null;
 };
 
@@ -332,8 +363,8 @@ export const getBorderStyle = (
 
   // If custom style is provided, use it (for animated borders)
   if (config.customStyle) {
-    // For titan (galaxy) border, add star scale variable
-    if (borderId === "titan") {
+    // Galaxy, Nebula and Quantum draw effects around the frame, scaled to its size
+    if (borderId === "titan" || borderId === "nebula" || borderId === "quantum") {
       return {
         ...config.customStyle,
         ["--star-scale" as string]: starScale,
@@ -361,6 +392,7 @@ const ANIMATION_CLASSES: Record<string, string> = {
   titan: "animate-titan-glow",
   aurora: "animate-aurora-glow",
   quantum: "animate-quantum-glow",
+  nebula: "animate-nebula-flow",
 };
 
 /**

@@ -1303,7 +1303,7 @@ export default function HostQuizPage() {
       {/* QR Code Popup Modal */}
       {showQRPopup && (
         <div
-          className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 bg-black/60 backdrop-blur-xl flex items-center justify-center z-50"
+          className="fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50"
           onClick={() => setShowQRPopup(false)}
         >
           <div

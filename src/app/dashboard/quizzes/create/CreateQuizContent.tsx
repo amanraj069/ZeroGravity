@@ -511,7 +511,7 @@ export default function CreateQuizContent({
       </main>
 
       {showJsonModal && (
-        <div className="fixed inset-0 left-[var(--shell-left)] z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 left-[var(--shell-left)] z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-6 py-4 sm:p-4">
           <div className="bg-transparent w-full max-w-4xl p-6 shadow-xl flex flex-col gap-4 max-h-[90dvh] rounded-xl">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-light text-gray-900 dark:text-gray-100">

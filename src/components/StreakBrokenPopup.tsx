@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Flame, AlertCircle, ShoppingBag, CheckCircle2, ChevronDown } from "lucide-react";
+import { X, AlertCircle, ShoppingBag, Check, ChevronDown, CalendarDays, Loader2, Ticket } from "lucide-react";
 import Link from "next/link";
 import { consumeTimeTravelTicket, StreakStatus } from "@/services/shopService";
 import { motion, AnimatePresence } from "framer-motion";
+import { StarField } from "@/components/space/SpaceScene";
+import { useHoldOverlay } from "@/lib/overlayLock";
 
 interface StreakBrokenPopupProps {
   streakStatus: StreakStatus;
@@ -13,20 +15,32 @@ interface StreakBrokenPopupProps {
   onRestoreSuccess: () => void;
 }
 
+// Missed dates arrive as YYYY-MM-DD; parse them as local days so they don't shift by a day
+const formatDate = (date: string) =>
+  new Date(date + "T00:00:00").toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+
 export default function StreakBrokenPopup({
   streakStatus,
   ticketCount,
   onClose,
   onRestoreSuccess,
 }: StreakBrokenPopupProps) {
+  // One auto pop-up at a time
+  useHoldOverlay("streak-broken");
   const [isRestoring, setIsRestoring] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [restored, setRestored] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(
-    streakStatus.missedDates?.[0] || ""
-  );
+  const missedDates = streakStatus.missedDates ?? [];
+  const [selectedDate, setSelectedDate] = useState(missedDates[0] || "");
 
   if (!streakStatus.canUse) return null;
+
+  const { missedDays, previousStreak } = streakStatus;
+  const hasTickets = ticketCount > 0;
 
   const handleUseTicket = async () => {
     if (isRestoring || !selectedDate) return;
@@ -39,197 +53,187 @@ export default function StreakBrokenPopup({
         // Notify StreakIcon in navbar to refresh
         window.dispatchEvent(new Event("streak-updated"));
         if (result.data?.remainingGap === 0) {
-          // Fully restored — show success animation then close
+          // Fully restored: show the success state, then close
           setRestored(true);
           setTimeout(() => onClose(), 2500);
         } else {
-          // Partially bridged — close popup; parent will re-check and re-show if needed
+          // Partially bridged: close; the parent re-checks and shows the popup again if needed
           onClose();
         }
       } else setError(result?.message || "Failed to restore streak");
     } catch {
-      setError("Network error occurred.");
+      setError("Network error. Please try again.");
     } finally {
       setIsRestoring(false);
     }
   };
 
+  const missedText =
+    missedDays === 1 ? "You missed yesterday" : `You missed the last ${missedDays} days`;
+
   return (
-    <div className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-[100] flex items-center justify-center p-4">
-      {/* SVG Gradient */}
-      <svg width="0" height="0" className="absolute">
-        <defs>
-          <linearGradient id="popupFireGradient" x1="0%" y1="100%" x2="0%" y2="0%">
-            <stop offset="0%" stopColor="#f97316" />
-            <stop offset="50%" stopColor="#ef4444" />
-            <stop offset="100%" stopColor="#fbbf24" />
-          </linearGradient>
-        </defs>
-      </svg>
+    <div className="fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4">
+      {/* Backdrop click closes */}
+      <div className="absolute inset-0" onClick={onClose} aria-hidden />
 
-      {/* Backdrop */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="absolute inset-0 bg-black/70 backdrop-blur-2xl"
-        onClick={onClose}
-      />
-
-      {/* Popup */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 16 }}
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 28 }}
-        className="relative w-full max-w-sm bg-[#0a0a0f]/95 border border-white/[0.07] rounded-3xl shadow-[0_40px_80px_-20px_rgba(0,0,0,0.9)] overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="streak-risk-title"
+        className="relative w-full max-w-md max-h-full overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0c0d11]"
       >
-        {/* Top orange accent */}
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-orange-500/40 to-transparent" />
+        {/* Header: the same night sky as the daily bonus popup */}
+        <div className="relative overflow-hidden bg-[#07080c] px-6 pt-7 pb-6 text-white dark:border-b dark:border-white/10">
+          <StarField count={30} maxTop={90} seed={7} />
 
-        {/* Close */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 text-white/25 hover:text-white/60 hover:bg-white/5 rounded-full transition-all z-10"
-        >
-          <X size={16} />
-        </button>
+          <button
+            onClick={onClose}
+            className="absolute right-4 top-4 z-10 text-white/50 transition-colors hover:text-white"
+            aria-label="Close"
+          >
+            <X size={20} />
+          </button>
 
-        <div className="p-7">
-          <AnimatePresence mode="wait">
+          <div className="relative z-10 pr-8">
+            <p className="text-sm text-white/50">{restored ? "Time Travel" : "Streak at risk"}</p>
+            <h2 id="streak-risk-title" className="mt-1 text-2xl font-light tracking-tight md:text-3xl">
+              {restored ? "Streak restored" : `Save your ${previousStreak}-day streak`}
+            </h2>
+            <p className="mt-2 text-sm text-white/60">
+              {restored
+                ? `Your ${previousStreak}-day streak is back on track.`
+                : `${missedText}. A Time Travel ticket fills the gap before it resets.`}
+            </p>
+          </div>
+        </div>
+
+        <div className="p-6">
+          <AnimatePresence mode="wait" initial={false}>
             {restored ? (
-              /* ── Success State ── */
               <motion.div
                 key="success"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="text-center py-6"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex items-center gap-3"
               >
-                <div className="relative w-16 h-16 mx-auto mb-5">
-                  <div className="absolute inset-0 bg-emerald-500/20 rounded-full blur-xl animate-pulse" />
-                  <div className="relative w-full h-full bg-emerald-500/10 rounded-full flex items-center justify-center ring-1 ring-emerald-500/20">
-                    <CheckCircle2 className="w-8 h-8 text-emerald-400" />
-                  </div>
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <Check size={18} strokeWidth={2.25} />
                 </div>
-                <h2 className="text-xl font-semibold text-white mb-1.5">Streak Restored!</h2>
-                <p className="text-sm text-white/40">Your streak is back on track.</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300">
+                  {formatDate(selectedDate)} is filled in. Keep going today to grow it.
+                </p>
               </motion.div>
             ) : (
-              /* ── Main State ── */
-              <motion.div key="main" exit={{ opacity: 0, scale: 0.95 }}>
-
-                {/* Hero: bare fire icon */}
-                <div className="flex flex-col items-center text-center mb-7">
-                  <div className="relative mb-5">
-                    {/* Diffuse glow only — no box */}
-                    <div className="absolute inset-0 -m-4 bg-orange-500/20 rounded-full blur-2xl animate-pulse" />
-                    <Flame
-                      className="relative w-12 h-12 drop-shadow-[0_0_12px_rgba(249,115,22,0.7)]"
-                      fill="url(#popupFireGradient)"
-                      stroke="#fb923c"
-                      strokeWidth={0.8}
-                    />
-                  </div>
-                  <h2 className="text-xl font-semibold text-white tracking-tight leading-tight">
-                    Streak <span className="italic font-light text-white/60">at Risk</span>
-                  </h2>
-                  <p className="text-xs text-white/30 mt-1">
-                    {streakStatus.missedDays} day missed yesterday
-                  </p>
-                </div>
-
-                {/* Body */}
-                <div className="space-y-4 mb-6">
-                  <p className="text-sm text-white/50 leading-relaxed text-center">
-                    Your{" "}
-                    <span className="font-semibold text-white">
-                      {streakStatus.previousStreak}-day streak
-                    </span>{" "}
-                    is about to reset.
-                  </p>
-
-                  {ticketCount > 0 ? (
-                    <div className="space-y-1.5">
-                      <label className="text-[9px] text-white/25 uppercase tracking-[0.2em] font-semibold block text-center">
-                        Select Date to Bridge
+              <motion.div key="main" exit={{ opacity: 0 }}>
+                {hasTickets ? (
+                  <div>
+                    <div className="mb-2 flex items-center justify-between gap-3">
+                      <label htmlFor="streak-bridge-date" className="text-sm font-medium text-gray-900 dark:text-white">
+                        Day to fix
                       </label>
+                      <span className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                        <Ticket size={13} />
+                        {ticketCount} ticket{ticketCount !== 1 ? "s" : ""} left
+                      </span>
+                    </div>
+
+                    {missedDates.length > 1 ? (
                       <div className="relative">
                         <select
+                          id="streak-bridge-date"
                           value={selectedDate}
                           onChange={(e) => setSelectedDate(e.target.value)}
-                          className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-3 outline-none focus:border-orange-500/30 focus:bg-white/[0.06] appearance-none cursor-pointer transition-all"
+                          className="h-11 w-full cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white pl-10 pr-10 text-sm text-gray-900 outline-none transition-colors focus:border-gray-400 dark:border-white/10 dark:bg-white/[0.03] dark:text-white dark:focus:border-white/30"
                         >
-                          {streakStatus.missedDates?.map((date) => (
-                            <option key={date} value={date} className="bg-[#0a0a0f]">
-                              {new Date(date).toLocaleDateString("en-US", {
-                                month: "short",
-                                day: "numeric",
-                                year: "numeric",
-                              })}
+                          {missedDates.map((date) => (
+                            <option key={date} value={date} className="bg-white dark:bg-[#0c0d11]">
+                              {formatDate(date)}
                             </option>
                           ))}
                         </select>
-                        <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-white/20">
-                          <ChevronDown size={14} />
-                        </div>
+                        <CalendarDays
+                          size={16}
+                          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+                        />
+                        <ChevronDown
+                          size={16}
+                          className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+                        />
                       </div>
-                    </div>
-                  ) : (
-                    <div className="flex items-start gap-2.5 p-3.5 bg-amber-500/5 rounded-2xl border border-amber-500/10">
-                      <AlertCircle className="w-4 h-4 text-amber-400/70 shrink-0 mt-px" />
-                      <p className="text-xs text-white/40 leading-relaxed">
-                        No Time Travel Tickets left. Visit the shop to save your streak.
-                      </p>
-                    </div>
-                  )}
-                </div>
+                    ) : (
+                      <div
+                        id="streak-bridge-date"
+                        className="flex h-11 items-center gap-2.5 rounded-lg border border-gray-200 bg-gray-50 px-3.5 text-sm text-gray-900 dark:border-white/10 dark:bg-white/[0.03] dark:text-white"
+                      >
+                        <CalendarDays size={16} className="shrink-0 text-gray-400" />
+                        {selectedDate ? formatDate(selectedDate) : "No day to fix"}
+                      </div>
+                    )}
 
-                {/* Error */}
+                    {missedDays > 1 && (
+                      <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                        Each ticket fills one day. Fix all {missedDays} to keep the streak.
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                      <Ticket size={17} strokeWidth={1.75} />
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">
+                      You don&apos;t have any tickets left. Buy one in the shop, then come back to fix the missed day.
+                    </p>
+                  </div>
+                )}
+
                 {error && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mb-4 px-3.5 py-2.5 bg-rose-500/8 border border-rose-500/15 rounded-xl text-rose-400/80 text-xs flex items-center gap-2"
-                  >
-                    <AlertCircle size={13} />
+                  <div className="mt-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400">
+                    <AlertCircle size={15} className="shrink-0" />
                     {error}
-                  </motion.div>
+                  </div>
                 )}
 
                 {/* Actions */}
-                <div className="flex flex-col gap-2">
-                  {ticketCount > 0 ? (
+                <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                  <button
+                    onClick={onClose}
+                    className="inline-flex h-11 items-center justify-center rounded-lg border border-gray-200 px-5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]"
+                  >
+                    Not now
+                  </button>
+
+                  {hasTickets ? (
                     <button
                       onClick={handleUseTicket}
                       disabled={isRestoring || !selectedDate}
-                      className="group relative w-full h-12 rounded-2xl overflow-hidden transition-all active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100 bg-white hover:bg-gray-100"
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-gray-900 px-5 text-sm font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
                     >
-                      <div className="relative flex items-center justify-center gap-2 text-black font-semibold text-sm">
-                        {isRestoring ? (
-                          <div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
-                        ) : (
-                          <>
-                            <Flame size={15} fill="black" stroke="none" />
-                            <span>Use Ticket ({ticketCount} left)</span>
-                          </>
-                        )}
-                      </div>
+                      {isRestoring ? (
+                        <>
+                          <Loader2 size={16} className="animate-spin" />
+                          Restoring...
+                        </>
+                      ) : (
+                        <>
+                          <Ticket size={16} />
+                          Use 1 ticket
+                        </>
+                      )}
                     </button>
                   ) : (
                     <Link
                       href="/shop"
                       onClick={onClose}
-                      className="group relative w-full h-12 bg-white/[0.05] hover:bg-white/[0.08] border border-white/[0.08] text-white text-sm font-semibold rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-gray-900 px-5 text-sm font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
                     >
-                      <ShoppingBag size={15} />
-                      <span>Visit Shop</span>
+                      <ShoppingBag size={16} />
+                      Go to Shop
                     </Link>
                   )}
-
-                  <button
-                    onClick={onClose}
-                    className="w-full py-2 text-[10px] text-white/20 hover:text-white/40 transition-colors uppercase tracking-[0.18em] font-semibold"
-                  >
-                    Maybe Later
-                  </button>
                 </div>
               </motion.div>
             )}

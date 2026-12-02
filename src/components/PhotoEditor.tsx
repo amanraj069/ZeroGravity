@@ -9,6 +9,9 @@ interface PhotoEditorProps {
   onCancel: () => void;
 }
 
+// How close (px) a pointer must be to a corner to grab it
+const HANDLE_HIT = 18;
+
 interface CropArea {
   x: number;
   y: number;
@@ -121,7 +124,8 @@ export default function PhotoEditor({
             maxSizeFromImageBounds,
           );
 
-          const initialSize = Math.min(maxSize, maxSize * 0.9); // Start at 90% of max
+          // Start with the largest square the photo allows
+          const initialSize = maxSize;
 
           const initialX = (containerWidth - initialSize) / 2;
           const initialY = (containerHeight - initialSize) / 2;
@@ -220,15 +224,19 @@ export default function PhotoEditor({
     const containerWidth = container.clientWidth;
     const containerHeight = container.clientHeight;
 
-    canvas.width = containerWidth;
-    canvas.height = containerHeight;
+    // Draw at device resolution so the photo stays sharp on retina screens
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(containerWidth * dpr);
+    canvas.height = Math.round(containerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingQuality = "high";
 
     const img = imageRef.current;
     const centerX = containerWidth / 2;
     const centerY = containerHeight / 2;
 
     // Clear canvas
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, containerWidth, containerHeight);
 
     // Calculate rotated image bounds
     const angle = (rotation * Math.PI) / 180;
@@ -294,38 +302,53 @@ export default function PhotoEditor({
     // Restore context
     ctx.restore();
 
-    // Draw dark overlay
-    ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Dim only what's outside the selection (even-odd fill leaves a hole),
+    // so the selected part of the photo stays at full brightness
+    ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+    ctx.beginPath();
+    ctx.rect(0, 0, containerWidth, containerHeight);
+    ctx.rect(cropArea.x, cropArea.y, cropArea.size, cropArea.size);
+    ctx.fill("evenodd");
 
-    // Clear crop area (create "window" in overlay)
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.fillRect(cropArea.x, cropArea.y, cropArea.size, cropArea.size);
+    const { x: cx, y: cy, size: cs } = cropArea;
 
-    // Draw crop border
-    ctx.globalCompositeOperation = "source-over";
+    // Rule-of-thirds guides
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (const t of [1 / 3, 2 / 3]) {
+      ctx.moveTo(cx + cs * t, cy);
+      ctx.lineTo(cx + cs * t, cy + cs);
+      ctx.moveTo(cx, cy + cs * t);
+      ctx.lineTo(cx + cs, cy + cs * t);
+    }
+    ctx.stroke();
+
+    // Hairline edge
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cx + 0.5, cy + 0.5, cs - 1, cs - 1);
+
+    // Corner brackets (the resize handles)
+    const arm = Math.min(20, cs / 4);
     ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(cropArea.x, cropArea.y, cropArea.size, cropArea.size);
-
-    // Draw corner handles
-    const handleSize = 12;
-    ctx.fillStyle = "#ffffff";
-    const corners = [
-      { x: cropArea.x, y: cropArea.y },
-      { x: cropArea.x + cropArea.size, y: cropArea.y },
-      { x: cropArea.x, y: cropArea.y + cropArea.size },
-      { x: cropArea.x + cropArea.size, y: cropArea.y + cropArea.size },
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    const corners: [number, number, number, number][] = [
+      [cx, cy, 1, 1],
+      [cx + cs, cy, -1, 1],
+      [cx, cy + cs, 1, -1],
+      [cx + cs, cy + cs, -1, -1],
     ];
-
-    corners.forEach((corner) => {
-      ctx.fillRect(
-        corner.x - handleSize / 2,
-        corner.y - handleSize / 2,
-        handleSize,
-        handleSize,
-      );
-    });
+    for (const [x0, y0, dx, dy] of corners) {
+      const px = x0 + dx * 1.5;
+      const py = y0 + dy * 1.5;
+      ctx.moveTo(px, py + dy * arm);
+      ctx.lineTo(px, py);
+      ctx.lineTo(px + dx * arm, py);
+    }
+    ctx.stroke();
   }, [
     imageSrc,
     rotation,
@@ -335,6 +358,20 @@ export default function PhotoEditor({
     imageBounds.maxX,
     imageBounds.maxY,
   ]);
+
+  // Whenever the visible photo area changes (new photo or rotation),
+  // select the largest square that fits, centred
+  useEffect(() => {
+    const w = imageBounds.maxX - imageBounds.minX;
+    const h = imageBounds.maxY - imageBounds.minY;
+    if (w <= 0 || h <= 0) return;
+    const size = Math.min(w, h);
+    setCropArea({
+      x: imageBounds.minX + (w - size) / 2,
+      y: imageBounds.minY + (h - size) / 2,
+      size,
+    });
+  }, [imageBounds.minX, imageBounds.minY, imageBounds.maxX, imageBounds.maxY]);
 
   // Helper function to get coordinates from event (mouse or touch)
   const getEventCoordinates = (
@@ -371,7 +408,7 @@ export default function PhotoEditor({
     const { x, y } = coords;
 
     // Check if clicking on resize handle (corners)
-    const handleSize = 12;
+    const handleSize = HANDLE_HIT;
     const corners = [
       { x: cropArea.x, y: cropArea.y, corner: "tl" as const },
       { x: cropArea.x + cropArea.size, y: cropArea.y, corner: "tr" as const },
@@ -430,7 +467,7 @@ export default function PhotoEditor({
 
     // Update cursor style based on hover position (only for mouse events)
     if (!isDragging && !isResizing && !("touches" in e)) {
-      const handleSize = 12;
+      const handleSize = HANDLE_HIT;
       const corners = [
         { x: cropArea.x, y: cropArea.y, corner: "tl" as const },
         { x: cropArea.x + cropArea.size, y: cropArea.y, corner: "tr" as const },
@@ -811,37 +848,38 @@ export default function PhotoEditor({
   };
 
   return (
-    <div className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-2 sm:p-4">
+    <div className="fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-2 sm:p-4">
       <div
-        className="bg-white dark:bg-[#050710] rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 w-full flex flex-col shadow-2xl"
-        style={{
-          maxWidth: "min(95vw, 95dvh - 120px)",
-          maxHeight: "95dvh",
-          aspectRatio: "1 / 1",
-        }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="photo-editor-title"
+        className="flex w-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#18181b]"
+        // The photo area is square; leave room for the header and buttons
+        style={{ maxWidth: "min(640px, calc(100dvh - 230px))" }}
       >
         {/* Header */}
-        <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
-          <h2 className="text-lg font-medium text-black dark:text-white">
-            Edit Photo
-          </h2>
+        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
+          <div className="min-w-0">
+            <h2 id="photo-editor-title" className="text-sm font-semibold text-gray-900 dark:text-white">
+              Edit photo
+            </h2>
+            <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400">
+              Drag to reposition, pull a corner to resize
+            </p>
+          </div>
           <button
             onClick={onCancel}
-            className="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 transition-colors"
+            aria-label="Close"
+            className="shrink-0 rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/10 dark:hover:text-white"
           >
-            <X className="w-5 h-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Canvas Container */}
         <div
           ref={containerRef}
-          className="flex-1 overflow-hidden relative w-full"
-          style={{
-            minHeight: "300px",
-            height: "100%",
-            width: "100%",
-          }}
+          className="relative aspect-square w-full overflow-hidden border-y border-gray-200 bg-gray-950 dark:border-white/10 dark:bg-black/60"
         >
           <canvas
             ref={canvasRef}
@@ -853,7 +891,7 @@ export default function PhotoEditor({
             onTouchMove={handlePointerMove}
             onTouchEnd={handlePointerUp}
             onTouchCancel={handlePointerUp}
-            className="w-full h-full"
+            className="h-full w-full"
             style={{
               touchAction: "none",
               cursor: cursorStyle,
@@ -864,27 +902,27 @@ export default function PhotoEditor({
         </div>
 
         {/* Controls */}
-        <div className="p-3 sm:p-4 border-t border-gray-200 dark:border-gray-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 sm:px-5">
           <button
             onClick={handleRotate}
-            className="flex items-center justify-center gap-2 px-3 sm:px-4 py-2 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-sm rounded-lg"
+            className="flex h-9 items-center justify-center gap-2 rounded-lg border border-gray-200 px-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]"
           >
-            <RotateCw className="w-4 h-4" />
+            <RotateCw className="h-4 w-4" />
             <span>Rotate</span>
           </button>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2">
             <button
               onClick={onCancel}
-              className="flex-1 sm:flex-none px-4 py-2 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-sm rounded-lg"
+              className="h-9 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors text-sm rounded-lg"
+              className="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-gray-900 px-4 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
             >
-              <Check className="w-4 h-4" />
+              <Check className="h-4 w-4" />
               <span>Save</span>
             </button>
           </div>
