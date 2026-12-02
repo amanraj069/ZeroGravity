@@ -104,7 +104,7 @@ export default function PracticeQuizDetailsPage() {
   // Although max trials means they can't take it anymore, so they're forced to give up to see insights
   
   return (
-    <div className="bg-transparent min-h-screen flex flex-col">
+    <div className="bg-transparent flex-1 flex flex-col">
       <main className="flex-1 py-8 sm:py-12">
         <div className="max-w-6xl mx-auto px-4">
           <div className="mb-3 sm:mb-8 flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6">
@@ -116,7 +116,7 @@ export default function PracticeQuizDetailsPage() {
                 <div className="flex-1">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h1 className="text-2xl sm:text-4xl font-light text-black dark:text-white mb-0">
+                      <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white mb-0">
                         Quiz Details
                       </h1>
                       <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mt-1 mb-2 sm:mb-3">

@@ -156,7 +156,7 @@ export default function PracticeQuizInsightsPage() {
     : 0;
 
   return (
-    <div className="bg-transparent min-h-screen flex flex-col">
+    <div className="bg-transparent flex-1 flex flex-col">
       <main className="flex-1 py-8 sm:py-12">
         <div className="max-w-6xl mx-auto px-4">
           {/* Header */}
@@ -164,7 +164,7 @@ export default function PracticeQuizInsightsPage() {
             <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-[200px] order-1">
               <BackButton href={`/dashboard/quizzes/practice/${quizId}`} />
               <div>
-                <h1 className="text-2xl sm:text-4xl font-light text-black dark:text-white mb-0.5 sm:mb-1">
+                <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white mb-0.5 sm:mb-1">
                   Quiz Insights
                 </h1>
                 <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">

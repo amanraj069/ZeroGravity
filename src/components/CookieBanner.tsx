@@ -33,7 +33,7 @@ export default function CookieBanner() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 200, opacity: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="fixed bottom-4 left-4 right-4 z-50 flex justify-center pointer-events-none"
+          className="fixed bottom-4 left-[calc(var(--shell-left)+1rem)] right-4 z-50 flex justify-center pointer-events-none"
         >
           <div className="w-full max-w-5xl border border-gray-200/50 dark:border-white/10 bg-white/70 dark:bg-dark-bg/80 backdrop-blur-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden pointer-events-auto ring-1 ring-gray-900/5 dark:ring-white/5 rounded-2xl">
             {/* Subtle overlay for contrast */}

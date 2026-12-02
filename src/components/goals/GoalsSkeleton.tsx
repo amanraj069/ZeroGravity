@@ -10,7 +10,15 @@ export default function GoalsSkeleton({
   mode?: 'daily' | 'goals';
 }) {
   return (
-    <div className={`${includeTabs ? "max-w-6xl mx-auto px-4 py-3 sm:py-6" : ""} space-y-2 sm:space-y-6`}>
+    <div className={`${includeTabs ? "max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-4 pt-4 sm:pt-8" : ""} space-y-2 sm:space-y-4`}>
+      {/* Page header: back button + title */}
+      {includeTabs && (
+        <div className="mb-4 flex items-center gap-3 sm:mb-8">
+          <div className="h-6 w-6 rounded skeleton sm:h-8 sm:w-8" />
+          <div className="h-8 w-40 rounded skeleton sm:h-9 sm:w-52" />
+        </div>
+      )}
+
       {/* Main Navigation Tabs Skeleton */}
       {includeTabs && (
         <div className="flex bg-gray-100/50 dark:bg-[#18181b]/80 p-1 rounded-xl border border-gray-200/50 dark:border-white/10 relative overflow-hidden backdrop-blur-sm w-full">
@@ -27,10 +35,7 @@ export default function GoalsSkeleton({
       <div className="bg-white dark:bg-[#1f1f23] p-3 lg:p-4 shadow-sm rounded-lg">
         <div className="flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex flex-col md:flex-row md:items-center md:gap-4 flex-1">
-            <div className="flex items-center gap-3">
-              <div className="w-6 h-6 skeleton" />
-              <div className="h-6 sm:h-7 w-28 sm:w-36 skeleton" />
-            </div>
+            <div className="h-6 sm:h-7 w-28 sm:w-36 skeleton" />
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {/* Give Quiz Button with Glow - Only for Daily mode */}

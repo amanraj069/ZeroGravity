@@ -5,7 +5,7 @@ import { BackButton } from "@/components/BackButton";
 export default function LeaderboardSkeleton() {
   return (
     <DashboardLayout>
-      <div className="relative mt-4 mb-12 space-y-4 sm:space-y-8">
+      <div className="relative mt-2 mb-12 space-y-4 sm:mt-4 sm:space-y-8">
         {/* Background Atmosphere */}
         <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
           <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/[0.03] dark:bg-teal-500/[0.05] rounded-full blur-[120px]" />
@@ -13,10 +13,10 @@ export default function LeaderboardSkeleton() {
         </div>
 
         {/* Header Skeleton */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-6">
-          <div className="flex items-center gap-4">
+        <div className="!mt-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-6">
+          <div className="flex items-center gap-3">
             <BackButton />
-            <h1 className="text-2xl sm:text-4xl font-light text-black dark:text-white leading-none tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white tracking-tight">
               Leader<span className="font-normal italic">board</span>
             </h1>
           </div>

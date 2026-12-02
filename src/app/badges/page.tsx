@@ -261,7 +261,7 @@ export default function BadgesPage() {
           <div className="flex items-center gap-3">
             <BackButton />
             <div>
-              <h1 className="text-xl md:text-3xl font-light text-black dark:text-white">
+              <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">
                 Badges
               </h1>
             </div>

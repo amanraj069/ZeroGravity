@@ -496,7 +496,7 @@ function CreateQuizContent() {
   const q = questions[currentIndex];
 
   return (
-    <div className="bg-transparent min-h-screen flex flex-col">
+    <div className="bg-transparent flex-1 flex flex-col">
       {/* Full-width header matching website design theme */}
       <div className="bg-transparent">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-8">
@@ -994,7 +994,7 @@ function CreateQuizContent() {
 
       {showJsonModal && (
         <div 
-          className="fixed top-[53px] sm:top-[64px] left-0 right-0 bottom-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xl p-4 overflow-hidden"
+          className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xl p-4 overflow-hidden"
           onClick={() => setShowJsonModal(false)}
         >
           <div 
@@ -1128,7 +1128,7 @@ Give me the final combined JSON array with the new questions added:`;
 
       {showAiModal && (
         <div 
-          className="fixed top-[53px] sm:top-[64px] left-0 right-0 bottom-0 z-40 flex items-center justify-center bg-black/60 backdrop-blur-xl p-4 overflow-hidden"
+          className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-40 flex items-center justify-center bg-black/60 backdrop-blur-xl p-4 overflow-hidden"
           onClick={() => setShowAiModal(false)}
         >
           <div 

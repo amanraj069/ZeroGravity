@@ -127,7 +127,7 @@ function DialogModal({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.15 }}
-      className="fixed inset-0 z-[200] flex items-center justify-center px-4"
+      className="fixed inset-0 left-[var(--shell-left)] z-[200] flex items-center justify-center px-4"
       style={{
         backdropFilter: "blur(4px)",
         backgroundColor: "rgba(0,0,0,0.4)",
@@ -229,7 +229,7 @@ function AlertModal({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.15 }}
-      className="fixed inset-0 z-[200] flex items-center justify-center px-4"
+      className="fixed inset-0 left-[var(--shell-left)] z-[200] flex items-center justify-center px-4"
       style={{
         backdropFilter: "blur(4px)",
         backgroundColor: "rgba(0,0,0,0.4)",
@@ -351,7 +351,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
 
       {/* Global Toast Container */}
-      <div className="fixed top-20 inset-x-0 z-[100] flex flex-col items-center gap-2 pointer-events-none px-4 sm:px-6">
+      <div className="fixed top-20 inset-x-0 left-[var(--shell-left)] z-[100] flex flex-col items-center gap-2 pointer-events-none px-4 sm:px-6">
         <AnimatePresence>
           {toasts.map((toast) => (
             <ToastItem key={toast.id} toast={toast} onRemove={removeToast} />

@@ -5,7 +5,7 @@ import { BackButton } from "@/components/BackButton";
 
 export function PracticeGenerateSkeleton() {
   return (
-    <div className="min-h-screen flex flex-col bg-transparent">
+    <div className="flex-1 flex flex-col bg-transparent">
       <main className="flex-1 py-8 sm:py-12">
         <div className="max-w-6xl mx-auto px-4">
           <div className="flex items-center gap-4 mb-4 sm:mb-8">

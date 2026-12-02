@@ -241,7 +241,7 @@ export default function SemesterDetailPage() {
               href="/dashboard/academia"
               className="p-2 -ml-2 text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors shrink-0"
             />
-            <h1 className="text-2xl sm:text-4xl font-light text-black dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">
               Semester Not Found
             </h1>
           </div>
@@ -261,7 +261,7 @@ export default function SemesterDetailPage() {
               className="p-2 -ml-2 text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors shrink-0"
             />
             <div className="flex-1 min-w-0">
-              <h1 className="text-2xl sm:text-4xl font-light text-black dark:text-white mb-0.5 sm:mb-1">
+              <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white mb-0.5 sm:mb-1">
                 {semester.name.includes(":")
                   ? `Semester ${semester.order + 1}`
                   : semester.name}

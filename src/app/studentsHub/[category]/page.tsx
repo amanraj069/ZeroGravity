@@ -131,7 +131,7 @@ export default function CategoryPage() {
         <div className="mb-6 sm:mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
           <div className="flex items-center gap-2 sm:gap-3">
             <BackButton />
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-light text-black dark:text-white leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white leading-tight">
               {categoryInfo.title}
             </h1>
           </div>

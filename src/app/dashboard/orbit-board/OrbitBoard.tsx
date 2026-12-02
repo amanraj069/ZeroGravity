@@ -77,7 +77,7 @@ function ModalShell({
 }) {
   return (
     <div
-      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 left-[var(--shell-left)] bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <motion.div
@@ -607,7 +607,7 @@ export default function OrbitBoard() {
   );
 
   if (authLoading || loading) {
-    return <div className="flex items-center justify-center h-[calc(100vh-64px)] text-gray-500">Loading Orbit Board...</div>;
+    return <div className="flex items-center justify-center h-[calc(100dvh-64px)] text-gray-500">Loading Orbit Board...</div>;
   }
   if (!isLoggedIn) return null;
 
@@ -719,7 +719,7 @@ export default function OrbitBoard() {
   );
 
   return (
-    <div className="bg-transparent flex h-[calc(100vh-64px)] overflow-hidden">
+    <div className="bg-transparent flex h-[calc(100dvh-64px)] overflow-hidden">
       {/* ─── Mobile sidebar overlay backdrop (matching Notes) ─────── */}
       {sidebarOpen && (
         <div

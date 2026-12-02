@@ -18,7 +18,7 @@ function GoalsPageContent() {
 
   if (authLoading) {
     return (
-      <div className="bg-transparent min-h-screen pb-12">
+      <div className="bg-transparent flex-1 pb-12">
         {/* Render a consistent skeleton to avoid SSR/hydration mismatches from URL params */}
         <GoalsSkeleton mode="daily" />
       </div>
@@ -30,7 +30,7 @@ function GoalsPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-transparent flex flex-col">
+    <div className="flex-1 bg-transparent flex flex-col">
       <main className="flex-1">
         <Goals />
       </main>
@@ -42,7 +42,7 @@ export default function GoalsPage() {
   return (
     <Suspense
       fallback={
-        <div className="bg-transparent min-h-screen pb-12">
+        <div className="bg-transparent flex-1 pb-12">
           <GoalsSkeleton mode="daily" />
         </div>
       }

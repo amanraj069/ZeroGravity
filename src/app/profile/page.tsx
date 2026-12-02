@@ -379,7 +379,7 @@ export default function Profile() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2 lg:mb-6">
           {/* Mobile: Profile and Points in separate row, Desktop: Together on left */}
           <div className="flex items-center justify-between sm:justify-start sm:gap-3">
-            <h1 className="text-xl md:text-3xl font-light text-black dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">
               Profile
             </h1>
             {/* Points Display & Actions - Right on mobile, next to Profile on desktop */}
@@ -942,7 +942,7 @@ export default function Profile() {
       {/* Border Picker Modal — locks body scroll, closes on backdrop click */}
       {showBorderPicker && (
         <div
-          className="fixed top-[53px] sm:top-[64px] left-0 right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-4"
+          className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-4"
           onClick={() => setShowBorderPicker(false)}
         >
           <div
@@ -1030,7 +1030,7 @@ export default function Profile() {
       {/* Badge Picker Modal */}
       {editingBadgeSlot !== null && badgeData && (
         <div
-          className="fixed top-[53px] sm:top-[64px] left-0 right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-4"
+          className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-4"
           onClick={() => setEditingBadgeSlot(null)}
         >
           <div

@@ -122,7 +122,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#111116] transition-colors duration-1000 relative overflow-hidden py-10 sm:py-16">
+    <div className="flex-1 bg-white dark:bg-[#111116] transition-colors duration-1000 relative overflow-hidden py-10 sm:py-16">
       {/* Background Atmosphere & Stars */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
         {/* Floating Background Blobs */}

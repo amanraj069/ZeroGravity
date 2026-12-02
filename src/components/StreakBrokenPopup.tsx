@@ -55,7 +55,7 @@ export default function StreakBrokenPopup({
   };
 
   return (
-    <div className="fixed top-[53px] sm:top-[64px] left-0 right-0 bottom-0 z-[100] flex items-center justify-center p-4">
+    <div className="fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-[100] flex items-center justify-center p-4">
       {/* SVG Gradient */}
       <svg width="0" height="0" className="absolute">
         <defs>

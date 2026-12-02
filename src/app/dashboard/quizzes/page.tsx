@@ -209,9 +209,9 @@ function QuizzesContent() {
 
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent">
+    <div className="flex-1 flex flex-col bg-transparent">
       <main className="flex-1 py-4 sm:py-10 pb-16 sm:pb-24">
-        <div className="max-w-6xl mx-auto px-3 sm:px-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-4">
           {/* Header */}
           <motion.div
             initial={false}
@@ -270,7 +270,7 @@ function QuizzesContent() {
                   onClick={() => handleNavigate("/joinQuiz")}
                   onMouseEnter={() => router.prefetch("/joinQuiz")}
                   disabled={navigatingTo !== null}
-                  className="flex items-center justify-center border border-black dark:border-white bg-white dark:bg-[#1f1f23] text-black dark:text-white px-4 sm:px-6 py-2.5 sm:py-3 hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ease-out text-sm font-medium cursor-pointer rounded-xl disabled:opacity-70"
+                  className="flex items-center justify-center border border-black dark:border-white bg-white dark:bg-[#1f1f23] text-black dark:text-white h-11 px-4 sm:px-6 hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ease-out text-sm font-medium cursor-pointer rounded-xl disabled:opacity-70"
                 >
                   {navigatingTo === "/joinQuiz" ? (
                     <div className="w-5 h-5 border-2 border-black dark:border-white border-t-transparent rounded-full animate-spin" />
@@ -285,7 +285,7 @@ function QuizzesContent() {
                       onClick={() => handleNavigate("/dashboard/quizzes/practice/progress")}
                       onMouseEnter={() => router.prefetch("/dashboard/quizzes/practice/progress")}
                       disabled={navigatingTo !== null}
-                      className="relative flex items-center justify-center gap-2 bg-black dark:bg-white text-white dark:text-black px-4 sm:px-6 py-2.5 sm:py-3 hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors text-sm font-medium cursor-pointer rounded-xl disabled:opacity-70"
+                      className="relative flex items-center justify-center gap-2 bg-black dark:bg-white text-white dark:text-black h-11 px-4 sm:px-6 hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors text-sm font-medium cursor-pointer rounded-xl disabled:opacity-70"
                     >
                       {navigatingTo === "/dashboard/quizzes/practice/progress" ? (
                         <div className="w-4 h-4 border-2 border-white dark:border-black border-t-transparent rounded-full animate-spin" />
@@ -300,7 +300,7 @@ function QuizzesContent() {
                   onClick={() => handleNavigate(`/dashboard/quizzes/deleted?type=${activeTab === "hosted" ? "host" : "practice"}`)}
                   onMouseEnter={() => router.prefetch(`/dashboard/quizzes/deleted?type=${activeTab === "hosted" ? "host" : "practice"}`)}
                   disabled={navigatingTo !== null}
-                  className="flex items-center justify-center gap-2 bg-white dark:bg-[#1f1f23] border border-gray-300 dark:border-white/15 text-gray-700 dark:text-gray-300 px-4 sm:px-6 py-2.5 sm:py-3 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-colors text-sm font-medium cursor-pointer rounded-xl disabled:opacity-70"
+                  className="flex items-center justify-center gap-2 bg-white dark:bg-[#1f1f23] border border-gray-300 dark:border-white/15 text-gray-700 dark:text-gray-300 h-11 px-4 sm:px-6 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-colors text-sm font-medium cursor-pointer rounded-xl disabled:opacity-70"
                 >
                   {navigatingTo?.startsWith("/dashboard/quizzes/deleted") ? (
                     <div className="w-4 h-4 border-2 border-gray-500 dark:border-gray-300 border-t-transparent rounded-full animate-spin" />

@@ -383,7 +383,7 @@ export default function StudyPlannerModal({
 
   return createPortal(
     <div
-      className={`fixed top-[53px] sm:top-[64px] left-0 right-0 bottom-0 z-40 flex items-center justify-center bg-black/60 p-4 overflow-hidden transition-all duration-300 ease-out ${
+      className={`fixed top-[53px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-40 flex items-center justify-center bg-black/60 p-4 overflow-hidden transition-all duration-300 ease-out ${
         isOpen && isAnimating
           ? "opacity-100 backdrop-blur-xl"
           : "opacity-0 backdrop-blur-none pointer-events-none"

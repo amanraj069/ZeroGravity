@@ -672,7 +672,7 @@ export default function EditProfile() {
         {/* Header */}
         <div className="flex items-center gap-4 mb-4 sm:mb-8">
           <BackButton />
-          <h1 className="text-xl md:text-3xl font-light text-black dark:text-white">
+          <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">
             Settings
           </h1>
         </div>
@@ -802,7 +802,7 @@ export default function EditProfile() {
           <div className="lg:col-span-2 space-y-6">
             {/* Basic Information */}
             {activeTab === "basic" && (
-              <div className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 rounded-xl min-h-[40vh] lg:min-h-[75vh]">
+              <div className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 rounded-xl min-h-[40dvh] lg:min-h-[70dvh]">
                 <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
                   <h2 className="text-sm font-medium text-black dark:text-white uppercase tracking-wider">
                     Basic Information
@@ -966,7 +966,7 @@ export default function EditProfile() {
 
             {/* Security Settings */}
             {activeTab === "security" && (
-              <div className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 rounded-xl min-h-[40vh] lg:min-h-[75vh]">
+              <div className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 rounded-xl min-h-[40dvh] lg:min-h-[70dvh]">
                 <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
                   <h2 className="text-sm font-medium text-black dark:text-white uppercase tracking-wider">
                     Security Settings
@@ -1334,7 +1334,7 @@ export default function EditProfile() {
 
             {/* Platform Settings */}
             {activeTab === "platform" && (
-              <div className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 rounded-xl min-h-[40vh] lg:min-h-[75vh]">
+              <div className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 rounded-xl min-h-[40dvh] lg:min-h-[70dvh]">
                 <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
                   <h2 className="text-sm font-medium text-black dark:text-white uppercase tracking-wider">
                     Platform Settings

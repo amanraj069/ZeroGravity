@@ -6,9 +6,12 @@ import {
   Inbox,
   LayoutDashboard,
   Rocket,
+  Settings,
   ShoppingBag,
   Target,
   Trophy,
+  User,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -52,10 +55,10 @@ export const NAV_GROUPS: NavGroup[] = [
 ];
 
 /** Titles for pages that live in the shell but not in the sidebar list. */
-const EXTRA_TITLES: Record<string, string> = {
-  "/profile": "Profile",
-  "/profileVisitors": "Profile visitors",
-  "/settings": "Settings",
+const EXTRA_TITLES: Record<string, { label: string; icon: LucideIcon }> = {
+  "/profile": { label: "Profile", icon: User },
+  "/profileVisitors": { label: "Profile visitors", icon: Users },
+  "/settings": { label: "Settings", icon: Settings },
 };
 
 export function isActive(item: NavItem, pathname: string) {
@@ -72,5 +75,5 @@ export function sectionFor(pathname: string): { label: string; icon?: LucideIcon
     if (item) return { label: item.label, icon: item.icon };
   }
   const extra = Object.keys(EXTRA_TITLES).find((p) => pathname === p || pathname.startsWith(`${p}/`));
-  return extra ? { label: EXTRA_TITLES[extra] } : null;
+  return extra ? EXTRA_TITLES[extra] : null;
 }

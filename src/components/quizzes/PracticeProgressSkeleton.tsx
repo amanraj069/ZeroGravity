@@ -5,14 +5,14 @@ import { BackButton } from "@/components/BackButton";
 
 export function PracticeProgressSkeleton() {
   return (
-    <div className="min-h-screen flex flex-col bg-transparent overflow-x-hidden">
+    <div className="flex-1 flex flex-col bg-transparent overflow-x-hidden">
       <main className="py-6 sm:py-10 px-4 max-w-6xl mx-auto w-full flex-1 flex flex-col">
         {/* Header Skeleton */}
         <div className="mb-3 sm:mb-6 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
             <BackButton href="/dashboard/quizzes" />
             <div className="flex-1 min-w-0">
-              <h1 className="text-2xl sm:text-4xl font-light text-black dark:text-white mb-0.5 sm:mb-1">
+              <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white mb-0.5 sm:mb-1">
                 Practice Progress
               </h1>
             </div>

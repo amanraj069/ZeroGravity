@@ -66,9 +66,9 @@ export function QuizCardsSkeleton({ type = "hosted" }: { type?: "hosted" | "prac
 
 export default function QuizzesSkeleton() {
   return (
-    <div className="min-h-screen flex flex-col bg-transparent overflow-hidden">
+    <div className="flex-1 flex flex-col bg-transparent overflow-hidden">
       <main className="flex-1 py-4 sm:py-10">
-        <div className="max-w-6xl mx-auto px-3 sm:px-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-4">
           {/* Header Skeleton */}
           <div className="mb-5 sm:mb-8">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">

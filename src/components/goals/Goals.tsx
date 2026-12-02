@@ -15,7 +15,7 @@ import {
   Sparkles,
   Loader2,
 } from "lucide-react";
-import { BackButton } from "@/components/BackButton";
+import PageHeader from "@/components/PageHeader";
 import AddGoalForm from "./AddGoalForm";
 import DailyTasks from "./DailyTasks";
 import { useAuth } from "@/contexts/AuthContext";
@@ -293,14 +293,7 @@ const Goals: React.FC = () => {
       <>
         <div className="bg-white dark:bg-[#1f1f23] p-3 lg:p-4 shadow-sm rounded-lg">
           <div className="flex items-center justify-between">
-            <div className="flex flex-col md:flex-row md:items-center md:gap-4">
-              <div className="flex items-center gap-3">
-                <BackButton />
-                <h1 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">
-                  Goals
-                </h1>
-              </div>
-            </div>
+            <h2 className="text-base sm:text-lg font-medium text-gray-900 dark:text-white">Goals</h2>
             <button
               onClick={() => setShowAddGoal(true)}
               className="flex items-center justify-center gap-1.5 border border-black dark:border-white bg-transparent text-black dark:text-white h-9 sm:h-10 px-3 sm:px-4 text-xs sm:text-sm font-semibold hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ease-out whitespace-nowrap flex-shrink-0 rounded-lg"
@@ -644,8 +637,10 @@ const Goals: React.FC = () => {
   };
 
   return (
-    <div className="bg-transparent min-h-screen pb-12">
-      <div className="max-w-6xl mx-auto px-4 py-3 sm:py-4 space-y-2 sm:space-y-4">
+    <div className="bg-transparent flex-1 pb-12">
+      <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-4 pt-4 sm:pt-8 space-y-2 sm:space-y-4">
+        <PageHeader title="Tasks & goals" />
+
         {/* Main Navigation - Always visible */}
         <SlidingTabs
           layoutId="active-goals-tab"

@@ -78,7 +78,7 @@ export default function SessionDetailPage() {
 
   if (error || !session) {
     return (
-      <div className="min-h-screen flex flex-col bg-transparent">
+      <div className="flex-1 flex flex-col bg-transparent">
         <main className="flex-1 flex flex-col items-center justify-center px-4 py-10">
           <div className="text-center">
             <h1 className="text-2xl font-light text-gray-900 dark:text-white mb-2">
@@ -269,7 +269,7 @@ export default function SessionDetailPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent">
+    <div className="flex-1 flex flex-col bg-transparent">
       <main className="flex-1 flex flex-col items-center px-3 sm:px-4 py-4 sm:py-10">
         <div className="w-full max-w-6xl space-y-3 sm:space-y-6">
           {/* Header */}
@@ -281,7 +281,7 @@ export default function SessionDetailPage() {
                 label="Back to Host"
               />
               <div>
-                <h1 className="text-xl sm:text-4xl font-light text-black dark:text-white tracking-tight mb-0.5 sm:mb-1">
+                <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white tracking-tight mb-0.5 sm:mb-1">
                   Session #{session.sessionNumber}
                 </h1>
                 <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-light">

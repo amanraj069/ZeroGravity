@@ -179,7 +179,7 @@ export default function Dashboard() {
     <DashboardLayout>
       {/* Points Animation Popup */}
       {pointsAnimation && (
-        <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[100] pointer-events-none">
+        <div className="fixed top-24 left-[calc(50%+var(--shell-left)/2)] -translate-x-1/2 z-[100] pointer-events-none">
           <motion.div
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}

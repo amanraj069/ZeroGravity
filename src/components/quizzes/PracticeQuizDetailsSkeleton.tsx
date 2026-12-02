@@ -5,7 +5,7 @@ import { BackButton } from "@/components/BackButton";
 
 export function PracticeQuizDetailsSkeleton() {
   return (
-    <div className="bg-transparent min-h-screen flex flex-col overflow-hidden">
+    <div className="bg-transparent flex-1 flex flex-col overflow-hidden">
       <main className="flex-1 py-8 sm:py-12">
         <div className="max-w-6xl mx-auto px-4">
           {/* Header Skeleton */}
@@ -18,7 +18,7 @@ export function PracticeQuizDetailsSkeleton() {
                 <div className="flex-1">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h1 className="text-2xl sm:text-4xl font-light text-black dark:text-white mb-0">
+                      <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white mb-0">
                         Quiz Details
                       </h1>
                       <div className="h-4 sm:h-5 w-32 sm:w-48 mt-2 mb-2 sm:mb-3 rounded skeleton" />
