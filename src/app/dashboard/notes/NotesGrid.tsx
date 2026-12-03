@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { usePreferences } from "@/lib/preferences";
 import { Note, NoteCategory } from "@/services/notesService";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import { SidebarView } from "./NotesApp";
@@ -11,13 +12,11 @@ import {
   Plus,
   Trash2,
   RotateCcw,
-  Trash,
   ArrowUpDown,
   ChevronDown,
   Search,
   FolderOpen,
-  Check,
-} from "lucide-react";
+  Check } from "lucide-react";
 
 type SortOption = "recent" | "title" | "oldest";
 
@@ -87,7 +86,8 @@ export default function NotesGrid({
   onOpenPanel,
 }: NotesGridProps) {
   const isTrash = view === "trash";
-  const [sortBy, setSortBy] = useState<SortOption>("recent");
+  const { notesSort } = usePreferences();
+  const [sortBy, setSortBy] = useState<SortOption>(notesSort);
   const [showSortMenu, setShowSortMenu] = useState(false);
   const [showCategoryMenu, setShowCategoryMenu] = useState(false);
 
@@ -206,10 +206,11 @@ export default function NotesGrid({
                     onClick={() => setShowSortMenu((s) => !s)}
                     className="flex h-9 items-center gap-1.5 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                     title="Sort by"
+                    aria-label={`Sort by: ${sortLabel}`}
                   >
                     <ArrowUpDown size={13} />
-                    {sortLabel}
-                    <ChevronDown size={11} />
+                    <span className="hidden sm:inline">{sortLabel}</span>
+                    <ChevronDown size={11} className="hidden sm:block" />
                   </button>
                   {showSortMenu && (
                     <>
@@ -249,17 +250,18 @@ export default function NotesGrid({
                     onClick={onEmptyTrash}
                     className="flex h-9 items-center gap-1.5 text-sm font-medium text-red-500 hover:text-red-600 px-3 rounded-lg border border-red-200 dark:border-red-900/40 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors"
                   >
-                    <Trash size={13} />
+                    <Trash2 size={13} />
                     Empty Trash
                   </button>
                 )}
                 {!isTrash && (
                   <button
                     onClick={onCreateNote}
+                    aria-label="New note"
                     className="flex h-9 items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white px-3 rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-[#18181b] hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-colors"
                   >
                     <Plus size={13} />
-                    New Note
+                    <span className="hidden sm:inline">New note</span>
                   </button>
                 )}
               </>
@@ -277,7 +279,7 @@ export default function NotesGrid({
               tabs={[
                 { id: "notes", label: "All", icon: <FileText className="h-4 w-4" />, badge: <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.notes}</span> },
                 { id: "favorites", label: "Favorites", icon: <Star className="h-4 w-4" />, badge: counts.favorites ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.favorites}</span> : undefined },
-                { id: "trash", label: "Trash", icon: <Trash2 className="h-4 w-4" />, badge: counts.trash ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.trash}</span> : undefined },
+                { id: "trash", label: "Trash", icon: <Trash2 className="h-4 w-4 text-red-500 dark:text-red-400" />, badge: counts.trash ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.trash}</span> : undefined },
               ]}
             />
 
@@ -397,7 +399,7 @@ export default function NotesGrid({
                     />
                   </div>
                   <span className="text-xs text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 mt-2.5 font-medium transition-colors">
-                    New Note
+                    New note
                   </span>
                 </button>
               )}
@@ -463,7 +465,7 @@ export default function NotesGrid({
                                 e.stopPropagation();
                                 onDeleteNote(note._id);
                               }}
-                              className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors"
+                              className="p-1 text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 rounded transition-colors"
                               title="Delete permanently"
                             >
                               <Trash2 size={12} />
@@ -506,7 +508,7 @@ export default function NotesGrid({
                                   e.stopPropagation();
                                   onTrashNote(note._id);
                                 }}
-                                className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors"
+                                className="p-1 text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 rounded transition-colors"
                                 title="Move to trash"
                               >
                                 <Trash2 size={12} />
@@ -546,7 +548,7 @@ export default function NotesGrid({
                             e.stopPropagation();
                             onTrashNote(note._id);
                           }}
-                          className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors"
+                          className="p-1 text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 rounded transition-colors"
                           title="Move to trash"
                         >
                           <Trash2 size={12} />

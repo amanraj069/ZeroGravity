@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import { START_PAGE_PATH } from "@/lib/preferences";
 import { API_ENDPOINTS, apiCall } from "@/config/api";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import AuthLayout from "@/components/auth/AuthLayout";
@@ -22,9 +23,10 @@ function LoginForm() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   useEffect(() => {
-    // Redirect to dashboard if user is already logged in
+    // Signed in (already, or just now): go to the start page chosen in Settings
     if (user) {
-      router.push("/dashboard");
+      const start = user.preferences?.startPage;
+      router.replace(start ? START_PAGE_PATH[start] : "/dashboard");
     }
   }, [user, router]);
 
@@ -64,8 +66,7 @@ function LoginForm() {
         const result = await login(formData.email, formData.password);
 
         if (result.success) {
-          // Redirect to dashboard
-          router.push("/dashboard");
+          // The effect above redirects once the user is set
         } else {
           setError(result.message);
         }
@@ -124,7 +125,7 @@ function LoginForm() {
         const result = await loginWithGoogle(credential, luckyCode);
 
         if (result.success) {
-          router.push("/dashboard");
+          // The effect above redirects once the user is set
         } else {
           setError(result.message || "Google authentication failed");
         }
@@ -135,7 +136,7 @@ function LoginForm() {
         setIsGoogleLoading(false);
       }
     },
-    [loginWithGoogle, router, searchParams],
+    [loginWithGoogle, searchParams],
   );
 
   const handleGoogleSignInError = useCallback(() => {

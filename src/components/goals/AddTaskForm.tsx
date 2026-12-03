@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Calendar } from "lucide-react";
+import { usePreferences } from "@/lib/preferences";
 import {
   DailyTask,
   CreateDailyTaskData,
@@ -32,10 +33,12 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
   onUpdateTask,
   onCancel,
 }) => {
+  // New tasks start from the defaults chosen in Settings
+  const { defaultTaskPriority, defaultTaskLength } = usePreferences();
   const [formData, setFormData] = useState<CreateDailyTaskData>({
     title: "",
     description: "",
-    priority: "medium",
+    priority: defaultTaskPriority,
     dateStarted: getLocalDateString(),
     dateEnded: "",
   });
@@ -55,20 +58,20 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
       });
     } else {
       const today = getLocalDateString();
-      const nextWeek = new Date();
-      nextWeek.setDate(nextWeek.getDate() + 7);
+      const end = new Date();
+      end.setDate(end.getDate() + defaultTaskLength);
 
       setFormData({
         title: "",
         description: "",
-        priority: "medium",
+        priority: defaultTaskPriority,
         dateStarted: today,
-        dateEnded: getLocalDateString(nextWeek),
+        dateEnded: getLocalDateString(end),
       });
     }
     setErrors({});
     setIsSubmitting(false);
-  }, [editingTask]);
+  }, [editingTask, defaultTaskPriority, defaultTaskLength]);
 
   const handleInputChange = (
     e: React.ChangeEvent<

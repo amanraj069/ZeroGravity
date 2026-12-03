@@ -1,6 +1,6 @@
 "use client";
 
-import { RefObject, useEffect, useState } from "react";
+import { RefObject, useEffect, useState, useSyncExternalStore } from "react";
 import { overlayBusy } from "@/lib/overlayLock";
 
 /**
@@ -8,7 +8,9 @@ import { overlayBusy } from "@/lib/overlayLock";
  * - badges off screen stand still,
  * - while a dialog or pop-up is open, only badges inside it move (the page behind is blurred anyway),
  * - "reduce motion" stops them altogether,
- * - weaker devices get fewer extras (see `isLowEndDevice`).
+ * - weaker devices get fewer extras (see `isLowEndDevice`),
+ * - "lite" mode (weak device, or frames measurably dropping) shows flat, still badges: no 3D medal,
+ *   no light sweeps, no costly glows (see `useBadgeLite`).
  */
 
 let lowEnd: boolean | null = null;
@@ -28,6 +30,108 @@ export function useLowEndDevice(): boolean {
   const [low, setLow] = useState(false);
   useEffect(() => setLow(isLowEndDevice()), []);
   return low;
+}
+
+// ---- Lite mode: flat 2D badges for devices that can't keep the effects smooth ----
+
+const LITE_KEY = "zg:badge-lite";
+const LITE_EVENT = "zg:badge-lite-change";
+let measuredSlow: boolean | null = null;
+// "1" / "0" when the user picked in Settings; "auto" (the probe's own mark) otherwise
+let stored: string | null | undefined;
+
+function readStored(): string | null {
+  if (stored === undefined) {
+    try {
+      stored = localStorage.getItem(LITE_KEY);
+    } catch {
+      stored = null;
+    }
+  }
+  return stored;
+}
+
+/** The user's choice in Settings, or detection: weak device / frames seen dropping on badges */
+export function isBadgeLite(): boolean {
+  if (typeof window === "undefined") return false;
+  // Settings > Reduce motion: badges stand still and flat
+  if (document.documentElement.classList.contains("reduce-motion")) return true;
+  const pick = readStored();
+  if (pick === "on") return true;
+  if (pick === "off") return false;
+  if (measuredSlow === null) measuredSlow = pick === "1";
+  return measuredSlow || isLowEndDevice();
+}
+
+/** Settings: force flat badges on or off on this device, or `null` to go back to automatic */
+export function setBadgeLite(choice: boolean | null) {
+  stored = choice === null ? null : choice ? "on" : "off";
+  measuredSlow = false;
+  try {
+    if (stored === null) localStorage.removeItem(LITE_KEY);
+    else localStorage.setItem(LITE_KEY, stored);
+  } catch {}
+  window.dispatchEvent(new Event(LITE_EVENT));
+}
+
+/** Whether the user picked a badge style in Settings (so the probe leaves it alone) */
+export function badgeLiteChosen(): boolean {
+  const pick = readStored();
+  return pick === "on" || pick === "off";
+}
+
+function markBadgesSlow() {
+  if (measuredSlow || badgeLiteChosen()) return;
+  measuredSlow = true;
+  try {
+    localStorage.setItem(LITE_KEY, "1");
+    stored = "1";
+  } catch {}
+  window.dispatchEvent(new Event(LITE_EVENT));
+}
+
+const subscribeLite = (cb: () => void) => {
+  window.addEventListener(LITE_EVENT, cb);
+  return () => window.removeEventListener(LITE_EVENT, cb);
+};
+
+/** Whether badges should be drawn flat and still. `false` on the server and first render. */
+export function useBadgeLite(): boolean {
+  return useSyncExternalStore(subscribeLite, isBadgeLite, () => false);
+}
+
+let probing = false;
+
+/**
+ * Watches real frame times for about a second while badge effects run. If the device can't hold
+ * ~40fps, badges switch to lite mode right away (and stay that way on this device).
+ * Returns a cleanup that stops the probe.
+ */
+export function probeBadgeSmoothness(): () => void {
+  if (typeof window === "undefined" || probing || isBadgeLite() || badgeLiteChosen()) return () => {};
+  probing = true;
+  let raf = 0;
+  let start = 0;
+  let last = 0;
+  const gaps: number[] = [];
+  const tick = (now: number) => {
+    if (!start) start = now;
+    // Skip the first half second (page/dialog entrance), and ignore pauses like a tab switch
+    else if (now - start > 500 && now - last < 250) gaps.push(now - last);
+    last = now;
+    if (gaps.length >= 60) {
+      probing = false;
+      const avg = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+      if (avg > 24) markBadgesSlow();
+      return;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return () => {
+    cancelAnimationFrame(raf);
+    probing = false;
+  };
 }
 
 // One shared observer for every badge on the page

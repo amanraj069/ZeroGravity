@@ -7,6 +7,7 @@ import { NavigationProvider } from "@/contexts/NavigationContext";
 import { ToastProvider } from "@/contexts/ToastContext";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { QueryProvider } from "@/providers/QueryProvider";
+import PreferenceEffects from "@/components/PreferenceEffects";
 
 interface ProvidersProps {
   children: React.ReactNode;
@@ -25,7 +26,9 @@ export default function Providers({
             <GoogleOAuthProvider clientId={googleClientId}>
               <AuthProvider>
                 <NavigationProvider>
-                  <SocketProvider>{children}</SocketProvider>
+                  <SocketProvider>
+                    <PreferenceEffects>{children}</PreferenceEffects>
+                  </SocketProvider>
                 </NavigationProvider>
               </AuthProvider>
             </GoogleOAuthProvider>
@@ -41,7 +44,9 @@ export default function Providers({
         <ToastProvider>
           <AuthProvider>
             <NavigationProvider>
-              <SocketProvider>{children}</SocketProvider>
+              <SocketProvider>
+                    <PreferenceEffects>{children}</PreferenceEffects>
+                  </SocketProvider>
             </NavigationProvider>
           </AuthProvider>
         </ToastProvider>

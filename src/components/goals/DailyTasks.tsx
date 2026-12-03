@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Plus, AlertCircle, Sparkles, Brain, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePreferences } from "@/lib/preferences";
 import { showPointsPopup } from "@/components/PointsPopup";
 import {
   dailyTasksService,
@@ -81,6 +82,7 @@ const usePhone = () => {
 const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
   const phone = usePhone();
   const { isLoggedIn, isLoading: authLoading, refreshPoints } = useAuth();
+  const { pointsPopup } = usePreferences();
   const [tasks, setTasks] = useState<DailyTask[]>([]);
   const [selectedDate, setSelectedDate] =
     useState<string>(getLocalDateString());
@@ -377,12 +379,12 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
       dailyTasksService.getStreakInfo().then(setAnalytics).catch(console.error);
 
       // Show points animation if points were awarded
-      if (result.pointsAwarded && result.pointsAwarded > 0) {
+      if (pointsPopup && result.pointsAwarded && result.pointsAwarded > 0) {
         showPointsPopup(result.pointsAwarded);
       }
 
       // Show points deduction animation if points were deducted
-      if (result.pointsDeducted && result.pointsDeducted > 0) {
+      if (pointsPopup && result.pointsDeducted && result.pointsDeducted > 0) {
         showPointsPopup(result.pointsDeducted, { deduction: true });
       }
 
@@ -435,7 +437,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
                 if (!quizDisabledReason) handleGiveQuiz();
               }}
               aria-disabled={!!quizDisabledReason}
-              className={`z-10 flex ${labelled ? "w-auto px-3" : "w-9 md:w-auto md:px-3"} shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border text-sm font-semibold transition-all duration-200 ease-out ${
+              className={`z-10 flex ${labelled ? "w-auto px-3" : "w-9 md:w-auto md:px-3"} shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border text-sm font-medium transition-all duration-200 ease-out ${
                 showQuizTopicPicker ? "md:rounded-r-none md:border-r-0" : ""
               } ${
                 quizDisabledReason

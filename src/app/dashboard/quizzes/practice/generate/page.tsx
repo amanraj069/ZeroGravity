@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePreferences } from "@/lib/preferences";
 import { useToast } from "@/contexts/ToastContext";
 import { generatePracticeQuiz, getPracticeQuizQuota, getPracticeAnalytics, QuotaData } from "@/services/practiceQuizService";
 import { BackButton } from "@/components/BackButton";
@@ -71,12 +72,22 @@ function GeneratePracticeQuizContent() {
   );
   const [newCategory, setNewCategory] = useState("");
   const [isAddingCategory, setIsAddingCategory] = useState(false);
-  const [difficulty, setDifficulty] = useState("medium");
+  const prefs = usePreferences();
+  const [difficulty, setDifficulty] = useState<string>(prefs.quizDifficulty);
   const [timePerQuestion, setTimePerQuestion] = useState(30);
   const urlNumQuestions = searchParams.get("numQuestions");
   const [numberOfQuestions, setNumberOfQuestions] = useState(
-    urlNumQuestions ? parseInt(urlNumQuestions, 10) : 5
+    urlNumQuestions ? parseInt(urlNumQuestions, 10) : prefs.quizQuestions
   );
+  // If the account loads after this page, start from its saved defaults (once, before any change)
+  const appliedPrefs = useRef(false);
+  const prefsReady = !authLoading && isLoggedIn;
+  useEffect(() => {
+    if (appliedPrefs.current || !prefsReady) return;
+    appliedPrefs.current = true;
+    setDifficulty(prefs.quizDifficulty);
+    if (!urlNumQuestions) setNumberOfQuestions(prefs.quizQuestions);
+  }, [prefsReady, prefs.quizDifficulty, prefs.quizQuestions, urlNumQuestions]);
   
   const [loading, setLoading] = useState(false);
   const [quotaLoading, setQuotaLoading] = useState(true);

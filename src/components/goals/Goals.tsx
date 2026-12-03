@@ -2,27 +2,26 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   Target,
   CheckCircle,
   Plus,
-  Edit2,
+  Pencil,
   Trash2,
   AlertCircle,
   ChevronDown,
   ChevronUp,
   Clock,
-  Sparkles,
-  Loader2,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import AddGoalForm from "./AddGoalForm";
 import DailyTasks from "./DailyTasks";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePreferences } from "@/lib/preferences";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useToast } from "@/contexts/ToastContext";
-import { useGoals, useToggleGoalCompletion, useToggleMilestoneCompletion, useDeleteGoal, useCreateGoal, useUpdateGoal, useDecomposeGoal } from "@/hooks/useGoals";
+import { useGoals, useToggleGoalCompletion, useToggleMilestoneCompletion, useDeleteGoal, useCreateGoal, useUpdateGoal } from "@/hooks/useGoals";
 import { Goal, CreateGoalData, UpdateGoalData } from "@/services/goalsService";
 import GoalsSkeleton from "./GoalsSkeleton";
 import SlidingTabs from "@/components/ui/SlidingTabs";
@@ -90,14 +89,15 @@ const Goals: React.FC = () => {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
   const { theme } = useTheme();
   const searchParams = useSearchParams();
-  const router = useRouter();
   const { showErrorToast } = useToast();
 
-  // Get tab from URL params, default to "daily"
+  // Get tab from URL params; without one, open the side chosen in Settings
+  const { tasksDefaultView } = usePreferences();
+  const defaultTab = tasksDefaultView === "goals" ? "all" : "daily";
   const getInitialView = (): ViewType => {
-    const tab = searchParams.get("tab");
+    const tab = searchParams.get("tab") || defaultTab;
     if (tab === "all") return "goals";
-    return "daily-tasks"; // Default to daily tasks
+    return "daily-tasks";
   };
 
   const [activeView, setActiveView] = useState<ViewType>(getInitialView());
@@ -105,7 +105,6 @@ const Goals: React.FC = () => {
   const [showAddGoal, setShowAddGoal] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [expandedGoals, setExpandedGoals] = useState<Set<string>>(new Set());
-  const [decomposingGoalId, setDecomposingGoalId] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
   // TanStack Query hooks
@@ -129,12 +128,6 @@ const Goals: React.FC = () => {
   });
   const toggleMilestoneCompletionMutation = useToggleMilestoneCompletion({
     onError: (error) => showErrorToast(error),
-  });
-  const decomposeGoalMutation = useDecomposeGoal({
-    onError: (error) => showErrorToast(error),
-    onSuccess: (data) => {
-      router.push(`/dashboard/orbit-board?boardId=${data.boardId}`);
-    },
   });
 
   // Extract data from query
@@ -176,20 +169,20 @@ const Goals: React.FC = () => {
 
   // Update activeView when URL changes
   useEffect(() => {
-    const tab = searchParams.get("tab");
+    const tab = searchParams.get("tab") || defaultTab;
     const newView: ViewType = tab === "all" ? "goals" : "daily-tasks";
     if (newView !== activeView) {
       setActiveView(newView);
     }
-  }, [searchParams, activeView]);
+  }, [searchParams, activeView, defaultTab]);
 
   // Set initial URL if no tab parameter exists
   useEffect(() => {
     const tab = searchParams.get("tab");
     if (!tab) {
-      window.history.replaceState(null, "", "/dashboard/goals?tab=daily");
+      window.history.replaceState(null, "", `/dashboard/goals?tab=${defaultTab}`);
     }
-  }, [searchParams]);
+  }, [searchParams, defaultTab]);
 
   // Scroll to top on mount
   useEffect(() => {
@@ -241,15 +234,6 @@ const Goals: React.FC = () => {
     milestoneId: string,
   ) => {
     await toggleMilestoneCompletionMutation.mutateAsync({ goalId, milestoneId });
-  };
-
-  const handleDecomposeGoal = async (goalId: string) => {
-    setDecomposingGoalId(goalId);
-    try {
-      await decomposeGoalMutation.mutateAsync(goalId);
-    } finally {
-      setDecomposingGoalId(null);
-    }
   };
 
   // If showing daily tasks, render the DailyTasks component inside the layout
@@ -438,30 +422,14 @@ const Goals: React.FC = () => {
                             disabled={updateGoalMutation.isPending}
                             className="p-2 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
                           >
-                            <Edit2 className="w-4 h-4" />
+                            <Pencil className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleDeleteGoal(goal._id)}
                             disabled={deleteGoalMutation.isPending}
-                            className="p-2 text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+                            className="p-2 rounded-lg text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDecomposeGoal(goal._id)}
-                            disabled={
-                              decomposingGoalId === goal._id ||
-                              decomposeGoalMutation.isPending
-                            }
-                            className="flex items-center gap-1 p-1.5 ml-1 text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 rounded-md hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors disabled:opacity-50"
-                            title="Break into tasks with AI"
-                          >
-                            {decomposingGoalId === goal._id ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            ) : (
-                              <Sparkles className="w-3.5 h-3.5" />
-                            )}
-                            <span className="hidden sm:inline">Tasks</span>
                           </button>
                         </div>
                       </div>
