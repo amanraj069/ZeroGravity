@@ -350,25 +350,6 @@ export function useToggleMilestoneCompletion(
   });
 }
 
-/**
- * Decompose goal into Orbit Board cards
- */
-export function useDecomposeGoal(
-  options?: Omit<
-    UseMutationOptions<
-      { boardId: string; boardName: string; cards: Record<string, unknown>[]; modelUsed: string },
-      Error,
-      string
-    >,
-    "mutationFn"
-  >
-) {
-  return useMutation({
-    mutationFn: (id: string) => goalsService.decomposeGoal(id),
-    ...options,
-  });
-}
-
 // Prefetch helper
 export function prefetchGoals(queryClient: ReturnType<typeof useQueryClient>) {
   return queryClient.prefetchQuery({

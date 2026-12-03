@@ -343,20 +343,4 @@ export const goalsService = {
       })),
     }));
   },
-
-  // Decompose goal into Orbit Board cards
-  async decomposeGoal(id: string): Promise<{ boardId: string, boardName: string, cards: Record<string, unknown>[], modelUsed: string }> {
-    const response = await apiCallWithAuth(API_ENDPOINTS.GOALS.DECOMPOSE(id), {
-      method: "POST",
-    });
-
-    // Error responses carry a readable message (e.g. the daily limit)
-    const data = await response.json().catch(() => null);
-
-    if (!response.ok || !data?.success) {
-      throw new Error(data?.message || `Failed to decompose goal: ${response.statusText}`);
-    }
-
-    return data.data;
-  },
 };
