@@ -209,7 +209,7 @@ export default function ActivityGraph({
 
     if (count < 0) return "bg-transparent";
     if (showPartialDays && isPartialDay(day)) return "bg-yellow-400 dark:bg-yellow-500";
-    if (count === 0) return "bg-gray-200 dark:bg-gray-700";
+    if (count === 0) return "bg-gray-200 dark:bg-white/10";
 
     if (count === 1) return "bg-green-200 dark:bg-green-900";
     if (count === 2) return "bg-green-400 dark:bg-green-700";
@@ -245,7 +245,7 @@ export default function ActivityGraph({
   if (isPrivate) {
     return (
       <div
-        className={`border border-gray-200 dark:border-gray-800 p-4 bg-white dark:bg-gray-800 rounded-xl ${className}`}
+        className={`border border-gray-200 dark:border-white/10 p-4 bg-white dark:bg-[#18181b] rounded-xl ${className}`}
       >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -273,17 +273,37 @@ export default function ActivityGraph({
   }
 
   if (loading) {
+    // Same frame as the loaded graph: title + legend, weekday column, 12 months of day cells
+    const cell = "w-[9px] h-[9px] sm:w-[11px] sm:h-[11px] bg-gray-100 dark:bg-white/[0.05]";
     return (
       <div
-        className={`border border-gray-200 dark:border-gray-800 p-4 bg-white dark:bg-gray-800 rounded-xl ${className}`}
+        aria-busy="true"
+        className={`border border-gray-200 dark:border-white/10 p-3 md:p-4 bg-white dark:bg-[#18181b] rounded-xl ${className}`}
       >
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Activity
-          </h3>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-0 mb-3">
+          <div className="h-3.5 w-52 rounded skeleton sm:h-4" />
+          <div className="h-3 w-28 rounded skeleton" />
         </div>
-        <div className="flex items-center justify-center h-32">
-          <div className="w-6 h-6 border-2 border-gray-300 dark:border-gray-600 border-t-black dark:border-t-white rounded-full animate-spin"></div>
+        <div className="w-full overflow-hidden pb-1 sm:pb-2 animate-pulse">
+          <div className="flex min-w-fit w-full">
+            <div className="w-6 flex-shrink-0 pr-2 sm:w-10 sm:pr-4 lg:w-14 lg:pr-8" />
+            <div className="flex flex-1 justify-between">
+              {Array.from({ length: 12 }, (_, m) => (
+                <div key={m} className={`flex flex-col ${m > 0 ? "ml-[3px] sm:ml-[6px]" : ""}`}>
+                  <div className="flex gap-[2px] sm:gap-[3px]">
+                    {Array.from({ length: m % 3 === 0 ? 5 : 4 }, (_, w) => (
+                      <div key={w} className="flex flex-col gap-[2px] sm:gap-[3px]">
+                        {Array.from({ length: 7 }, (_, d) => (
+                          <div key={d} className={cell} />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mx-auto mt-1.5 h-2.5 w-5 rounded bg-gray-100 dark:bg-white/[0.05] sm:h-3 sm:w-6" />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -292,7 +312,7 @@ export default function ActivityGraph({
   if (!activityData) {
     return (
       <div
-        className={`border border-gray-200 dark:border-gray-800 p-4 bg-white dark:bg-gray-800 rounded-xl ${className}`}
+        className={`border border-gray-200 dark:border-white/10 p-4 bg-white dark:bg-[#18181b] rounded-xl ${className}`}
       >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -308,7 +328,7 @@ export default function ActivityGraph({
 
   return (
     <div
-      className={`border border-gray-200 dark:border-gray-800 p-3 md:p-4 bg-white dark:bg-gray-800 rounded-xl ${className}`}
+      className={`border border-gray-200 dark:border-white/10 p-3 md:p-4 bg-white dark:bg-[#18181b] rounded-xl ${className}`}
     >
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-0 mb-3">
@@ -319,7 +339,7 @@ export default function ActivityGraph({
         {/* Legend */}
         <div className="flex items-center gap-1 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
           <span>Less</span>
-          <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-gray-200 dark:bg-gray-700"></div>
+          <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-gray-200 dark:bg-white/10"></div>
           <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-green-200 dark:bg-green-900"></div>
           <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-green-400 dark:bg-green-700"></div>
           <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-green-600 dark:bg-green-500"></div>

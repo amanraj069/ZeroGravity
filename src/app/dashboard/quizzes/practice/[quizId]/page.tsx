@@ -8,6 +8,7 @@ import { getPracticeQuizById, giveUpPracticeQuiz, PracticeQuiz, PracticeAttempt 
 import { BackButton } from "@/components/BackButton";
 import { Brain, Clock, Play, BarChart2, AlertTriangle, Folder, Calendar } from "lucide-react";
 import { PracticeQuizDetailsSkeleton } from "@/components/quizzes/PracticeQuizDetailsSkeleton";
+import { useNavigateTo } from "@/lib/useNavigateTo";
 
 export default function PracticeQuizDetailsPage() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
@@ -19,12 +20,9 @@ export default function PracticeQuizDetailsPage() {
   const [quiz, setQuiz] = useState<PracticeQuiz | null>(null);
   const [attempts, setAttempts] = useState<PracticeAttempt[]>([]);
   const [loading, setLoading] = useState(true);
-  const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
+  // Latest click wins: another button or link cancels this spinner (see useNavigateTo)
+  const { navigatingTo, navigate: handleNavigate } = useNavigateTo();
 
-  const handleNavigate = (path: string) => {
-    setNavigatingTo(path);
-    router.push(path);
-  };
 
   const fetchQuizDetails = useCallback(async () => {
     try {
@@ -173,8 +171,7 @@ export default function PracticeQuizDetailsPage() {
                 <button
                   onClick={handleViewInsights}
                   onMouseEnter={() => router.prefetch(`/dashboard/quizzes/practice/${quizId}/insights`)}
-                  disabled={navigatingTo !== null}
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 border border-black dark:border-white bg-transparent text-black dark:text-white px-4 sm:px-6 py-2.5 rounded-lg hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ease-out font-medium text-sm whitespace-nowrap disabled:opacity-70"
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 border border-black dark:border-white bg-transparent text-black dark:text-white px-4 sm:px-6 py-2.5 rounded-lg hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black active:scale-[0.98] transition-all duration-200 ease-out font-medium text-sm whitespace-nowrap disabled:opacity-70"
                 >
                   {navigatingTo === `/dashboard/quizzes/practice/${quizId}/insights` ? (
                     <div className="w-4 h-4 border-2 border-black dark:border-white border-t-transparent rounded-full animate-spin"></div>
@@ -190,7 +187,6 @@ export default function PracticeQuizDetailsPage() {
                 <button
                   onClick={handleTakeQuiz}
                   onMouseEnter={() => router.prefetch(`/dashboard/quizzes/practice/${quizId}/take`)}
-                  disabled={navigatingTo !== null}
                   className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-black dark:bg-white text-white dark:text-black px-4 sm:px-6 py-2.5 rounded-lg hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors font-medium text-sm whitespace-nowrap disabled:opacity-70"
                 >
                   {navigatingTo === `/dashboard/quizzes/practice/${quizId}/take` ? (

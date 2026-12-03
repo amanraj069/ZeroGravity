@@ -1,7 +1,7 @@
 "use client";
 
 import { Note } from "@/services/notesService";
-import { Plus, Search, Star, Trash2, RotateCcw, Trash } from "lucide-react";
+import { Plus, Search, Star, Trash2, RotateCcw } from "lucide-react";
 
 interface NotesListProps {
   notes: Note[];
@@ -89,7 +89,7 @@ export default function NotesList({
               className="flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
             >
               <Plus size={14} />
-              New Note
+              New note
             </button>
           ) : (
             <button
@@ -97,7 +97,7 @@ export default function NotesList({
               disabled={notes.length === 0}
               className="flex items-center gap-1.5 text-xs font-medium text-red-500 hover:text-red-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              <Trash size={14} />
+              <Trash2 size={14} />
               Empty Trash
             </button>
           )}
@@ -202,7 +202,7 @@ export default function NotesList({
                             onDeleteNote(note._id);
                           }}
                           title="Delete permanently"
-                          className="p-1 text-gray-400 hover:text-red-500 rounded"
+                          className="p-1 text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 rounded"
                         >
                           <Trash2 size={13} />
                         </button>
@@ -236,7 +236,7 @@ export default function NotesList({
                             onTrashNote(note._id);
                           }}
                           title="Move to trash"
-                          className="p-1 text-gray-400 hover:text-red-500 rounded"
+                          className="p-1 text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 rounded"
                         >
                           <Trash2 size={13} />
                         </button>

@@ -13,7 +13,7 @@ export default function DashboardHeader({ onLogout }: DashboardHeaderProps) {
   // const { user } = useAuth(); // Currently not used
 
   return (
-    <header className="border-b border-gray-200 dark:border-gray-800 bg-transparent">
+    <header className="border-b border-gray-200 dark:border-white/10 bg-transparent">
       <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
         <Link
           href="/"
@@ -26,13 +26,13 @@ export default function DashboardHeader({ onLogout }: DashboardHeaderProps) {
           <NotificationBell />
           <Link
             href="/"
-            className="text-black dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800 text-sm border border-gray-300 dark:border-gray-700 px-4 py-2 hover:border-black dark:hover:border-gray-500 transition-colors"
+            className="text-black dark:text-white hover:bg-gray-50 dark:hover:bg-white/[0.04] text-sm border border-gray-300 dark:border-white/10 px-4 py-2 hover:border-black dark:hover:border-gray-500 transition-colors"
           >
             Home
           </Link>
           <button
             onClick={onLogout}
-            className="text-white dark:text-black bg-black dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-200 text-sm border border-transparent dark:border-gray-700 px-4 py-2 transition-colors"
+            className="text-white dark:text-black bg-black dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-200 text-sm border border-transparent dark:border-white/10 px-4 py-2 transition-colors"
           >
             Logout
           </button>

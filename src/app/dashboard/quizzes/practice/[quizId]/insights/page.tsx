@@ -38,6 +38,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import { PracticeQuizInsightsSkeleton } from "@/components/quizzes/PracticeQuizInsightsSkeleton";
+import { useNavigateTo } from "@/lib/useNavigateTo";
 
 export default function PracticeQuizInsightsPage() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
@@ -50,12 +51,9 @@ export default function PracticeQuizInsightsPage() {
   const [attempts, setAttempts] = useState<PracticeAttempt[]>([]);
   const [loading, setLoading] = useState(true);
   const [isUnlocking, setIsUnlocking] = useState(false);
-  const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
+  // Latest click wins: another button or link cancels this spinner (see useNavigateTo)
+  const { navigatingTo, navigate: handleNavigate } = useNavigateTo();
 
-  const handleNavigate = (path: string) => {
-    setNavigatingTo(path);
-    router.push(path);
-  };
 
   const [selectedAttemptId, setSelectedAttemptId] = useState<string>("");
   const [expandedQuestion, setExpandedQuestion] = useState<string | null>(null);
@@ -185,7 +183,6 @@ export default function PracticeQuizInsightsPage() {
               <button
                 onClick={() => handleNavigate(progressUrl)}
                 onMouseEnter={() => router.prefetch(progressUrl)}
-                disabled={navigatingTo !== null}
                 className="relative flex items-center justify-center gap-1.5 bg-black text-white dark:bg-white dark:text-black px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors whitespace-nowrap disabled:opacity-70"
               >
                 {navigatingTo !== null ? (

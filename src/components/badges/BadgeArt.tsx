@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import { useBadgeLive } from "@/lib/badgeMotion";
+import { useBadgeLite, useBadgeLive } from "@/lib/badgeMotion";
 import { PRESTIGE_ORDER } from "@/services/badgeService";
 
 /**
@@ -507,6 +507,7 @@ export default function BadgeArt({
   blank = false,
   edge = false,
   sweep = true,
+  still = false,
   glintOnly,
 }: {
   badgeId: string;
@@ -518,6 +519,8 @@ export default function BadgeArt({
   edge?: boolean;
   /** The occasional light sweep over the metal (off for the 3D medal, which has its own glint) */
   sweep?: boolean;
+  /** No animation at all: no sweep, no turning rainbow (e.g. silhouettes, where it wouldn't show) */
+  still?: boolean;
   /**
    * 3D medal: draw only a light glint on the metal, placed by this CSS variable (a number, in badge
    * units), so the shine follows the turning medal.
@@ -526,7 +529,10 @@ export default function BadgeArt({
 }) {
   if (edge) blank = true;
   const svgRef = useRef<SVGSVGElement>(null);
-  const animated = !blank && !glintOnly && (sweep || PRISMATIC.has(badgeId));
+  // Lite mode (weaker devices) draws every badge still: SVG animations repaint on the main thread
+  const lite = useBadgeLite();
+  const motion = !still && !lite;
+  const animated = motion && !blank && !glintOnly && (sweep || PRISMATIC.has(badgeId));
   // SVG animations (sweeps, the prismatic rainbow) stop off screen, behind dialogs and for reduced motion
   const live = useBadgeLive(svgRef);
   useEffect(() => {
@@ -700,14 +706,14 @@ export default function BadgeArt({
             {RAINBOW.map((c, i) => (
               <stop key={i} offset={i / (RAINBOW.length - 1)} stopColor={c} />
             ))}
-            <animateTransform
+            {motion && <animateTransform
               attributeName="gradientTransform"
               type="rotate"
               from={`0 48 ${crest.cy}`}
               to={`360 48 ${crest.cy}`}
               dur="8s"
               repeatCount="indefinite"
-            />
+            />}
           </linearGradient>
         )}
         {/* Fixed coordinates so straight strokes (zero-height boxes) still get painted */}
@@ -910,7 +916,7 @@ export default function BadgeArt({
       )}
 
       {/* Every other badge: a soft light passing over the metal now and then (staggered per badge) */}
-      {!blank && !prismatic && sweep && (
+      {!blank && !prismatic && sweep && animated && (
         <g mask={url("metal")}>
           <rect x="-40" y="0" width="14" height="96" fill={url("shine")} opacity="0.4" transform="skewX(-20)">
             <animate
@@ -925,7 +931,7 @@ export default function BadgeArt({
         </g>
       )}
       {/* Light sweeping across the chrome every few seconds */}
-      {!blank && prismatic && sweep && (
+      {!blank && prismatic && sweep && animated && (
         <g clipPath={url("outer")}>
           <rect x="-40" y="0" width="12" height="96" fill="#ffffff" opacity="0.4" transform="skewX(-20)">
             <animate attributeName="x" values="-40;-40;130" keyTimes="0;0.55;1" dur="4s" repeatCount="indefinite" />

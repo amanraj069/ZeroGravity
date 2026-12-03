@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import BadgeArt from "./BadgeArt";
-import { useLowEndDevice } from "@/lib/badgeMotion";
+import { probeBadgeSmoothness, useBadgeLite, useLowEndDevice } from "@/lib/badgeMotion";
 
 /**
  * A badge as a solid 3D medal: the artwork on the front, a plain metal back, and milled metal slices
@@ -10,6 +10,7 @@ import { useLowEndDevice } from "@/lib/badgeMotion";
  * through the back; it can also be dragged to spin.
  * Plain CSS 3D (no WebGL), so it stays light. Put any glow/drop-shadow on a sibling, not on an
  * ancestor of the rotating element's 3D context.
+ * In lite mode (weaker devices, or frames seen dropping while it spins) it's a flat, still badge.
  */
 
 const LAYERS = 14; // edge slices between the faces
@@ -40,10 +41,13 @@ export default function Badge3D({
 }) {
   const spinRef = useRef<HTMLDivElement>(null);
   const layers = useLowEndDevice() ? LAYERS_LOW_END : LAYERS;
+  const lite = useBadgeLite();
 
   useEffect(() => {
     const el = spinRef.current;
-    if (!el) return;
+    if (lite || !el) return;
+    // If this device can't spin it smoothly, lite mode takes over (and this effect stops)
+    const stopProbe = probeBadgeSmoothness();
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let angle = -25; // start slightly turned so the depth is visible at once
@@ -102,13 +106,26 @@ export default function Badge3D({
     el.addEventListener("pointerup", onUp);
     el.addEventListener("pointercancel", onUp);
     return () => {
+      stopProbe();
       cancelAnimationFrame(raf);
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onUp);
     };
-  }, []);
+  }, [lite]);
+
+  if (lite) {
+    return (
+      <div className={`relative ${className}`} aria-hidden>
+        <BadgeArt
+          badgeId={badgeId}
+          className="h-full w-full"
+          style={{ filter: glow ? `drop-shadow(0 8px 22px ${glow})` : undefined }}
+        />
+      </div>
+    );
+  }
 
   const half = thickness / 2;
   const face = "absolute inset-0 h-full w-full [backface-visibility:hidden]";

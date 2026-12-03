@@ -567,7 +567,7 @@ function CreateQuizContent() {
                       title="Save Progress"
                     >
                       {saving ? (
-                        <div className="w-4 h-4 border-2 border-gray-500 dark:border-gray-300 border-t-transparent animate-spin" />
+                        <div className="w-4 h-4 border-2 border-gray-500 dark:border-gray-300 border-t-transparent animate-spin rounded-full" />
                       ) : (
                         <Save className="w-4 h-4" />
                       )}
@@ -580,7 +580,7 @@ function CreateQuizContent() {
                       title="Publish & Host"
                     >
                       {publishing ? (
-                        <div className="w-4 h-4 border-2 border-white dark:border-black border-t-transparent animate-spin" />
+                        <div className="w-4 h-4 border-2 border-white dark:border-black border-t-transparent animate-spin rounded-full" />
                       ) : (
                         <Rocket className="w-4 h-4" />
                       )}
@@ -1003,7 +1003,7 @@ function CreateQuizContent() {
           >
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-light text-gray-900 dark:text-gray-100">
-                Add Questions with JSON
+                Add questions with JSON
               </h2>
               <button
                 onClick={() => setShowJsonModal(false)}

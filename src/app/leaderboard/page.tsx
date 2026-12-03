@@ -1,26 +1,146 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { useAuth } from "@/contexts/AuthContext";
 import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import { DashboardLayout } from "@/components/dashboard";
+import PageHeader from "@/components/PageHeader";
+import { CurrencyIcon } from "@/components/CurrencyIcon";
 import LeaderboardSkeleton from "./LeaderboardSkeleton";
-import Image from "next/image";
-import { motion } from "framer-motion";
-import {
-  leaderboardService,
-  LeaderboardEntry,
-} from "@/services/leaderboardService";
-import { BackButton } from "@/components/BackButton";
+import { leaderboardService, LeaderboardEntry } from "@/services/leaderboardService";
 import { getBorderStyle, getAnimationClass } from "@/services/shopService";
+
+/** Weekly prizes for the top three */
+const REWARDS: Record<number, number> = { 1: 1000, 2: 500, 3: 250 };
+const MEDALS: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
+
+const card =
+  "overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#18181b] dark:shadow-none";
+const th = "px-3 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5";
+
+function formatWeek(start: string, end: string) {
+  const fmt = (d: string) =>
+    new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "Asia/Kolkata" });
+  return `${fmt(start)} – ${fmt(end)}`;
+}
+
+function Avatar({ user }: { user: NonNullable<LeaderboardEntry["user"]> }) {
+  return (
+    <div
+      className={`h-9 w-9 shrink-0 overflow-hidden rounded-xl sm:h-11 sm:w-11 ${getAnimationClass(user.equippedBorder || "")} thin-border-override`}
+      style={getBorderStyle(user.equippedBorder || "default", 44)}
+    >
+      <div className="relative z-20 flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-white/10">
+        {user.profilePicture ? (
+          <Image src={user.profilePicture} alt="" width={44} height={44} className="h-full w-full object-cover" />
+        ) : (
+          <span className="text-xs font-medium text-gray-500 dark:text-gray-300">
+            {user.firstName.charAt(0).toUpperCase()}
+            {user.lastName.charAt(0).toUpperCase()}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Table({
+  entries,
+  ranked,
+  emptyText,
+}: {
+  entries: LeaderboardEntry[];
+  /** false for "Not eligible": no rank, no reward */
+  ranked: boolean;
+  emptyText?: string;
+}) {
+  const router = useRouter();
+  return (
+    <div className={card}>
+      <div className="overflow-x-auto">
+        <table className="w-full table-fixed">
+          <thead>
+            <tr className="border-b border-gray-200 bg-gray-50/70 dark:border-white/[0.06] dark:bg-white/[0.02]">
+              <th className={`${th} w-16 text-center sm:w-24`}>Rank</th>
+              <th className={`${th} text-left`}>Member</th>
+              <th className={`${th} hidden w-28 text-right sm:table-cell`}>Streak</th>
+              <th className={`${th} w-20 text-right sm:w-28`}>Points</th>
+              <th className={`${th} hidden w-32 text-right sm:table-cell`}>Reward</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 dark:divide-white/[0.06]">
+            {entries.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="px-4 py-10 text-center text-sm text-gray-500 dark:text-gray-400">
+                  {emptyText}
+                </td>
+              </tr>
+            ) : (
+              entries.map((entry) => {
+                const user = entry.user!;
+                const rank = ranked ? entry.rank ?? 0 : 0;
+                const reward = REWARDS[rank];
+                const streak = user.currentStreak || 0;
+                return (
+                  <tr
+                    key={entry.userId}
+                    onClick={() => router.push(`/profile/${user.userId}`)}
+                    className="cursor-pointer transition-colors duration-150 hover:bg-gray-50 dark:hover:bg-white/[0.03]"
+                  >
+                    <td className="px-3 py-2.5 text-center sm:px-5 sm:py-3">
+                      {MEDALS[rank] ? (
+                        <span className="inline-block text-[28px] leading-none sm:text-[32px]" aria-label={`Rank ${rank}`}>
+                          {MEDALS[rank]}
+                        </span>
+                      ) : (
+                        <span className="text-sm tabular-nums text-gray-500 dark:text-gray-400">
+                          {rank || "–"}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-3 py-3 sm:px-5 sm:py-3.5">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <Avatar user={user} />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
+                            {user.firstName} {user.lastName}
+                          </p>
+                          <p className="truncate text-xs text-gray-500 dark:text-gray-400">@{user.username}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="hidden whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-gray-600 dark:text-gray-300 sm:table-cell sm:px-5">
+                      {streak} {streak === 1 ? "day" : "days"}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-3 text-right text-sm font-medium tabular-nums text-gray-900 dark:text-white sm:px-5">
+                      {(entry.points || 0).toLocaleString()}
+                    </td>
+                    <td className="hidden whitespace-nowrap px-3 py-3 text-right text-sm sm:table-cell sm:px-5">
+                      {reward ? (
+                        <span className="inline-flex items-center gap-1 font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
+                          +{reward.toLocaleString()}
+                          <CurrencyIcon size={13} />
+                        </span>
+                      ) : (
+                        <span className="text-gray-300 dark:text-gray-600">–</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
 
 export default function Leaderboard() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
   const router = useRouter();
-
-  // Premium, smooth animation settings
-  const premiumTransition = { duration: 0.8, ease: [0.22, 1, 0.36, 1] as const };
   const [leaderboard, setLeaderboard] = useState<{
     weekStart: string;
     weekEnd: string;
@@ -31,135 +151,43 @@ export default function Leaderboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Generate random stars for background atmosphere
-  const stars = useMemo(() => {
-    return Array.from({ length: 30 }, () => ({
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
-      size: Math.random() * 2 + 1,
-      opacity: Math.random() * 0.5 + 0.1,
-      delay: Math.random() * 5,
-    }));
-  }, []);
-
-  useEffect(() => {
-    if (!authLoading && !isLoggedIn) {
-      router.push("/login");
-    } else if (isLoggedIn) {
-      fetchLeaderboard();
-    }
-  }, [isLoggedIn, authLoading, router]);
-
   const fetchLeaderboard = async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await leaderboardService.getWeeklyLeaderboard();
-      setLeaderboard(data);
+      setLeaderboard(await leaderboardService.getWeeklyLeaderboard());
     } catch (err) {
       console.error("Failed to fetch leaderboard:", err);
-      setError(
-        err instanceof Error ? err.message : "Failed to load leaderboard",
-      );
+      setError(err instanceof Error ? err.message : "Failed to load leaderboard");
     } finally {
       setLoading(false);
     }
   };
 
-  const formatDateRange = (start: string, end: string) => {
-    const startDate = new Date(start);
-    const endDate = new Date(end);
+  useEffect(() => {
+    if (!authLoading && !isLoggedIn) router.push("/login");
+    else if (isLoggedIn) fetchLeaderboard();
+  }, [isLoggedIn, authLoading, router]);
 
-    // Format with full date and time including hours, minutes, seconds in IST
-    const formatDateTime = (date: Date) => {
-      const dateOptions: Intl.DateTimeFormatOptions = {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        timeZone: "Asia/Kolkata",
-      };
-      return date.toLocaleDateString("en-US", dateOptions);
-    };
-
-    return `${formatDateTime(startDate)} - ${formatDateTime(endDate)}`;
-  };
-
-  const formatStartingDate = (start: string) => {
-    const startDate = new Date(start);
-    const options: Intl.DateTimeFormatOptions = {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "Asia/Kolkata", // Use IST to match the week start date
-    };
-    return startDate.toLocaleDateString("en-US", options);
-  };
-
-  // Trophy component for top 3 ranks
-  const TrophyIcon = ({ rank }: { rank: number }) => {
-    if (rank === 1) {
-      return (
-        <span
-          className="text-xl sm:text-4xl inline-block transform hover:scale-110 transition-transform duration-300"
-          style={{ filter: "drop-shadow(0 0 15px rgba(255,215,0,0.6))" }}
-        >
-          🏆
-        </span>
-      );
-    }
-    if (rank === 2) {
-      return (
-        <span
-          className="text-xl sm:text-4xl inline-block transform hover:scale-110 transition-transform duration-300"
-          style={{ filter: "grayscale(1) brightness(1.2) drop-shadow(0 0 15px rgba(192,192,192,0.6))" }}
-        >
-          🏆
-        </span>
-      );
-    }
-    if (rank === 3) {
-      return (
-        <span
-          className="text-xl sm:text-4xl inline-block transform hover:scale-110 transition-transform duration-300"
-          style={{ filter: "sepia(1) saturate(3) hue-rotate(-30deg) brightness(0.8) drop-shadow(0 0 15px rgba(205,127,50,0.6))" }}
-        >
-          🏆
-        </span>
-      );
-    }
-    return null;
-  };
-
-  if (authLoading || loading) {
-    return <LeaderboardSkeleton />;
-  }
+  if (authLoading || loading) return <LeaderboardSkeleton />;
 
   if (!isLoggedIn) {
-    return (
-      <ZeroGravityLoading
-        title="Redirecting"
-        subtitle="Redirecting to login..."
-        showNavigation={false}
-      />
-    );
+    return <ZeroGravityLoading title="Redirecting" subtitle="Redirecting to login..." showNavigation={false} />;
   }
 
   if (error || !leaderboard) {
     return (
       <DashboardLayout>
-        <div className="mt-2 space-y-3 md:space-y-4">
-          <div className="border border-gray-200 dark:border-gray-800 p-4 md:p-6 bg-white dark:bg-gray-800">
-            <h1 className="text-xl md:text-2xl font-semibold text-black dark:text-white mb-2">
-              Leaderboard Error
-            </h1>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              {error || "Failed to load leaderboard."}
-            </p>
+        <div className="mt-2">
+          <PageHeader title="Leaderboard" />
+          <div className={`${card} p-6 text-center`}>
+            <p className="text-sm font-medium text-gray-900 dark:text-white">Couldn&apos;t load the leaderboard</p>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{error || "Please try again."}</p>
             <button
               onClick={fetchLeaderboard}
-              className="mt-4 px-4 py-2 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors rounded-lg"
+              className="mt-4 inline-flex h-9 items-center rounded-lg bg-gray-900 px-4 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
             >
-              Retry
+              Try again
             </button>
           </div>
         </div>
@@ -167,374 +195,39 @@ export default function Leaderboard() {
     );
   }
 
+  const ranked = leaderboard.entries.filter((e) => e.user !== null);
+  const notEligible = (leaderboard.notEligibleEntries || []).filter((e) => e.user !== null);
+  const notEligibleCount = leaderboard.notEligibleCount ?? notEligible.length;
+
   return (
     <DashboardLayout>
-      <div className="relative mt-2 mb-12 space-y-4 sm:mt-4 sm:space-y-8 overflow-hidden">
-        {/* Background Atmosphere */}
-        <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/[0.03] dark:bg-teal-500/[0.05] rounded-full blur-[120px]" />
-          <div className="absolute bottom-20 left-0 w-[400px] h-[400px] bg-blue-500/[0.02] dark:bg-blue-900/[0.03] rounded-full blur-[100px]" />
+      <div className="mt-2 mb-12">
+        <PageHeader
+          title="Leaderboard"
+          subtitle={`This week · ${formatWeek(leaderboard.weekStart, leaderboard.weekEnd)}`}
+        />
 
-          {/* Subtle Stars in Dark Mode */}
-          <div className="hidden dark:block absolute inset-0 overflow-hidden">
-            {stars.map((star, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0 }}
-                animate={{
-                  opacity: [star.opacity, star.opacity * 2, star.opacity],
-                }}
-                transition={{
-                  duration: 3 + Math.random() * 2,
-                  repeat: Infinity,
-                  delay: star.delay,
-                }}
-                className="absolute bg-white rounded-full"
-                style={{
-                  left: star.left,
-                  top: star.top,
-                  width: star.size,
-                  height: star.size,
-                }}
-              />
-            ))}
-          </div>
-        </div>
+        <Table entries={ranked} ranked emptyText="No one has earned points this week yet." />
+        <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+          The top three each week win 1,000, 500 and 250 points. Resets every Monday.
+        </p>
 
-        {/* Header */}
-        <motion.div
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...premiumTransition, delay: 0.1 }}
-          className="!mt-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-6"
-        >
-          <div className="flex items-center gap-3">
-            <BackButton />
-            <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white tracking-tight">
-              Leader<span className="font-normal italic">board</span>
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-4 flex-wrap mt-2 sm:mt-0">
-            <div className="flex items-center gap-2 px-2.5 py-1 bg-black/5 dark:bg-white/5 rounded-full">
-              <p className="text-[10px] sm:text-sm text-gray-500 dark:text-gray-400 font-light whitespace-nowrap">
-                Weekly: {formatStartingDate(leaderboard.weekStart)}
+        {notEligible.length > 0 && (
+          <section className="mt-10">
+            <h2 className="mb-1 text-lg font-medium text-gray-900 dark:text-white">
+              Not eligible <span className="font-normal text-gray-400 dark:text-gray-500">({notEligibleCount})</span>
+            </h2>
+            <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">
+              Members who haven&apos;t earned points this week.
+            </p>
+            <Table entries={notEligible} ranked={false} />
+            {notEligibleCount > notEligible.length && (
+              <p className="mt-3 text-center text-sm text-gray-400 dark:text-gray-500">
+                Showing the {notEligible.length} newest of {notEligibleCount} members
               </p>
-              <div className="w-px h-3 bg-gray-300 dark:bg-white/10" />
-              <p className="text-[9px] sm:text-xs text-gray-400 dark:text-gray-500 uppercase tracking-widest whitespace-nowrap">
-                {formatDateRange(leaderboard.weekStart, leaderboard.weekEnd)}
-              </p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Leaderboard Table */}
-        <motion.div
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...premiumTransition, delay: 0.2 }}
-          className="relative group "
-        >
-          {/* Glass Card Container */}
-          <div className="absolute -inset-0.5 rounded-xl" />
-          <div className="relative border border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-[#050710]/80 backdrop-blur-xl shadow-sm dark:shadow-[0_12px_25px_rgba(0,0,0,0.45)] overflow-hidden transition-all duration-300 rounded-xl">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-gray-200 dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.02]">
-                    <th className="pl-4 sm:pl-10 pr-2 py-3 sm:py-4 text-center text-[9px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
-                      Rank
-                    </th>
-                    <th className="px-3 sm:px-6 py-3 sm:py-4 text-left text-[9px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
-                      Competitor
-                    </th>
-                    <th className="w-8 sm:w-12 p-0"></th>
-                    <th className="px-3 sm:px-6 py-3 sm:py-4 text-center text-[9px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
-                      Streak
-                    </th>
-                    <th className="px-3 sm:px-6 py-3 sm:py-4 text-center text-[9px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
-                      Points
-                    </th>
-                    <th className="pl-2 pr-4 sm:pr-10 py-3 sm:py-4 text-center text-[9px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
-                      Reward
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-white/5">
-                  {leaderboard.entries.filter((e) => e.user !== null).length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={6}
-                        className="px-4 py-8 text-center text-xs sm:text-sm text-gray-500 dark:text-gray-400"
-                      >
-                        No entries yet for this week
-                      </td>
-                    </tr>
-                  ) : (
-                    leaderboard.entries.filter((e) => e.user !== null).map((entry) => {
-                      // Determine background color based on rank (only for top 3)
-                      const rowBgClass = "bg-transparent";
-                      let rewardPoints = null;
-
-                      if (entry.rank === 1) {
-                        rewardPoints = 1000;
-                      } else if (entry.rank === 2) {
-                        rewardPoints = 500;
-                      } else if (entry.rank === 3) {
-                        rewardPoints = 250;
-                      }
-                      return (
-                        <motion.tr
-                          key={entry.userId}
-                          whileHover={{
-                            backgroundColor: "rgba(255, 255, 255, 0.03)",
-                          }}
-                          className={`${rowBgClass} transition-all duration-200 cursor-pointer`}
-                          onClick={() => {
-                            if (entry.user) {
-                              router.push(`/profile/${entry.user.userId}`);
-                            }
-                          }}
-                        >
-                          <td className="pl-4 sm:pl-10 pr-2 sm:pr-6 py-2.5 sm:py-6 whitespace-nowrap text-center">
-                            <div className="text-[10px] sm:text-sm font-semibold text-black dark:text-white">
-                              #{entry.rank}
-                            </div>
-                          </td>
-                          <td className="pl-2 pr-3 sm:pl-6 sm:pr-0 py-2.5 sm:py-6 text-left">
-                            {entry.user ? (
-                              <div className="flex items-center gap-3 sm:gap-8">
-                                <div
-                                  className={`w-10 h-10 sm:w-14 sm:h-14 overflow-hidden rounded-xl flex-shrink-0 ${getAnimationClass(
-                                    entry.user.equippedBorder || "",
-                                  )} thin-border-override`}
-                                  style={getBorderStyle(
-                                    entry.user.equippedBorder || "default",
-                                    56,
-                                  )}
-                                >
-                                  <div className="relative z-20 w-full h-full overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                                    {entry.user.profilePicture ? (
-                                      <Image
-                                        src={entry.user.profilePicture}
-                                        alt={`${entry.user.firstName} ${entry.user.lastName}`}
-                                        width={56}
-                                        height={56}
-                                        className="w-full h-full object-cover"
-                                      />
-                                    ) : (
-                                      <div className="text-xs sm:text-base font-light text-gray-400 dark:text-gray-500">
-                                        {entry.user.firstName
-                                          .charAt(0)
-                                          .toUpperCase()}
-                                        {entry.user.lastName
-                                          .charAt(0)
-                                          .toUpperCase()}
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                                <div className="min-w-0">
-                                  <div className="text-xs sm:text-sm font-medium text-black dark:text-white truncate">
-                                    {entry.user.firstName} {entry.user.lastName}
-                                  </div>
-                                  <div className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 truncate">
-                                    @{entry.user.username}
-                                  </div>
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-                                User not found
-                              </div>
-                            )}
-                          </td>
-                          <td className="w-12 sm:w-14 p-0 text-center align-middle">
-                            {(entry.rank === 1 ||
-                              entry.rank === 2 ||
-                              entry.rank === 3) && (
-                                <div className="flex items-center justify-center">
-                                  <TrophyIcon rank={entry.rank} />
-                                </div>
-                              )}
-                          </td>
-                          <td className="px-2 sm:px-6 py-2.5 sm:py-6 whitespace-nowrap text-center">
-                            <div className="text-xs sm:text-sm text-black dark:text-white">
-                              {entry.user?.currentStreak || 0}{" "}
-                              {(entry.user?.currentStreak || 0) === 0 ||
-                                (entry.user?.currentStreak || 0) === 1
-                                ? "day"
-                                : "days"}
-                            </div>
-                          </td>
-                          <td className="px-2 sm:px-6 py-2.5 sm:py-6 whitespace-nowrap text-center">
-                            <div className="text-xs sm:text-sm font-semibold text-black dark:text-white">
-                              {(entry.points || 0).toLocaleString()}
-                            </div>
-                          </td>
-                          <td className="pl-2 sm:pl-6 pr-4 sm:pr-10 py-2.5 sm:py-6 whitespace-nowrap text-center">
-                            {rewardPoints ? (
-                              <div className="flex flex-col items-center">
-                                <div className="text-xs sm:text-sm font-bold text-green-600 dark:text-green-400">
-                                  +{rewardPoints.toLocaleString()}
-                                </div>
-                                <div className="text-[8px] uppercase tracking-tighter opacity-50">
-                                  Points
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="text-xs sm:text-sm text-gray-400 dark:text-gray-600">
-                                -
-                              </div>
-                            )}
-                          </td>
-                        </motion.tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Not Eligible Section */}
-        {leaderboard.notEligibleEntries &&
-          leaderboard.notEligibleEntries.length > 0 && (
-            <motion.div
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...premiumTransition, delay: 0.4 }}
-              className="mt-12 pb-12"
-            >
-              <h2 className="text-xl sm:text-2xl font-light text-black dark:text-white my-6 tracking-tight">
-                Not <span className="font-normal italic">Eligible</span>
-                <span className="ml-2 text-lg sm:text-xl text-gray-400 dark:text-gray-500 font-normal">({leaderboard.notEligibleCount ?? leaderboard.notEligibleEntries.length})</span>
-              </h2>
-              <div className="border border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-[#050710]/80 backdrop-blur-xl shadow-sm overflow-hidden transition-all duration-300 rounded-xl">
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b border-gray-200 dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.02]">
-                        <th className="pl-6 sm:pl-10 pr-2 py-4 text-center text-[10px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
-                          Rank
-                        </th>
-                        <th className="px-6 py-4 text-left text-[10px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
-                          Competitor
-                        </th>
-                        <th className="w-12 p-0"></th>
-                        <th className="px-6 py-4 text-center text-[10px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
-                          Streak
-                        </th>
-                        <th className="px-6 py-4 text-center text-[10px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
-                          Points
-                        </th>
-                        <th className="pl-6 pr-10 py-4 text-center text-[10px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
-                          Reward
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100 dark:divide-white/5">
-                      {leaderboard.notEligibleEntries.map((entry) => (
-                        <motion.tr
-                          key={entry.userId}
-                          whileHover={{
-                            backgroundColor: "rgba(255, 255, 255, 0.03)",
-                          }}
-                          className="bg-transparent hover:bg-gray-50/5 dark:hover:bg-white/[0.03] transition-all duration-200 cursor-pointer"
-                          onClick={() => {
-                            if (entry.user) {
-                              router.push(`/profile/${entry.user.userId}`);
-                            }
-                          }}
-                        >
-                          <td className="pl-4 sm:pl-10 pr-2 sm:pr-6 py-3 sm:py-6 whitespace-nowrap text-center">
-                            <div className="text-xs sm:text-sm font-semibold text-black dark:text-white">
-                              XX
-                            </div>
-                          </td>
-                          <td className="pl-2 pr-3 sm:pl-6 sm:pr-0 py-2.5 sm:py-6 text-left">
-                            {entry.user ? (
-                              <div className="flex items-center gap-3 sm:gap-8">
-                                <div
-                                  className={`w-10 h-10 sm:w-14 sm:h-14 overflow-hidden rounded-xl flex-shrink-0 ${getAnimationClass(
-                                    entry.user.equippedBorder || "",
-                                  )} thin-border-override`}
-                                  style={getBorderStyle(
-                                    entry.user.equippedBorder || "default",
-                                    56,
-                                  )}
-                                >
-                                  <div className="relative z-20 w-full h-full overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                                    {entry.user.profilePicture ? (
-                                      <Image
-                                        src={entry.user.profilePicture}
-                                        alt={`${entry.user.firstName} ${entry.user.lastName}`}
-                                        width={56}
-                                        height={56}
-                                        className="w-full h-full object-cover"
-                                      />
-                                    ) : (
-                                      <div className="text-xs sm:text-base font-light text-gray-400 dark:text-gray-500">
-                                        {entry.user.firstName
-                                          .charAt(0)
-                                          .toUpperCase()}
-                                        {entry.user.lastName
-                                          .charAt(0)
-                                          .toUpperCase()}
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                                <div className="min-w-0">
-                                  <div className="text-xs sm:text-sm font-medium text-black dark:text-white truncate">
-                                    {entry.user.firstName} {entry.user.lastName}
-                                  </div>
-                                  <div className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 truncate">
-                                    @{entry.user.username}
-                                  </div>
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-                                User not found
-                              </div>
-                            )}
-                          </td>
-                          <td className="w-12 sm:w-14 p-0 text-center align-middle"></td>
-                          <td className="px-2 sm:px-6 py-2.5 sm:py-6 whitespace-nowrap text-center">
-                            <div className="text-xs sm:text-sm text-black dark:text-white">
-                              {entry.user?.currentStreak || 0}{" "}
-                              {(entry.user?.currentStreak || 0) === 0 ||
-                                (entry.user?.currentStreak || 0) === 1
-                                ? "day"
-                                : "days"}
-                            </div>
-                          </td>
-                          <td className="px-2 sm:px-6 py-2.5 sm:py-6 whitespace-nowrap text-center">
-                            <div className="text-xs sm:text-sm font-semibold text-black dark:text-white">
-                              {(entry.points || 0).toLocaleString()}
-                            </div>
-                          </td>
-                          <td className="pl-2 sm:pl-6 pr-4 sm:pr-10 py-2.5 sm:py-6 whitespace-nowrap text-center">
-                            <div className="text-xs sm:text-sm font-semibold text-gray-400 dark:text-gray-600">
-                              0
-                            </div>
-                          </td>
-                        </motion.tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              {(leaderboard.notEligibleCount ?? 0) > leaderboard.notEligibleEntries.length && (
-                <p className="mt-4 text-center text-sm text-gray-400 dark:text-gray-500">
-                  Showing the {leaderboard.notEligibleEntries.length} newest of{" "}
-                  {leaderboard.notEligibleCount} members
-                </p>
-              )}
-            </motion.div>
-          )}
+            )}
+          </section>
+        )}
       </div>
     </DashboardLayout>
   );

@@ -5,7 +5,7 @@ import { BackButton } from "@/components/BackButton";
 export function AcademiaGridSkeleton() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6 mb-3 sm:mb-6">
-      {[...Array(6)].map((_, i) => (
+      {[...Array(5)].map((_, i) => (
         <div
           key={i}
           className="border border-gray-200 dark:border-white/10 bg-white dark:bg-[#151518] shadow-sm p-4 sm:p-6 relative rounded-xl"
@@ -17,12 +17,12 @@ export function AcademiaGridSkeleton() {
 
           <div className="flex flex-col h-full min-h-[88px] sm:min-h-[96px]">
             {/* Title Skeleton */}
-            <div className="mb-4">
+            <div className="mb-3 sm:mb-4">
               <div className="w-28 sm:w-36 h-6 sm:h-7 rounded-lg skeleton" />
             </div>
             
             {/* SGPA / No Grades Skeleton */}
-            <div className="mb-4">
+            <div className="mb-2.5 sm:mb-4">
               <div className="w-24 sm:w-28 h-5 sm:h-6 rounded-md skeleton" />
             </div>
             
@@ -33,6 +33,13 @@ export function AcademiaGridSkeleton() {
           </div>
         </div>
       ))}
+      {/* "Add semester" card, as it closes the real grid */}
+      <div className="flex min-h-[120px] items-center justify-center rounded-xl border-2 border-dashed border-gray-200 dark:border-white/10 sm:min-h-[144px]">
+        <div className="flex flex-col items-center gap-2">
+          <div className="h-10 w-10 rounded-full skeleton" />
+          <div className="h-3 w-24 rounded skeleton" />
+        </div>
+      </div>
     </div>
   );
 }

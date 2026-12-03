@@ -2930,3 +2930,101 @@ html:has([data-fullscreen-page]) [data-app-chrome] {
 .animate-nebula-flow::before {
   filter: opacity(0.6) blur(0.3px);
 }
+
+
+/* ─── Interaction system ──────────────────────────────────────────────────────
+   One press and focus language for every control, so buttons feel the same on every page.
+
+   Press: controls sink slightly while held. It uses the standalone `scale` property, which
+   stacks on top of any transform the element already has (centering, framer-motion), so
+   nothing jumps. Controls that set their own active:scale-* keep theirs.
+     .pressable   give the press to a non-button (a link styled as a button, a clickable card)
+     .press-soft  gentler press for large surfaces like cards (full-width controls get it automatically)
+     .press-none  opt out
+   Focus: a ring for keyboard users only (:focus-visible), never on mouse clicks. */
+
+@layer base {
+  /* Default transition for controls that don't set one (utilities override this) */
+  button,
+  [role="button"],
+  summary,
+  .pressable {
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity,
+      box-shadow, scale;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    transition-duration: 150ms;
+  }
+}
+
+:is(button, [role="button"], summary, .pressable):not(:disabled):not([aria-disabled="true"]):not(.press-none):not(
+    [class*="active:scale"]
+  ):active {
+  scale: 0.97;
+}
+
+:is(button, [role="button"], summary, .pressable):is(.press-soft, .w-full):not(:disabled):not([aria-disabled="true"]):not(
+    .press-none
+  ):not([class*="active:scale"]):active {
+  scale: 0.99;
+}
+
+:is(
+    button,
+    a[href],
+    summary,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"],
+    [role="switch"],
+    [role="checkbox"],
+    [role="radio"]
+  ):not([class*="focus-visible:"]):focus-visible {
+  outline: 2px solid rgb(17 24 39 / 0.55);
+  outline-offset: 2px;
+}
+
+.dark
+  :is(
+    button,
+    a[href],
+    summary,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"],
+    [role="switch"],
+    [role="checkbox"],
+    [role="radio"]
+  ):not([class*="focus-visible:"]):focus-visible {
+  outline-color: rgb(255 255 255 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(button, [role="button"], summary, .pressable):active {
+    scale: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------
+   Light mode depth: the app shell is three tones (sidebar #ededf0, page #f7f7f8, cards white),
+   and white bordered cards get a faint shadow so they lift off the page. Cards that already set
+   their own shadow (menus, dialogs, shadow-sm cards) keep it. Dark mode is untouched.
+   ------------------------------------------------------------------------------------------ */
+html:not(.dark) [data-shell-main] :is(.rounded-lg, .rounded-xl, .rounded-2xl).border.bg-white:not([class*="shadow"]):not(input):not(textarea):not(select):not(button) {
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.05);
+}
+
+/* Settings > Appearance > Reduce motion: nothing slides, scales or loops, but feedback stays.
+   Colour and opacity changes still fade, so switches and buttons visibly respond, and
+   loading spinners keep turning (a frozen spinner looks like a hang). */
+html.reduce-motion *:not(.animate-spin),
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+html.reduce-motion * {
+  transition-property: color, background-color, border-color, fill, stroke, opacity, box-shadow !important;
+}

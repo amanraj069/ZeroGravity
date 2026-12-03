@@ -11,7 +11,7 @@ export default function Home() {
   const { isLoggedIn, isLoading } = useAuth();
 
   return (
-    <div className="bg-white dark:bg-[#0a0a0a]">
+    <div className="bg-[#f7f7f8] dark:bg-[#0a0a0a]">
       <div className="relative">
         <HeroSection />
         <HighlightsSection />

@@ -12,6 +12,7 @@ import BadgeArt from "@/components/badges/BadgeArt";
 import { ShowcaseBadge } from "@/components/badges/BadgeSparkles";
 import { BackButton } from "@/components/BackButton";
 import ActivityGraph from "@/components/ActivityGraph";
+import ProfileSkeleton from "../ProfileSkeleton";
 import {
   profileService,
   PublicProfileResponse,
@@ -92,11 +93,9 @@ export default function PublicProfile() {
 
   if (authLoading || loading) {
     return (
-      <ZeroGravityLoading
-        title="Loading Profile"
-        subtitle="Fetching profile information..."
-        showNavigation={false}
-      />
+      <DashboardLayout>
+        <ProfileSkeleton own={false} />
+      </DashboardLayout>
     );
   }
 
@@ -114,7 +113,7 @@ export default function PublicProfile() {
     return (
       <DashboardLayout>
         <div className="mt-2 space-y-3 md:space-y-4">
-          <div className="border border-gray-200 dark:border-gray-800 p-4 md:p-6 bg-white dark:bg-gray-800 rounded-xl">
+          <div className="border border-gray-200 dark:border-white/10 p-4 md:p-6 bg-white dark:bg-[#18181b] rounded-xl">
             <h1 className="text-xl md:text-2xl font-semibold text-black dark:text-white mb-2">
               Profile Not Found
             </h1>
@@ -138,6 +137,10 @@ export default function PublicProfile() {
     });
   };
 
+
+  const activeCount = streakInfo?.totalActiveTasks ?? 0;
+  const doneToday = streakInfo?.completedToday ?? 0;
+
   return (
     <DashboardLayout>
       <div className="space-y-3 md:space-y-4 pb-12 pt-2 lg:pt-4">
@@ -150,7 +153,7 @@ export default function PublicProfile() {
             </h1>
             {currentUser?.userId === user.userId && (
               <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5 px-3 py-1 border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                <div className="flex items-center gap-1.5 px-3 py-1 border border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#18181b] rounded-lg">
                   <span className="text-sm font-semibold text-black dark:text-white">
                     {(user.points || 0).toLocaleString()}
                   </span>
@@ -174,7 +177,7 @@ export default function PublicProfile() {
             {currentUser?.userId === user.userId && (
               <InteractiveLink
                 href="/settings"
-                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors rounded-lg"
+                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.04] transition-colors rounded-lg"
               >
                 <Settings className="w-3 h-3 flex-shrink-0" />
                 Settings
@@ -186,10 +189,10 @@ export default function PublicProfile() {
         {/* Top Sections: 60% / 40% Split */}
         <div className="flex flex-col lg:flex-row gap-3 md:gap-4 mb-4">
           {/* Left Section (60%) */}
-          <div className="w-full lg:w-[60%] border border-gray-200 dark:border-gray-800 p-3 md:p-5 bg-white dark:bg-gray-800 relative flex flex-col justify-center rounded-xl">
+          <div className="w-full lg:w-[60%] border border-gray-200 dark:border-white/10 p-3 md:p-5 bg-white dark:bg-[#18181b] relative flex flex-col justify-center rounded-xl">
             <button
               onClick={handleShareProfile}
-              className="absolute top-2 right-2 w-6 h-6 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white border border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors rounded-full z-10 group p-0 shadow-sm"
+              className="absolute top-2 right-2 w-6 h-6 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors rounded-full z-10 group p-0 shadow-sm"
               title="Share profile link"
             >
               <Share2 className="w-3.5 h-3.5 m-0" />
@@ -201,16 +204,16 @@ export default function PublicProfile() {
             </button>
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 md:gap-4 w-full h-full relative">
-              <div className="flex flex-row items-center gap-6 lg:gap-12 w-full sm:w-auto mt-1 sm:mt-0">
+              <div className="flex flex-row items-center gap-4 md:gap-6 w-full sm:w-auto">
                 {/* Profile Picture */}
-                <div className="relative group flex-shrink-0 ml-1 lg:ml-6">
+                <div className="relative group flex-shrink-0">
                   <div
                     className={`w-24 h-24 md:w-32 lg:w-40 md:h-32 lg:h-40 overflow-hidden bg-transparent flex items-center justify-center shrink-0 rounded-xl ${getAnimationClass(
                       user.equippedBorder || "",
                     )}`}
                     style={getBorderStyle(user.equippedBorder || "default", avatarSize)}
                   >
-                    <div className="relative z-20 w-full h-full flex items-center justify-center overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-700">
+                    <div className="relative z-20 w-full h-full flex items-center justify-center overflow-hidden rounded-lg bg-gray-200 dark:bg-white/10">
                       {user.profilePicture ? (
                         <Image
                           src={user.profilePicture}
@@ -231,7 +234,7 @@ export default function PublicProfile() {
 
                 {/* Name and Username */}
                 <div className="flex-1 min-w-0 text-left flex flex-col justify-center h-full">
-                  <div className="flex flex-col gap-2 md:gap-2.5 mb-2 py-1 items-start">
+                  <div className="flex flex-col gap-2 items-start">
                     <h2 className="text-lg md:text-2xl font-bold text-black dark:text-white truncate">
                       {user.firstName} {user.lastName}
                     </h2>
@@ -256,28 +259,19 @@ export default function PublicProfile() {
                       </div>
                     )}
                   </div>
-                  <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+                  <p className="mt-1.5 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
                     @{user.username}
                   </p>
 
-                  {/* Task counts below username (hidden on mobile) */}
-                  <div className="hidden sm:flex items-center justify-start gap-4 md:gap-8 mt-2 md:mt-3">
-                    <div className="flex flex-col items-start gap-0.5 md:gap-1 p-1.5 md:p-2 border border-transparent dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/20 rounded-md min-w-[100px] md:min-w-[120px]">
-                      <span className="text-[9px] md:text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">
-                        Active Tasks
-                      </span>
-                      <span className="text-lg md:text-2xl font-bold text-black dark:text-white leading-none">
-                        {streakInfo?.totalActiveTasks ?? 0}
-                      </span>
-                    </div>
-                    <div className="flex flex-col items-start gap-0.5 md:gap-1 p-1.5 md:p-2 border border-transparent dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/20 rounded-md min-w-[100px] md:min-w-[120px]">
-                      <span className="text-[9px] md:text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">
-                        Completed
-                      </span>
-                      <span className="text-lg md:text-2xl font-bold text-black dark:text-white leading-none">
-                        {streakInfo?.completedToday ?? 0}
-                      </span>
-                    </div>
+                  {/* Task counts below username, one quiet line (hidden on mobile) */}
+                  <div className="mt-3 hidden items-center gap-3 text-sm text-gray-500 dark:text-gray-400 sm:flex">
+                    <span>
+                      <span className="font-semibold tabular-nums text-gray-900 dark:text-white">{activeCount}</span> active {activeCount === 1 ? "task" : "tasks"}
+                    </span>
+                    <span className="h-3.5 w-px bg-gray-200 dark:bg-white/10" aria-hidden />
+                    <span>
+                      <span className="font-semibold tabular-nums text-gray-900 dark:text-white">{doneToday}</span> done today
+                    </span>
                   </div>
                 </div>
               </div>
@@ -287,7 +281,7 @@ export default function PublicProfile() {
           {/* Right Section (40%) - Badges & Streak */}
           <div className="w-full lg:w-[40%] flex flex-col gap-3 md:gap-4 justify-between">
             {/* Badges Strip */}
-            <div className="flex-1 relative border border-gray-200 dark:border-gray-800 p-3 bg-white dark:bg-gray-800/60 overflow-hidden hover:border-gray-400 dark:hover:border-gray-600 transition-all group flex flex-col justify-center rounded-xl">
+            <div className="flex-1 relative border border-gray-200 dark:border-white/10 p-3 bg-white dark:bg-white/[0.03] overflow-hidden hover:border-gray-400 dark:hover:border-white/20 transition-all group flex flex-col justify-center rounded-xl">
               <div className="flex items-center justify-between mb-2 w-full">
                 <div className="text-xs font-medium text-gray-700 dark:text-gray-300">
                   Badges
@@ -310,24 +304,24 @@ export default function PublicProfile() {
                   return (
                     <div
                       key={slot}
-                      className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-2 sm:p-3 md:p-4 border transition-all bg-white dark:bg-[#050710] shadow-sm rounded-xl relative min-h-[90px] sm:min-h-[110px] md:min-h-[120px]
-                        ${badgeId ? "border-gray-200 dark:border-gray-800" : "border-dashed border-gray-300 dark:border-gray-700 opacity-40"}`}
+                      className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-2 sm:p-3 md:p-4 border transition-all bg-white dark:bg-[#18181b] shadow-sm rounded-xl relative min-h-[90px] sm:min-h-[110px] md:min-h-[120px]
+                        ${badgeId ? "border-gray-200 dark:border-white/10" : "border-dashed border-gray-300 dark:border-white/10 opacity-40"}`}
                     >
                       {badgeId && badgeVisual ? (
                         <>
                           <ShowcaseBadge badgeId={badgeId} className="h-12 w-12 sm:h-14 sm:w-14 md:h-16 md:w-16" />
                           <div className="text-center w-full overflow-hidden">
-                            <div className="text-[8px] sm:text-[9px] md:text-[10px] font-bold text-gray-900 dark:text-white truncate">
+                            <div className="text-[11px] sm:text-xs font-medium text-gray-900 dark:text-white truncate">
                               {badgeName}
                             </div>
                           </div>
                         </>
                       ) : (
                         <div className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 w-full h-full">
-                          <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-lg bg-gray-50 dark:bg-[#050b14]/50 flex items-center justify-center border border-gray-200 dark:border-gray-800/80 shrink-0">
-                            <div className="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-700" />
+                          <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-lg bg-gray-50 dark:bg-[#050b14]/50 flex items-center justify-center border border-gray-200 dark:border-white/10 shrink-0">
+                            <div className="w-2 h-2 rounded-full bg-gray-300 dark:bg-white/10" />
                           </div>
-                          <div className="text-[8px] sm:text-[9px] md:text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+                          <div className="text-[11px] sm:text-xs font-medium text-gray-400 dark:text-gray-500">
                             Empty
                           </div>
                         </div>
@@ -341,21 +335,14 @@ export default function PublicProfile() {
             {/* Streak Grid 2 Columns */}
             <div className="grid grid-cols-2 gap-3 h-auto">
               {/* Current Streak */}
-              <div className="relative border border-orange-200 dark:border-orange-900/50 p-2.5 md:p-3 bg-gradient-to-br from-orange-50 via-red-50 to-yellow-50 dark:from-orange-950/20 dark:via-red-950/20 dark:to-yellow-950/20 overflow-hidden group hover:shadow-lg transition-shadow flex flex-col justify-center rounded-xl">
-                <div className="absolute inset-0 opacity-10 dark:opacity-5">
-                  <div className="absolute top-0 left-1/4 w-12 h-12 bg-orange-400 rounded-full blur-2xl animate-pulse"></div>
-                  <div
-                    className="absolute bottom-0 right-1/4 w-16 h-16 bg-red-400 rounded-full blur-3xl animate-pulse"
-                    style={{ animationDelay: "0.5s" }}
-                  ></div>
-                </div>
+              <div className="relative flex flex-col justify-center overflow-hidden rounded-xl border border-gray-200 bg-white p-2.5 shadow-sm dark:border-white/10 dark:bg-[#18181b] dark:shadow-none md:p-3">
                 <div className="relative z-10 flex items-center justify-between w-full">
-                  <div className="text-xs md:text-sm font-medium text-orange-700 dark:text-orange-400">
+                  <div className="text-xs md:text-sm font-medium text-gray-500 dark:text-gray-400">
                     <span className="md:hidden">Current<br />Streak</span>
                     <span className="hidden md:inline">Current Streak</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <div className="text-xl md:text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 dark:from-orange-400 dark:to-red-400 bg-clip-text text-transparent">
+                    <div className="text-xl md:text-2xl font-semibold tabular-nums text-gray-900 dark:text-white">
                       {streakInfo?.currentStreak ?? 0}
                     </div>
                     <div className="relative flex items-center justify-center">
@@ -374,21 +361,14 @@ export default function PublicProfile() {
                 </div>
               </div>
               {/* Highest Streak */}
-              <div className="relative border border-purple-200 dark:border-purple-900/50 p-2.5 md:p-3 bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-purple-950/20 dark:via-pink-950/20 dark:to-orange-950/20 overflow-hidden group hover:shadow-lg transition-shadow flex flex-col justify-center rounded-xl">
-                <div className="absolute inset-0 opacity-10 dark:opacity-5">
-                  <div className="absolute top-0 right-1/4 w-12 h-12 bg-purple-400 rounded-full blur-2xl animate-pulse"></div>
-                  <div
-                    className="absolute bottom-0 left-1/4 w-16 h-16 bg-pink-400 rounded-full blur-3xl animate-pulse"
-                    style={{ animationDelay: "0.5s" }}
-                  ></div>
-                </div>
+              <div className="relative flex flex-col justify-center overflow-hidden rounded-xl border border-gray-200 bg-white p-2.5 shadow-sm dark:border-white/10 dark:bg-[#18181b] dark:shadow-none md:p-3">
                 <div className="relative z-10 flex items-center justify-between w-full">
-                  <div className="text-xs md:text-sm font-medium text-purple-700 dark:text-purple-400">
+                  <div className="text-xs md:text-sm font-medium text-gray-500 dark:text-gray-400">
                     <span className="md:hidden">Highest<br />Streak</span>
                     <span className="hidden md:inline">Highest Streak</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <div className="text-xl md:text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 dark:from-purple-400 dark:to-pink-400 bg-clip-text text-transparent">
+                    <div className="text-xl md:text-2xl font-semibold tabular-nums text-gray-900 dark:text-white">
                       {streakInfo?.longestStreak ?? 0}
                     </div>
                     <div className="relative flex items-center justify-center">
@@ -418,7 +398,7 @@ export default function PublicProfile() {
         />
 
         {/* Profile Details Card */}
-        <div className="border border-gray-200 dark:border-gray-800 p-4 md:p-6 bg-white dark:bg-gray-800 rounded-xl">
+        <div className="border border-gray-200 dark:border-white/10 p-4 md:p-6 bg-white dark:bg-[#18181b] rounded-xl">
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -436,7 +416,7 @@ export default function PublicProfile() {
                 <span
                   className={`inline-block px-2.5 py-0.5 text-xs rounded-full font-semibold capitalize ${user.subscription === "pro"
                     ? "bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-400 border border-amber-200 dark:border-amber-900/40 shadow-[0_0_8px_rgba(245,158,11,0.1)]"
-                    : "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300"
+                    : "bg-gray-100 dark:bg-white/10 text-gray-800 dark:text-gray-300"
                     }`}
                 >
                   {user.subscription}

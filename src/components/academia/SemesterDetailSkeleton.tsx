@@ -27,11 +27,6 @@ export function CoursesListSkeleton() {
                   <div className="w-12 h-3 rounded skeleton" />
                   <div className="w-4 h-4 sm:h-5 rounded skeleton" />
                 </div>
-                {/* Absents Skeleton */}
-                <div className="flex items-center gap-2">
-                  <div className="w-12 h-3 rounded skeleton" />
-                  <div className="w-4 h-4 sm:h-5 rounded skeleton" />
-                </div>
               </div>
             </div>
             
@@ -60,7 +55,7 @@ export default function SemesterDetailSkeleton() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="h-7 sm:h-10 w-40 sm:w-56 rounded-lg mb-1.5 sm:mb-2 skeleton" />
-              <div className="h-4 sm:h-5 w-32 sm:w-40 rounded skeleton" />
+              <p className="text-sm text-gray-600 dark:text-gray-400 sm:text-base">Manage your Courses</p>
             </div>
             {/* Add Course Button Skeleton */}
             <div className="h-9 sm:h-11 w-16 sm:w-32 rounded-lg shrink-0 skeleton" />

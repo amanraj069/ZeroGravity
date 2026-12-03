@@ -21,16 +21,9 @@ export function PracticeQuizInsightsSkeleton() {
             </div>
 
             <div className="shrink-0 order-2 sm:order-3 self-start sm:self-auto mt-0.5 sm:mt-0">
-              <div className="h-9 sm:h-[42px] w-36 sm:w-44 rounded-lg skeleton" />
+              <div className="h-9 sm:h-[42px] w-[104px] sm:w-[178px] rounded-lg skeleton" />
             </div>
-            
-            {/* Trials Tab Skeleton */}
-            <div className="order-3 sm:order-2 flex bg-gray-200/50 dark:bg-[#1a1a1d] p-1.5 rounded-xl shadow-inner border border-gray-200/50 dark:border-white/10 flex-1 sm:flex-none w-full sm:w-auto mt-1 sm:mt-0">
-               <div className="flex gap-1 w-full">
-                  <div className="h-7 sm:h-9 w-20 sm:w-24 rounded-xl shadow-sm skeleton" />
-                  <div className="h-7 sm:h-9 w-20 sm:w-24 bg-transparent rounded-xl" />
-               </div>
-            </div>
+
           </div>
 
           <div className="space-y-3 sm:space-y-8">

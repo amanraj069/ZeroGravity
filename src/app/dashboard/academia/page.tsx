@@ -14,6 +14,7 @@ import {
   calculateCGPA,
 } from "@/services/academiaService";
 import AcademiaSkeleton, { AcademiaGridSkeleton } from "@/components/academia/AcademiaSkeleton";
+import { useNavigateTo } from "@/lib/useNavigateTo";
 
 export default function AcademiaPage() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
@@ -35,12 +36,9 @@ export default function AcademiaPage() {
   );
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [justSwapped, setJustSwapped] = useState<string | null>(null);
-  const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
+  // Latest click wins: another button or link cancels this spinner (see useNavigateTo)
+  const { navigatingTo, navigate: handleNavigate } = useNavigateTo();
 
-  const handleNavigate = (path: string) => {
-    setNavigatingTo(path);
-    router.push(path);
-  };
 
   useEffect(() => {
     if (!authLoading && !isLoggedIn) {
@@ -285,8 +283,8 @@ export default function AcademiaPage() {
                   Academia
                 </h1>
                 <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
-                  <span className="sm:hidden">Store Academics (encrypted)</span>
-                  <span className="hidden sm:inline">Store your Academics in encrypted format</span>
+                  <span className="sm:hidden">Store your academics (encrypted)</span>
+                  <span className="hidden sm:inline">Store your academics in encrypted format</span>
                 </p>
               </div>
               {(() => {
@@ -580,7 +578,7 @@ export default function AcademiaPage() {
               <button
                 onClick={handleAddSemester}
                 disabled={addingSemester}
-                className="border-2 border-dashed border-gray-200 dark:border-white/10 bg-white dark:bg-[#151518]/40 hover:border-emerald-300/50 dark:hover:border-emerald-200/30 hover:bg-gray-50 dark:hover:bg-[#1f1f23] shadow-sm transition-all duration-300 hover:scale-[1.005] hover:-translate-y-0.5 p-4 sm:p-6 flex items-center justify-center min-h-[120px] sm:min-h-[140px] disabled:opacity-50 disabled:cursor-not-allowed rounded-xl group/add"
+                className="border-2 border-dashed border-gray-200 dark:border-white/10 bg-white dark:bg-[#151518]/40 hover:border-emerald-300/50 dark:hover:border-emerald-200/30 hover:bg-gray-50 dark:hover:bg-[#1f1f23] shadow-sm transition-all duration-300 press-soft hover:-translate-y-0.5 p-4 sm:p-6 flex items-center justify-center min-h-[120px] sm:min-h-[140px] disabled:opacity-50 disabled:cursor-not-allowed rounded-xl group/add"
               >
                 {addingSemester ? (
                   <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">

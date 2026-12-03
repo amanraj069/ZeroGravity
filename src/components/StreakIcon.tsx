@@ -116,7 +116,7 @@ export default function StreakIcon() {
     >
       <Link
         href="/dashboard/goals"
-        className="streak-icon-btn relative flex items-center gap-1 p-2 rounded-lg transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
+        className="streak-icon-btn relative flex items-center gap-1 p-2 rounded-lg transition-colors hover:bg-gray-100 dark:hover:bg-white/[0.04]"
         aria-label={`${currentStreak} day streak`}
         onClick={() => setShowTooltip(false)}
       >
@@ -147,12 +147,12 @@ export default function StreakIcon() {
       {/* Tooltip */}
       {showTooltip && (
         <div
-          className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-52 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-lg z-50 p-3 rounded-xl streak-tooltip-enter"
+          className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-52 bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/10 shadow-lg z-50 p-3 rounded-xl streak-tooltip-enter"
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
           {/* Arrow */}
-          <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 bg-white dark:bg-gray-900 border-l border-t border-gray-200 dark:border-gray-800" />
+          <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 bg-white dark:bg-[#18181b] border-l border-t border-gray-200 dark:border-white/10" />
 
           <div className="relative">
             {/* Streak Header */}
@@ -201,7 +201,7 @@ export default function StreakIcon() {
             {/* Progress bar for today */}
             {hasActiveTasks && (
               <div className="mt-2.5">
-                <div className="w-full h-1 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                <div className="w-full h-1 bg-gray-200 dark:bg-white/10 rounded-full overflow-hidden">
                   <div
                     className={`h-full transition-all duration-500 rounded-full ${allCompletedToday
                       ? "bg-green-500"

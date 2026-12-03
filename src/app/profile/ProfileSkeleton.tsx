@@ -1,98 +1,105 @@
 "use client";
 
-import React from "react";
+const card = "rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#18181b]";
 
-export default function ProfileSkeleton() {
+/**
+ * Loading state shaped like the profile page, inside the app frame (render it in DashboardLayout).
+ * `own`: your profile (points + History/Shop/Edit Card/Settings); otherwise someone else's (back arrow + title).
+ */
+export default function ProfileSkeleton({ own = true }: { own?: boolean }) {
   return (
-    <div className="space-y-3 md:space-y-4 pb-12 pt-2 lg:pt-4">
-      {/* Header Skeleton */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2 lg:mb-6">
-        <div className="flex items-center justify-between sm:justify-start sm:gap-3">
-          <div className="h-8 w-32 rounded skeleton" />
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-24 rounded skeleton" />
-            <div className="sm:hidden h-8 w-8 rounded skeleton" />
+    <div className="space-y-3 md:space-y-4 pb-12 pt-2 lg:pt-4" aria-busy="true" aria-label="Loading profile">
+      {/* Header */}
+      {own ? (
+        <div className="mb-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:mb-6">
+          <div className="flex items-center justify-between sm:justify-start sm:gap-3">
+            <div className="h-8 w-24 rounded skeleton sm:h-9 sm:w-28" />
+            <div className="flex items-center gap-2">
+              <div className="h-8 w-24 rounded-lg skeleton" />
+              <div className="h-8 w-8 rounded-lg skeleton sm:hidden" />
+            </div>
+          </div>
+          <div className="flex w-full items-center gap-1 sm:w-auto sm:gap-2">
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className={`h-8 flex-1 rounded-lg skeleton sm:w-20 sm:flex-none ${i === 1 ? "hidden sm:block" : ""}`}
+              />
+            ))}
           </div>
         </div>
-        <div className="flex items-center gap-1 sm:gap-2 w-full sm:w-auto">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="flex-1 sm:flex-none h-8 w-16 sm:w-24 rounded skeleton" />
-          ))}
+      ) : (
+        <div className="mb-2 flex items-center gap-3 lg:mb-6">
+          <div className="h-6 w-6 rounded skeleton" />
+          <div className="h-8 w-24 rounded skeleton sm:h-9 sm:w-28" />
         </div>
-      </div>
+      )}
 
-      {/* Top Sections Split Skeleton */}
-      <div className="flex flex-col lg:flex-row gap-3 md:gap-4 mb-4">
-        {/* Left Section (60%) */}
-        <div className="w-full lg:w-[60%] border border-gray-200 dark:border-white/[0.07] p-3 md:p-5 bg-white dark:bg-[#18181b] relative flex flex-col justify-center min-h-[160px] md:min-h-[200px] rounded-xl">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 md:gap-4 w-full h-full relative">
-            <div className="flex flex-row items-center gap-3 lg:gap-6 w-full sm:w-auto mt-1 sm:mt-0">
-              {/* Profile Picture Skeleton */}
-              <div className="w-24 h-24 md:w-32 lg:w-40 md:h-32 lg:h-40 flex-shrink-0 rounded-xl skeleton" />
-              
-              {/* Name and Username Skeleton */}
-              <div className="flex-1 min-w-0 flex flex-col justify-center gap-3">
-                <div className="space-y-2">
-                  <div className="h-7 md:h-8 w-[70%] rounded skeleton" />
-                  <div className="h-4 w-32 rounded skeleton" />
-                </div>
-                <div className="h-4 w-24 rounded skeleton" />
-                
-                {/* Stats Skeleton */}
-                <div className="hidden sm:flex items-center gap-4 mt-3">
-                  <div className="h-14 w-28 bg-gray-50 dark:bg-[#18181b] border border-gray-100 dark:border-white/[0.07] rounded" />
-                  <div className="h-14 w-28 bg-gray-50 dark:bg-[#18181b] border border-gray-100 dark:border-white/[0.07] rounded" />
-                </div>
-              </div>
+      {/* Photo card (60%) + badges and streaks (40%) */}
+      <div className="mb-4 flex flex-col gap-3 md:gap-4 lg:flex-row">
+        <div className={`${card} relative flex w-full flex-col justify-center p-3 md:p-5 lg:w-[60%]`}>
+          <div className="absolute right-2 top-2 h-6 w-6 rounded-full skeleton" />
+          <div className="flex items-center gap-4 md:gap-6">
+            <div className="h-24 w-24 shrink-0 rounded-xl skeleton md:h-32 md:w-32 lg:h-40 lg:w-40" />
+            <div className="min-w-0 flex-1">
+              <div className="h-6 w-40 max-w-full rounded skeleton md:h-8 md:w-56" />
+              <div className="mt-2 h-6 w-28 rounded-full skeleton" />
+              <div className="mt-3 h-4 w-32 rounded skeleton" />
+              <div className="mt-3 hidden h-4 w-48 rounded skeleton sm:block" />
             </div>
           </div>
         </div>
 
-        {/* Right Section (40%) */}
-        <div className="w-full lg:w-[40%] flex flex-col gap-3 md:gap-4">
-          {/* Badges Strip Skeleton */}
-          <div className="flex-1 border border-gray-200 dark:border-white/[0.07] p-3 bg-white dark:bg-[#18181b] min-h-[120px] flex flex-col justify-center rounded-xl">
-            <div className="flex items-center justify-between mb-2 w-full">
+        <div className="flex w-full flex-col gap-3 md:gap-4 lg:w-[40%]">
+          <div className={`${card} flex-1 p-3`}>
+            <div className="mb-2 flex items-center justify-between">
               <div className="h-3 w-12 rounded skeleton" />
-              <div className="h-2 w-16 rounded skeleton" />
+              {own && <div className="h-3 w-12 rounded skeleton" />}
             </div>
-            <div className="flex items-stretch gap-2 h-full">
+            <div className="flex gap-2">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="flex-1 min-h-[90px] sm:min-h-[110px] md:min-h-[120px] bg-gray-100 dark:bg-[#18181b] border border-gray-200 dark:border-white/[0.07] rounded-xl" />
+                <div key={i} className="min-h-[90px] flex-1 rounded-xl skeleton sm:min-h-[110px] md:min-h-[120px]" />
               ))}
             </div>
           </div>
-
-          {/* Streaks Skeleton */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="h-16 bg-orange-50/30 dark:bg-orange-950/10 border border-orange-100 dark:border-orange-900/30 rounded-xl" />
-            <div className="h-16 bg-purple-50/30 dark:bg-purple-950/10 border border-purple-100 dark:border-purple-900/30 rounded-xl" />
-          </div>
-        </div>
-      </div>
-
-      {/* Activity Graph Skeleton */}
-      <div className="border border-gray-200 dark:border-white/[0.07] p-4 bg-white dark:bg-[#18181b] min-h-[150px] rounded-xl">
-        <div className="h-4 w-48 rounded mb-6 skeleton" />
-        <div className="w-full h-24 rounded skeleton" />
-      </div>
-
-      {/* Profile Details Card Skeleton */}
-      <div className="border border-gray-200 dark:border-white/[0.07] p-4 md:p-6 bg-white dark:bg-[#18181b] space-y-6 rounded-xl">
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <div className="h-3 w-16 rounded skeleton" />
-            <div className="h-5 w-48 rounded skeleton" />
-          </div>
-          <div className="grid grid-cols-2 gap-8">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="space-y-2">
-                <div className="h-3 w-20 rounded skeleton" />
-                <div className="h-5 w-full rounded skeleton" />
+            {[0, 1].map((i) => (
+              <div key={i} className={`${card} flex h-[58px] items-center justify-between p-2.5 md:h-[60px] md:p-3`}>
+                <div className="h-4 w-14 rounded skeleton md:w-24" />
+                <div className="h-6 w-10 rounded skeleton" />
               </div>
             ))}
           </div>
         </div>
+      </div>
+
+      {/* Activity graph */}
+      <div className={`${card} p-3 md:p-4`}>
+        <div className="mb-4 flex items-center justify-between">
+          <div className="h-4 w-56 max-w-[60%] rounded skeleton" />
+          <div className="hidden h-3 w-24 rounded skeleton sm:block" />
+        </div>
+        <div className="h-[110px] w-full rounded skeleton" />
+      </div>
+
+      {/* Details */}
+      <div className={`${card} space-y-4 p-4 md:p-6`}>
+        {own && (
+          <div className="space-y-1.5">
+            <div className="h-3 w-10 rounded skeleton" />
+            <div className="h-4 w-48 max-w-full rounded skeleton" />
+          </div>
+        )}
+        {[0, 1].map((row) => (
+          <div key={row} className="grid grid-cols-2 gap-4">
+            {[0, 1].map((i) => (
+              <div key={i} className="space-y-1.5">
+                <div className="h-3 w-20 rounded skeleton" />
+                <div className="h-5 w-24 rounded skeleton" />
+              </div>
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   );

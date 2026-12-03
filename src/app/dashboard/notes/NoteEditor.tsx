@@ -988,7 +988,7 @@ export default function NoteEditor({
           {!isTrash && (
             <button
               onClick={() => onTrashNote(note._id)}
-              className="p-1.5 text-gray-400 hover:text-red-500 rounded transition-colors"
+              className="p-1.5 text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 rounded transition-colors"
               title="Move to trash"
             >
               <Trash2 size={15} />

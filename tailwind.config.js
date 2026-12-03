@@ -4,6 +4,14 @@ module.exports = {
   darkMode: "class",
   theme: {
     extend: {
+      // The press effect in globals.css animates the standalone `scale` property; add it to the
+      // transition presets so buttons using transition / transition-colors / transition-transform ease it too.
+      transitionProperty: {
+        DEFAULT:
+          "color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, scale",
+        colors: "color, background-color, border-color, text-decoration-color, fill, stroke, scale",
+        transform: "transform, scale",
+      },
       colors: {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",

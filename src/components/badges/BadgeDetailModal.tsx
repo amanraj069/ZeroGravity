@@ -10,6 +10,7 @@ import BadgeSparkles from "@/components/badges/BadgeSparkles";
 import MysteryBadge from "@/components/badges/MysteryBadge";
 import BadgeSlotPicker, { profileSlots } from "@/components/badges/BadgeSlotPicker";
 import { useHoldOverlay } from "@/lib/overlayLock";
+import { useBadgeLite } from "@/lib/badgeMotion";
 import {
   BADGE_VISUALS,
   BadgeProgress,
@@ -105,6 +106,8 @@ function Content({
   const hidden = isBadgeHidden(badge);
   const rgb = rgbOf(badge.id);
   const tint = (a: number) => `rgba(${rgb},${a})`;
+  // Flat badge on weaker devices, so no "drag to turn" hint
+  const lite = useBadgeLite();
   const tier = badgeRarity(badge.id);
   const pct = Math.round((badge.progress ?? 0) * 100);
   const slotIndex = userSlots.indexOf(badge.id);
@@ -161,7 +164,7 @@ function Content({
             </>
           )}
         </div>
-        {!hidden && (
+        {!hidden && !lite && (
           <p className="pointer-events-none absolute bottom-3 left-0 right-0 text-center text-[11px] text-gray-400 dark:text-gray-500">
             Drag to turn
           </p>

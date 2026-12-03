@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { isShellPath } from "./shellRoutes";
 
 /**
  * The page the user just clicked through to, until it actually arrives (null when nothing is pending).
@@ -25,6 +26,8 @@ export function usePendingNavigation(pathname: string, samePage: (a: string, b: 
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin) return;
       if (samePage(url.pathname, window.location.pathname)) return;
+      // Leaving the shell (home, About, Contact…): the next page has its own frame, so no shell skeleton
+      if (!isShellPath(url.pathname)) return;
       setPending(url.pathname);
     };
     const onPop = () => setPending(null);

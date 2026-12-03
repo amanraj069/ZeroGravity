@@ -24,7 +24,7 @@ export default function BenefitsList({ benefits }: BenefitsListProps) {
           href={benefit.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full overflow-hidden border-2 border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 hover:border-gray-400 dark:hover:border-gray-600 transition-all duration-300 group cursor-pointer relative min-h-[120px] sm:min-h-[140px] flex rounded-2xl hover:shadow-xl hover:scale-[1.01]"
+          className="w-full overflow-hidden border-2 border-gray-200 dark:border-white/10 bg-white dark:bg-[#18181b] hover:border-gray-400 dark:hover:border-white/20 transition-all duration-300 group cursor-pointer relative min-h-[120px] sm:min-h-[140px] flex rounded-2xl hover:shadow-xl pressable hover:-translate-y-0.5"
         >
           {/* Subtle background from original style, very faint on hover */}
           <div 

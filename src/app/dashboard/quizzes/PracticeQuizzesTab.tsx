@@ -6,12 +6,14 @@ import { useToast } from "@/contexts/ToastContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { QuizCardsSkeleton } from "@/components/quizzes/QuizzesSkeleton";
 import Image from "next/image";
+import { useNavigateTo } from "@/lib/useNavigateTo";
 
 export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string }) {
   const [quizzes, setQuizzes] = useState<PracticeQuiz[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingQuizId, setDeletingQuizId] = useState<string | null>(null);
-  const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
+  // Latest click wins: another button or link cancels this spinner (see useNavigateTo)
+  const { navigatingTo, navigate: handleNavigate } = useNavigateTo();
   const { showToast, showDialog } = useToast();
   const router = useRouter();
 
@@ -71,10 +73,6 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
     }
   };
 
-  const handleNavigate = (path: string) => {
-    setNavigatingTo(path);
-    router.push(path);
-  };
 
   if (loading) return <QuizCardsSkeleton type="practice" />;
 
@@ -141,11 +139,8 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
                     {/* Action Button */}
                     <div className="pt-2">
                       <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
                         onClick={() => handleNavigate("/dashboard/quizzes/practice/generate")}
                         onMouseEnter={() => router.prefetch("/dashboard/quizzes/practice/generate")}
-                        disabled={navigatingTo !== null}
                         className="inline-flex items-center justify-center px-6 py-2.5 bg-black dark:bg-white text-white dark:text-black text-sm font-medium hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white focus:ring-offset-2 dark:focus:ring-offset-gray-900 rounded-xl disabled:opacity-70"
                       >
                         {navigatingTo === "/dashboard/quizzes/practice/generate" ? (
@@ -249,12 +244,12 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
                     )}
                     <button
                       onClick={(e) => handleDelete(quiz.quizId, e)}
-                      disabled={deletingQuizId === quiz.quizId || navigatingTo !== null}
+                      disabled={deletingQuizId === quiz.quizId}
                       className="p-1.5 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors rounded-xl border border-transparent hover:border-red-100 dark:hover:border-red-900/50 relative z-20"
                       title="Delete practice quiz"
                     >
                       {deletingQuizId === quiz.quizId ? (
-                        <div className="w-4 h-4 border-2 border-red-500 dark:border-red-400 border-t-transparent animate-spin"></div>
+                        <div className="w-4 h-4 border-2 border-red-500 dark:border-red-400 border-t-transparent animate-spin rounded-full"></div>
                       ) : (
                         <Trash2 className="w-4 h-4" />
                       )}

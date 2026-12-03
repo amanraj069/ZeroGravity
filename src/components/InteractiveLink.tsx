@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
-import { useState, useEffect, ReactNode } from "react";
+import { useState, useEffect, useRef, ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 
 interface InteractiveLinkProps extends React.ComponentProps<typeof Link> {
@@ -32,10 +32,33 @@ export function InteractiveLink({
   const searchParams = useSearchParams();
   const router = useRouter();
 
+  const linkRef = useRef<HTMLAnchorElement>(null);
+
   // Reset loading state when navigation completes
   useEffect(() => {
     setIsNavigating(false);
   }, [pathname, searchParams]);
+
+  // Only the latest click is loading: clicking any other link (sidebar, another button) or going
+  // back/forward drops this one's spinner. Next's router already abandons the older navigation.
+  useEffect(() => {
+    if (!isNavigating) return;
+    const onAnyClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href]");
+      if (a && a !== linkRef.current) setIsNavigating(false);
+    };
+    const stop = () => setIsNavigating(false);
+    document.addEventListener("click", onAnyClick, true);
+    window.addEventListener("popstate", stop);
+    window.addEventListener("zg:navigate", stop); // a button started a newer navigation
+    const t = setTimeout(stop, 15000); // never stay stuck if a navigation is abandoned
+    return () => {
+      document.removeEventListener("click", onAnyClick, true);
+      window.removeEventListener("popstate", stop);
+      window.removeEventListener("zg:navigate", stop);
+      clearTimeout(t);
+    };
+  }, [isNavigating]);
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLAnchorElement>) => {
     // Aggressive background prefetching on hover
@@ -72,6 +95,7 @@ export function InteractiveLink({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={onMouseLeave}
         onClick={handleClick}
+      ref={linkRef}
         className={`relative block transition-all duration-200 active:scale-[0.98] ${
           isNavigating ? "pointer-events-none" : ""
         } ${className}`}
@@ -93,6 +117,7 @@ export function InteractiveLink({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={onMouseLeave}
       onClick={handleClick}
+      ref={linkRef}
       className={`relative transition-all duration-200 active:scale-95 ${
         isNavigating ? "opacity-80 pointer-events-none" : ""
       } ${className}`}

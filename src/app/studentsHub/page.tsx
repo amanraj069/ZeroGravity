@@ -247,10 +247,10 @@ export default function StudentsHub() {
                 ))}
               </div>
 
-              <div className="border-2 border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:scale-[1.02] relative z-10 h-full rounded-2xl">
+              <div className="border-2 border-gray-200 dark:border-white/10 bg-white dark:bg-[#18181b] p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:-translate-y-0.5 relative z-10 h-full rounded-2xl">
                 <div className="flex items-center justify-between h-full">
                   <div className="flex items-center gap-3 sm:gap-4 flex-1">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-gray-700 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-white/10 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
                       <Image
                         src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"
                         alt="GitHub"
@@ -282,10 +282,10 @@ export default function StudentsHub() {
               rel="noopener noreferrer"
               className="block relative overflow-visible group w-full"
             >
-              <div className="border-2 border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:scale-[1.02] h-full rounded-2xl">
+              <div className="border-2 border-gray-200 dark:border-white/10 bg-white dark:bg-[#18181b] p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:-translate-y-0.5 h-full rounded-2xl">
                 <div className="flex items-center justify-between h-full">
                   <div className="flex items-center gap-3 sm:gap-4 flex-1">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-gray-700 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-white/10 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
                       <Image
                         src="/benifits/gemini.png"
                         alt="Gemini"
@@ -317,10 +317,10 @@ export default function StudentsHub() {
               rel="noopener noreferrer"
               className="block relative overflow-visible group w-full"
             >
-              <div className="border-2 border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:scale-[1.02] h-full rounded-2xl">
+              <div className="border-2 border-gray-200 dark:border-white/10 bg-white dark:bg-[#18181b] p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:-translate-y-0.5 h-full rounded-2xl">
                 <div className="flex items-center justify-between h-full">
                   <div className="flex items-center gap-3 sm:gap-4 flex-1">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-gray-700 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-white/10 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
                       <Image
                         src="/benifits/perp.png"
                         alt="Perplexity"
@@ -352,10 +352,10 @@ export default function StudentsHub() {
               rel="noopener noreferrer"
               className="block relative overflow-visible group w-full"
             >
-              <div className="border-2 border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:scale-[1.02] h-full rounded-2xl">
+              <div className="border-2 border-gray-200 dark:border-white/10 bg-white dark:bg-[#18181b] p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:-translate-y-0.5 h-full rounded-2xl">
                 <div className="flex items-center justify-between h-full">
                   <div className="flex items-center gap-3 sm:gap-4 flex-1">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-gray-700 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-white/10 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src="https://upload.wikimedia.org/wikipedia/commons/4/45/Notion_app_logo.png"
@@ -386,10 +386,10 @@ export default function StudentsHub() {
               rel="noopener noreferrer"
               className="block relative overflow-visible group w-full"
             >
-              <div className="border-2 border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:scale-[1.02] h-full rounded-2xl">
+              <div className="border-2 border-gray-200 dark:border-white/10 bg-white dark:bg-[#18181b] p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:-translate-y-0.5 h-full rounded-2xl">
                 <div className="flex items-center justify-between h-full">
                   <div className="flex items-center gap-3 sm:gap-4 flex-1">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-gray-700 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-white/10 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jetbrains/jetbrains-original.svg"
@@ -420,10 +420,10 @@ export default function StudentsHub() {
               rel="noopener noreferrer"
               className="block relative overflow-visible group w-full"
             >
-              <div className="border-2 border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:scale-[1.02] h-full rounded-2xl">
+              <div className="border-2 border-gray-200 dark:border-white/10 bg-white dark:bg-[#18181b] p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:-translate-y-0.5 h-full rounded-2xl">
                 <div className="flex items-center justify-between h-full">
                   <div className="flex items-center gap-3 sm:gap-4 flex-1">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-gray-700 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-white/10 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src="https://upload.wikimedia.org/wikipedia/commons/3/33/Figma-logo.svg"
@@ -462,7 +462,7 @@ export default function StudentsHub() {
               href="https://www.myunidays.com/IN/en-IN"
               target="_blank"
               rel="noopener noreferrer"
-              className="verification-card group relative w-full sm:flex-1 overflow-hidden border-2 border-gray-300 dark:border-gray-700 bg-gray-800 dark:bg-black hover:border-gray-600 dark:hover:border-white transition-all duration-300 hover:shadow-xl hover:shadow-gray-500/20 dark:hover:shadow-white/20 hover:scale-[1.02] rounded-2xl"
+              className="verification-card group relative w-full sm:flex-1 overflow-hidden border-2 border-gray-300 dark:border-white/10 bg-gray-800 dark:bg-black hover:border-gray-600 dark:hover:border-white transition-all duration-300 hover:shadow-xl hover:shadow-gray-500/20 dark:hover:shadow-white/20 pressable hover:-translate-y-0.5 rounded-2xl"
             >
               {/* Starfield Background */}
               <div className="absolute inset-0 bg-gray-800 dark:bg-black">
@@ -482,7 +482,7 @@ export default function StudentsHub() {
               href="https://studentpeeps.club/"
               target="_blank"
               rel="noopener noreferrer"
-              className="verification-card group relative w-full sm:flex-1 overflow-hidden border-2 border-gray-300 dark:border-gray-700 bg-gray-800 dark:bg-black hover:border-gray-600 dark:hover:border-white transition-all duration-300 hover:shadow-xl hover:shadow-gray-500/20 dark:hover:shadow-white/20 hover:scale-[1.02] rounded-2xl"
+              className="verification-card group relative w-full sm:flex-1 overflow-hidden border-2 border-gray-300 dark:border-white/10 bg-gray-800 dark:bg-black hover:border-gray-600 dark:hover:border-white transition-all duration-300 hover:shadow-xl hover:shadow-gray-500/20 dark:hover:shadow-white/20 pressable hover:-translate-y-0.5 rounded-2xl"
             >
               {/* Starfield Background */}
               <div className="absolute inset-0 bg-gray-800 dark:bg-black">
@@ -502,7 +502,7 @@ export default function StudentsHub() {
               href="https://www.studentbeans.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="verification-card group relative w-full sm:flex-1 overflow-hidden border-2 border-gray-300 dark:border-gray-700 bg-gray-800 dark:bg-black hover:border-gray-600 dark:hover:border-white transition-all duration-300 hover:shadow-xl hover:shadow-gray-500/20 dark:hover:shadow-white/20 hover:scale-[1.02] rounded-2xl"
+              className="verification-card group relative w-full sm:flex-1 overflow-hidden border-2 border-gray-300 dark:border-white/10 bg-gray-800 dark:bg-black hover:border-gray-600 dark:hover:border-white transition-all duration-300 hover:shadow-xl hover:shadow-gray-500/20 dark:hover:shadow-white/20 pressable hover:-translate-y-0.5 rounded-2xl"
             >
               {/* Starfield Background */}
               <div className="absolute inset-0 bg-gray-800 dark:bg-black">
@@ -529,7 +529,7 @@ export default function StudentsHub() {
               <Link
                 key={index}
                 href={category.url}
-                className={`overflow-hidden border-2 rounded-2xl hover:border-gray-400/70 dark:hover:border-white/30 hover:shadow-2xl hover:shadow-emerald-500/20 hover:scale-[1.02] transition-all duration-300 group cursor-pointer relative min-h-[120px] sm:min-h-[180px] ${isLightTheme
+                className={`overflow-hidden border-2 rounded-2xl hover:border-gray-400/70 dark:hover:border-white/30 hover:shadow-2xl hover:shadow-emerald-500/20 pressable hover:-translate-y-0.5 transition-all duration-300 group cursor-pointer relative min-h-[120px] sm:min-h-[180px] ${isLightTheme
                   ? "text-gray-900 border-white/80 shadow-[0_18px_45px_rgba(15,23,42,0.08)]"
                   : "text-white border-gray-800/60"
                   }`}
