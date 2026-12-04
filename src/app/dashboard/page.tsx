@@ -22,6 +22,7 @@ import { showPointsPopup } from "@/components/PointsPopup";
 import { claimOverlay, overlayBusy, useOverlayFree } from "@/lib/overlayLock";
 import { DashboardLayout } from "@/components/dashboard";
 import DashboardSkeleton from "./DashboardSkeleton";
+import { useNavigateTo } from "@/lib/useNavigateTo";
 
 export default function Dashboard() {
   const {
@@ -37,12 +38,9 @@ export default function Dashboard() {
   const [showStreakBroken, setShowStreakBroken] = useState(false);
   const [streakStatus, setStreakStatus] = useState<StreakStatus | null>(null);
   const [ticketCount, setTicketCount] = useState(0);
-  const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
+  // Latest click wins: another button or link cancels this spinner (see useNavigateTo)
+  const { navigatingTo, navigate: handleNavigate } = useNavigateTo();
 
-  const handleNavigate = (path: string) => {
-    setNavigatingTo(path);
-    router.push(path);
-  };
 
   // Generate random stars for background atmosphere
   const stars = useMemo(() => {
@@ -88,14 +86,6 @@ export default function Dashboard() {
       accent: "from-emerald-500 to-teal-500",
       id: "notes-card",
     },
-    // {
-    //   name: "Orbit Board",
-    //   url: "/dashboard/orbit-board",
-    //   description: "Organize tasks and ideas visually",
-    //   icon: <Orbit className="w-5 h-5" />,
-    //   accent: "from-purple-500 to-blue-500",
-    //   id: "orbit-card",
-    // },
   ];
 
   useEffect(() => {
@@ -290,7 +280,6 @@ export default function Dashboard() {
             <button
               onClick={() => handleNavigate("/shop")}
               onMouseEnter={() => router.prefetch("/shop")}
-              disabled={navigatingTo !== null}
               className="group relative inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 font-medium tracking-wide text-white dark:text-black transition-all duration-300 rounded-lg overflow-hidden disabled:opacity-80 cursor-pointer"
             >
               <div className="absolute inset-0 bg-black dark:bg-white transition-all duration-300 group-hover:opacity-90" />
@@ -318,13 +307,21 @@ export default function Dashboard() {
                 delay: idx * 0.1,
                 ease: [0.21, 0.47, 0.32, 0.98],
               }}
-              whileHover={{ y: -2, scale: 1.005 }}
+              whileHover={{ y: -2 }}
             >
               <div
+                role="link"
+                tabIndex={0}
                 onClick={() => handleNavigate(item.url)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleNavigate(item.url);
+                  }
+                }}
                 onMouseEnter={() => router.prefetch(item.url)}
                 id={item.id}
-                className="group block overflow-hidden border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#050710] shadow-sm dark:shadow-[0_12px_25px_rgba(0,0,0,0.45)] transition-all duration-200 hover:border-purple-300/30 dark:hover:border-purple-200/50 hover:shadow-md dark:hover:shadow-[0_18px_45px_rgba(230,220,255,0.25)] rounded-xl cursor-pointer"
+                className="pressable press-soft group block overflow-hidden border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#050710] shadow-sm dark:shadow-[0_12px_25px_rgba(0,0,0,0.45)] transition-all duration-200 hover:border-purple-300/30 dark:hover:border-purple-200/50 hover:shadow-md dark:hover:shadow-[0_18px_45px_rgba(230,220,255,0.25)] rounded-xl cursor-pointer"
               >
                 <div className="relative flex flex-row items-center justify-between gap-5 px-4 py-4 md:px-6 md:py-5">
                   <div className="flex items-center gap-4 lg:gap-4">
@@ -348,7 +345,7 @@ export default function Dashboard() {
                       {navigatingTo === item.url ? (
                         <div className="w-4 h-4 sm:w-5 sm:h-5 border-2 border-gray-600 dark:border-white border-t-transparent rounded-full animate-spin" />
                       ) : (
-                        <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                        <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-200 group-hover:translate-x-0.5" />
                       )}
                     </div>
                   </div>
@@ -366,9 +363,17 @@ export default function Dashboard() {
           className="mb-4 md:mb-5"
         >
           <div
+            role="link"
+            tabIndex={0}
             onClick={() => handleNavigate("/leaderboard")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleNavigate("/leaderboard");
+              }
+            }}
             onMouseEnter={() => router.prefetch("/leaderboard")}
-            className="group relative block w-full overflow-hidden border border-gray-200 dark:border-white/5 bg-white dark:bg-[#050710] shadow-sm dark:shadow-[0_12px_25px_rgba(0,0,0,0.45)] py-6 sm:py-10 px-6 sm:px-8 transition-all duration-500 hover:border-amber-300/30 dark:hover:border-amber-200/20 hover:shadow-md dark:hover:shadow-[0_18px_45px_rgba(251,191,36,0.15)] rounded-2xl cursor-pointer"
+            className="pressable group relative block w-full overflow-hidden border border-gray-200 dark:border-white/5 bg-white dark:bg-[#050710] shadow-sm dark:shadow-[0_12px_25px_rgba(0,0,0,0.45)] py-6 sm:py-10 px-6 sm:px-8 transition-all duration-500 hover:border-amber-300/30 dark:hover:border-amber-200/20 hover:shadow-md dark:hover:shadow-[0_18px_45px_rgba(251,191,36,0.15)] rounded-2xl cursor-pointer"
           >
             {/* Immersive Star Layer - Golden */}
             <div className="absolute inset-0 opacity-20 dark:opacity-40 pointer-events-none group-hover:opacity-40 dark:group-hover:opacity-70 transition-opacity">
@@ -425,9 +430,17 @@ export default function Dashboard() {
           transition={{ delay: 0.5 }}
         >
           <div
+            role="link"
+            tabIndex={0}
             onClick={() => handleNavigate("/studentsHub")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleNavigate("/studentsHub");
+              }
+            }}
             onMouseEnter={() => router.prefetch("/studentsHub")}
-            className="group relative block w-full overflow-hidden border border-gray-200 dark:border-white/5 bg-white dark:bg-[#050710] shadow-sm dark:shadow-[0_12px_25px_rgba(0,0,0,0.45)] py-6 sm:py-10 px-6 sm:px-8 transition-all duration-500 hover:border-gray-300 dark:hover:border-white/20 hover:shadow-md dark:hover:shadow-[0_18px_45px_rgba(230,220,255,0.25)] rounded-2xl cursor-pointer"
+            className="pressable group relative block w-full overflow-hidden border border-gray-200 dark:border-white/5 bg-white dark:bg-[#050710] shadow-sm dark:shadow-[0_12px_25px_rgba(0,0,0,0.45)] py-6 sm:py-10 px-6 sm:px-8 transition-all duration-500 hover:border-gray-300 dark:hover:border-white/20 hover:shadow-md dark:hover:shadow-[0_18px_45px_rgba(230,220,255,0.25)] rounded-2xl cursor-pointer"
           >
             {/* Immersive Star Layer */}
             <div className="absolute inset-0 opacity-20 dark:opacity-40 pointer-events-none group-hover:opacity-40 dark:group-hover:opacity-70 transition-opacity">

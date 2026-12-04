@@ -50,7 +50,7 @@ export default function HighlightsSection() {
   );
 
   return (
-    <section className="bg-white dark:bg-[#0a0a0a] py-20 sm:py-28">
+    <section className="bg-[#f7f7f8] dark:bg-[#0a0a0a] py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-6 sm:px-8">
         <SectionHeader
           title={
@@ -64,7 +64,7 @@ export default function HighlightsSection() {
           description="Upgrades built to lift your productivity, from quizzes to course management."
         />
 
-        <AnimatedFeatureGrid className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-gray-200 bg-gray-200 dark:border-white/10 dark:bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+        <AnimatedFeatureGrid className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-gray-200 bg-gray-200 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_1px_3px_rgba(16,24,40,0.05)] dark:border-white/10 dark:bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
           {highlights.map((item) => (
             <motion.div key={item.title} variants={cardVariants}>
               <Link

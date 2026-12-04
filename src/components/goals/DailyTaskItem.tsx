@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle, Edit2, Trash2, Calendar } from "lucide-react";
+import { CheckCircle, Pencil, Trash2, Calendar } from "lucide-react";
 import { DailyTask } from "@/services/dailyTasksService";
 
 interface DailyTaskItemProps {
@@ -53,11 +53,11 @@ const DailyTaskItem: React.FC<DailyTaskItemProps> = ({
               className="p-1.5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
               title="Edit task"
             >
-              <Edit2 className="w-4 h-4" />
+              <Pencil className="w-4 h-4" />
             </button>
             <button
               onClick={() => onDelete(task._id)}
-              className="p-1.5 text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+              className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 transition-colors"
               title="Delete task"
             >
               <Trash2 className="w-4 h-4" />
@@ -66,10 +66,10 @@ const DailyTaskItem: React.FC<DailyTaskItemProps> = ({
         </div>
 
         <div className="flex-1 min-w-0 py-0.5">
-          <div className="mb-2">
+          <div className="mb-3 md:mb-2">
             <div className="flex items-start justify-between">
               <h3
-                className={`font-medium text-[12px] sm:text-base flex-1 min-w-0 ${
+                className={`font-medium text-[13px] sm:text-base flex-1 min-w-0 ${
                   task.isCompletedToday
                     ? "line-through text-gray-500 dark:text-gray-400"
                     : "text-gray-900 dark:text-white"
@@ -84,11 +84,11 @@ const DailyTaskItem: React.FC<DailyTaskItemProps> = ({
                   className="p-2 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
                   title="Edit task"
                 >
-                  <Edit2 className="w-4 h-4" />
+                  <Pencil className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => onDelete(task._id)}
-                  className="p-2 text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+                  className="p-2 rounded-lg text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 transition-colors"
                   title="Delete task"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -98,7 +98,7 @@ const DailyTaskItem: React.FC<DailyTaskItemProps> = ({
 
             {task.description && (
               <p
-                className={`text-[11px] sm:text-sm mt-1 leading-relaxed ${
+                className={`text-[11px] sm:text-sm mt-1.5 md:mt-1 leading-relaxed ${
                   task.isCompletedToday
                     ? "text-gray-400 dark:text-gray-500"
                     : "text-gray-600 dark:text-gray-400"
@@ -110,7 +110,7 @@ const DailyTaskItem: React.FC<DailyTaskItemProps> = ({
           </div>
 
           {/* Task Details */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-1">
                 <Calendar className="w-3 h-3" />
@@ -129,7 +129,7 @@ const DailyTaskItem: React.FC<DailyTaskItemProps> = ({
                       : "bg-emerald-500 dark:bg-emerald-700 text-white dark:text-emerald-100 border border-emerald-600 dark:border-emerald-600"
                 }`}
               >
-                {task.priority} priority
+                {task.priority.charAt(0).toUpperCase() + task.priority.slice(1)} priority
               </span>
               {!task.isActive && (
                 <div className="text-orange-600 dark:text-orange-400 text-xs bg-orange-100 dark:bg-orange-900/30 px-2 py-0.5">
@@ -137,26 +137,26 @@ const DailyTaskItem: React.FC<DailyTaskItemProps> = ({
                 </div>
               )}
             </div>
+            {/* Phone priority tag, at the end of the details row */}
+            <span
+              className={`md:hidden shrink-0 px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                task.priority === "high"
+                  ? "bg-red-500 dark:bg-red-700 text-white dark:text-red-100 border border-red-600 dark:border-red-600"
+                  : task.priority === "medium"
+                    ? "bg-amber-500 dark:bg-amber-700 text-white dark:text-amber-100 border border-amber-600 dark:border-amber-600"
+                    : "bg-emerald-500 dark:bg-emerald-700 text-white dark:text-emerald-100 border border-emerald-600 dark:border-emerald-600"
+              }`}
+            >
+              {task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}
+            </span>
+            {/* Desktop only: on phones the row has no room for it */}
             {task.lastCompletedDate && (
-              <span className="text-green-600 dark:text-green-400">
+              <span className="hidden md:inline text-green-600 dark:text-green-400">
                 Last completed:{" "}
                 {new Date(task.lastCompletedDate).toLocaleDateString()}
               </span>
             )}
           </div>
-
-          {/* Mobile priority tag - bottom right */}
-          <span
-            className={`md:hidden absolute bottom-4 right-4 px-2 py-0.5 rounded-full text-xs font-medium ${
-              task.priority === "high"
-                ? "bg-red-500 dark:bg-red-700 text-white dark:text-red-100 border border-red-600 dark:border-red-600"
-                : task.priority === "medium"
-                  ? "bg-amber-500 dark:bg-amber-700 text-white dark:text-amber-100 border border-amber-600 dark:border-amber-600"
-                  : "bg-emerald-500 dark:bg-emerald-700 text-white dark:text-emerald-100 border border-emerald-600 dark:border-emerald-600"
-            }`}
-          >
-            {task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}
-          </span>
         </div>
       </div>
     </div>

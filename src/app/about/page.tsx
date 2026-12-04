@@ -1,273 +1,347 @@
 "use client";
 
-import {
-  AnimatedSection,
-} from "@/components/AnimatedSection";
-import { BackButton } from "@/components/BackButton";
-import { useState, useEffect } from "react";
-import Link from "next/link";
 import Image from "next/image";
-import { Github, Linkedin, Mail, Zap } from "lucide-react";
-import { motion } from "framer-motion";
+import Link from "next/link";
+import {
+  ArrowRight,
+  BrainCircuit,
+  FileText,
+  Github,
+  GraduationCap,
+  Linkedin,
+  Mail,
+  Rocket,
+  Target,
+  Trophy,
+  type LucideIcon,
+} from "lucide-react";
+import { AnimatedSection } from "@/components/AnimatedSection";
+import { StarField } from "@/components/space/SpaceScene";
+import { buttonArrow, primaryButton, spaceCard } from "@/components/landing/HeroSection";
+import SectionHeader from "@/components/landing/SectionHeader";
+import { useAuth } from "@/contexts/AuthContext";
+
+const facts = [
+  { label: "First release", value: "Dec 2025" },
+  { label: "Current version", value: "1.0.0" },
+  { label: "Built at", value: "IIIT Sri City" },
+  { label: "Price", value: "Free" },
+];
+
+const product: { title: string; description: string; icon: LucideIcon }[] = [
+  {
+    title: "Tasks & goals",
+    description: "Plan your day, set long-term goals and keep your streak alive, with an AI planner that sequences the work for you.",
+    icon: Target,
+  },
+  {
+    title: "Quizzes",
+    description: "Generate practice quizzes with AI, or host live ones for friends and classmates, and see where you stand.",
+    icon: BrainCircuit,
+  },
+  {
+    title: "Notes",
+    description: "Write, organise and find your notes, with categories, favourites and search.",
+    icon: FileText,
+  },
+  {
+    title: "Academia",
+    description: "Keep your semesters, grades and attendance in one encrypted place, with your CGPA worked out for you.",
+    icon: GraduationCap,
+  },
+  {
+    title: "Leaderboard & badges",
+    description: "Earn points for showing up, unlock badges at every milestone and compete on a weekly leaderboard.",
+    icon: Trophy,
+  },
+  {
+    title: "Students Hub",
+    description: "Free tools and student offers worth knowing about, from developer packs to AI subscriptions.",
+    icon: Rocket,
+  },
+];
+
+const principles = [
+  {
+    title: "Less, but better",
+    description: "Every screen does one job. If a feature adds friction, it doesn't ship.",
+  },
+  {
+    title: "Private by default",
+    description: "Academic records are encrypted, and you decide what your profile shows.",
+  },
+  {
+    title: "Progress you can see",
+    description: "Streaks, activity graphs and badges turn small daily wins into something visible.",
+  },
+  {
+    title: "Healthy competition",
+    description: "Leaderboards and quizzes add a push from friends, without the pressure.",
+  },
+];
+
+const releases = [
+  {
+    version: "1.0.0",
+    date: "May 28, 2026",
+    current: true,
+    features: [
+      "Interactive personalised quizzes with detailed insights",
+      "AI-powered daily planner with dynamic goal sequencing",
+      "Achievement badges and milestone showcasing",
+      "Academic manager with integrated attendance tracking",
+    ],
+  },
+  {
+    version: "Beta 1",
+    date: "December 15, 2025",
+    current: false,
+    features: [
+      "Insights dashboard for habits and trends",
+      "Privacy controls and workspace settings",
+      "Real-time notifications and the global leaderboard",
+      "Students Hub with curated, category-based content",
+      "Shop and rewards for milestone celebrations",
+      "Goal tracking with interactive checklists",
+      "Google sign-in and secure authentication",
+    ],
+  },
+];
+
+const roadmap = [
+  {
+    title: "AI success insights",
+    description: "Personalised strategy suggestions and productivity forecasts based on your goal patterns.",
+    status: "In development",
+  },
+  {
+    title: "Customisation hub",
+    description: "Control over themes, layouts and custom titles to show off your standing.",
+    status: "In development",
+  },
+  {
+    title: "Community",
+    description: "Social leagues, friend networks and worldwide productivity marathons.",
+    status: "Planned",
+  },
+  {
+    title: "Integrations",
+    description: "Sync with the tools you already use, like Notion, Google Calendar and Discord.",
+    status: "Planned",
+  },
+];
+
+const founder = {
+  name: "Aman Raj",
+  role: "Founder & Lead Developer",
+  photo: "https://aman-raj.me/home/cover_me.JPG",
+  links: [
+    { label: "GitHub", href: "https://github.com/amanraj069", icon: Github },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/amanraj-iiits", icon: Linkedin },
+    { label: "Email", href: "mailto:amanraj3567@gmail.com", icon: Mail },
+  ],
+};
+
+const section = "mx-auto max-w-6xl px-6 py-16 sm:px-8 sm:py-24";
+const gridCell = "bg-white p-6 dark:bg-[#0a0a0a] sm:p-8";
+const gridFrame =
+  "grid gap-px overflow-hidden rounded-2xl border border-gray-200 bg-gray-200 dark:border-white/10 dark:bg-white/10";
 
 export default function AboutPage() {
-  const versions = [
-    {
-      version: "1.0.0",
-      date: "May 28, 2026",
-      status: "Current",
-      features: [
-        "Interactive Personalized Knowledge Testing Quizzes with proper Insights",
-        "AI-Powered Daily Planner with Dynamic Goal Sequencing",
-        "Achievement Badge System & Milestone Showcasing",
-        "Academic Manager with Integrated Attendance Tracking",
-      ],
-    },
-    {
-      version: "Beta 1",
-      date: "December 15, 2025",
-      status: "Completed",
-      features: [
-        "Cosmic 'Midnight Violet' Aesthetic & Ambient Animations",
-        "Deep Insights Dashboard for habit & trend monitoring",
-        "Enhanced Privacy Controls & Granular Workspace Settings",
-        "Real-time Notifications & Global Leaderboard System",
-        "Student Hub with Curated, Category-based Content",
-        "Shop & Rewards Integration for milestone celebrations",
-        "Advanced Goal Tracking & Interactive Checklists",
-        "Google OAuth & Secure Authentication System",
-      ],
-    },
-  ];
-
-  const upcomingFeatures = [
-    {
-      title: "AI-Powered Success Insights",
-      description:
-        "Personalized strategy recommendations and productivity forecasting based on your unique goal patterns.",
-      status: "In Development",
-      eta: "Q4 2026",
-    },
-    {
-      title: "Experience Customization Hub",
-      description:
-        "Full control over themes, component layouts, and custom prestige titles to showcase your standing.",
-      status: "In Development",
-      eta: "Q4 2026",
-    },
-    {
-      title: "Global Community Ecosystem",
-      description:
-        "Competitive social leagues, friend networks, and worldwide productivity marathons.",
-      status: "Planned",
-      eta: "Q4 2026",
-    },
-    {
-      title: "External Integration Suite",
-      description:
-        "Seamless synchronization with popular tools like Notion, Google Calendar, and Discord.",
-      status: "Planned",
-      eta: "Q4 2026",
-    },
-  ];
-
-  const developers = [
-    {
-      name: "Aman Raj",
-      role: "Founder & Lead Developer",
-      email: "amanraj3567@gmail.com",
-      github: "https://github.com/amanraj069",
-      linkedin: "https://www.linkedin.com/in/amanraj-iiits",
-      medium: "https://medium.com/@amanraj3567",
-      bio: "3rd year Btech CSE at IIIT Sricity. Building ZeroGravity as a feature-rich productivity platform that eliminates friction while maintaining healthy competition and proper tracking. Experience with complex task management systems revealed most tools add complexity rather than reducing it. ZeroGravity combines comprehensive functionality with minimalist design - robust goal tracking, competitive elements, and detailed progress monitoring.",
-    },
-  ];
-
-  // Generate random stars for background atmosphere (client-side only to avoid hydration mismatch)
-  const [stars, setStars] = useState<Array<{left: string, top: string, size: number, opacity: number, delay: number}>>([]);
-  
-  useEffect(() => {
-    const isMobile = window.innerWidth < 768;
-    const starCount = isMobile ? 50 : 120;
-    const baseSize = isMobile ? 0.5 : 0.8;
-    const sizeVariance = isMobile ? 1 : 1.5;
-
-    setStars(Array.from({ length: starCount }, () => ({
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
-      size: Math.random() * sizeVariance + baseSize,
-      opacity: Math.random() * 0.8 + 0.4,
-      delay: Math.random() * 5,
-    })));
-  }, []);
+  const { isLoggedIn } = useAuth();
 
   return (
-    <div className="flex-1 bg-white dark:bg-[#111116] transition-colors duration-1000 relative overflow-hidden">
-      {/* Background Atmosphere & Stars */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        {/* Floating Background Blobs */}
-        <motion.div 
-          animate={{ x: [0, 30, 0], y: [0, -30, 0] }}
-          transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-          className="absolute top-[-5%] right-[-5%] w-[300px] md:w-[600px] h-[300px] md:h-[600px] bg-emerald-500/[0.05] dark:bg-teal-500/[0.08] rounded-full blur-[80px] md:blur-[140px]" 
-        />
-        <motion.div 
-          animate={{ x: [0, -40, 0], y: [0, 20, 0] }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-          className="absolute bottom-0 left-0 w-[250px] md:w-[500px] h-[250px] md:h-[500px] bg-rose-500/[0.05] dark:bg-blue-900/[0.1] rounded-full blur-[60px] md:blur-[120px]" 
-        />
+    <div className="flex-1 bg-white dark:bg-[#0a0a0a]">
+      {/* Intro */}
+      <div className="px-3 pt-3">
+        <div className={`${spaceCard} mx-auto max-w-[1400px]`}>
+          <StarField count={60} maxTop={100} seed={11} />
+          <AnimatedSection className="relative mx-auto max-w-6xl px-6 pb-12 pt-16 sm:px-8 sm:pb-16 sm:pt-24">
+            <h1 className="max-w-3xl text-4xl font-light leading-[1.1] tracking-tight sm:text-6xl">
+              A calmer way to plan, study and grow.
+            </h1>
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/60 sm:text-lg">
+              ZeroGravity brings your goals, daily tasks, quizzes, notes and courses into one minimal workspace, so
+              you spend less time managing your work and more time doing it.
+            </p>
 
-        {/* Stars */}
-        <div className="absolute inset-0">
-          {stars.map((star, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0 }}
-              animate={{
-                opacity: [star.opacity, 0.1, star.opacity],
-                scale: [1, 0.8, 1],
-              }}
-              transition={{
-                duration: 1.5 + Math.random() * 2,
-                repeat: Infinity,
-                delay: star.delay,
-                ease: "easeInOut",
-              }}
-              className="absolute rounded-full bg-teal-400 dark:bg-white/40"
-              style={{
-                left: star.left,
-                top: star.top,
-                width: star.size,
-                height: star.size,
-              }}
-            />
-          ))}
+            <dl className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08] sm:mt-16 sm:grid-cols-4">
+              {facts.map((f) => (
+                <div key={f.label} className="bg-[#07080c] px-5 py-4 sm:px-6 sm:py-5">
+                  <dt className="text-xs text-white/50 sm:text-sm">{f.label}</dt>
+                  <dd className="mt-1 text-lg font-light text-white sm:text-2xl">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </AnimatedSection>
         </div>
       </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 pt-10 pb-24 sm:pt-16 sm:pb-32">
-        
-        {/* Header */}
-        <AnimatedSection className="mb-12 sm:mb-16">
-          <div className="flex items-center gap-3 sm:gap-4 mb-2 sm:mb-4">
-            <BackButton onClick={() => window.history.back()} />
-            <h1 className="text-2xl sm:text-5xl font-light text-black dark:text-white mb-0 tracking-tight">
-              About Zero<span className="font-normal italic">Gravity</span>
-            </h1>
-          </div>
-          <p className="text-[13px] sm:text-base text-gray-500 dark:text-gray-400 max-w-2xl leading-relaxed font-light pl-1">
-            A minimalist productivity sanctuary designed to help you achieve goals with clarity and focus.
-          </p>
-        </AnimatedSection>
-
-        {/* Developer Card */}
-        <AnimatedSection className="mb-16 sm:mb-24">
-          <h2 className="text-[9px] sm:text-[10px] uppercase tracking-[0.3em] font-bold text-gray-400 dark:text-gray-500 mb-4 sm:mb-8">
-            Developer
+      {/* Story */}
+      <section className={section}>
+        <AnimatedSection className="grid gap-6 md:grid-cols-[1fr_1.4fr] md:gap-16">
+          <h2 className="text-3xl font-light tracking-tight text-gray-900 dark:text-white sm:text-4xl">
+            Why we built it
           </h2>
-          {developers.map((dev, index) => (
-            <div key={index} className="bg-white/40 dark:bg-[#181820]/40 backdrop-blur-xl border border-gray-100 dark:border-white/10 rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col md:flex-row group transition-all duration-500 hover:border-gray-200 dark:hover:border-white/20 shadow-sm dark:shadow-none">
-              <div className="p-6 sm:p-10 flex-1 order-2 md:order-1">
-                <h3 className="text-lg sm:text-2xl font-medium text-black dark:text-white mb-1">{dev.name}</h3>
-                <p className="text-[12px] sm:text-base text-gray-500 dark:text-gray-400 mb-4 font-light">{dev.role}</p>
-                <p className="text-[12px] sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed mb-6 sm:mb-8 font-light italic opacity-80">
-                  {dev.bio}
-                </p>
-                
-                <div className="flex gap-4 sm:gap-5">
-                  <a href={dev.github} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-black dark:hover:text-white transition-colors">
-                    <Github className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </a>
-                  <a href={dev.linkedin} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-black dark:hover:text-white transition-colors">
-                    <Linkedin className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </a>
-                  <a href={`mailto:${dev.email}`} className="text-gray-400 hover:text-black dark:hover:text-white transition-colors">
-                    <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </a>
-                </div>
+          <div className="space-y-4 text-base leading-relaxed text-gray-600 dark:text-gray-400">
+            <p>
+              Most productivity tools add complexity instead of removing it. You end up with one app for tasks,
+              another for notes, a spreadsheet for grades and nothing that tells you whether you&apos;re actually
+              making progress.
+            </p>
+            <p>
+              ZeroGravity started as a student project at IIIT Sri City to fix that: one place for everything a
+              student juggles, designed to stay out of the way. Goal tracking, quizzes and progress you can see,
+              with just enough competition to keep you coming back.
+            </p>
+          </div>
+        </AnimatedSection>
+      </section>
+
+      {/* Product */}
+      <section className={`${section} pt-0 sm:pt-0`}>
+        <SectionHeader
+          title="What's inside"
+          description="Everything a student juggles, in one workspace that works on your laptop and your phone."
+        />
+        <AnimatedSection className={`${gridFrame} sm:grid-cols-2 lg:grid-cols-3`}>
+          {product.map((p) => (
+            <div key={p.title} className={gridCell}>
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 dark:border-white/10">
+                <p.icon size={18} strokeWidth={1.5} className="text-gray-900 dark:text-white" />
               </div>
-              
-              <div className="w-full md:w-64 h-56 sm:h-72 md:h-auto relative order-1 md:order-2">
-                <Image
-                  src="https://aman-raj.me/home/cover_me.JPG"
-                  alt={dev.name}
-                  fill
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-              </div>
+              <h3 className="mt-6 text-base font-medium text-gray-900 dark:text-white">{p.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-gray-500 dark:text-gray-400">{p.description}</p>
             </div>
           ))}
         </AnimatedSection>
+      </section>
 
-        {/* Version History */}
-        <AnimatedSection className="mb-16 sm:mb-24">
-          <h2 className="text-[9px] sm:text-[10px] uppercase tracking-[0.3em] font-bold text-gray-400 dark:text-gray-500 mb-4 sm:mb-8">
-            Version History
-          </h2>
-          <div className="space-y-8 sm:space-y-10">
-            {versions.map((v) => (
-              <div key={v.version} className="relative pl-6 sm:pl-10 border-l border-gray-100 dark:border-white/10">
-                <div className="absolute left-[-4px] sm:left-[-5px] top-1 w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-gray-200 dark:bg-white/30" />
-                <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 mb-2 sm:mb-4">
-                  <h3 className="text-[15px] sm:text-lg font-medium text-black dark:text-white">Version {v.version}</h3>
-                  <div className="flex items-center gap-3">
-                    <span className="text-[10px] sm:text-xs text-gray-400 font-light">{v.date}</span>
-                    <span className="text-[8px] uppercase tracking-widest font-bold text-gray-400 px-1.5 py-0.5 bg-gray-50 dark:bg-white/10 rounded w-fit">
-                      {v.status}
-                    </span>
-                  </div>
-                </div>
-                <ul className="space-y-1.5 sm:space-y-2">
-                  {v.features.map((f, fi) => (
-                    <li key={fi} className="text-[12px] sm:text-sm text-gray-500 dark:text-gray-400 font-light flex items-start gap-2 sm:gap-3">
-                      <span className="text-gray-300 dark:text-white/10 mt-1.5 sm:mt-1">•</span>
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+      {/* Principles */}
+      <section className={`${section} pt-0 sm:pt-0`}>
+        <SectionHeader title="What we care about" description="The ideas behind every feature we ship." />
+        <AnimatedSection className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {principles.map((p, i) => (
+            <div key={p.title} className="border-t border-gray-200 pt-5 dark:border-white/10">
+              <span className="text-sm tabular-nums text-gray-400 dark:text-gray-500">0{i + 1}</span>
+              <h3 className="mt-3 text-base font-medium text-gray-900 dark:text-white">{p.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-gray-500 dark:text-gray-400">{p.description}</p>
+            </div>
+          ))}
+        </AnimatedSection>
+      </section>
+
+      {/* Team */}
+      <section className={`${section} pt-0 sm:pt-0`}>
+        <SectionHeader title="Who's building it" description="ZeroGravity is designed, built and run by its founder." />
+        <AnimatedSection className="grid overflow-hidden rounded-2xl border border-gray-200 dark:border-white/10 md:grid-cols-[320px_1fr]">
+          <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[360px]">
+            <Image
+              src={founder.photo}
+              alt={founder.name}
+              fill
+              sizes="(min-width: 768px) 320px, 100vw"
+              className="object-cover"
+            />
+          </div>
+          <div className="flex flex-col p-6 sm:p-10">
+            <h3 className="text-2xl font-light tracking-tight text-gray-900 dark:text-white sm:text-3xl">
+              {founder.name}
+            </h3>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{founder.role}</p>
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-gray-600 dark:text-gray-400">
+              Third-year B.Tech CSE student at IIIT Sri City. After working with complex task management systems,
+              Aman saw that most tools add complexity rather than reduce it, and set out to build one that combines
+              real depth with a minimal design: robust goal tracking, competitive elements and detailed progress
+              monitoring.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-2 md:mt-auto md:pt-8">
+              {founder.links.map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  target={l.href.startsWith("http") ? "_blank" : undefined}
+                  rel={l.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className="pressable inline-flex h-9 items-center gap-2 rounded-lg border border-gray-200 px-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:text-gray-200 dark:hover:bg-white/[0.04]"
+                >
+                  <l.icon size={15} />
+                  {l.label}
+                </a>
+              ))}
+            </div>
           </div>
         </AnimatedSection>
+      </section>
 
-        {/* Upcoming Features */}
-        <AnimatedSection className="mb-16 sm:mb-24">
-          <h2 className="text-[9px] sm:text-[10px] uppercase tracking-[0.3em] font-bold text-gray-400 dark:text-gray-500 mb-4 sm:mb-8">
-            Future Roadmap
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-gray-100 dark:bg-white/10 border border-gray-100 dark:border-white/10">
-            {upcomingFeatures.map((feature, index) => (
-              <div key={index} className="bg-white dark:bg-[#111116] p-5 sm:p-8 hover:bg-gray-50/50 dark:hover:bg-[#181820]/40 transition-colors">
-                <div className="flex items-start gap-3 mb-2">
-                  <Zap className="w-3.5 h-3.5 text-gray-400 mt-1" />
-                  <h3 className="text-sm sm:text-lg font-light text-black dark:text-white tracking-tight leading-tight">{feature.title}</h3>
-                </div>
-                <p className="text-[12px] sm:text-sm text-gray-500 dark:text-gray-400 leading-relaxed font-light mb-4">
-                  {feature.description}
-                </p>
+      {/* Releases */}
+      <section className={`${section} pt-0 sm:pt-0`}>
+        <SectionHeader title="Releases" description="What has shipped so far, newest first." />
+        <AnimatedSection className="divide-y divide-gray-200 border-y border-gray-200 dark:divide-white/10 dark:border-white/10">
+          {releases.map((r) => (
+            <div key={r.version} className="grid gap-4 py-8 md:grid-cols-[1fr_2fr] md:gap-16">
+              <div>
                 <div className="flex items-center gap-3">
-                  <span className="text-[8px] uppercase tracking-widest font-bold text-gray-400">{feature.status}</span>
-                  <div className="h-px flex-1 bg-gray-100 dark:bg-white/10" />
-                  <span className="text-[8px] uppercase tracking-widest font-bold text-gray-400">{feature.eta}</span>
+                  <h3 className="text-xl font-light text-gray-900 dark:text-white">Version {r.version}</h3>
+                  {r.current && (
+                    <span className="rounded-md border border-gray-200 px-2 py-0.5 text-xs text-gray-600 dark:border-white/15 dark:text-gray-300">
+                      Current
+                    </span>
+                  )}
                 </div>
+                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{r.date}</p>
               </div>
-            ))}
-          </div>
+              <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
+                {r.features.map((f) => (
+                  <li key={f} className="flex gap-3 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-gray-400 dark:bg-white/30" aria-hidden />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </AnimatedSection>
+      </section>
 
-        {/* Footer CTA */}
-        <AnimatedSection className="pt-10 sm:pt-12 border-t border-gray-100 dark:border-white/10 text-center">
-          <h2 className="text-base sm:text-2xl font-light text-black dark:text-white mb-4 sm:mb-6 tracking-tight italic opacity-90">
-            Want to contribute?
-          </h2>
-          <Link
-            href="/contact"
-            className="inline-flex items-center justify-center px-8 sm:px-10 py-2 sm:py-3 border border-black dark:border-white text-black dark:text-white hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black transition-all duration-300 text-[11px] sm:text-sm font-medium tracking-wide rounded-full"
-          >
-            Get in Touch
-          </Link>
+      {/* Roadmap */}
+      <section className={`${section} pt-0 sm:pt-0`}>
+        <SectionHeader title="What's next" description="Planned for Q4 2026. Plans can change as we hear from you." />
+        <AnimatedSection className={`${gridFrame} sm:grid-cols-2`}>
+          {roadmap.map((r) => (
+            <div key={r.title} className={gridCell}>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{r.status}</p>
+              <h3 className="mt-3 text-base font-medium text-gray-900 dark:text-white">{r.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-gray-500 dark:text-gray-400">{r.description}</p>
+            </div>
+          ))}
         </AnimatedSection>
+      </section>
 
+      {/* Closing */}
+      <div className="px-3 pb-3">
+        <div className={`${spaceCard} mx-auto max-w-[1400px]`}>
+          <StarField count={40} maxTop={100} seed={12} />
+          <AnimatedSection className="relative mx-auto flex max-w-6xl flex-col gap-8 px-6 py-14 sm:px-8 sm:py-20 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h2 className="text-3xl font-light tracking-tight sm:text-4xl">Help shape what comes next.</h2>
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-white/60">
+                Ideas, feedback and bug reports go straight to the team, and many of them end up in the next release.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href="/contact" className={primaryButton}>
+                Contact us
+                <ArrowRight size={16} className={buttonArrow} />
+              </Link>
+              <Link
+                href={isLoggedIn ? "/dashboard" : "/signup"}
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] px-6 text-sm font-medium text-white transition-all hover:bg-white/[0.08] active:scale-[0.98]"
+              >
+                {isLoggedIn ? "Go to dashboard" : "Create a free account"}
+              </Link>
+            </div>
+          </AnimatedSection>
+        </div>
       </div>
     </div>
   );

@@ -515,7 +515,7 @@ export default function CreateQuizContent({
           <div className="bg-transparent w-full max-w-4xl p-6 shadow-xl flex flex-col gap-4 max-h-[90dvh] rounded-xl">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-light text-gray-900 dark:text-gray-100">
-                Add Questions with JSON
+                Add questions with JSON
               </h2>
               <button
                 onClick={() => setShowJsonModal(false)}

@@ -947,7 +947,7 @@ function JoinQuizContent() {
                       return (
                         <button
                           key={o.key}
-                          className={`${colorClass} text-white p-4 sm:p-8 text-left transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed transform hover:scale-[1.01] active:scale-[0.99] border-b-4 border-black/20 rounded-lg`}
+                          className={`${colorClass} text-white p-4 sm:p-8 text-left transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed transform active:scale-[0.99] border-b-4 border-black/20 rounded-lg`}
                           onClick={() => sendAnswer(o.key)}
                           disabled={hasAnswered || isTimeUp}
                         >

@@ -20,8 +20,10 @@ export default function MysteryBadge({
   return (
     <div className={`relative ${className}`} style={style} aria-hidden>
       {/* Flat silhouette with an outline glow in the tier colour */}
+      {/* Still: a light sweep can't show through the silhouette filter, but would redraw it every frame */}
       <BadgeArt
         badgeId={badgeId}
+        still
         className="h-full w-full [filter:brightness(0)_invert(0.8)_drop-shadow(0_0_1.5px_var(--mystery-edge))_drop-shadow(0_0_10px_var(--mystery-glow))] dark:[filter:brightness(0)_invert(0.17)_drop-shadow(0_0_1.5px_var(--mystery-edge))_drop-shadow(0_0_10px_var(--mystery-glow))]"
         style={
           {

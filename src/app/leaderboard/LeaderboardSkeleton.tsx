@@ -1,111 +1,41 @@
-import React from "react";
 import { DashboardLayout } from "@/components/dashboard";
-import { BackButton } from "@/components/BackButton";
+import PageHeader from "@/components/PageHeader";
 
+/** Loading state shaped like the leaderboard: same header, table card and rows */
 export default function LeaderboardSkeleton() {
   return (
     <DashboardLayout>
-      <div className="relative mt-2 mb-12 space-y-4 sm:mt-4 sm:space-y-8">
-        {/* Background Atmosphere */}
-        <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/[0.03] dark:bg-teal-500/[0.05] rounded-full blur-[120px]" />
-          <div className="absolute bottom-20 left-0 w-[400px] h-[400px] bg-blue-500/[0.02] dark:bg-blue-900/[0.03] rounded-full blur-[100px]" />
-        </div>
-
-        {/* Header Skeleton */}
-        <div className="!mt-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-6">
-          <div className="flex items-center gap-3">
-            <BackButton />
-            <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white tracking-tight">
-              Leader<span className="font-normal italic">board</span>
-            </h1>
+      <div className="mt-2 mb-12" aria-busy="true">
+        <PageHeader
+          title="Leaderboard"
+          subtitle={<span className="inline-block h-4 w-44 rounded align-middle skeleton sm:w-52" />}
+        />
+        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#18181b] dark:shadow-none">
+          <div className="flex h-[41px] items-center gap-4 border-b border-gray-200 bg-gray-50/70 px-3 dark:border-white/[0.06] dark:bg-white/[0.02] sm:px-5">
+            <div className="h-3 w-8 rounded skeleton sm:ml-1" />
+            <div className="ml-4 h-3 w-14 rounded skeleton sm:ml-8" />
+            <div className="ml-auto hidden h-3 w-10 rounded skeleton sm:block" />
+            <div className="ml-auto h-3 w-10 rounded skeleton sm:ml-0" />
+            <div className="hidden h-3 w-12 rounded skeleton sm:block" />
           </div>
-
-          <div className="flex items-center gap-2 sm:gap-4 flex-wrap mt-2 sm:mt-0">
-            <div className="flex items-center gap-2 px-2 py-1 rounded-sm h-6 sm:h-8 w-48 sm:w-64 skeleton" />
-          </div>
-        </div>
-
-        {/* Leaderboard Table Skeleton */}
-        <div className="relative group">
-          <div className="relative border border-gray-200 dark:border-white/[0.07] bg-white/80 dark:bg-[#18181b]/80 backdrop-blur-xl shadow-sm dark:shadow-[0_12px_25px_rgba(0,0,0,0.45)] overflow-hidden transition-all duration-300">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-gray-200 dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.02]">
-                    <th className="pl-4 sm:pl-10 pr-2 py-3 sm:py-4 text-center text-[9px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
-                      Rank
-                    </th>
-                    <th className="px-3 sm:px-6 py-3 sm:py-4 text-left text-[9px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
-                      Competitor
-                    </th>
-                    <th className="w-8 sm:w-12 p-0"></th>
-                    <th className="px-3 sm:px-6 py-3 sm:py-4 text-center text-[9px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
-                      Streak
-                    </th>
-                    <th className="px-3 sm:px-6 py-3 sm:py-4 text-center text-[9px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
-                      Points
-                    </th>
-                    <th className="pl-2 pr-4 sm:pr-10 py-3 sm:py-4 text-center text-[9px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em]">
-                      Reward
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-white/5">
-                  {[1, 2, 3, 4, 5].map((index) => {
-                    const rowBgClass = "bg-transparent";
-
-                    return (
-                      <tr
-                        key={index}
-                        className={`${rowBgClass} transition-all duration-200 border-l-[3px] border-transparent`}
-                      >
-                        <td className="pl-4 sm:pl-10 pr-2 sm:pr-6 py-2.5 sm:py-6 whitespace-nowrap text-center">
-                          <div className="flex justify-center">
-                            <div className="h-4 w-6 rounded skeleton" />
-                          </div>
-                        </td>
-                        <td className="pl-2 pr-3 sm:pl-6 sm:pr-0 py-2.5 sm:py-6 text-left">
-                          <div className="flex items-center gap-3 sm:gap-8">
-                            <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full flex-shrink-0 skeleton" />
-                            <div className="min-w-0 space-y-2">
-                              <div className="h-3.5 w-24 sm:w-32 rounded skeleton" />
-                              <div className="h-2.5 w-16 sm:w-20 rounded skeleton" />
-                            </div>
-                          </div>
-                        </td>
-                        <td className="w-12 sm:w-14 p-0 text-center align-middle">
-                          {(index === 1 || index === 2 || index === 3) && (
-                            <div className="flex items-center justify-center">
-                              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full skeleton" />
-                            </div>
-                          )}
-                        </td>
-                        <td className="px-2 sm:px-6 py-2.5 sm:py-6 whitespace-nowrap text-center">
-                          <div className="flex justify-center">
-                            <div className="h-3.5 w-12 rounded skeleton" />
-                          </div>
-                        </td>
-                        <td className="px-2 sm:px-6 py-2.5 sm:py-6 whitespace-nowrap text-center">
-                          <div className="flex justify-center">
-                            <div className="h-4 w-16 rounded skeleton" />
-                          </div>
-                        </td>
-                        <td className="pl-2 sm:pl-6 pr-4 sm:pr-10 py-2.5 sm:py-6 whitespace-nowrap text-center">
-                          <div className="flex justify-center">
-                            {index <= 3 ? (
-                              <div className="h-6 w-16 rounded skeleton" />
-                            ) : (
-                              <div className="h-4 w-4 rounded skeleton" />
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+          <div className="divide-y divide-gray-100 dark:divide-white/[0.06]">
+            {Array.from({ length: 8 }, (_, i) => (
+              <div key={i} className="flex items-center gap-4 px-3 py-3 sm:px-5 sm:py-3.5">
+                <div className="flex w-10 shrink-0 justify-center sm:w-14">
+                  <div className={`rounded skeleton ${i < 3 ? "h-7 w-7 rounded-full sm:h-8 sm:w-8" : "h-3.5 w-4"}`} />
+                </div>
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <div className="h-9 w-9 shrink-0 rounded-xl skeleton sm:h-11 sm:w-11" />
+                  <div className="min-w-0 space-y-1.5">
+                    <div className="h-3.5 w-28 rounded skeleton sm:w-36" />
+                    <div className="h-3 w-20 rounded skeleton sm:w-24" />
+                  </div>
+                </div>
+                <div className="hidden h-3.5 w-12 rounded skeleton sm:block" />
+                <div className="h-3.5 w-12 rounded skeleton" />
+                <div className="hidden h-3.5 w-14 rounded skeleton sm:block" />
+              </div>
+            ))}
           </div>
         </div>
       </div>

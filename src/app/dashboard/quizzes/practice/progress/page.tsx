@@ -28,6 +28,7 @@ import {
 import { RefreshCw, Sparkles, BarChart2 } from "lucide-react";
 import { BackButton } from "@/components/BackButton";
 import { motion } from "framer-motion";
+import { useNavigateTo } from "@/lib/useNavigateTo";
 
 const getScoreColor = (score: number) => {
   if (score < 40)
@@ -105,12 +106,9 @@ export default function PracticeProgressPage() {
   const [insightData, setInsightData] = useState<InsightData | null>(null);
   const [insightLoading, setInsightLoading] = useState(false);
   const insightCacheRef = useRef<Record<string, InsightData>>({});
-  const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
+  // Latest click wins: another button or link cancels this spinner (see useNavigateTo)
+  const { navigatingTo, navigate: handleNavigate } = useNavigateTo();
 
-  const handleNavigate = (path: string) => {
-    setNavigatingTo(path);
-    router.push(path);
-  };
 
   useEffect(() => {
     const fetchAnalytics = async () => {
@@ -378,7 +376,6 @@ export default function PracticeProgressPage() {
               onMouseEnter={() =>
                 router.prefetch("/dashboard/quizzes?type=practice")
               }
-              disabled={navigatingTo !== null}
               className="bg-black dark:bg-white text-white dark:text-black px-6 py-2.5 rounded-xl text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-70 flex items-center justify-center min-w-[160px]"
             >
               {navigatingTo === "/dashboard/quizzes?type=practice" ? (
@@ -468,7 +465,6 @@ export default function PracticeProgressPage() {
                               const url = `/dashboard/goals?tab=daily&aiPlanner=true&style=practical&prompt=${encodeURIComponent(promptText)}`;
                               handleNavigate(url);
                             }}
-                            disabled={navigatingTo !== null}
                             className="relative text-sm font-medium bg-black dark:bg-white text-white dark:text-black px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors w-fit border border-gray-900 dark:border-gray-100 disabled:opacity-70"
                           >
                             {navigatingTo !== null ? (

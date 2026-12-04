@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import PageHeader from "@/components/PageHeader";
 
 export default function NotesSkeleton({ isDocumentView = false }: { isDocumentView?: boolean }) {
   return (
@@ -12,25 +13,22 @@ export default function NotesSkeleton({ isDocumentView = false }: { isDocumentVi
           <div className="flex-1 overflow-y-auto">
             <div className="mx-auto w-full max-w-6xl px-4 py-2 sm:px-6 sm:py-4 lg:px-4">
               <div className="mt-2 sm:mt-4">
-                {/* Page header: back button, title + count, actions (as on the page) */}
-                <div className="mb-4 flex items-center justify-between gap-3 sm:mb-8">
-                  <div className="flex items-center gap-3">
-                    <div className="h-6 w-6 rounded skeleton sm:h-8 sm:w-8" />
-                    <div>
-                      <div className="h-8 w-28 rounded skeleton sm:h-9 sm:w-36" />
-                      <div className="mt-1 h-4 w-40 rounded skeleton" />
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="h-[30px] w-[80px] rounded-md skeleton" />
-                    <div className="h-[30px] w-[96px] rounded-md skeleton" />
-                  </div>
-                </div>
+                {/* Same header and toolbar as the notes page */}
+                <PageHeader
+                  title="All Notes"
+                  subtitle={<span className="inline-block h-4 w-16 rounded align-middle skeleton sm:w-44" />}
+                  actions={
+                    <>
+                      <div className="h-9 w-9 rounded-lg skeleton sm:w-[92px]" />
+                      <div className="h-9 w-9 rounded-lg skeleton sm:w-[104px]" />
+                    </>
+                  }
+                />
                 <div className="flex flex-col gap-2 md:flex-row md:items-center">
-                  <div className="h-[52px] w-full rounded-xl skeleton md:max-w-md" />
+                  <div className="h-10 w-full rounded-xl skeleton md:max-w-md" />
                   <div className="flex flex-1 items-center gap-2">
-                    <div className="h-10 flex-1 rounded-lg skeleton" />
-                    <div className="h-10 w-36 rounded-lg skeleton" />
+                    <div className="h-10 min-w-0 flex-1 rounded-lg skeleton" />
+                    <div className="h-10 w-[150px] shrink-0 rounded-lg skeleton" />
                   </div>
                 </div>
               </div>
@@ -40,7 +38,7 @@ export default function NotesSkeleton({ isDocumentView = false }: { isDocumentVi
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
 
                   {/* New Note dashed card */}
-                  <div className="flex flex-col items-center justify-center h-44 rounded-lg border-2 border-dashed border-gray-300 dark:border-white/[0.07]">
+                  <div className="flex flex-col items-center justify-center h-44 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700">
                     <div className="w-10 h-10 rounded-full skeleton" />
                     <div className="h-[11px] w-14 rounded mt-2.5 skeleton" />
                   </div>
@@ -54,7 +52,7 @@ export default function NotesSkeleton({ isDocumentView = false }: { isDocumentVi
                   ].map((card, i) => (
                     <div
                       key={i}
-                      className="flex flex-col h-44 rounded-lg border border-gray-300 dark:border-white/[0.07] bg-white dark:bg-[#141414] overflow-hidden"
+                      className="flex flex-col h-44 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-[#141414] overflow-hidden"
                     >
                       <div className="flex items-center gap-2 px-3.5 pt-3.5 pb-2 flex-shrink-0">
                         <div className="w-7 h-8 rounded-sm flex-shrink-0 skeleton" />

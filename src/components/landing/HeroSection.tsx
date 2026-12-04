@@ -49,7 +49,7 @@ export default function HeroSection() {
 
 
   return (
-    <section className="bg-white px-3 pt-3 dark:bg-[#0a0a0a]">
+    <section className="bg-[#f7f7f8] px-3 pt-3 dark:bg-[#0a0a0a]">
       <div ref={heroRef} className={`${spaceCard} flex min-h-[calc(100dvh-4.75rem)] flex-col`}>
         <motion.div className="absolute inset-0" style={reduceMotion ? undefined : { y: starsY }}>
           <StarField count={120} maxTop={78} seed={1} />
@@ -173,7 +173,6 @@ export default function HeroSection() {
                 exit={{ opacity: 0, scale: 0.92 }}
                 transition={{ type: "spring", stiffness: 400, damping: 28, delay: 0.15 }}
                 whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.96 }}
                 className="flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-gray-900 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)] transition-colors hover:bg-gray-100"
               >
                 {/* favicon.ico is a white glyph; invert makes it dark on the white button */}

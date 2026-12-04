@@ -90,7 +90,7 @@ export default function SlidingTabs<T extends string>({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
-            className={`relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors ${
+            className={`press-none relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors ${
               dense
                 ? `${sm ? "rounded-md" : "rounded-xl py-2 sm:py-2.5"} px-1.5 text-xs sm:px-3 sm:text-sm`
                 : sm

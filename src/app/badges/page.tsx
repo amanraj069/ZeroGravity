@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 // Removed unused Link import
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard";
-import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import { BackButton } from "@/components/BackButton";
 import {
   fetchBadgeProgress,
@@ -20,7 +19,9 @@ import { Lock, Check, ChevronDown } from "lucide-react";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import BadgeArt, { badgeRarity } from "@/components/badges/BadgeArt";
 import BadgeSparkles from "@/components/badges/BadgeSparkles";
+import { probeBadgeSmoothness, useBadgeLite } from "@/lib/badgeMotion";
 import MysteryBadge from "@/components/badges/MysteryBadge";
+import BadgesSkeleton from "./BadgesSkeleton";
 import BadgeDetailModal from "@/components/badges/BadgeDetailModal";
 
 // Hidden badges arrive without their real id, so they're ranked by the tier the server sends
@@ -37,15 +38,16 @@ function MysteryCard({ badge, onOpen }: { badge: BadgeProgress; onOpen?: () => v
   // Real progress on the badge (always below REVEAL_AT here); the bar marks the reveal point
   const pct = Math.min(Math.floor((badge.progress ?? 0) * 100), Math.round(REVEAL_AT * 100) - 1);
   const revealPct = Math.round(REVEAL_AT * 100);
+  const lite = useBadgeLite();
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="group relative flex w-full flex-col items-center overflow-hidden rounded-2xl bg-gray-50 px-3 pb-4 pt-5 text-center transition-colors duration-300 ease-out hover:bg-gray-100/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:bg-white/[0.025] dark:hover:bg-white/[0.045] sm:px-5 sm:pb-5 sm:pt-6"
+      className="group relative flex w-full flex-col items-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/80 px-3 pb-4 pt-5 text-center dark:shadow-none dark:ring-0 [contain-intrinsic-size:auto_300px] [content-visibility:auto] transition-colors duration-300 ease-out hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:bg-white/[0.025] dark:hover:bg-white/[0.045] sm:px-5 sm:pb-5 sm:pt-6"
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-2 h-44 w-44 -translate-x-1/2 rounded-full opacity-50 blur-2xl transition-opacity duration-500 group-hover:opacity-80 sm:h-56 sm:w-56"
+        className={`pointer-events-none absolute left-1/2 top-2 h-44 w-44 -translate-x-1/2 rounded-full opacity-50 ${lite ? "" : "blur-2xl"} transition-opacity duration-500 group-hover:opacity-80 sm:h-56 sm:w-56`}
         style={{ background: "radial-gradient(circle, rgba(129,140,248,0.22) 0%, rgba(129,140,248,0) 70%)" }}
       />
       <div className="relative">
@@ -89,6 +91,8 @@ function MysteryCard({ badge, onOpen }: { badge: BadgeProgress; onOpen?: () => v
 }
 
 function BadgeCard({ badge, onOpen }: { badge: BadgeProgress; onOpen?: () => void }) {
+  // Lite mode: the radial glow is already soft, so skip its blur and the emblem's drop shadow
+  const lite = useBadgeLite();
   if (isBadgeHidden(badge)) return <MysteryCard badge={badge} onOpen={onOpen} />;
   const visual = BADGE_VISUALS[badge.id];
   const pct = Math.round(badge.progress * 100);
@@ -99,13 +103,13 @@ function BadgeCard({ badge, onOpen }: { badge: BadgeProgress; onOpen?: () => voi
     <button
       type="button"
       onClick={onOpen}
-      className="group relative flex w-full flex-col items-center overflow-hidden rounded-2xl bg-gray-50 px-3 pb-4 pt-5 text-center transition-colors duration-300 ease-out hover:bg-gray-100/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:bg-white/[0.025] dark:hover:bg-white/[0.045] sm:px-5 sm:pb-5 sm:pt-6"
+      className="group relative flex w-full flex-col items-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/80 px-3 pb-4 pt-5 text-center dark:shadow-none dark:ring-0 [contain-intrinsic-size:auto_300px] [content-visibility:auto] transition-colors duration-300 ease-out hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:bg-white/[0.025] dark:hover:bg-white/[0.045] sm:px-5 sm:pb-5 sm:pt-6"
       title={badge.description}
     >
       {/* Spotlight in the badge's colour so the emblem pops */}
       <div
         aria-hidden
-        className={`pointer-events-none absolute left-1/2 top-2 h-44 w-44 -translate-x-1/2 rounded-full blur-2xl transition-opacity duration-500 sm:h-56 sm:w-56 ${
+        className={`pointer-events-none absolute left-1/2 top-2 h-44 w-44 -translate-x-1/2 rounded-full ${lite ? "" : "blur-2xl"} transition-opacity duration-500 sm:h-56 sm:w-56 ${
           badge.unlocked ? "opacity-100" : "opacity-40 group-hover:opacity-70"
         }`}
         style={{ background: `radial-gradient(circle, ${tint(badge.unlocked ? 0.45 : 0.3)} 0%, ${tint(0)} 70%)` }}
@@ -122,7 +126,7 @@ function BadgeCard({ badge, onOpen }: { badge: BadgeProgress; onOpen?: () => voi
               : // Locked: a hint of the badge's colour, full colour on hover
                 "opacity-80 [filter:saturate(0.4)_brightness(0.85)] group-hover:opacity-100 group-hover:[filter:none]"
           }`}
-          style={badge.unlocked ? { filter: `drop-shadow(0 6px 18px ${tint(0.6)})` } : undefined}
+          style={badge.unlocked && !lite ? { filter: `drop-shadow(0 6px 18px ${tint(0.6)})` } : undefined}
         />
         {/* Soft floor shadow under the emblem */}
         <div aria-hidden className="mx-auto -mt-1 h-2 w-16 rounded-full bg-black/20 blur-md dark:bg-black/60 sm:w-20" />
@@ -164,6 +168,16 @@ function BadgeCard({ badge, onOpen }: { badge: BadgeProgress; onOpen?: () => voi
   );
 }
 
+const categories = [
+  { id: "all", label: "All" },
+  { id: "streak", label: "Streak" },
+  { id: "tasks", label: "Tasks" },
+  { id: "time", label: "Time" },
+  { id: "goals", label: "Goals" },
+  { id: "practice", label: "Practice" },
+];
+
+
 export default function BadgesPage() {
   const { user, isLoggedIn, isLoading: authLoading } = useAuth();
   const router = useRouter();
@@ -194,28 +208,18 @@ export default function BadgesPage() {
     });
   }, [isLoggedIn, user]);
 
-  if (authLoading || (!badgeData && loading)) {
-    return (
-      <ZeroGravityLoading
-        title="Loading Badges"
-        subtitle="Fetching your achievements..."
-        showNavigation={false}
-      />
-    );
-  }
+  // Once the grid shows, check the device keeps up with the badge effects; if not, lite mode kicks in
+  const hasBadges = !!badgeData;
+  useEffect(() => {
+    if (hasBadges) return probeBadgeSmoothness();
+  }, [hasBadges]);
+
+  if (authLoading || (!badgeData && loading)) return <BadgesSkeleton />;
 
   if (!isLoggedIn || !user || !badgeData) return null;
 
   const { badges } = badgeData;
 
-  const categories = [
-    { id: "all", label: "All" },
-    { id: "streak", label: "Streak" },
-    { id: "tasks", label: "Tasks" },
-    { id: "time", label: "Time" },
-    { id: "goals", label: "Goals" },
-    { id: "practice", label: "Practice" },
-  ];
 
   const filteredBadges = [
     ...(activeCategory === "all"

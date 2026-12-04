@@ -42,7 +42,7 @@ const features = [
 
 export default function FeaturesSection() {
   return (
-    <section className="bg-white dark:bg-[#0a0a0a] pb-20 sm:pb-28">
+    <section className="bg-[#f7f7f8] dark:bg-[#0a0a0a] pb-20 sm:pb-28">
       <div className="mx-auto max-w-6xl px-6 sm:px-8">
         <SectionHeader
           title="Everything you need to reach your goals"
@@ -53,7 +53,7 @@ export default function FeaturesSection() {
           {features.map((feature) => (
             <AnimatedFeatureItem
               key={feature.id}
-              className={`group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-[0_20px_40px_-24px_rgba(0,0,0,0.25)] dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-white/20 sm:p-8 ${feature.size}`}
+              className={`group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_1px_3px_rgba(16,24,40,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-[0_20px_40px_-24px_rgba(0,0,0,0.25)] dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-white/20 sm:p-8 ${feature.size}`}
             >
               <div className="mb-8 flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
                 <div className="max-w-md">

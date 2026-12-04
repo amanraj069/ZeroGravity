@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import BadgeArt, { badgeTier, type Tier } from "./BadgeArt";
-import { useBadgeLive, useLowEndDevice } from "@/lib/badgeMotion";
+import { useBadgeLite, useBadgeLive } from "@/lib/badgeMotion";
 import { BADGE_VISUALS } from "@/services/badgeService";
 
 /** A badge's own colour as rgba(), taken from its glow */
@@ -70,10 +70,10 @@ export default function BadgeSparkles({
   const tier = badgeTier(badgeId);
   const cfg = SPARKLE_TIER[tier];
   const ref = useRef<HTMLDivElement>(null);
-  // Frozen off screen and behind dialogs; left out on weaker devices
+  // Frozen off screen and behind dialogs; left out in lite mode (weaker devices)
   const live = useBadgeLive(ref);
-  const lowEnd = useLowEndDevice();
-  if (lowEnd) return null;
+  const lite = useBadgeLite();
+  if (lite) return null;
   return (
     <div
       ref={ref}

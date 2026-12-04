@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard";
-import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import TimeTravelModal from "@/components/shop/TimeTravelModal";
 import {
   Border, getShopItems, purchaseBorder, equipBorder,
@@ -16,6 +15,9 @@ import { BackButton } from "@/components/BackButton";
 import { Check } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { useToast } from "@/contexts/ToastContext";
+import ShopSkeleton, { ShopItemsSkeleton } from "./ShopSkeleton";
+
+
 
 export default function ShopPage() {
   const { user, isLoggedIn, isLoading: authLoading, refreshPoints } = useAuth();
@@ -177,7 +179,9 @@ export default function ShopPage() {
   const dayAfterValue = dayAfter.value;
   const dayAfterLabel = `Day After (${dayAfter.short})`;
 
-  if (authLoading || !isLoggedIn || !user) return <ZeroGravityLoading title="Loading" subtitle="Preparing shop..." showNavigation={false} />;
+  if (authLoading || !isLoggedIn || !user) {
+    return <ShopSkeleton />;
+  }
 
   const tt = inventory?.timeTravelTickets;
   const fv = inventory?.futureVoyagers;
@@ -192,30 +196,32 @@ export default function ShopPage() {
               <BackButton />
               <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">Shop</h1>
             </div>
-            <div className="flex items-center px-3 py-1.5 border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-xl">
-              <span className="text-sm md:text-lg font-semibold text-black dark:text-white">{userPoints.toLocaleString()}</span>
-              <CurrencyIcon size={12} className="text-gray-500 dark:text-gray-400" />
-            </div>
+            {loading ? (
+              <div className="h-9 w-24 rounded-xl skeleton md:h-10 md:w-28" />
+            ) : (
+              <div className="flex items-center px-3 py-1.5 border border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#18181b] rounded-xl">
+                <span className="text-sm md:text-lg font-semibold text-black dark:text-white">{userPoints.toLocaleString()}</span>
+                <CurrencyIcon size={12} className="text-gray-500 dark:text-gray-400" />
+              </div>
+            )}
           </div>
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="w-8 h-8 border-2 border-gray-300 dark:border-gray-600 border-t-black dark:border-t-white rounded-full animate-spin" />
-          </div>
+          <ShopItemsSkeleton />
         ) : (
           <>
             {/* ─── POWER-UPS ─── */}
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 {/* <Zap className="w-4 h-4 text-amber-500" /> */}
-                <h2 className="text-xs md:text-sm font-bold uppercase tracking-widest text-gray-600 dark:text-gray-400">Power-Ups</h2>
+                <h2 className="text-base font-medium text-gray-900 dark:text-white">Power-Ups</h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
 
                 {/* ── Time Travel Ticket ── */}
-                <div className={`bg-white dark:bg-[#141821] rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden hover:shadow-md transition-shadow ${purchasedPowerUpId === "timeTravelTicket" ? "animate-powerup-premium" : ""}`}>
+                <div className={`bg-white dark:bg-[#141821] rounded-xl shadow-sm border border-gray-200 dark:border-white/10 overflow-hidden hover:shadow-md transition-shadow ${purchasedPowerUpId === "timeTravelTicket" ? "animate-powerup-premium" : ""}`}>
                   {/* Card inner — dark area with icon and description */}
                   <div className="mx-3 mt-3 rounded-lg bg-gradient-to-br from-[#2a2a2e] to-[#1a1a1e] dark:from-[#1a1d26] dark:to-[#0e1018] p-5 md:p-6 text-center relative overflow-hidden">
                     {/* Subtle glow */}
@@ -263,7 +269,7 @@ export default function ShopPage() {
                       <button
                         onClick={() => handleBuy("timeTravelTicket")}
                         disabled={buying === "timeTravelTicket" || (tt?.owned || 0) >= (tt?.max || 7) || userPoints < (tt?.price || 500) || (tt?.monthlyPurchased || 0) >= (tt?.monthlyLimit || 5)}
-                        className="flex-1 py-2 text-xs md:text-sm font-medium rounded-lg border border-gray-200 dark:border-gray-700 text-black dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="flex-1 py-2 text-xs md:text-sm font-medium rounded-lg border border-gray-200 dark:border-white/10 text-black dark:text-white hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         {buying === "timeTravelTicket" ? "..." : (tt?.owned || 0) >= (tt?.max || 7) ? `Max (${tt?.max})` : (tt?.monthlyPurchased || 0) >= (tt?.monthlyLimit || 5) ? "Limit Reached" : "Buy"}
                       </button>
@@ -278,7 +284,7 @@ export default function ShopPage() {
                 </div>
 
                 {/* ── Future Voyager ── */}
-                <div className={`bg-white dark:bg-[#141821] rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden hover:shadow-md transition-shadow ${purchasedPowerUpId === "futureVoyager" ? "animate-powerup-premium" : ""}`}>
+                <div className={`bg-white dark:bg-[#141821] rounded-xl shadow-sm border border-gray-200 dark:border-white/10 overflow-hidden hover:shadow-md transition-shadow ${purchasedPowerUpId === "futureVoyager" ? "animate-powerup-premium" : ""}`}>
                   <div className="mx-3 mt-3 rounded-lg bg-gradient-to-br from-[#2a2a2e] to-[#1a1a1e] dark:from-[#1a1d26] dark:to-[#0e1018] p-5 md:p-6 text-center relative overflow-hidden">
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-violet-500/10 rounded-full blur-2xl" />
                     <div className="relative z-10 w-16 h-16 md:w-20 md:h-20 mx-auto mb-4">
@@ -322,7 +328,7 @@ export default function ShopPage() {
                           <select 
                             value={futureDate} 
                             onChange={e => setFutureDate(e.target.value)} 
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-transparent text-sm text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-violet-500 appearance-none pr-8 cursor-pointer transition-colors"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-white/15 bg-transparent text-sm text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-violet-500 appearance-none pr-8 cursor-pointer transition-colors"
                           >
                             <option value="" disabled>Select Date...</option>
                             <option value={tomorrowValue}>{tomorrowLabel}</option>
@@ -333,7 +339,7 @@ export default function ShopPage() {
                           </div>
                         </div>
                         <div className="flex gap-2 mt-2">
-                          <button onClick={() => { setShowDatePicker(false); setFutureDate(""); }} className="flex-1 py-2 text-xs font-medium rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">Cancel</button>
+                          <button onClick={() => { setShowDatePicker(false); setFutureDate(""); }} className="flex-1 py-2 text-xs font-medium rounded-lg border border-gray-200 dark:border-white/10 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors">Cancel</button>
                           <button onClick={handleUseVoyager} disabled={!futureDate || usingVoyager} className="flex-1 py-2 text-xs font-semibold rounded-lg bg-violet-500 hover:bg-violet-600 text-white disabled:opacity-50 shadow-sm transition-all">
                             {usingVoyager ? "..." : "Confirm"}
                           </button>
@@ -344,7 +350,7 @@ export default function ShopPage() {
                         <button
                           onClick={() => handleBuy("futureVoyager")}
                           disabled={buying === "futureVoyager" || (fv?.owned || 0) >= (fv?.max || 7) || userPoints < (fv?.price || 400) || (fv?.monthlyPurchased || 0) >= (fv?.monthlyLimit || 5)}
-                          className="flex-1 py-2 text-xs md:text-sm font-medium rounded-lg border border-gray-200 dark:border-gray-700 text-black dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="flex-1 py-2 text-xs md:text-sm font-medium rounded-lg border border-gray-200 dark:border-white/10 text-black dark:text-white hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           {buying === "futureVoyager" ? "..." : (fv?.owned || 0) >= (fv?.max || 7) ? `Max (${fv?.max})` : (fv?.monthlyPurchased || 0) >= (fv?.monthlyLimit || 5) ? "Limit Reached" : "Buy"}
                         </button>
@@ -363,10 +369,10 @@ export default function ShopPage() {
 
             {/* ─── PROFILE BORDERS ─── */}
             <div className="space-y-3">
-              <h2 className="text-xs md:text-sm font-bold uppercase tracking-widest text-gray-600 dark:text-gray-400">Profile Borders</h2>
+              <h2 className="text-base font-medium text-gray-900 dark:text-white">Profile Borders</h2>
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
                 {borders.map(border => (
-                  <div key={border.id} className={`relative border p-4 md:p-8 bg-white dark:bg-gray-800 flex flex-col min-h-[260px] md:min-h-[420px] rounded-xl transition-all hover:shadow-lg hover:scale-[1.02] ${purchasedBorderId === border.id ? "animate-purchase-premium" : ""} ${border.equipped ? "border-green-500 dark:border-green-400 shadow-md shadow-green-500/20" : "border-gray-200 dark:border-gray-700"}`}>
+                  <div key={border.id} className={`relative border p-4 md:p-8 bg-white dark:bg-[#18181b] flex flex-col min-h-[260px] md:min-h-[420px] rounded-xl transition-all hover:shadow-lg hover:-translate-y-0.5 ${purchasedBorderId === border.id ? "animate-purchase-premium" : ""} ${border.equipped ? "border-green-500 dark:border-green-400 shadow-md shadow-green-500/20" : "border-gray-200 dark:border-white/10"}`}>
                     <div className="absolute top-2.5 right-2.5 md:hidden flex items-center">
                       <span className="text-xs font-medium text-gray-600 dark:text-gray-400">{border.price.toLocaleString()}</span>
                       <CurrencyIcon size={8} className="text-gray-500" />
@@ -384,14 +390,14 @@ export default function ShopPage() {
                       <h3 className="text-base md:text-lg font-semibold text-black dark:text-white mb-1 md:mb-3">{border.name}</h3>
                       <p className="text-xs md:text-sm text-gray-600 dark:text-gray-400 line-clamp-2 px-2">{border.description}</p>
                     </div>
-                    <div className="flex items-center justify-between pt-3 md:pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <div className="flex items-center justify-between pt-3 md:pt-4 border-t border-gray-200 dark:border-white/10">
                       <div className="hidden md:flex items-center">
                         <span className="text-sm font-medium text-black dark:text-white">{border.price.toLocaleString()}</span>
                         <CurrencyIcon size={10} className="text-gray-400" />
                       </div>
                       <div className="w-full md:w-auto flex justify-center md:justify-end">
                         {border.owned ? (border.equipped ? <span className="text-xs md:text-sm text-green-600 dark:text-green-400">Equipped</span> : <button onClick={() => handleEquip(border.id)} disabled={equipping === border.id} className="px-3 md:px-4 py-1 md:py-1.5 text-xs md:text-sm bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 w-full md:w-auto rounded-lg">{equipping === border.id ? "..." : "Equip"}</button>) : (
-                          <button onClick={() => handlePurchase(border.id)} disabled={purchasing === border.id || userPoints < border.price} className={`px-3 md:px-4 py-1 md:py-1.5 text-xs md:text-sm transition-colors disabled:opacity-50 w-full md:w-auto rounded-lg ${userPoints >= border.price ? "bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200" : "bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed"}`}>
+                          <button onClick={() => handlePurchase(border.id)} disabled={purchasing === border.id || userPoints < border.price} className={`px-3 md:px-4 py-1 md:py-1.5 text-xs md:text-sm transition-colors disabled:opacity-50 w-full md:w-auto rounded-lg ${userPoints >= border.price ? "bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200" : "bg-gray-200 dark:bg-white/10 text-gray-400 cursor-not-allowed"}`}>
                             {purchasing === border.id ? "..." : userPoints < border.price ? "Insufficient" : "Purchase"}
                           </button>
                         )}

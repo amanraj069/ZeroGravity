@@ -152,7 +152,7 @@ export default function LoginStreakBonus({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, delay: 0.1 + index * 0.04 }}
-                  whileHover={isToday ? { y: -3 } : undefined}
+                  whileHover={isToday ? { y: -2 } : undefined}
                   whileTap={isToday ? { scale: 0.97 } : undefined}
                   onClick={isToday ? handleClaim : undefined}
                   className={`flex min-w-0 items-center justify-between rounded-xl border px-4 py-3 transition-colors md:min-h-[140px] md:flex-col md:items-stretch md:justify-between md:px-3 md:py-4 ${

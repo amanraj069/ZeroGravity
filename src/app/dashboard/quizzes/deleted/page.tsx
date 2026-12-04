@@ -20,6 +20,7 @@ import { Brain, Clock, Folder, Trash2, RotateCcw } from "lucide-react";
 import DeletedQuizzesSkeleton, {
   DeletedQuizCardsSkeleton,
 } from "@/components/quizzes/DeletedQuizzesSkeleton";
+import { useNavigateTo } from "@/lib/useNavigateTo";
 
 type DeletedQuizCard = {
   quizId: string;
@@ -57,12 +58,9 @@ function DeletedQuizzesContent() {
   const [processingAction, setProcessingAction] = useState<
     "restore" | "permanent" | null
   >(null);
-  const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
+  // Latest click wins: another button or link cancels this spinner (see useNavigateTo)
+  const { navigatingTo, navigate: handleNavigate } = useNavigateTo();
 
-  const handleNavigate = (path: string) => {
-    setNavigatingTo(path);
-    router.push(path);
-  };
 
   useEffect(() => {
     if (!typeParam) {
@@ -279,7 +277,6 @@ function DeletedQuizzesContent() {
                     `/dashboard/quizzes?type=${activeTab === "hosted" ? "host" : "practice"}`,
                   )
                 }
-                disabled={navigatingTo !== null}
                 className="p-2 -ml-2 text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors shrink-0 disabled:opacity-70"
               >
                 {navigatingTo?.startsWith("/dashboard/quizzes?") ? (
@@ -415,7 +412,6 @@ function DeletedQuizzesContent() {
                         `/dashboard/quizzes?type=${activeTab === "hosted" ? "host" : "practice"}`,
                       )
                     }
-                    disabled={navigatingTo !== null}
                     className="inline-flex items-center justify-center px-6 py-2 border border-gray-300 dark:border-white/15 text-gray-700 dark:text-gray-300 text-sm font-medium hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-all rounded-lg disabled:opacity-70"
                   >
                     {navigatingTo?.startsWith("/dashboard/quizzes?") ? (

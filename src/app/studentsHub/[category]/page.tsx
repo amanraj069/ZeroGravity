@@ -143,7 +143,7 @@ export default function CategoryPage() {
               placeholder="Search benefits..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-4 py-2.5 pl-10 pr-10 border-2 border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-2xl text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-gray-400 dark:focus:border-gray-500 focus:ring-0 transition-all duration-300 font-light text-sm shadow-sm"
+              className="w-full px-4 py-2.5 pl-10 pr-10 border-2 border-gray-300 dark:border-white/10 bg-white dark:bg-[#18181b] rounded-2xl text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-gray-400 dark:focus:border-gray-500 focus:ring-0 transition-all duration-300 font-light text-sm shadow-sm"
             />
             <svg
               className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500"

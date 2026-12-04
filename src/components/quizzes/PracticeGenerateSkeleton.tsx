@@ -8,15 +8,22 @@ export function PracticeGenerateSkeleton() {
     <div className="flex-1 flex flex-col bg-transparent">
       <main className="flex-1 py-8 sm:py-12">
         <div className="max-w-6xl mx-auto px-4">
-          <div className="flex items-center gap-4 mb-4 sm:mb-8">
-            <BackButton href="/dashboard/quizzes" />
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">
-                Generate AI Quiz
-              </h1>
-              <p className="hidden sm:block text-sm text-gray-500 dark:text-gray-400 mt-1">
-                Enter a topic to generate a personalized practice quiz.
-              </p>
+          <div className="flex items-center justify-between mb-4 sm:mb-8">
+            <div className="flex items-center gap-4">
+              <BackButton href="/dashboard/quizzes" />
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">
+                  Generate AI Quiz
+                </h1>
+                <p className="hidden sm:block text-sm text-gray-500 dark:text-gray-400 mt-1">
+                  Enter a topic to generate a personalized practice quiz.
+                </p>
+              </div>
+            </div>
+            {/* Agent Mode toggle */}
+            <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+              <div className="h-3.5 w-20 rounded skeleton sm:h-4 sm:w-24" />
+              <div className="h-6 w-11 rounded-full skeleton" />
             </div>
           </div>
 

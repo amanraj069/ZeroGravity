@@ -36,6 +36,8 @@ interface User {
   displayBadge?: string;
   usernameChangesCount?: number;
   isProfilePublic?: boolean;
+  hideProfileVisits?: boolean;
+  preferences?: Partial<import("@/lib/preferences").Preferences>;
 }
 
 interface LoginReward {

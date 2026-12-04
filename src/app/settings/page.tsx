@@ -1,1427 +1,1122 @@
 "use client";
 
-import { useCallback, useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
+import {
+  Camera,
+  Download,
+  Eye,
+  EyeOff,
+  Lock,
+  LogOut,
+  Moon,
+  Palette,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sun,
+  Trash2,
+  User as UserIcon,
+} from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { API_ENDPOINTS, apiCallWithAuth } from "@/config/api";
-import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import { DashboardLayout } from "@/components/dashboard";
-// Removed unused Link import
-import Image from "next/image";
+import PageHeader from "@/components/PageHeader";
 import PhotoEditor from "@/components/PhotoEditor";
-import { BackButton } from "@/components/BackButton";
-import { Lock } from "lucide-react";
+import SlidingTabs from "@/components/ui/SlidingTabs";
+import Modal, { modalButtonPrimary, modalButtonSecondary, modalField, modalLabel } from "@/components/ui/Modal";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
+import { badgeLiteChosen, setBadgeLite, useBadgeLite } from "@/lib/badgeMotion";
+import { usePreferences, useSetPreference, type Preferences } from "@/lib/preferences";
+import SettingsSkeleton from "./SettingsSkeleton";
 
-type EditMode = "none" | "email" | "password";
-type Tab = "basic" | "security" | "platform";
+type Tab = "profile" | "account" | "appearance" | "workspace" | "privacy";
+type OtpFor = "none" | "email" | "password";
 
-export default function EditProfile() {
-  const { user, isLoggedIn, isLoading: authLoading, setUser } = useAuth();
+const TABS: { id: Tab; label: string; short: string; icon: typeof UserIcon }[] = [
+  { id: "profile", label: "Profile", short: "Profile", icon: UserIcon },
+  { id: "account", label: "Account & security", short: "Account", icon: ShieldCheck },
+  { id: "appearance", label: "Appearance", short: "Display", icon: Palette },
+  { id: "workspace", label: "Workspace", short: "Workspace", icon: SlidersHorizontal },
+  { id: "privacy", label: "Privacy & data", short: "Privacy", icon: Lock },
+];
+
+const MAX_QUIZ_HOURS = 72;
+const EMPTY_OTP = ["", "", "", "", "", ""];
+
+/* ---------- small building blocks ---------- */
+
+function Card({
+  title,
+  description,
+  children,
+  footer,
+  danger,
+}: {
+  title: string;
+  description?: React.ReactNode;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+  danger?: boolean;
+}) {
+  return (
+    <section
+      className={`overflow-hidden rounded-xl border bg-white shadow-sm dark:bg-[#18181b] dark:shadow-none ${
+        danger ? "border-red-200 dark:border-red-500/25" : "border-gray-200 dark:border-white/10"
+      }`}
+    >
+      <header className="px-5 pb-1 pt-5 sm:px-6">
+        <h2 className={`text-base font-medium ${danger ? "text-red-600 dark:text-red-400" : "text-gray-900 dark:text-white"}`}>
+          {title}
+        </h2>
+        {description && <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{description}</p>}
+      </header>
+      <div className="px-5 pb-5 sm:px-6">{children}</div>
+      {footer && (
+        <footer className="flex flex-col-reverse gap-2 border-t border-gray-100 bg-gray-50/70 px-5 py-3 dark:border-white/[0.06] dark:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-end sm:px-6">
+          {footer}
+        </footer>
+      )}
+    </section>
+  );
+}
+
+/** A choice between a few options, using the same sliding tabs as Tasks & goals */
+function Choice<T extends string>({
+  value,
+  options,
+  onChange,
+}: {
+  value: T;
+  options: { id: T; label: React.ReactNode }[];
+  onChange: (id: T) => void;
+}) {
+  return <SlidingTabs size="sm" tabs={options} active={value} onChange={onChange} className="sm:w-auto" />;
+}
+
+/** A setting: what it does on the left, its control on the right (stacked on phones) */
+function Row({
+  title,
+  description,
+  children,
+  badge,
+}: {
+  title: string;
+  description: React.ReactNode;
+  children: React.ReactNode;
+  /** Shown after the title, e.g. a Pro pill */
+  badge?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-3 border-t border-gray-100 py-4 first:border-t-0 dark:border-white/[0.06] sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+      <div className="min-w-0">
+        <p className="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
+          {title}
+          {badge}
+        </p>
+        <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">{description}</p>
+      </div>
+      <div className="shrink-0">{children}</div>
+    </div>
+  );
+}
+
+function Switch({
+  checked,
+  onChange,
+  disabled,
+  label,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  disabled?: boolean;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-white dark:focus-visible:ring-offset-[#18181b] ${
+        checked ? "bg-gray-900 dark:bg-white" : "bg-gray-200 dark:bg-white/15"
+      }`}
+    >
+      <span
+        className={`inline-block h-[18px] w-[18px] rounded-full bg-white shadow-sm transition-transform duration-200 ${
+          checked ? "translate-x-[23px] dark:bg-gray-900" : "translate-x-[3px]"
+        }`}
+      />
+    </button>
+  );
+}
+
+function PasswordField({
+  label,
+  value,
+  onChange,
+  disabled,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  disabled?: boolean;
+  placeholder: string;
+}) {
+  const [show, setShow] = useState(false);
+  return (
+    <div>
+      <label className={modalLabel}>{label}</label>
+      <div className="relative">
+        <input
+          type={show ? "text" : "password"}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          disabled={disabled}
+          autoComplete="new-password"
+          className={`${modalField} pr-10`}
+        />
+        <button
+          type="button"
+          onClick={() => setShow((s) => !s)}
+          aria-label={show ? "Hide password" : "Show password"}
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 transition-colors hover:text-gray-700 dark:hover:text-gray-200"
+        >
+          {show ? <EyeOff size={16} /> : <Eye size={16} />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- page ---------- */
+
+export default function SettingsPage() {
+  const { user, isLoggedIn, isLoading: authLoading, setUser, logout } = useAuth();
+  const { theme, setTheme } = useTheme();
   const router = useRouter();
+  const { showToast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  // Form state
+  const ok = useCallback((m: string) => showToast(m, "success"), [showToast]);
+  const fail = useCallback((m: string) => showToast(m, "error"), [showToast]);
+
+  const [tab, setTab] = useState<Tab>("profile");
+
+  // Profile
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+
+  // Account
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  // UI state
-  const [uploading, setUploading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  // Results are shown as toasts; empty strings (old "clear" calls) are ignored
-  const { showToast } = useToast();
-  const setError = useCallback((message: string) => message && showToast(message, "error"), [showToast]);
-  const setSuccess = useCallback((message: string) => message && showToast(message, "success"), [showToast]);
-  const [showPhotoEditor, setShowPhotoEditor] = useState(false);
-  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
-
-  // Navigation state
-  const [activeTab, setActiveTab] = useState<Tab>("basic");
-
-  // Platform settings state
-  const [autoStopQuizDuration, setAutoStopQuizDuration] = useState("4");
-  const [autoStopQuizDurationError, setAutoStopQuizDurationError] =
-    useState("");
-  const [autoStopQuizDurationShake, setAutoStopQuizDurationShake] =
-    useState(false);
-  const [savingPlatform, setSavingPlatform] = useState(false);
-  const [isProfilePublic, setIsProfilePublic] = useState(true);
-  const [togglingPrivacy, setTogglingPrivacy] = useState(false);
-
-  // OTP state
-  const [editMode, setEditMode] = useState<EditMode>("none");
-  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const [otpFor, setOtpFor] = useState<OtpFor>("none");
+  const [otp, setOtp] = useState(EMPTY_OTP);
   const [otpError, setOtpError] = useState("");
-  const [sendingEmailOtp, setSendingEmailOtp] = useState(false);
-  const [sendingPasswordOtp, setSendingPasswordOtp] = useState(false);
-  const [verifyingOtp, setVerifyingOtp] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState(0);
-  const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const [signingOutOthers, setSigningOutOthers] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteText, setDeleteText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  // Preferences & privacy
+  const [quizHours, setQuizHours] = useState("4");
+  const [savingQuizHours, setSavingQuizHours] = useState(false);
+  const [savingPrivacy, setSavingPrivacy] = useState<"" | "public" | "visits">("");
+  const [exporting, setExporting] = useState(false);
+  const badgeLite = useBadgeLite();
+  const prefs = usePreferences();
+  const savePreference = useSetPreference();
+  const [badgeAuto, setBadgeAuto] = useState(true);
+  useEffect(() => setBadgeAuto(!badgeLiteChosen()), []);
 
   useEffect(() => {
-    if (!authLoading && !isLoggedIn) {
-      router.push("/login");
-    } else if (user) {
-      setFirstName(user.firstName || "");
-      setLastName(user.lastName || "");
-      setUsername(user.username || "");
-      setPhoneNumber(user.phoneNumber || "");
-      setAutoStopQuizDuration(String(user.autoStopQuizDuration ?? 4));
-      setIsProfilePublic(user.isProfilePublic !== false); // default to true
-    }
-  }, [isLoggedIn, authLoading, user, router]);
+    if (!authLoading && !isLoggedIn) router.push("/login");
+  }, [authLoading, isLoggedIn, router]);
 
-  // Resend cooldown timer
+  // Fill the forms once the user is known (and again after a save returns a fresh user)
   useEffect(() => {
-    if (resendCooldown > 0) {
-      const timer = setTimeout(
-        () => setResendCooldown(resendCooldown - 1),
-        1000,
-      );
-      return () => clearTimeout(timer);
-    }
-  }, [resendCooldown]);
+    if (!user) return;
+    setFirstName(user.firstName || "");
+    setLastName(user.lastName || "");
+    setUsername(user.username || "");
+    setPhoneNumber(user.phoneNumber || "");
+    setQuizHours(String(user.autoStopQuizDuration ?? 4));
+  }, [user]);
 
-  const handleImageClick = () => {
-    fileInputRef.current?.click();
-  };
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
 
-  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      setError("Please select an image file");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setError("File size must be less than 5MB");
-      return;
-    }
-
-    // Show photo editor
-    setSelectedImageFile(file);
-    setShowPhotoEditor(true);
-    setError("");
-
-    // Reset file input
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
-  const handlePhotoEditorSave = async (croppedFile: File) => {
-    setShowPhotoEditor(false);
-    setUploading(true);
-    setError("");
-
+  /** PUT /update-profile with a partial body; returns true on success */
+  const updateProfile = async (body: Record<string, unknown>, success: string) => {
     try {
-      const formData = new FormData();
-      formData.append("profilePicture", croppedFile);
+      const res = await apiCallWithAuth(API_ENDPOINTS.AUTH.UPDATE_PROFILE, { method: "PUT", body: JSON.stringify(body) });
+      const data = await res.json();
+      if (data.success) {
+        if (data.user) setUser(data.user);
+        ok(success);
+        return true;
+      }
+      fail(data.message || "Couldn't save that change");
+    } catch {
+      fail("Couldn't save that change. Check your connection and try again.");
+    }
+    return false;
+  };
 
+  const readError = async (res: Response, fallback: string) => {
+    try {
+      return (await res.json()).message || fallback;
+    } catch {
+      return fallback;
+    }
+  };
+
+  if (authLoading || !user) {
+    return (
+      <DashboardLayout>
+        <SettingsSkeleton />
+      </DashboardLayout>
+    );
+  }
+
+  /* ----- profile ----- */
+  const changes = user.usernameChangesCount || 0;
+  const usernameCost = changes === 0 ? 500 : 1000;
+  const usernameLocked = changes >= 2 || (user.points || 0) < usernameCost;
+  const profileDirty =
+    firstName.trim() !== (user.firstName || "") ||
+    lastName.trim() !== (user.lastName || "") ||
+    username.trim().toLowerCase() !== (user.username || "").toLowerCase() ||
+    phoneNumber.trim() !== (user.phoneNumber || "");
+
+  const saveProfile = async () => {
+    if (!firstName.trim()) return fail("First name can't be empty");
+    if (phoneNumber && phoneNumber.length !== 10) return fail("Phone number should have 10 digits");
+    setSaving(true);
+    await updateProfile(
+      { firstName: firstName.trim(), lastName: lastName.trim(), username: username.trim(), phoneNumber: phoneNumber.trim() || null },
+      "Profile saved",
+    );
+    setSaving(false);
+  };
+
+  const pickPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return fail("Please choose an image file");
+    if (file.size > 5 * 1024 * 1024) return fail("Images must be under 5 MB");
+    setPhotoFile(file);
+  };
+
+  const uploadPhoto = async (cropped: File) => {
+    setPhotoFile(null);
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append("profilePicture", cropped);
       const token = localStorage.getItem("authToken");
-      const response = await fetch(API_ENDPOINTS.AUTH.UPLOAD_PROFILE_PICTURE, {
+      const res = await fetch(API_ENDPOINTS.AUTH.UPLOAD_PROFILE_PICTURE, {
         method: "POST",
         credentials: "include",
         headers: token ? { Authorization: `Bearer ${token}` } : {},
-        body: formData,
+        body: form,
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success && data.user) {
-          setUser(data.user);
-          setSuccess("Profile picture updated successfully");
-        }
-      } else {
-        const errorData = await response.json();
-        setError(errorData.message || "Failed to upload profile picture");
-      }
-    } catch (err) {
-      console.error("Error uploading profile picture:", err);
-      setError("Failed to upload profile picture");
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success && data.user) {
+        setUser(data.user);
+        ok("Photo updated");
+      } else fail(data.message || "Couldn't upload that photo");
+    } catch {
+      fail("Couldn't upload that photo");
     } finally {
       setUploading(false);
-      setSelectedImageFile(null);
     }
   };
 
-  const handlePhotoEditorCancel = () => {
-    setShowPhotoEditor(false);
-    setSelectedImageFile(null);
-  };
-
-  const handleSaveProfile = async () => {
-    setError("");
-    setSaving(true);
-
+  /* ----- email & password (both verified with a code) ----- */
+  const sendCode = async (kind: "email" | "password", resend = false) => {
+    if (kind === "email" && !/^\S+@\S+\.\S+$/.test(newEmail)) return fail("Enter a valid email address");
+    if (kind === "password" && !resend) {
+      if (newPassword.length < 8) return fail("Use at least 8 characters");
+      if (newPassword !== confirmPassword) return fail("The passwords don't match");
+    }
+    setSendingOtp(true);
+    setOtpError("");
     try {
-      const response = await apiCallWithAuth(
-        API_ENDPOINTS.AUTH.UPDATE_PROFILE,
-        {
-          method: "PUT",
-          body: JSON.stringify({
-            firstName: firstName.trim(),
-            lastName: lastName.trim(),
-            username: username.trim(),
-            phoneNumber: phoneNumber.trim() || null,
-          }),
-        },
+      const res = await apiCallWithAuth(
+        kind === "email" ? API_ENDPOINTS.AUTH.SEND_EMAIL_CHANGE_OTP : API_ENDPOINTS.AUTH.SEND_PASSWORD_CHANGE_OTP,
+        { method: "POST", ...(kind === "email" ? { body: JSON.stringify({ newEmail }) } : {}) },
       );
-
-      const data = await response.json();
-
-      if (data.success) {
-        setUser(data.user);
-        setSuccess("Profile updated successfully");
-      } else {
-        setError(data.message || "Failed to update profile");
-      }
-    } catch (err) {
-      console.error("Error updating profile:", err);
-      setError("Failed to update profile");
+      if (!res.ok) return fail(await readError(res, "Couldn't send the code"));
+      const data = await res.json();
+      if (!data.success) return fail(data.message || "Couldn't send the code");
+      setOtpFor(kind);
+      setOtp(EMPTY_OTP);
+      setCooldown(60);
+      ok(kind === "email" ? `Code sent to ${newEmail}` : `Code sent to ${user.email}`);
+    } catch {
+      fail("Couldn't send the code. Check your connection and try again.");
     } finally {
-      setSaving(false);
+      setSendingOtp(false);
     }
   };
 
-  const handleSavePlatformSettings = async () => {
-    const durationValue = Number(autoStopQuizDuration);
+  const cancelOtp = () => {
+    setOtpFor("none");
+    setOtp(EMPTY_OTP);
+    setOtpError("");
+  };
 
-    if (
-      autoStopQuizDuration === "" ||
-      Number.isNaN(durationValue) ||
-      durationValue < 1 ||
-      durationValue > 99
-    ) {
-      triggerAutoStopQuizDurationError("Enter a value from 1 to 99.");
-      return;
-    }
-
-    setError("");
-    setSuccess("");
-    setSavingPlatform(true);
-
+  const verifyCode = async () => {
+    const code = otp.join("");
+    if (code.length !== 6) return setOtpError("Enter all 6 digits");
+    setVerifying(true);
+    setOtpError("");
     try {
-      const response = await apiCallWithAuth(
-        API_ENDPOINTS.AUTH.UPDATE_PROFILE,
-        {
-          method: "PUT",
-          body: JSON.stringify({
-            autoStopQuizDuration: durationValue,
-          }),
-        },
+      const res = await apiCallWithAuth(
+        otpFor === "email" ? API_ENDPOINTS.AUTH.VERIFY_EMAIL_CHANGE : API_ENDPOINTS.AUTH.VERIFY_PASSWORD_CHANGE,
+        { method: "POST", body: JSON.stringify(otpFor === "email" ? { otp: code } : { otp: code, newPassword }) },
       );
-
-      const data = await response.json();
-
-      if (data.success) {
-        setSuccess("Platform settings updated successfully");
-        if (data.user && setUser) {
-          setUser(data.user);
-        }
-      } else {
-        setError(data.message || "Failed to update platform settings");
+      if (!res.ok) return setOtpError(await readError(res, "That code didn't work"));
+      const data = await res.json();
+      if (!data.success) return setOtpError(data.message || "That code didn't work");
+      if (data.user) setUser(data.user);
+      // A password change signs out other devices and returns a fresh token for this one
+      if (data.token) {
+        try {
+          localStorage.setItem("authToken", data.token);
+        } catch {}
       }
-    } catch (err) {
-      console.error("Save platform settings error:", err);
-      setError("An unexpected error occurred. Please try again.");
+      ok(otpFor === "email" ? "Email updated" : "Password updated. Other devices were signed out.");
+      cancelOtp();
+      setNewEmail("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch {
+      setOtpError("That code didn't work");
     } finally {
-      setSavingPlatform(false);
+      setVerifying(false);
     }
   };
 
-  const handleToggleProfilePrivacy = async (newValue: boolean) => {
-    setTogglingPrivacy(true);
-    setError("");
-    try {
-      const response = await apiCallWithAuth(
-        API_ENDPOINTS.AUTH.UPDATE_PROFILE,
-        {
-          method: "PUT",
-          body: JSON.stringify({ isProfilePublic: newValue }),
-        },
-      );
-      const data = await response.json();
-      if (data.success) {
-        setIsProfilePublic(newValue);
-        if (data.user && setUser) setUser(data.user);
-        setSuccess(
-          newValue ? "Profile is now public" : "Profile is now private",
-        );
-      } else {
-        setError(data.message || "Failed to update privacy setting");
-      }
-    } catch (err) {
-      console.error("Toggle privacy error:", err);
-      setError("An unexpected error occurred. Please try again.");
-    } finally {
-      setTogglingPrivacy(false);
-    }
-  };
-
-  const triggerAutoStopQuizDurationError = (message: string) => {
-    setAutoStopQuizDurationError(message);
-    setAutoStopQuizDurationShake(true);
-    window.setTimeout(() => setAutoStopQuizDurationShake(false), 350);
-  };
-
-  const handleAutoStopQuizDurationChange = (value: string) => {
+  const typeOtp = (i: number, value: string) => {
     const digits = value.replace(/\D/g, "");
-
-    if (digits === "") {
-      setAutoStopQuizDuration("");
-      setAutoStopQuizDurationError("");
-      return;
-    }
-
-    if (digits.length > 2 || Number(digits) > 99) {
-      triggerAutoStopQuizDurationError("It cannot be more than 99.");
-      return;
-    }
-
-    setAutoStopQuizDuration(digits);
-    setAutoStopQuizDurationError("");
-  };
-
-  const handleSendEmailOtp = async () => {
-    if (!newEmail) {
-      setError("Please enter a new email address");
-      return;
-    }
-
-    setError("");
-    setSendingEmailOtp(true);
-
-    try {
-      const response = await apiCallWithAuth(
-        API_ENDPOINTS.AUTH.SEND_EMAIL_CHANGE_OTP,
-        {
-          method: "POST",
-          body: JSON.stringify({ newEmail }),
-        },
-      );
-
-      // Check if response is ok before parsing JSON
-      if (!response.ok) {
-        // Try to parse error response
-        let errorMessage = "Failed to send OTP";
-        try {
-          const errorData = await response.json();
-          errorMessage = errorData.message || errorMessage;
-        } catch {
-          // If JSON parsing fails, use status text
-          errorMessage = response.statusText || errorMessage;
-        }
-        setError(errorMessage);
-        return;
-      }
-
-      const data = await response.json();
-
-      if (data.success) {
-        setEditMode("email");
-        setResendCooldown(60);
-        setOtp(["", "", "", "", "", ""]);
-        setOtpError("");
-        setError(""); // Clear any previous errors
-        setSuccess("OTP sent to your new email address");
-      } else {
-        setError(data.message || "Failed to send OTP");
-      }
-    } catch (err) {
-      console.error("Error sending email OTP:", err);
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to send OTP. Please check your connection and try again.",
-      );
-    } finally {
-      setSendingEmailOtp(false);
-    }
-  };
-
-  const handleSendPasswordOtp = async () => {
-    if (!newPassword || !confirmPassword) {
-      setError("Please enter and confirm your new password");
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
-
-    if (newPassword.length < 8) {
-      setError("Password must be at least 8 characters long");
-      return;
-    }
-
-    setError("");
-    setSendingPasswordOtp(true);
-
-    try {
-      const response = await apiCallWithAuth(
-        API_ENDPOINTS.AUTH.SEND_PASSWORD_CHANGE_OTP,
-        {
-          method: "POST",
-        },
-      );
-
-      // Check if response is ok before parsing JSON
-      if (!response.ok) {
-        // Try to parse error response
-        let errorMessage = "Failed to send OTP";
-        try {
-          const errorData = await response.json();
-          errorMessage = errorData.message || errorMessage;
-        } catch {
-          // If JSON parsing fails, use status text
-          errorMessage = response.statusText || errorMessage;
-        }
-        setError(errorMessage);
-        return;
-      }
-
-      const data = await response.json();
-
-      if (data.success) {
-        setEditMode("password");
-        setResendCooldown(60);
-        setOtp(["", "", "", "", "", ""]);
-        setOtpError("");
-        setError(""); // Clear any previous errors
-        setSuccess("OTP sent to your current email address");
-      } else {
-        setError(data.message || "Failed to send OTP");
-      }
-    } catch (err) {
-      console.error("Error sending password OTP:", err);
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to send OTP. Please check your connection and try again.",
-      );
-    } finally {
-      setSendingPasswordOtp(false);
-    }
-  };
-
-  const handleOtpChange = (index: number, value: string) => {
-    if (value.length > 1) {
-      const digits = value.replace(/\D/g, "").slice(0, 6);
-      const newOtp = [...otp];
-      digits.split("").forEach((digit, i) => {
-        if (index + i < 6) {
-          newOtp[index + i] = digit;
-        }
-      });
-      setOtp(newOtp);
-      const nextIndex = Math.min(index + digits.length, 5);
-      otpInputRefs.current[nextIndex]?.focus();
+    const next = [...otp];
+    if (digits.length > 1) {
+      digits.slice(0, 6 - i).split("").forEach((d, k) => (next[i + k] = d));
+      otpRefs.current[Math.min(i + digits.length, 5)]?.focus();
     } else {
-      const newOtp = [...otp];
-      newOtp[index] = value.replace(/\D/g, "");
-      setOtp(newOtp);
-
-      if (value && index < 5) {
-        otpInputRefs.current[index + 1]?.focus();
-      }
+      next[i] = digits;
+      if (digits && i < 5) otpRefs.current[i + 1]?.focus();
     }
+    setOtp(next);
     setOtpError("");
   };
 
-  const handleOtpKeyDown = (
-    index: number,
-    e: React.KeyboardEvent<HTMLInputElement>,
-  ) => {
-    if (e.key === "Backspace" && !otp[index] && index > 0) {
-      otpInputRefs.current[index - 1]?.focus();
-    }
-  };
+  const otpPanel = (sentTo: string, action: string) => (
+    <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50/70 p-4 dark:border-white/10 dark:bg-white/[0.02]">
+      <p className="text-sm text-gray-600 dark:text-gray-300">
+        Enter the 6-digit code sent to <span className="font-medium text-gray-900 dark:text-white">{sentTo}</span>
+      </p>
+      <div className="mt-3 grid w-full max-w-[300px] grid-cols-6 gap-2">
+        {otp.map((d, i) => (
+          <input
+            key={i}
+            ref={(el) => {
+              otpRefs.current[i] = el;
+            }}
+            value={d}
+            inputMode="numeric"
+            autoComplete={i === 0 ? "one-time-code" : "off"}
+            maxLength={6}
+            aria-label={`Digit ${i + 1}`}
+            autoFocus={i === 0}
+            onChange={(e) => typeOtp(i, e.target.value)}
+            onKeyDown={(e) => e.key === "Backspace" && !otp[i] && i > 0 && otpRefs.current[i - 1]?.focus()}
+            onPaste={(e) => {
+              e.preventDefault();
+              typeOtp(i, e.clipboardData.getData("text"));
+            }}
+            className="h-11 w-full rounded-lg border border-gray-200 bg-white text-center text-lg font-medium text-gray-900 outline-none transition-colors focus:border-gray-400 dark:border-white/10 dark:bg-white/[0.03] dark:text-white dark:focus:border-white/30"
+          />
+        ))}
+      </div>
+      {otpError && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{otpError}</p>}
+      <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+        <button type="button" onClick={cancelOtp} disabled={verifying} className={modalButtonSecondary}>
+          Cancel
+        </button>
+        <button type="button" onClick={verifyCode} disabled={verifying || otp.join("").length !== 6} className={modalButtonPrimary}>
+          {verifying ? "Verifying..." : action}
+        </button>
+        <span className="text-sm text-gray-500 dark:text-gray-400 sm:ml-auto">
+          {cooldown > 0 ? (
+            `Resend in ${cooldown}s`
+          ) : (
+            <button
+              type="button"
+              onClick={() => otpFor !== "none" && sendCode(otpFor, true)}
+              disabled={sendingOtp}
+              className="font-medium text-gray-900 hover:underline disabled:opacity-50 dark:text-white"
+            >
+              Resend code
+            </button>
+          )}
+        </span>
+      </div>
+    </div>
+  );
 
-  const handleOtpPaste = (
-    index: number,
-    e: React.ClipboardEvent<HTMLInputElement>,
-  ) => {
-    e.preventDefault();
-    const paste = e.clipboardData.getData("text");
-    if (!paste) return;
-    const digits = paste.replace(/\D/g, "").slice(0, 6);
-    if (!digits) return;
-    const newOtp = [...otp];
-    digits.split("").forEach((digit, i) => {
-      if (index + i < 6) newOtp[index + i] = digit;
-    });
-    setOtp(newOtp);
-    const nextIndex = Math.min(index + digits.length, 5);
-    otpInputRefs.current[nextIndex]?.focus();
-    setOtpError("");
-  };
-
-  const handleVerifyOtp = async () => {
-    const otpCode = otp.join("");
-    if (otpCode.length !== 6) {
-      setOtpError("Please enter the complete 6-digit OTP");
-      return;
-    }
-
-    setVerifyingOtp(true);
-    setOtpError("");
-    setError(""); // Clear general error state
-
+  const signOutOthers = async () => {
+    setSigningOutOthers(true);
     try {
-      let response;
-
-      if (editMode === "email") {
-        response = await apiCallWithAuth(
-          API_ENDPOINTS.AUTH.VERIFY_EMAIL_CHANGE,
-          {
-            method: "POST",
-            body: JSON.stringify({ otp: otpCode }),
-          },
-        );
-      } else {
-        response = await apiCallWithAuth(
-          API_ENDPOINTS.AUTH.VERIFY_PASSWORD_CHANGE,
-          {
-            method: "POST",
-            body: JSON.stringify({ otp: otpCode, newPassword }),
-          },
-        );
-      }
-
-      // Check if response is ok before parsing JSON
-      if (!response.ok) {
-        let errorMessage = "Verification failed";
-        try {
-          const errorData = await response.json();
-          errorMessage = errorData.message || errorMessage;
-        } catch {
-          errorMessage = response.statusText || errorMessage;
-        }
-        if (editMode === "email") {
-          setOtpError(errorMessage);
-        } else {
-          setOtpError(errorMessage);
-        }
-        return;
-      }
-
-      const data = await response.json();
-
-      if (data.success) {
-        if (editMode === "email" && data.user) {
-          setUser(data.user);
-        }
-        // A password change revokes older tokens; keep the fallback copy current
+      const res = await apiCallWithAuth(API_ENDPOINTS.AUTH.LOGOUT_OTHER_SESSIONS, { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         if (data.token) {
           try {
             localStorage.setItem("authToken", data.token);
           } catch {}
         }
-        setEditMode("none");
-        setNewEmail("");
-        setNewPassword("");
-        setConfirmPassword("");
-        setOtp(["", "", "", "", "", ""]);
-        setOtpError("");
-        setSuccess(
-          editMode === "email"
-            ? "Email updated successfully"
-            : "Password updated successfully",
-        );
-      } else {
-        setOtpError(data.message || "Verification failed");
-      }
-    } catch (err) {
-      console.error("OTP verification error:", err);
-      setOtpError("Verification failed");
+        ok("Signed out of all other devices");
+      } else fail(data.message || "Couldn't sign out other devices");
+    } catch {
+      fail("Couldn't sign out other devices");
     } finally {
-      setVerifyingOtp(false);
+      setSigningOutOthers(false);
     }
   };
 
-  const handleResendOtp = async () => {
-    if (resendCooldown > 0) return;
-
-    if (editMode === "email") {
-      setSendingEmailOtp(true);
-    } else {
-      setSendingPasswordOtp(true);
-    }
-    setOtpError("");
-    setError("");
-
+  const deleteAccount = async () => {
+    setDeleting(true);
     try {
-      let response;
-
-      if (editMode === "email") {
-        response = await apiCallWithAuth(
-          API_ENDPOINTS.AUTH.SEND_EMAIL_CHANGE_OTP,
-          {
-            method: "POST",
-            body: JSON.stringify({ newEmail }),
-          },
-        );
-      } else {
-        response = await apiCallWithAuth(
-          API_ENDPOINTS.AUTH.SEND_PASSWORD_CHANGE_OTP,
-          {
-            method: "POST",
-          },
-        );
-      }
-
-      // Check if response is ok before parsing JSON
-      if (!response.ok) {
-        let errorMessage = "Failed to resend OTP";
-        try {
-          const errorData = await response.json();
-          errorMessage = errorData.message || errorMessage;
-        } catch {
-          errorMessage = response.statusText || errorMessage;
-        }
-        if (editMode === "email") {
-          setError(errorMessage);
-        } else {
-          setOtpError(errorMessage);
-        }
+      const res = await apiCallWithAuth(API_ENDPOINTS.AUTH.DELETE_ACCOUNT, {
+        method: "POST",
+        body: JSON.stringify({ confirmUsername: deleteText }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        fail(data.message || "Couldn't delete your account");
+        setDeleting(false);
         return;
       }
-
-      const data = await response.json();
-
-      if (data.success) {
-        setResendCooldown(60);
-        setOtp(["", "", "", "", "", ""]);
-        if (editMode === "email") {
-          setSuccess("OTP resent to your new email address");
-        } else {
-          setSuccess("OTP resent to your current email address");
-        }
-      } else {
-        if (editMode === "email") {
-          setError(data.message || "Failed to resend OTP");
-        } else {
-          setOtpError(data.message || "Failed to resend OTP");
-        }
-      }
-    } catch (err) {
-      console.error("Resend OTP error:", err);
-      if (editMode === "email") {
-        setError("Failed to resend OTP. Please try again.");
-      } else {
-        setOtpError("Failed to resend OTP");
-      }
-    } finally {
-      if (editMode === "email") {
-        setSendingEmailOtp(false);
-      } else {
-        setSendingPasswordOtp(false);
-      }
+      setDeleteOpen(false);
+      await logout();
+      router.replace("/");
+    } catch {
+      fail("Couldn't delete your account");
+      setDeleting(false);
     }
   };
 
-  if (authLoading) {
-    return (
-      <ZeroGravityLoading
-        title="Loading Profile"
-        subtitle="Fetching your profile..."
-        showNavigation={false}
-      />
-    );
-  }
+  /* ----- appearance, workspace & privacy ----- */
+  // Saves at once (no Save button); only a failure needs a message
+  const setPref = async <K extends keyof Preferences>(key: K, value: Preferences[K]) => {
+    if (prefs[key] === value) return;
+    if (!(await savePreference(key, value))) fail("Couldn't save that setting. Try again.");
+  };
+  const quizHoursNum = Number(quizHours);
+  const quizHoursValid = quizHours !== "" && quizHoursNum >= 1 && quizHoursNum <= MAX_QUIZ_HOURS;
+  const saveQuizHours = async () => {
+    if (!quizHoursValid) return fail(`Choose between 1 and ${MAX_QUIZ_HOURS} hours`);
+    setSavingQuizHours(true);
+    await updateProfile({ autoStopQuizDuration: quizHoursNum }, "Quiz auto-stop saved");
+    setSavingQuizHours(false);
+  };
 
-  if (!isLoggedIn || !user) {
-    return (
-      <ZeroGravityLoading
-        title="Redirecting"
-        subtitle="Redirecting to login..."
-        showNavigation={false}
-      />
-    );
-  }
+  const togglePrivacy = async (field: "isProfilePublic" | "hideProfileVisits", value: boolean) => {
+    setSavingPrivacy(field === "isProfilePublic" ? "public" : "visits");
+    const message =
+      field === "isProfilePublic"
+        ? value
+          ? "Your profile is public"
+          : "Your profile is private"
+        : value
+          ? "You'll visit profiles privately"
+          : "Your visits will show up again";
+    await updateProfile({ [field]: value }, message);
+    setSavingPrivacy("");
+  };
+
+  const exportData = async () => {
+    setExporting(true);
+    try {
+      const res = await apiCallWithAuth(API_ENDPOINTS.AUTH.EXPORT_DATA, { method: "GET" });
+      if (!res.ok) throw new Error(await readError(res, "Couldn't prepare your data"));
+      const blob = await res.blob();
+      const name =
+        res.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] ||
+        `zerogravity-${user.username}.json`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+      ok("Your data is downloading");
+    } catch (e) {
+      fail(e instanceof Error ? e.message : "Couldn't prepare your data");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const badgeChoice: "auto" | "full" | "lite" = badgeAuto ? "auto" : badgeLite ? "lite" : "full";
+  const chooseBadges = (c: "auto" | "full" | "lite") => {
+    setBadgeLite(c === "auto" ? null : c === "lite");
+    setBadgeAuto(c === "auto");
+  };
+
+  const memberSince = user.createdAt
+    ? new Date(user.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })
+    : null;
+  const isPublic = user.isProfilePublic !== false;
+  const isPro = user.subscription === "pro";
 
   return (
     <DashboardLayout>
-      {/* Photo Editor Modal */}
-      {showPhotoEditor && selectedImageFile && (
-        <PhotoEditor
-          imageFile={selectedImageFile}
-          onSave={handlePhotoEditorSave}
-          onCancel={handlePhotoEditorCancel}
-        />
-      )}
+      {photoFile && <PhotoEditor imageFile={photoFile} onSave={uploadPhoto} onCancel={() => setPhotoFile(null)} />}
 
-      <div className="mt-2 min-h-[calc(100dvh-12rem)]">
-        {/* Header */}
-        <div className="flex items-center gap-4 mb-4 sm:mb-8">
-          <BackButton />
-          <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">
-            Settings
-          </h1>
+      <div className="mt-2 pb-10">
+        <PageHeader title="Settings" subtitle="Manage your profile, account and preferences" />
+
+        {/* Phones and tablets: tabs on top */}
+        <div className="mb-4 lg:hidden">
+          <SlidingTabs
+            dense
+            tabs={TABS.map((t) => ({ id: t.id, label: t.short }))}
+            active={tab}
+            onChange={(id) => setTab(id)}
+          />
         </div>
 
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Column - Profile Picture (Sticky) */}
-          <div className="lg:col-span-1">
-            <div className="border border-gray-200 dark:border-gray-800 p-6 bg-white dark:bg-gray-800 lg:sticky lg:top-20 rounded-xl">
-              <div className="flex flex-col items-center">
-                <div className="relative group mb-4">
-                  <div className="w-32 h-32 overflow-hidden bg-gray-200 dark:bg-gray-700 rounded-xl">
-                    {user.profilePicture ? (
-                      <Image
-                        src={user.profilePicture}
-                        alt={`${user.firstName} ${user.lastName}`}
-                        width={128}
-                        height={128}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-4xl font-light text-gray-400 dark:text-gray-500">
-                        {user.firstName.charAt(0).toUpperCase()}
-                        {user.lastName.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                  </div>
-                  <button
-                    onClick={handleImageClick}
-                    disabled={uploading}
-                    className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                  >
-                    {uploading ? (
-                      <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <svg
-                        className="w-8 h-8 text-white"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                      </svg>
-                    )}
-                  </button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageChange}
-                    className="hidden"
-                  />
-                </div>
-                <h2 className="text-lg font-medium text-black dark:text-white">
-                  {user.firstName} {user.lastName}
-                </h2>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  @{user.username}
-                </p>
-                <p className="text-xs text-gray-400 dark:text-gray-500 mt-3">
-                  Click image to change
-                </p>
-              </div>
-
-              {/* Navigation Tabs */}
-              <div className="mt-8 flex flex-col gap-2 w-full">
+        <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+          {/* Desktop: list on the left, like the sidebar */}
+          <nav aria-label="Settings sections" className="hidden lg:block">
+            <div className="sticky top-24 space-y-0.5">
+              {TABS.map(({ id, label, icon: Icon }) => (
                 <button
-                  onClick={() => setActiveTab("basic")}
-                  className={`w-full text-left px-4 py-3 rounded-lg text-sm transition-colors ${
-                    activeTab === "basic"
-                      ? "bg-black text-white dark:bg-white dark:text-black font-medium"
-                      : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50"
+                  key={id}
+                  type="button"
+                  onClick={() => setTab(id)}
+                  aria-current={tab === id ? "page" : undefined}
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+                    tab === id
+                      ? "bg-white font-medium text-gray-900 shadow-sm ring-1 ring-black/[0.04] dark:bg-white/[0.08] dark:text-white dark:shadow-none dark:ring-0"
+                      : "text-gray-600 hover:bg-black/[0.04] hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.05] dark:hover:text-white"
                   }`}
                 >
-                  Basic Information
+                  <Icon size={16} strokeWidth={1.75} />
+                  {label}
                 </button>
-                <button
-                  onClick={() => setActiveTab("security")}
-                  className={`w-full text-left px-4 py-3 rounded-lg text-sm transition-colors ${
-                    activeTab === "security"
-                      ? "bg-black text-white dark:bg-white dark:text-black font-medium"
-                      : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50"
-                  }`}
-                >
-                  Security Settings
-                </button>
-                {/* Platform Settings - visible to ALL users */}
-                <button
-                  onClick={() => setActiveTab("platform")}
-                  className={`w-full text-left px-4 py-3 rounded-lg text-sm transition-colors ${
-                    activeTab === "platform"
-                      ? "bg-black text-white dark:bg-white dark:text-black font-medium"
-                      : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50"
-                  }`}
-                >
-                  Platform Settings
-                </button>
-              </div>
+              ))}
             </div>
-          </div>
+          </nav>
 
-          {/* Right Column - Edit Forms */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Basic Information */}
-            {activeTab === "basic" && (
-              <div className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 rounded-xl min-h-[40dvh] lg:min-h-[70dvh]">
-                <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                  <h2 className="text-sm font-medium text-black dark:text-white uppercase tracking-wider">
-                    Basic Information
-                  </h2>
+          <div className="mx-auto w-full max-w-3xl space-y-5 lg:mx-0">
+            {tab === "profile" && (
+              <Card
+                title="Profile"
+                description="This is how others see you on ZeroGravity."
+                footer={
+                  <>
+                    {profileDirty && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFirstName(user.firstName || "");
+                          setLastName(user.lastName || "");
+                          setUsername(user.username || "");
+                          setPhoneNumber(user.phoneNumber || "");
+                        }}
+                        className={modalButtonSecondary}
+                      >
+                        Discard
+                      </button>
+                    )}
+                    <button type="button" onClick={saveProfile} disabled={!profileDirty || saving} className={modalButtonPrimary}>
+                      {saving ? "Saving..." : "Save changes"}
+                    </button>
+                  </>
+                }
+              >
+                <div className="flex items-center gap-4 py-4">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploading}
+                    aria-label="Change photo"
+                    className="group relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-gray-100 ring-1 ring-gray-200 dark:bg-white/10 dark:ring-white/10"
+                  >
+                    {user.profilePicture ? (
+                      <Image src={user.profilePicture} alt="" width={64} height={64} className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center text-xl font-light text-gray-500 dark:text-gray-300">
+                        {(user.firstName?.[0] || "").toUpperCase()}
+                        {(user.lastName?.[0] || "").toUpperCase()}
+                      </span>
+                    )}
+                    <span
+                      className={`absolute inset-0 flex items-center justify-center bg-black/50 text-white transition-opacity ${
+                        uploading ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                      }`}
+                    >
+                      {uploading ? (
+                        <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                      ) : (
+                        <Camera size={18} />
+                      )}
+                    </span>
+                  </button>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
+                      {user.firstName} {user.lastName}
+                    </p>
+                    <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+                      @{user.username}
+                      {memberSince && <span className="hidden sm:inline"> · Member since {memberSince}</span>}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={uploading}
+                      className="mt-1 text-sm font-medium text-gray-900 hover:underline disabled:opacity-50 dark:text-white"
+                    >
+                      {uploading ? "Uploading..." : "Change photo"}
+                    </button>
+                  </div>
+                  <input ref={fileInputRef} type="file" accept="image/*" onChange={pickPhoto} className="hidden" />
                 </div>
-                <div className="p-6 space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <div className="space-y-5 border-t border-gray-100 pt-5 dark:border-white/[0.06]">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs text-gray-500 dark:text-gray-400 mb-2">
-                        First Name
-                      </label>
-                      <input
-                        type="text"
-                        value={firstName}
-                        onChange={(e) => setFirstName(e.target.value)}
-                        className="w-full px-3 py-2.5 border border-gray-300 dark:border-gray-700 focus:border-black dark:focus:border-gray-500 focus:outline-none text-sm text-black dark:text-white bg-transparent rounded-lg"
-                      />
+                      <label className={modalLabel}>First name</label>
+                      <input value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" className={modalField} />
                     </div>
                     <div>
-                      <label className="block text-xs text-gray-500 dark:text-gray-400 mb-2">
-                        Last Name
-                      </label>
-                      <input
-                        type="text"
-                        value={lastName}
-                        onChange={(e) => setLastName(e.target.value)}
-                        className="w-full px-3 py-2.5 border border-gray-300 dark:border-gray-700 focus:border-black dark:focus:border-gray-500 focus:outline-none text-sm text-black dark:text-white bg-transparent rounded-lg"
-                      />
+                      <label className={modalLabel}>Last name</label>
+                      <input value={lastName} onChange={(e) => setLastName(e.target.value)} autoComplete="family-name" className={modalField} />
                     </div>
                   </div>
 
                   <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                        Username
-                      </label>
-                      {user && (user.usernameChangesCount || 0) < 2 && (
-                        <div className="flex items-center gap-1">
-                          <span className="text-xs text-gray-500">Cost:</span>
-                          <span
-                            className={`text-xs font-medium ${(user.points || 0) >= ((user.usernameChangesCount || 0) === 0 ? 500 : 1000) ? "text-gray-700 dark:text-gray-300" : "text-red-500"}`}
-                          >
-                            {((user.usernameChangesCount || 0) === 0
-                              ? 500
-                              : 1000
-                            ).toLocaleString()}
+                    <div className="flex items-center justify-between gap-3">
+                      <label className={modalLabel}>Username</label>
+                      {changes < 2 && (
+                        <span className="mb-1.5 inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                          Costs
+                          <span className={(user.points || 0) >= usernameCost ? "font-medium text-gray-700 dark:text-gray-200" : "font-medium text-red-500"}>
+                            {usernameCost.toLocaleString()}
                           </span>
                           <CurrencyIcon size={12} />
-                        </div>
+                        </span>
                       )}
                     </div>
-                    <div className="relative group">
-                      <span
-                        className={`absolute left-3 top-1/2 -translate-y-1/2 text-sm transition-colors ${
-                          (user?.usernameChangesCount || 0) >= 2 ||
-                          (user?.points || 0) <
-                            ((user?.usernameChangesCount || 0) === 0
-                              ? 500
-                              : 1000)
-                            ? "text-gray-500"
-                            : "text-gray-400 group-focus-within:text-black dark:group-focus-within:text-white"
-                        }`}
-                      >
-                        @
-                      </span>
+                    <div className="relative">
+                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">@</span>
                       <input
-                        type="text"
                         value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        disabled={
-                          (user?.usernameChangesCount || 0) >= 2 ||
-                          (user?.points || 0) <
-                            ((user?.usernameChangesCount || 0) === 0
-                              ? 500
-                              : 1000)
-                        }
-                        className={`w-full pl-7 pr-10 py-2.5 border rounded-lg text-sm focus:outline-none transition-all ${
-                          (user?.usernameChangesCount || 0) >= 2 ||
-                          (user?.points || 0) <
-                            ((user?.usernameChangesCount || 0) === 0
-                              ? 500
-                              : 1000)
-                            ? "bg-gray-100 dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-500 cursor-not-allowed opacity-70"
-                            : "bg-transparent border-gray-300 dark:border-gray-700 text-black dark:text-white focus:border-emerald-500 dark:focus:border-emerald-400 focus:ring-1 focus:ring-emerald-500/20"
-                        }`}
+                        onChange={(e) => setUsername(e.target.value.replace(/[^a-zA-Z0-9_.]/g, ""))}
+                        disabled={usernameLocked}
+                        className={`${modalField} pl-7 ${usernameLocked ? "cursor-not-allowed pr-9" : ""}`}
                       />
-                      {((user?.usernameChangesCount || 0) >= 2 ||
-                        (user?.points || 0) <
-                          ((user?.usernameChangesCount || 0) === 0
-                            ? 500
-                            : 1000)) && (
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                          <Lock className="w-4 h-4 text-gray-400 dark:text-gray-500" />
-                        </div>
+                      {usernameLocked && (
+                        <Lock size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
                       )}
                     </div>
-
-                    {/* Status Messages */}
-                    <div className="mt-2">
-                      {(user?.usernameChangesCount || 0) >= 2 ? (
-                        <p className="text-[11px] text-red-500 dark:text-red-400 flex items-center gap-1">
-                          You have reached the maximum number of username
-                          changes (2/2).
-                        </p>
-                      ) : (user?.points || 0) <
-                        ((user?.usernameChangesCount || 0) === 0
-                          ? 500
-                          : 1000) ? (
-                        <p className="text-[11px] text-red-500 dark:text-red-400 flex items-center">
-                          You need{" "}
-                          {((user?.usernameChangesCount || 0) === 0
-                            ? 500
-                            : 1000) - (user?.points || 0)}{" "}
-                          more
-                          <CurrencyIcon size={12} className="mx-1 shrink-0" />
-                          to change your username.
-                        </p>
+                    <p className={`mt-1.5 text-xs ${changes >= 2 || usernameLocked ? "text-red-500 dark:text-red-400" : "text-gray-500 dark:text-gray-400"}`}>
+                      {changes >= 2 ? (
+                        "You've used both username changes."
+                      ) : usernameLocked ? (
+                        <span className="inline-flex items-center gap-1">
+                          You need {(usernameCost - (user.points || 0)).toLocaleString()} more <CurrencyIcon size={11} /> to change it.
+                        </span>
                       ) : (
-                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                          You can change your username up to 2 times. (
-                          {user?.usernameChangesCount || 0}/2 used)
-                        </p>
+                        `You can change your username twice (${changes} of 2 used).`
                       )}
-                    </div>
+                    </p>
                   </div>
 
                   <div>
-                    <label className="block text-xs text-gray-500 dark:text-gray-400 mb-2">
-                      Phone Number
+                    <label className={modalLabel}>
+                      Phone number <span className="font-normal text-gray-400">(optional)</span>
                     </label>
-                    <div className="relative flex">
-                      <span className="inline-flex items-center px-3 py-2.5 border border-r-0 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm text-gray-600 dark:text-gray-400 rounded-l-lg">
+                    <div className="flex">
+                      <span className="inline-flex items-center rounded-l-lg border border-r-0 border-gray-200 bg-gray-50 px-3 text-sm text-gray-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-400">
                         +91
                       </span>
                       <input
                         type="tel"
                         value={phoneNumber}
-                        onChange={(e) => {
-                          const value = e.target.value
-                            .replace(/\D/g, "")
-                            .slice(0, 10);
-                          setPhoneNumber(value);
-                        }}
+                        onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, "").slice(0, 10))}
                         placeholder="9876543210"
-                        maxLength={10}
-                        className="flex-1 px-3 py-2.5 border border-gray-300 dark:border-gray-700 focus:border-black dark:focus:border-gray-500 focus:outline-none text-sm text-black dark:text-white bg-transparent placeholder-gray-400 rounded-r-lg"
+                        autoComplete="tel-national"
+                        className={`${modalField} rounded-l-none`}
                       />
                     </div>
                   </div>
-
-                  <button
-                    onClick={handleSaveProfile}
-                    disabled={saving}
-                    className="w-full bg-black dark:bg-red-700 text-white py-2.5 px-4 font-medium hover:bg-gray-800 dark:hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm rounded-lg"
-                  >
-                    {saving ? "Saving..." : "Save Changes"}
-                  </button>
                 </div>
-              </div>
+              </Card>
             )}
 
-            {/* Security Settings */}
-            {activeTab === "security" && (
-              <div className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 rounded-xl min-h-[40dvh] lg:min-h-[70dvh]">
-                <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                  <h2 className="text-sm font-medium text-black dark:text-white uppercase tracking-wider">
-                    Security Settings
-                  </h2>
-                </div>
-
-                {/* Change Email */}
-                <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <h3 className="text-sm font-medium text-black dark:text-white">
-                        Email Address
-                      </h3>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                        Current: {user.email}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-col md:flex-row gap-3">
-                    <input
-                      type="email"
-                      value={newEmail}
-                      onChange={(e) => setNewEmail(e.target.value)}
-                      placeholder="Enter new email"
-                      disabled={editMode === "email"}
-                      className="w-full md:flex-1 px-3 py-2.5 border border-gray-300 dark:border-gray-700 focus:border-black dark:focus:border-gray-500 focus:outline-none text-sm text-black dark:text-white bg-transparent placeholder-gray-400 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
-                    />
-                    <button
-                      onClick={handleSendEmailOtp}
-                      disabled={
-                        sendingEmailOtp || !newEmail || editMode === "email"
-                      }
-                      className="w-full md:w-auto px-4 py-2.5 bg-black dark:bg-gray-700 text-white text-sm font-medium hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap rounded-lg"
-                    >
-                      {sendingEmailOtp ? "Sending..." : "Change Email"}
-                    </button>
-                  </div>
-                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
-                    OTP will be sent to your new email for verification
-                  </p>
-
-                  {/* OTP Input Section - Shown when OTP is sent for email change */}
-                  {editMode === "email" && (
-                    <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-                      <div className="mb-4">
-                        <h4 className="text-sm font-medium text-black dark:text-white mb-2">
-                          Enter OTP
-                        </h4>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                          Enter the 6-digit code sent to {newEmail}
-                        </p>
-                      </div>
-
-                      {otpError && (
-                        <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 text-sm rounded-lg">
-                          {otpError}
-                        </div>
-                      )}
-
-                      {/* OTP Input */}
-                      <div className="grid grid-cols-6 gap-2 w-full max-w-[280px] mx-auto mb-4">
-                        {otp.map((digit, index) => (
-                          <input
-                            key={index}
-                            ref={(el) => {
-                              otpInputRefs.current[index] = el;
-                            }}
-                            type="text"
-                            inputMode="numeric"
-                            maxLength={1}
-                            onPaste={(e) => handleOtpPaste(index, e)}
-                            value={digit}
-                            onChange={(e) =>
-                              handleOtpChange(index, e.target.value)
-                            }
-                            onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                            className="w-full h-12 text-center text-xl font-semibold border border-gray-300 dark:border-gray-700 focus:border-black dark:focus:border-gray-500 focus:outline-none text-black dark:text-white bg-transparent rounded-lg"
-                            autoFocus={index === 0 && otp.join("") === ""}
-                          />
-                        ))}
-                      </div>
-
-                      <div className="flex gap-3">
-                        <button
-                          onClick={handleVerifyOtp}
-                          disabled={verifyingOtp || otp.join("").length !== 6}
-                          className="flex-1 bg-black dark:bg-red-700 text-white py-2.5 px-4 font-medium hover:bg-gray-800 dark:hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm rounded-lg"
-                        >
-                          {verifyingOtp
-                            ? "Verifying..."
-                            : "Verify & Update Email"}
-                        </button>
-                        <button
-                          onClick={() => {
-                            setEditMode("none");
-                            setOtp(["", "", "", "", "", ""]);
-                            setOtpError("");
-                            setNewEmail("");
-                          }}
-                          disabled={verifyingOtp}
-                          className="px-4 py-2.5 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-
-                      <div className="text-center mt-4">
-                        <p className="text-xs text-gray-600 dark:text-gray-400">
-                          Didn&apos;t receive the code?{" "}
-                          {resendCooldown > 0 ? (
-                            <span className="text-gray-500">
-                              Resend in {resendCooldown}s
-                            </span>
-                          ) : (
-                            <button
-                              onClick={handleResendOtp}
-                              disabled={sendingEmailOtp}
-                              className="text-black dark:text-white hover:underline font-medium disabled:opacity-50"
-                            >
-                              {sendingEmailOtp ? "Sending..." : "Resend OTP"}
-                            </button>
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Change Password */}
-                <div className="p-6">
-                  <div className="mb-4">
-                    <h3 className="text-sm font-medium text-black dark:text-white">
-                      Change Password
-                    </h3>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      Enter your new password below. An OTP will be sent to
-                      verify the change.
-                    </p>
-                  </div>
-                  <div className="space-y-3">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1.5">
-                          New Password
-                        </label>
-                        <div className="relative">
-                          <input
-                            type={showPassword ? "text" : "password"}
-                            value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
-                            placeholder="Enter new password"
-                            disabled={editMode === "password"}
-                            className="w-full px-3 py-2.5 pr-10 border border-gray-300 dark:border-gray-700 focus:border-black dark:focus:border-gray-500 focus:outline-none text-sm text-black dark:text-white bg-transparent placeholder-gray-400 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                          >
-                            {showPassword ? (
-                              <svg
-                                className="w-4 h-4"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
-                                />
-                              </svg>
-                            ) : (
-                              <svg
-                                className="w-4 h-4"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                                />
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                                />
-                              </svg>
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                      <div>
-                        <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1.5">
-                          Confirm New Password
-                        </label>
-                        <div className="relative">
-                          <input
-                            type={showConfirmPassword ? "text" : "password"}
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            placeholder="Confirm new password"
-                            disabled={editMode === "password"}
-                            className="w-full px-3 py-2.5 pr-10 border border-gray-300 dark:border-gray-700 focus:border-black dark:focus:border-gray-500 focus:outline-none text-sm text-black dark:text-white bg-transparent placeholder-gray-400 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setShowConfirmPassword(!showConfirmPassword)
-                            }
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                          >
-                            {showConfirmPassword ? (
-                              <svg
-                                className="w-4 h-4"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
-                                />
-                              </svg>
-                            ) : (
-                              <svg
-                                className="w-4 h-4"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                                />
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                                />
-                              </svg>
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                    <button
-                      onClick={handleSendPasswordOtp}
-                      disabled={
-                        sendingPasswordOtp ||
-                        !newPassword ||
-                        !confirmPassword ||
-                        editMode === "password"
-                      }
-                      className="w-full bg-black dark:bg-red-700 text-white py-2.5 px-4 font-medium hover:bg-gray-800 dark:hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm rounded-lg"
-                    >
-                      {sendingPasswordOtp ? "Sending..." : "Send OTP"}
-                    </button>
-                    <p className="text-xs text-gray-400 dark:text-gray-500">
-                      OTP will be sent to your current email for verification
-                    </p>
-
-                    {/* OTP Input Section - Shown when OTP is sent for password change */}
-                    {editMode === "password" && (
-                      <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-                        <div className="mb-4">
-                          <h4 className="text-sm font-medium text-black dark:text-white mb-2">
-                            Enter OTP
-                          </h4>
-                          <p className="text-xs text-gray-500 dark:text-gray-400">
-                            Enter the 6-digit code sent to {user.email}
-                          </p>
-                        </div>
-
-                        {otpError && (
-                          <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 text-sm rounded-lg">
-                            {otpError}
-                          </div>
-                        )}
-
-                        {/* OTP Input */}
-                        <div className="grid grid-cols-6 gap-2 w-full max-w-[280px] mx-auto mb-4">
-                          {otp.map((digit, index) => (
-                            <input
-                              key={index}
-                              ref={(el) => {
-                                otpInputRefs.current[index] = el;
-                              }}
-                              type="text"
-                              inputMode="numeric"
-                              maxLength={1}
-                              onPaste={(e) => handleOtpPaste(index, e)}
-                              value={digit}
-                              onChange={(e) =>
-                                handleOtpChange(index, e.target.value)
-                              }
-                              onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                              className="w-full h-12 text-center text-xl font-semibold border border-gray-300 dark:border-gray-700 focus:border-black dark:focus:border-gray-500 focus:outline-none text-black dark:text-white bg-transparent rounded-lg"
-                              autoFocus={index === 0 && otp.join("") === ""}
-                            />
-                          ))}
-                        </div>
-
-                        <div className="flex gap-3">
-                          <button
-                            onClick={handleVerifyOtp}
-                            disabled={verifyingOtp || otp.join("").length !== 6}
-                            className="flex-1 bg-black dark:bg-red-700 text-white py-2.5 px-4 font-medium hover:bg-gray-800 dark:hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm rounded-lg"
-                          >
-                            {verifyingOtp
-                              ? "Verifying..."
-                              : "Verify & Update Password"}
-                          </button>
-                          <button
-                            onClick={() => {
-                              setEditMode("none");
-                              setOtp(["", "", "", "", "", ""]);
-                              setOtpError("");
-                              setNewPassword("");
-                              setConfirmPassword("");
-                            }}
-                            disabled={verifyingOtp}
-                            className="px-4 py-2.5 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-
-                        <div className="text-center mt-4">
-                          <p className="text-xs text-gray-600 dark:text-gray-400">
-                            Didn&apos;t receive the code?{" "}
-                            {resendCooldown > 0 ? (
-                              <span className="text-gray-500">
-                                Resend in {resendCooldown}s
-                              </span>
-                            ) : (
-                              <button
-                                onClick={handleResendOtp}
-                                disabled={sendingPasswordOtp}
-                                className="text-black dark:text-white hover:underline font-medium disabled:opacity-50"
-                              >
-                                {sendingPasswordOtp
-                                  ? "Sending..."
-                                  : "Resend OTP"}
-                              </button>
-                            )}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Platform Settings */}
-            {activeTab === "platform" && (
-              <div className="border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800 rounded-xl min-h-[40dvh] lg:min-h-[70dvh]">
-                <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                  <h2 className="text-sm font-medium text-black dark:text-white uppercase tracking-wider">
-                    Platform Settings
-                  </h2>
-                </div>
-
-                {/* Profile Privacy — available to ALL users */}
-                <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="text-sm font-medium text-black dark:text-white">
-                          Profile Visibility
-                        </h3>
-                        {!isProfilePublic && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600">
-                            <Lock className="w-2.5 h-2.5" />
-                            Private
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
-                        {isProfilePublic
-                          ? "Your profile's activity is public. Anyone on ZeroGravity can view it."
-                          : "Your profile's activity is private. Only you can view it - others will see a locked icon."}
-                      </p>
-                    </div>
-                    {/* Toggle Switch */}
-                    <button
-                      id="profile-visibility-toggle"
-                      onClick={() =>
-                        handleToggleProfilePrivacy(!isProfilePublic)
-                      }
-                      disabled={togglingPrivacy}
-                      aria-pressed={isProfilePublic}
-                      aria-label={
-                        isProfilePublic
-                          ? "Make profile private"
-                          : "Make profile public"
-                      }
-                      className={`relative inline-flex items-center h-6 w-11 flex-shrink-0 rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white disabled:opacity-60 disabled:cursor-not-allowed ${
-                        isProfilePublic
-                          ? "bg-black dark:bg-white"
-                          : "bg-gray-300 dark:bg-gray-600"
-                      }`}
-                    >
-                      <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-black shadow transition-transform duration-200 ${
-                          isProfilePublic ? "translate-x-6" : "translate-x-1"
-                        }`}
-                      />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Auto Stop Quiz Duration — Available to ALL users */}
-                <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-                  <div className="flex items-start justify-between mb-4">
-                      <div>
-                        <h3 className="text-sm font-medium text-black dark:text-white">
-                          Auto Stop Quiz Duration
-                        </h3>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                          Automatically end active quizzes after a certain
-                          number of hours (1-72 hours).
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex flex-col md:flex-row gap-3">
+            {tab === "account" && (
+              <>
+                <Card title="Email address" description={<>You sign in with <span className="font-medium text-gray-900 dark:text-white">{user.email}</span>.</>}>
+                  <div className="pt-4">
+                    <label className={modalLabel}>New email</label>
+                    <div className="flex flex-col gap-2 sm:flex-row">
                       <input
-                        type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        value={autoStopQuizDuration}
-                        onChange={(e) =>
-                          handleAutoStopQuizDurationChange(e.target.value)
-                        }
-                        aria-invalid={Boolean(autoStopQuizDurationError)}
-                        className={`w-full flex-1 bg-transparent border rounded-lg px-4 py-2.5 text-black dark:text-white focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white transition-shadow text-sm ${autoStopQuizDurationError || autoStopQuizDurationShake ? "border-red-500 shake-light" : "border-gray-300 dark:border-gray-700"}`}
-                        placeholder="e.g. 4"
+                        type="email"
+                        value={newEmail}
+                        onChange={(e) => setNewEmail(e.target.value.trim())}
+                        placeholder="name@example.com"
+                        disabled={otpFor === "email"}
+                        className={`${modalField} sm:flex-1`}
                       />
                       <button
-                        onClick={handleSavePlatformSettings}
-                        disabled={
-                          savingPlatform ||
-                          autoStopQuizDuration === "" ||
-                          Number(autoStopQuizDuration) < 1 ||
-                          Number(autoStopQuizDuration) > 99
-                        }
-                        className="px-6 py-2.5 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors text-sm font-medium disabled:opacity-50 flex items-center justify-center min-w-[120px] rounded-lg shrink-0"
+                        type="button"
+                        onClick={() => sendCode("email")}
+                        disabled={sendingOtp || !newEmail || otpFor !== "none"}
+                        className={modalButtonPrimary}
                       >
-                        {savingPlatform ? "Saving..." : "Save Duration"}
+                        {sendingOtp && otpFor === "none" ? "Sending..." : "Send code"}
                       </button>
                     </div>
-                    {autoStopQuizDurationError && (
-                      <p className="mt-2 text-xs text-red-500">
-                        {autoStopQuizDurationError}
-                      </p>
-                    )}
+                    <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">We&apos;ll send a code to the new address to confirm it&apos;s yours.</p>
+                    {otpFor === "email" && otpPanel(newEmail, "Update email")}
                   </div>
-                </div>
+                </Card>
+
+                <Card title="Password" description="Changing it signs you out on every other device.">
+                  <div className="space-y-4 pt-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <PasswordField label="New password" value={newPassword} onChange={setNewPassword} disabled={otpFor === "password"} placeholder="At least 8 characters" />
+                      <PasswordField label="Confirm password" value={confirmPassword} onChange={setConfirmPassword} disabled={otpFor === "password"} placeholder="Type it again" />
+                    </div>
+                    {otpFor !== "password" && (
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => sendCode("password")}
+                          disabled={sendingOtp || !newPassword || !confirmPassword || otpFor !== "none"}
+                          className={`${modalButtonPrimary} w-full sm:w-auto`}
+                        >
+                          {sendingOtp ? "Sending..." : "Send code to my email"}
+                        </button>
+                      </div>
+                    )}
+                    {otpFor === "password" && otpPanel(user.email, "Update password")}
+                  </div>
+                </Card>
+
+                <Card title="Sessions">
+                  <Row title="Sign out of other devices" description="Signs out every browser and phone except this one.">
+                    <button type="button" onClick={signOutOthers} disabled={signingOutOthers} className={`${modalButtonSecondary} w-full sm:w-auto`}>
+                      <LogOut size={15} />
+                      {signingOutOthers ? "Signing out..." : "Sign out others"}
+                    </button>
+                  </Row>
+                </Card>
+
+                <Card title="Delete account" danger>
+                  <Row
+                    title="Delete your account"
+                    description="Your profile, streak and leaderboard spot disappear and you're signed out everywhere. Download your data first if you want a copy."
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteText("");
+                        setDeleteOpen(true);
+                      }}
+                      className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-red-200 px-4 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10 sm:w-auto"
+                    >
+                      <Trash2 size={15} />
+                      Delete account
+                    </button>
+                  </Row>
+                </Card>
+              </>
+            )}
+
+            {tab === "appearance" && (
+              <>
+                <Card title="Appearance">
+                  <Row title="Theme" description="Also switchable from the sun and moon icon in the top bar.">
+                    <Choice
+                      value={theme}
+                      onChange={setTheme}
+                      options={[
+                        { id: "light", label: <span className="inline-flex items-center gap-1.5"><Sun size={14} />Light</span> },
+                        { id: "dark", label: <span className="inline-flex items-center gap-1.5"><Moon size={14} />Dark</span> },
+                      ]}
+                    />
+                  </Row>
+                  <Row title="Reduce motion" description="Turns off animations and transitions across the app.">
+                    <Switch label="Reduce motion" checked={prefs.reduceMotion} onChange={(v) => setPref("reduceMotion", v)} />
+                  </Row>
+                </Card>
+
+                <Card title="Badges">
+                  <Row
+                    title="Badge style"
+                    description="Flat badges skip the 3D and shine effects. Auto switches to flat on slower phones. Saved on this device."
+                  >
+                    <Choice
+                      value={badgeChoice}
+                      onChange={chooseBadges}
+                      options={[
+                        { id: "auto", label: "Auto" },
+                        { id: "full", label: "3D" },
+                        { id: "lite", label: "Flat" },
+                      ]}
+                    />
+                  </Row>
+                </Card>
+              </>
+            )}
+
+            {tab === "workspace" && (
+              <>
+                <Card title="General">
+                  <Row title="Start page" description="Where you land after signing in.">
+                    <Choice
+                      value={prefs.startPage}
+                      onChange={(v) => setPref("startPage", v)}
+                      options={[
+                        { id: "dashboard", label: "Dashboard" },
+                        { id: "tasks", label: "Tasks" },
+                        { id: "notes", label: "Notes" },
+                      ]}
+                    />
+                  </Row>
+                </Card>
+
+                <Card title="Tasks & goals">
+                  <Row title="Open on" description="Which side of Tasks & goals you see first.">
+                    <Choice
+                      value={prefs.tasksDefaultView}
+                      onChange={(v) => setPref("tasksDefaultView", v)}
+                      options={[
+                        { id: "daily", label: "Daily tasks" },
+                        { id: "goals", label: "Goals" },
+                      ]}
+                    />
+                  </Row>
+                  <Row title="Default priority" description="New daily tasks start with this priority.">
+                    <Choice
+                      value={prefs.defaultTaskPriority}
+                      onChange={(v) => setPref("defaultTaskPriority", v)}
+                      options={[
+                        { id: "low", label: "Low" },
+                        { id: "medium", label: "Medium" },
+                        { id: "high", label: "High" },
+                      ]}
+                    />
+                  </Row>
+                  <Row title="Default duration" description="How long a new daily task repeats before it ends.">
+                    <Choice
+                      value={String(prefs.defaultTaskLength) as "1" | "7" | "14" | "30"}
+                      onChange={(v) => setPref("defaultTaskLength", Number(v) as Preferences["defaultTaskLength"])}
+                      options={[
+                        { id: "1", label: "1 day" },
+                        { id: "7", label: "1 week" },
+                        { id: "14", label: "2 weeks" },
+                        { id: "30", label: "1 month" },
+                      ]}
+                    />
+                  </Row>
+                  <Row title="Points pop-up" description="Show the points you earn each time you complete a task.">
+                    <Switch label="Points pop-up" checked={prefs.pointsPopup} onChange={(v) => setPref("pointsPopup", v)} />
+                  </Row>
+                </Card>
+
+                <Card title="Notes">
+                  <Row title="Sort notes by" description="How your notes are ordered when you open them.">
+                    <Choice
+                      value={prefs.notesSort}
+                      onChange={(v) => setPref("notesSort", v)}
+                      options={[
+                        { id: "recent", label: "Recent" },
+                        { id: "oldest", label: "Oldest" },
+                        { id: "title", label: "Title" },
+                      ]}
+                    />
+                  </Row>
+                </Card>
+
+                <Card title="Quizzes">
+                  <Row title="Practice difficulty" description="Pre-selected when you generate a practice quiz.">
+                    <Choice
+                      value={prefs.quizDifficulty}
+                      onChange={(v) => setPref("quizDifficulty", v)}
+                      options={[
+                        { id: "easy", label: "Easy" },
+                        { id: "medium", label: "Medium" },
+                        { id: "hard", label: "Hard" },
+                        { id: "god", label: "GOD" },
+                      ]}
+                    />
+                  </Row>
+                  <Row title="Practice questions" description="How many questions a practice quiz has by default.">
+                    <Choice
+                      value={String(prefs.quizQuestions) as "5" | "10" | "15"}
+                      onChange={(v) => setPref("quizQuestions", Number(v) as Preferences["quizQuestions"])}
+                      options={[
+                        { id: "5", label: "5" },
+                        { id: "10", label: "10" },
+                        { id: "15", label: "15" },
+                      ]}
+                    />
+                  </Row>
+                  <Row title="Auto-stop live quizzes" description={`Quizzes you host end on their own after this many hours (1 to ${MAX_QUIZ_HOURS}).`}>
+                    <div className="flex items-center gap-2">
+                      <div className="relative flex-1 sm:flex-none">
+                        <input
+                          inputMode="numeric"
+                          value={quizHours}
+                          onChange={(e) => setQuizHours(e.target.value.replace(/\D/g, "").slice(0, 2))}
+                          onKeyDown={(e) => e.key === "Enter" && saveQuizHours()}
+                          aria-label="Hours"
+                          aria-invalid={!quizHoursValid}
+                          className={`${modalField} pr-10 sm:w-24 ${quizHoursValid ? "" : "!border-red-400 dark:!border-red-500/60"}`}
+                        />
+                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">hrs</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={saveQuizHours}
+                        disabled={savingQuizHours || !quizHoursValid || quizHoursNum === (user.autoStopQuizDuration ?? 4)}
+                        className={modalButtonPrimary}
+                      >
+                        {savingQuizHours ? "Saving..." : "Save"}
+                      </button>
+                    </div>
+                  </Row>
+                </Card>
+              </>
+            )}
+
+            {tab === "privacy" && (
+              <>
+                <Card title="Privacy">
+                  <Row
+                    title="Public profile"
+                    description={
+                      isPublic
+                        ? "Anyone on ZeroGravity can see your activity, streak and badges."
+                        : "Only you can see your activity. Others see a locked profile."
+                    }
+                  >
+                    <Switch
+                      label="Public profile"
+                      checked={isPublic}
+                      disabled={savingPrivacy !== ""}
+                      onChange={(v) => togglePrivacy("isProfilePublic", v)}
+                    />
+                  </Row>
+                  <Row
+                    title="Visit profiles privately"
+                    badge={
+                      <span className="rounded-full border border-amber-200 bg-amber-100 px-2 py-px text-[11px] font-semibold text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/40 dark:text-amber-400">
+                        Pro
+                      </span>
+                    }
+                    description={
+                      isPro
+                        ? "You won't appear in anyone's list of profile visitors."
+                        : "Upgrade to Pro to visit profiles without appearing in their visitors list."
+                    }
+                  >
+                    {isPro ? (
+                      <Switch
+                        label="Visit profiles privately"
+                        checked={!!user.hideProfileVisits}
+                        disabled={savingPrivacy !== ""}
+                        onChange={(v) => togglePrivacy("hideProfileVisits", v)}
+                      />
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 text-sm text-gray-400 dark:text-gray-500">
+                        <Lock size={14} />
+                        Pro only
+                      </span>
+                    )}
+                  </Row>
+                </Card>
+
+                <Card title="Your data">
+                  <Row
+                    title="Download your data"
+                    description="A JSON file with your tasks, goals, notes, quizzes, academics and points history."
+                  >
+                    <button type="button" onClick={exportData} disabled={exporting} className={`${modalButtonSecondary} w-full sm:w-auto`}>
+                      <Download size={15} />
+                      {exporting ? "Preparing..." : "Download"}
+                    </button>
+                  </Row>
+                </Card>
+              </>
             )}
           </div>
         </div>
       </div>
+
+      {deleteOpen && (
+        <Modal title="Delete your account?" onClose={() => setDeleteOpen(false)} busy={deleting}>
+          <div className="space-y-4 p-5">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
+              You&apos;ll be signed out everywhere and your profile, streak and leaderboard spot will be removed. This
+              can&apos;t be undone from the app.
+            </p>
+            <div>
+              <label className={modalLabel}>
+                Type <span className="font-semibold text-gray-900 dark:text-white">{user.username}</span> to confirm
+              </label>
+              <input
+                value={deleteText}
+                onChange={(e) => setDeleteText(e.target.value)}
+                autoFocus
+                autoComplete="off"
+                className={modalField}
+              />
+            </div>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button type="button" onClick={() => setDeleteOpen(false)} disabled={deleting} className={modalButtonSecondary}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={deleteAccount}
+                disabled={deleting || deleteText.trim().replace(/^@/, "").toLowerCase() !== user.username.toLowerCase()}
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {deleting ? "Deleting..." : "Delete account"}
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </DashboardLayout>
   );
 }
