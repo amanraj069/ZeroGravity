@@ -11,26 +11,22 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { showPointsPopup } from "@/components/PointsPopup";
 import NotificationRow from "@/components/inbox/NotificationRow";
-import { useVisibleInterval } from "@/hooks/useVisibleInterval";
+import { useHasUnreadNotifications, refreshUnreadNotifications } from "@/hooks/useUnreadNotifications";
 
 export default function NotificationBell() {
   const { refreshPoints } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [hasNewNotifications, setHasNewNotifications] = useState(false);
+  // Shared with the Inbox nav item's dot, so they never show different answers
+  const hasNewNotifications = useHasUnreadNotifications();
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const fetchNotifications = useCallback(async () => {
+    if (!isOpen) return;
     try {
-      const data = await notificationService.getNotificationCount();
-      setHasNewNotifications(data.unreadCount > 0);
-
-      if (isOpen) {
-        const fullData = await notificationService.getNotifications();
-        setNotifications(fullData.notifications);
-        setHasNewNotifications(fullData.unreadCount > 0);
-      }
+      const fullData = await notificationService.getNotifications();
+      setNotifications(fullData.notifications);
     } catch (error) {
       // Ignore rate limit errors to prevent dev overlay spam
       if (error instanceof Error && (error.message.includes("429") || error.message.toLowerCase().includes("too many requests"))) {
@@ -43,10 +39,6 @@ export default function NotificationBell() {
   useEffect(() => {
     fetchNotifications();
   }, [fetchNotifications]);
-
-  // Notifications are rare (weekly rewards): check every minute, and only while
-  // the tab is visible. Opening the bell always fetches fresh data.
-  useVisibleInterval(fetchNotifications, 60000);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -74,7 +66,6 @@ export default function NotificationBell() {
       try {
         const data = await notificationService.getNotifications();
         setNotifications(data.notifications);
-        setHasNewNotifications(data.unreadCount > 0);
     } catch (error) {
       // Ignore rate limit errors to prevent dev overlay spam
       if (error instanceof Error && (error.message.includes("429") || error.message.toLowerCase().includes("too many requests"))) {
@@ -92,11 +83,8 @@ export default function NotificationBell() {
   const handleMarkAsRead = async (notificationId: string) => {
     try {
       await notificationService.markAsRead(notificationId);
-      setNotifications((prev) => {
-        const next = prev.map((n) => (n._id === notificationId ? { ...n, isRead: true } : n));
-        setHasNewNotifications(next.some(n => !n.isRead));
-        return next;
-      });
+      setNotifications((prev) => prev.map((n) => (n._id === notificationId ? { ...n, isRead: true } : n)));
+      refreshUnreadNotifications();
       fetchNotifications(); // Fetch in background to sync state without blocking
     } catch (error) {
       console.error("Error marking notification as read:", error);
@@ -115,13 +103,10 @@ export default function NotificationBell() {
         await notificationService.markAsRead(notificationId);
       }
 
-      setNotifications((prev) => {
-        const next = prev.map((n) =>
-          n._id === notificationId ? { ...n, isClaimed: true, isRead: true } : n
-        );
-        setHasNewNotifications(next.some(n => !n.isRead));
-        return next;
-      });
+      setNotifications((prev) =>
+        prev.map((n) => (n._id === notificationId ? { ...n, isClaimed: true, isRead: true } : n))
+      );
+      refreshUnreadNotifications();
 
       // Show points animation
       if (pointsToClaim > 0) {
@@ -141,7 +126,7 @@ export default function NotificationBell() {
     try {
       await notificationService.markAllAsRead();
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-      setHasNewNotifications(false);
+      refreshUnreadNotifications();
       fetchNotifications(); // Fetch in background
     } catch (error) {
       console.error("Error marking all as read:", error);
