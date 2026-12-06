@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/config/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Profile",
-  description: "View and edit your zeroGravity profile.",
-};
+  description: "Your zeroGravity profile.",
+  path: "/profile",
+});
 
 export default function Layout({
   children,

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/config/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Shop",
-  description: "Browse and purchase zeroGravity items.",
-};
+  description: "Spend your points on profile frames and more.",
+  path: "/shop",
+});
 
 export default function Layout({
   children,

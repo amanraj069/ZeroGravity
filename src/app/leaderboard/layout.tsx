@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/config/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Leaderboard",
-  description: "See top performers on the zeroGravity leaderboard.",
-};
+  description: "This week's top students on zeroGravity.",
+  path: "/leaderboard",
+});
 
 export default function Layout({
   children,
