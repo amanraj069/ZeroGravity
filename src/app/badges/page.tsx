@@ -1,13 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-// Removed unused Link import
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard";
+import { modalButtonPrimary } from "@/components/ui/Modal";
+import { withNext } from "@/lib/nextPath";
+import Link from "next/link";
 import { BackButton } from "@/components/BackButton";
 import {
   fetchBadgeProgress,
+  fetchBadgePreview,
   BADGE_VISUALS,
   BadgeProgress,
   BadgeData,
@@ -34,7 +36,10 @@ const rankOf = (b: BadgeProgress) =>
 const badgeRgb = (glow?: string) =>
   glow?.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/)?.slice(1, 4).join(",") ?? "148,163,184";
 
-function MysteryCard({ badge, onOpen }: { badge: BadgeProgress; onOpen?: () => void }) {
+/** Stable key for a badge in the list; hidden badges have no id, so their position stands in */
+const badgeKey = (badge: BadgeProgress, index: number) => badge.id ?? `hidden-${index}`;
+
+function MysteryCard({ badge, onOpen, guest }: { badge: BadgeProgress; onOpen?: () => void; guest?: boolean }) {
   // Real progress on the badge (always below REVEAL_AT here); the bar marks the reveal point
   const pct = Math.min(Math.floor((badge.progress ?? 0) * 100), Math.round(REVEAL_AT * 100) - 1);
   const revealPct = Math.round(REVEAL_AT * 100);
@@ -43,7 +48,7 @@ function MysteryCard({ badge, onOpen }: { badge: BadgeProgress; onOpen?: () => v
     <button
       type="button"
       onClick={onOpen}
-      className="group relative flex w-full flex-col items-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/80 px-3 pb-4 pt-5 text-center dark:shadow-none dark:ring-0 [contain-intrinsic-size:auto_300px] [content-visibility:auto] transition-colors duration-300 ease-out hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:bg-white/[0.025] dark:hover:bg-white/[0.045] sm:px-5 sm:pb-5 sm:pt-6"
+      className={`group relative flex w-full flex-col items-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/80 px-3 pb-4 pt-5 text-center dark:shadow-none dark:ring-0 [contain-intrinsic-size:auto_300px] [content-visibility:auto] transition-colors duration-300 ease-out hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:bg-white/[0.025] dark:hover:bg-white/[0.045] sm:px-5 sm:pb-5 sm:pt-6`}
     >
       <div
         aria-hidden
@@ -66,6 +71,9 @@ function MysteryCard({ badge, onOpen }: { badge: BadgeProgress; onOpen?: () => v
         </p>
       </div>
 
+      {guest ? (
+        <GuestLockRow />
+      ) : (
       <div className="relative mt-auto w-full pt-3 sm:pt-4">
         <div className="relative">
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200/80 dark:bg-white/[0.06]">
@@ -86,14 +94,27 @@ function MysteryCard({ badge, onOpen }: { badge: BadgeProgress; onOpen?: () => v
           <span className="text-gray-900 dark:text-white">{pct}%</span>
         </div>
       </div>
+      )}
     </button>
   );
 }
 
-function BadgeCard({ badge, onOpen }: { badge: BadgeProgress; onOpen?: () => void }) {
+/** Guest cards: in place of progress, the one thing between them and the badge */
+function GuestLockRow() {
+  return (
+    <div className="relative mt-auto w-full pt-3 sm:pt-4">
+      <div className="flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-gray-200 py-1.5 text-[11px] font-medium text-gray-500 transition-colors group-hover:border-gray-300 group-hover:text-gray-700 dark:border-white/10 dark:text-gray-400 dark:group-hover:border-white/20 dark:group-hover:text-gray-200 sm:text-xs">
+        <Lock className="h-3 w-3" />
+        Sign in to start earning
+      </div>
+    </div>
+  );
+}
+
+function BadgeCard({ badge, onOpen, guest }: { badge: BadgeProgress; onOpen?: () => void; guest?: boolean }) {
   // Lite mode: the radial glow is already soft, so skip its blur and the emblem's drop shadow
   const lite = useBadgeLite();
-  if (isBadgeHidden(badge)) return <MysteryCard badge={badge} onOpen={onOpen} />;
+  if (isBadgeHidden(badge)) return <MysteryCard badge={badge} onOpen={onOpen} guest={guest} />;
   const visual = BADGE_VISUALS[badge.id];
   const pct = Math.round(badge.progress * 100);
   const rgb = badgeRgb(visual?.glow);
@@ -103,7 +124,7 @@ function BadgeCard({ badge, onOpen }: { badge: BadgeProgress; onOpen?: () => voi
     <button
       type="button"
       onClick={onOpen}
-      className="group relative flex w-full flex-col items-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/80 px-3 pb-4 pt-5 text-center dark:shadow-none dark:ring-0 [contain-intrinsic-size:auto_300px] [content-visibility:auto] transition-colors duration-300 ease-out hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:bg-white/[0.025] dark:hover:bg-white/[0.045] sm:px-5 sm:pb-5 sm:pt-6"
+      className={`group relative flex w-full flex-col items-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/80 px-3 pb-4 pt-5 text-center dark:shadow-none dark:ring-0 [contain-intrinsic-size:auto_300px] [content-visibility:auto] transition-colors duration-300 ease-out hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:bg-white/[0.025] dark:hover:bg-white/[0.045] sm:px-5 sm:pb-5 sm:pt-6`}
       title={badge.description}
     >
       {/* Spotlight in the badge's colour so the emblem pops */}
@@ -141,6 +162,9 @@ function BadgeCard({ badge, onOpen }: { badge: BadgeProgress; onOpen?: () => voi
       </div>
 
       {/* Progress */}
+      {guest ? (
+        <GuestLockRow />
+      ) : (
       <div className="relative mt-auto w-full pt-3 sm:pt-4">
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200/80 dark:bg-white/[0.06]">
           <div
@@ -164,6 +188,7 @@ function BadgeCard({ badge, onOpen }: { badge: BadgeProgress; onOpen?: () => voi
           )}
         </div>
       </div>
+      )}
     </button>
   );
 }
@@ -180,33 +205,30 @@ const categories = [
 
 export default function BadgesPage() {
   const { user, isLoggedIn, isLoading: authLoading } = useAuth();
-  const router = useRouter();
+  // Signed out: the whole collection, locked, as a taste of what's inside
+  const guest = !authLoading && !isLoggedIn;
 
   const [badgeData, setBadgeData] = useState<BadgeData | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState<string>("all");
   // Badge opened up close (3D view, earned date…)
-  const [openBadgeId, setOpenBadgeId] = useState<string | null>(null);
-  const closeBadge = useCallback(() => setOpenBadgeId(null), []);
+  // Keyed by position too: hidden badges come without an id
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const closeBadge = useCallback(() => setOpenKey(null), []);
   const [sortBy, setSortBy] = useState<"prestige" | "progress" | "name">(
     "prestige",
   );
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
   useEffect(() => {
-    if (!authLoading && !isLoggedIn) router.push("/login");
-  }, [isLoggedIn, authLoading, router]);
-
-  useEffect(() => {
-    if (!isLoggedIn || !user) return;
+    if (authLoading) return;
+    if (isLoggedIn && !user) return;
     setLoading(true);
-    fetchBadgeProgress().then((data) => {
-      if (data) {
-        setBadgeData(data);
-      }
+    (isLoggedIn ? fetchBadgeProgress() : fetchBadgePreview()).then((data) => {
+      setBadgeData(data);
       setLoading(false);
     });
-  }, [isLoggedIn, user]);
+  }, [authLoading, isLoggedIn, user]);
 
   // Once the grid shows, check the device keeps up with the badge effects; if not, lite mode kicks in
   const hasBadges = !!badgeData;
@@ -216,7 +238,8 @@ export default function BadgesPage() {
 
   if (authLoading || (!badgeData && loading)) return <BadgesSkeleton />;
 
-  if (!isLoggedIn || !user || !badgeData) return null;
+  if (guest && !badgeData) return <GuestBadgesFallback />;
+  if (!badgeData || (!guest && !user)) return null;
 
   const { badges } = badgeData;
 
@@ -273,6 +296,7 @@ export default function BadgesPage() {
               </h1>
             </div>
           </div>
+          {!guest && (
           <div className="flex items-center gap-2">
             <div className="relative">
               <select
@@ -322,7 +346,24 @@ export default function BadgesPage() {
             </div>
 
           </div>
+          )}
         </div>
+
+        {guest && (
+          <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-[#18181b] sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div>
+              <h2 className="text-base font-medium text-gray-900 dark:text-white">
+                {badges.length} badges to earn
+              </h2>
+              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                {badges.filter(isBadgeHidden).length} of them stay hidden until you&apos;re halfway there. Sign in to start uncovering them.
+              </p>
+            </div>
+            <Link href={withNext("/signup", "/badges")} className={`${modalButtonPrimary} shrink-0`}>
+              Create a free account
+            </Link>
+          </div>
+        )}
 
         {/* Category filter: the platform's gliding switcher */}
         <div className="mt-6">
@@ -338,16 +379,48 @@ export default function BadgesPage() {
         {/* Badge grid */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 sm:gap-4">
           {filteredBadges.map((badge) => (
-            <BadgeCard key={badge.id} badge={badge} onOpen={() => setOpenBadgeId(badge.id)} />
+            <BadgeCard
+              key={badgeKey(badge, badges.indexOf(badge))}
+              badge={badge}
+              guest={guest}
+              onOpen={() => setOpenKey(badgeKey(badge, badges.indexOf(badge)))}
+            />
           ))}
         </div>
       </div>
 
       <BadgeDetailModal
-        badge={badgeData.badges.find((b) => b.id === openBadgeId) ?? null}
-        allBadges={badgeData.badges}
+        badge={badges.find((b, i) => badgeKey(b, i) === openKey) ?? null}
+        allBadges={badges}
         onClose={closeBadge}
+        guest={guest}
       />
+    </DashboardLayout>
+  );
+}
+
+/** Guest, and the collection couldn't be loaded: still a way in */
+function GuestBadgesFallback() {
+  return (
+    <DashboardLayout>
+      <div className="space-y-4 pb-12 pt-2 lg:pt-4">
+        <div className="mb-2 flex items-center gap-3 lg:mb-6">
+          <BackButton />
+          <h1 className="text-2xl font-light text-black dark:text-white sm:text-3xl">Badges</h1>
+        </div>
+        <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-6 py-12 text-center dark:border-white/10 dark:bg-[#18181b]">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/[0.04]">
+            <Lock className="h-5 w-5 text-gray-600 dark:text-gray-300" />
+          </div>
+          <h2 className="mt-4 text-base font-medium text-gray-900 dark:text-white">Badges are earned, not given</h2>
+          <p className="mt-1 max-w-sm text-sm text-gray-500 dark:text-gray-400">
+            Most of them stay hidden until you&apos;re halfway there. Sign in to start uncovering them.
+          </p>
+          <Link href={withNext("/signup", "/badges")} className={`${modalButtonPrimary} mt-5`}>
+            Create a free account
+          </Link>
+        </div>
+      </div>
     </DashboardLayout>
   );
 }

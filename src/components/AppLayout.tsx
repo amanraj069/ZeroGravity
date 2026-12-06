@@ -5,7 +5,7 @@ import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
 import AppShell from "@/components/app-shell/AppShell";
 import { useAuth } from "@/contexts/AuthContext";
-import { isPrivateAppPath, isPublicAppPath, isTakeQuizPath } from "@/components/app-shell/shellRoutes";
+import { isGuestAppPath, isGuestLockedPath, isPrivateAppPath, isPublicAppPath, isTakeQuizPath } from "@/components/app-shell/shellRoutes";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -28,7 +28,12 @@ export default function AppLayout({ children }: AppLayoutProps) {
   const isPrivateApp = isPrivateAppPath(pathname);
   const isPublicApp = isPublicAppPath(pathname);
   const useShell =
-    !isTakeQuizPage && ((isPrivateApp && (isLoggedIn || isLoading)) || (isPublicApp && isLoggedIn));
+    !isTakeQuizPage &&
+    ((isPrivateApp && (isLoggedIn || isLoading)) ||
+      (isPublicApp && isLoggedIn) ||
+      isGuestAppPath(pathname) ||
+      // Signed out: locked sections still open in the shell, showing what they hold
+      (!isLoading && !isLoggedIn && isGuestLockedPath(pathname)));
 
   if (useShell) {
     return <AppShell fullScreen={isNotesPage}>{children}</AppShell>;

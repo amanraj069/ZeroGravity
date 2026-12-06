@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Lock, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -10,6 +11,7 @@ import BadgeSparkles from "@/components/badges/BadgeSparkles";
 import MysteryBadge from "@/components/badges/MysteryBadge";
 import BadgeSlotPicker, { profileSlots } from "@/components/badges/BadgeSlotPicker";
 import { useHoldOverlay } from "@/lib/overlayLock";
+import { withNext } from "@/lib/nextPath";
 import { useBadgeLite } from "@/lib/badgeMotion";
 import {
   BADGE_VISUALS,
@@ -51,10 +53,13 @@ export default function BadgeDetailModal({
   badge,
   allBadges,
   onClose,
+  guest = false,
 }: {
   badge: BadgeProgress | null;
   allBadges: BadgeProgress[];
   onClose: () => void;
+  /** Signed out: a look at the badge, with a way to start earning it in place of progress */
+  guest?: boolean;
 }) {
   const { user } = useAuth();
   const [picking, setPicking] = useState(false);
@@ -73,7 +78,7 @@ export default function BadgeDetailModal({
     <AnimatePresence>
       {badge && (
         <motion.div
-          key={badge.id}
+          key={badge.id ?? "hidden"}
           className="fixed bottom-0 left-[var(--shell-left)] right-0 top-[72px] z-[110] flex items-center justify-center bg-black/60 px-6 py-4 sm:p-4 sm:top-[64px]"
           initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
           animate={{ opacity: 1, backdropFilter: "blur(8px)" }}
@@ -81,7 +86,7 @@ export default function BadgeDetailModal({
           transition={{ duration: 0.3 }}
           onClick={onClose}
         >
-          <Content badge={badge} allBadges={allBadges} onClose={onClose} picking={picking} setPicking={setPicking} userSlots={profileSlots(user, allBadges, badge.id)} />
+          <Content badge={badge} allBadges={allBadges} onClose={onClose} picking={picking} setPicking={setPicking} userSlots={profileSlots(user, allBadges, badge.id)} guest={guest} />
         </motion.div>
       )}
     </AnimatePresence>
@@ -95,6 +100,7 @@ function Content({
   picking,
   setPicking,
   userSlots,
+  guest,
 }: {
   badge: BadgeProgress;
   allBadges: BadgeProgress[];
@@ -102,6 +108,7 @@ function Content({
   picking: boolean;
   setPicking: (v: boolean) => void;
   userSlots: string[];
+  guest: boolean;
 }) {
   const hidden = isBadgeHidden(badge);
   const rgb = rgbOf(badge.id);
@@ -200,7 +207,10 @@ function Content({
           ) : (
             <>
               <Row label="Status">{hidden ? "Hidden" : "Locked"}</Row>
-              {!hidden && (
+              {!hidden && guest && (
+                <Row label="Goal">{badge.requirement.toLocaleString()}</Row>
+              )}
+              {!hidden && !guest && (
                 <Row label="Progress">
                   {shownCurrent.toLocaleString()} / {badge.requirement.toLocaleString()}
                 </Row>
@@ -212,7 +222,7 @@ function Content({
         </dl>
 
         {/* Progress bar while it's still locked */}
-        {!badge.unlocked && (
+        {!badge.unlocked && !guest && (
           <div className="mt-5">
             <div className="relative h-1.5 w-full rounded-full bg-gray-200/80 dark:bg-white/[0.06]">
               <motion.div
@@ -252,6 +262,14 @@ function Content({
               >
                 Close
               </button>
+              {guest && (
+                <Link
+                  href={withNext("/signup", "/badges")}
+                  className="flex h-11 flex-1 items-center justify-center rounded-xl bg-gray-900 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
+                >
+                  Start earning it
+                </Link>
+              )}
               {badge.unlocked && (
                 <button
                   onClick={() => setPicking(true)}

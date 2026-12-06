@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, ChevronsUpDown, LogOut, Menu, PanelLeft, Settings, User as UserIcon, X } from "lucide-react";
+import { ChevronRight, ChevronsUpDown, Lock, LogIn, LogOut, UserPlus, Menu, PanelLeft, Settings, User as UserIcon, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import ThemeToggle from "@/components/ThemeToggle";
 import NotificationBell from "@/components/NotificationBell";
@@ -15,6 +15,16 @@ import PointsPopup from "@/components/PointsPopup";
 import { NAV_GROUPS, isActive, sectionFor, type NavItem } from "./navigation";
 import { usePendingNavigation } from "./usePendingNavigation";
 import RouteSkeleton from "./RouteSkeleton";
+import { isGuestAppPath, isGuestLockedPath } from "./shellRoutes";
+import LockedPage from "./LockedPage";
+import { withNext } from "@/lib/nextPath";
+import { useHasUnreadNotifications } from "@/hooks/useUnreadNotifications";
+
+/** Signed out (and done checking): the shell shows guest pages with every other section locked */
+function useIsGuest() {
+  const { isLoggedIn, isLoading } = useAuth();
+  return !isLoading && !isLoggedIn;
+}
 
 const COLLAPSED_KEY = "zg-sidebar-collapsed";
 
@@ -35,6 +45,8 @@ function NavLink({
   collapsed,
   onNavigate,
   roomy = false,
+  locked = false,
+  dot = false,
 }: {
   item: NavItem;
   pathname: string;
@@ -42,9 +54,49 @@ function NavLink({
   onNavigate?: () => void;
   /** Phone drawer: taller rows, larger text and icons for thumbs */
   roomy?: boolean;
+  /** Guest: the section needs an account, so it opens the sign-in prompt instead */
+  locked?: boolean;
+  /** Something in this section needs attention (e.g. an unread notification) */
+  dot?: boolean;
 }) {
   const active = isActive(item, pathname);
   const Icon = item.icon;
+  if (locked) {
+    // Opens the section's locked page; no loading skeleton, since the real page won't load
+    return (
+      <Link
+        href={item.href}
+        data-no-pending
+        onClick={onNavigate}
+        title={collapsed ? `${item.label} (sign in to open)` : undefined}
+        aria-current={active ? "page" : undefined}
+        className={`pressable press-soft group flex items-center gap-3 rounded-lg transition-colors ${roomy ? "h-11 text-[15px] sm:h-10" : "h-9 text-sm"} ${
+          collapsed ? "justify-center px-0" : "px-2.5"
+        } ${
+          active
+            ? "bg-white font-medium text-gray-900 shadow-sm ring-1 ring-black/[0.04] dark:bg-white/[0.08] dark:text-white dark:shadow-none dark:ring-0"
+            : "text-gray-400 hover:bg-gray-200/50 hover:text-gray-700 dark:text-gray-500 dark:hover:bg-white/[0.04] dark:hover:text-gray-300"
+        }`}
+      >
+        <span className="relative shrink-0">
+          <Icon
+            size={roomy ? 20 : 18}
+            strokeWidth={active ? 2 : 1.75}
+            className={active ? "text-gray-900 dark:text-white" : "text-gray-400/80 dark:text-gray-600"}
+          />
+          {collapsed && (
+            <Lock size={10} strokeWidth={2.25} className="absolute -bottom-1 -right-1.5 rounded-sm bg-[#ededf0] text-gray-500 dark:bg-[#09090b] dark:text-gray-400" />
+          )}
+        </span>
+        {!collapsed && (
+          <>
+            <span className="flex-1 truncate">{item.label}</span>
+            <Lock size={14} className="shrink-0 text-gray-400 transition-colors group-hover:text-gray-600 dark:text-gray-600 dark:group-hover:text-gray-400" aria-label="Locked" />
+          </>
+        )}
+      </Link>
+    );
+  }
   return (
     <Link
       href={item.href}
@@ -60,15 +112,23 @@ function NavLink({
           : "text-gray-500 hover:bg-gray-200/50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.04] dark:hover:text-gray-100"
       }`}
     >
-      <Icon
-        size={roomy ? 20 : 18}
-        strokeWidth={active ? 2 : 1.75}
-        className={`shrink-0 transition-colors ${
-          active
-            ? "text-gray-900 dark:text-white"
-            : "text-gray-400 group-hover:text-gray-600 dark:text-gray-500 dark:group-hover:text-gray-300"
-        }`}
-      />
+      <span className="relative shrink-0">
+        <Icon
+          size={roomy ? 20 : 18}
+          strokeWidth={active ? 2 : 1.75}
+          className={`transition-colors ${
+            active
+              ? "text-gray-900 dark:text-white"
+              : "text-gray-400 group-hover:text-gray-600 dark:text-gray-500 dark:group-hover:text-gray-300"
+          }`}
+        />
+        {dot && (
+          <span
+            className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-red-500 ring-2 ring-[#ededf0] dark:ring-[#09090b]"
+            aria-label="Needs attention"
+          />
+        )}
+      </span>
       {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
     </Link>
   );
@@ -95,6 +155,7 @@ export function Avatar({ size = 32, round = false }: { size?: number; round?: bo
 /** You, at the bottom of the sidebar, with a menu for profile, settings and log out. */
 function AccountMenu({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   const { user, logout } = useAuth();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -145,7 +206,7 @@ function AccountMenu({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
             <button
               type="button"
               role="menuitem"
-              onClick={() => { setOpen(false); logout(); }}
+              onClick={async () => { setOpen(false); await logout(); router.replace("/login"); }}
               className={`${item} text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10`}
             >
               <LogOut size={16} /> Log out
@@ -181,6 +242,91 @@ function AccountMenu({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
   );
 }
 
+/** Guest: a generic account row in place of yours, with the way in behind it */
+function GuestAccount({ collapsed, pathname }: { collapsed: boolean; pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const item =
+    "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/[0.06]";
+
+  return (
+    <div ref={ref} className="relative">
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: 6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.98 }}
+            transition={{ duration: 0.15 }}
+            role="menu"
+            className={`absolute bottom-full z-50 mb-2 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#141416] ${
+              collapsed ? "left-0 w-56" : "inset-x-0"
+            }`}
+          >
+            <Link href={withNext("/signup", pathname)} role="menuitem" className={item} onClick={() => setOpen(false)}>
+              <UserPlus size={16} className="text-gray-400" /> Create a free account
+            </Link>
+            <Link href={withNext("/login", pathname)} role="menuitem" className={item} onClick={() => setOpen(false)}>
+              <LogIn size={16} className="text-gray-400" /> Log in
+            </Link>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        title={collapsed ? "Guest" : undefined}
+        className={`flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors hover:bg-gray-200/60 dark:hover:bg-white/[0.05] ${
+          collapsed ? "justify-center" : ""
+        }`}
+      >
+        <GenericAvatar />
+        {!collapsed && (
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium text-gray-900 dark:text-white">Guest</span>
+              <span className="block truncate text-xs text-gray-500">Not signed in</span>
+            </span>
+            <ChevronsUpDown size={14} className="shrink-0 text-gray-400" />
+          </>
+        )}
+      </button>
+    </div>
+  );
+}
+
+/** A plain person silhouette, for when there's no one signed in */
+function GenericAvatar({ size = 32 }: { size?: number }) {
+  return (
+    <span
+      className="flex shrink-0 items-end justify-center overflow-hidden rounded-lg bg-gray-200 dark:bg-white/10"
+      style={{ width: size, height: size }}
+      aria-hidden
+    >
+      <svg viewBox="0 0 32 32" className="h-[88%] w-[88%] text-gray-400 dark:text-gray-500" fill="currentColor">
+        <circle cx="16" cy="12" r="6" />
+        <path d="M4 32c0-7 5.4-11.5 12-11.5S28 25 28 32z" />
+      </svg>
+    </span>
+  );
+}
+
 function SidebarContent({
   pathname,
   collapsed,
@@ -193,6 +339,8 @@ function SidebarContent({
   /** Phone drawer: bigger rows and logo row matching the taller phone top bar */
   roomy?: boolean;
 }) {
+  const guest = useIsGuest();
+  const hasUnread = useHasUnreadNotifications(!guest);
   return (
     <div className="flex h-full flex-col">
       {/* Logo row: same height as the top bar */}
@@ -226,6 +374,8 @@ function SidebarContent({
                   collapsed={collapsed}
                   onNavigate={onNavigate}
                   roomy={roomy}
+                  locked={guest && !isGuestAppPath(item.href)}
+                  dot={item.href === "/dashboard/inbox" && hasUnread}
                 />
               ))}
             </div>
@@ -235,7 +385,11 @@ function SidebarContent({
 
       {/* You */}
       <div className={`shrink-0 border-t border-gray-200 py-3 dark:border-white/[0.06] ${collapsed ? "px-2.5" : "px-3"}`}>
-        <AccountMenu collapsed={collapsed} onNavigate={onNavigate} />
+        {guest ? (
+          <GuestAccount collapsed={collapsed} pathname={pathname} />
+        ) : (
+          <AccountMenu collapsed={collapsed} onNavigate={onNavigate} />
+        )}
       </div>
     </div>
   );
@@ -286,6 +440,10 @@ export function MobileNavDrawer({ open, onClose, pathname }: { open: boolean; on
  */
 export default function AppShell({ children, fullScreen = false }: { children: React.ReactNode; fullScreen?: boolean }) {
   const pathname = usePathname() || "";
+  const { isLoggedIn } = useAuth();
+  const guest = useIsGuest();
+  // Signed out on a section that needs an account: its locked view instead of the page
+  const locked = guest && isGuestLockedPath(pathname);
   const { user } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -403,7 +561,7 @@ export default function AppShell({ children, fullScreen = false }: { children: R
               <span className="h-4 w-px bg-gray-200 dark:bg-white/10" aria-hidden />
               <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[15px] sm:text-sm">
                 {/* Phones: just the page name, there's no room for the trail */}
-                {!onDashboard && (
+                {!onDashboard && !guest && (
                   <span className="hidden items-center gap-1.5 sm:flex">
                     <Link
                       href="/dashboard"
@@ -422,9 +580,32 @@ export default function AppShell({ children, fullScreen = false }: { children: R
           )}
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <StreakIcon />
-            <NotificationBell />
-            <ThemeToggle />
+            {guest ? (
+              <>
+                <ThemeToggle />
+                <Link
+                  href={withNext("/login", pathname)}
+                  className="hidden h-8 items-center rounded-lg px-3 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/[0.06] dark:hover:text-white sm:flex"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href={withNext("/signup", pathname)}
+                  className="flex h-8 items-center rounded-lg bg-gray-900 px-3 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
+                >
+                  Sign up
+                </Link>
+              </>
+            ) : isLoggedIn ? (
+              <>
+                <StreakIcon />
+                <NotificationBell />
+                <ThemeToggle />
+              </>
+            ) : (
+              // Still checking who you are: nothing that needs an account yet
+              <ThemeToggle />
+            )}
           </div>
 
           {/* Loading bar while the clicked page is on its way */}
@@ -441,12 +622,16 @@ export default function AppShell({ children, fullScreen = false }: { children: R
             key={pageKey(pathname)}
             className={`page-enter flex flex-1 flex-col ${fullScreen ? "min-h-0" : ""} ${pendingPath ? "hidden" : ""}`}
           >
-            {children}
+            {locked ? <LockedPage pathname={pathname} /> : children}
           </div>
           {pendingPath && <RouteSkeleton path={pageKey(pendingPath.split("?")[0])} />}
         </main>
-        <PointsPopup />
-        <BadgeUnlockWatcher />
+        {isLoggedIn && (
+          <>
+            <PointsPopup />
+            <BadgeUnlockWatcher />
+          </>
+        )}
         </div>
       </div>
     </div>

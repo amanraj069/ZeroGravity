@@ -1,22 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import { useEffect, useMemo } from "react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
-import { useTheme } from "@/contexts/ThemeContext";
 import { DashboardLayout } from "@/components/dashboard";
-import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import { BackButton } from "@/components/BackButton";
-import { CanvasStars } from "@/components/studentsHub/CanvasStars";
+import {
+  AppWindow,
+  ArrowUpRight,
+  ChevronRight,
+  Clapperboard,
+  GraduationCap,
+  Laptop,
+  Plane,
+  Shirt,
+  type LucideIcon,
+} from "lucide-react";
 
 interface Category {
   title: string;
   description: string;
   url: string;
-  lightGradient: string;
-  darkGradient: string;
+  icon: LucideIcon;
 }
 
 const categories: Category[] = [
@@ -24,571 +28,206 @@ const categories: Category[] = [
     title: "Travel & Transportation",
     description: "Airlines, Railways, Bus services, Ride-sharing apps",
     url: "/studentsHub/travel",
-    lightGradient:
-      "linear-gradient(135deg, #f5fbff 0%, #e0f2ff 50%, #fdf7ff 100%)",
-    darkGradient:
-      "radial-gradient(circle at top left, #172554 0%, #000000 50%)",
+    icon: Plane,
   },
   {
     title: "Technology & Electronics",
     description:
       "Laptops, phones, tablets, Audio devices, Computer accessories",
     url: "/studentsHub/technology",
-    lightGradient:
-      "linear-gradient(135deg, #f3f6ff 0%, #e1e6ff 40%, #f7f3ff 100%)",
-    darkGradient:
-      "radial-gradient(circle at top left, #1a0033 0%, #000000 50%)",
+    icon: Laptop,
   },
   {
     title: "Software & Digital Tools",
     description:
       "Operating systems, Design software, Productivity tools, Cloud services",
     url: "/studentsHub/software",
-    lightGradient:
-      "linear-gradient(135deg, #f2fbff 0%, #e6f4ff 45%, #f3f0ff 100%)",
-    darkGradient:
-      "radial-gradient(circle at top left, #172554 0%, #000000 50%)",
+    icon: AppWindow,
   },
   {
     title: "Entertainment & Streaming",
     description: "Music streaming, Video streaming, Gaming platforms",
     url: "/studentsHub/entertainment",
-    lightGradient:
-      "linear-gradient(135deg, #fff5fb 0%, #ffe9f7 45%, #f4e8ff 100%)",
-    darkGradient:
-      "radial-gradient(circle at top left, #1a0033 0%, #000000 50%)",
+    icon: Clapperboard,
   },
   {
     title: "Fashion & Lifestyle",
     description: "Clothing brands, Footwear, Beauty products, Accessories",
     url: "/studentsHub/fashion",
-    lightGradient:
-      "linear-gradient(135deg, #fff8f0 0%, #fdeee2 50%, #f8e8ff 100%)",
-    darkGradient:
-      "radial-gradient(circle at top left, #172554 0%, #000000 50%)",
+    icon: Shirt,
   },
   {
     title: "Education & Learning",
     description:
       "Online courses, E-learning platforms, Educational software, Books & subscriptions",
     url: "/studentsHub/education",
-    lightGradient:
-      "linear-gradient(135deg, #f4fff6 0%, #e6faef 45%, #f2f5ff 100%)",
-    darkGradient:
-      "radial-gradient(circle at top left, #1a0033 0%, #000000 50%)",
+    icon: GraduationCap,
   },
 ];
 
+const studentPacks = [
+  {
+    name: "GitHub Student Developer Pack",
+    description: "Exclusive developer tools and resources",
+    href: "https://education.github.com/pack",
+    logo: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
+  },
+  {
+    name: "Gemini Pro for Students",
+    description: "Advanced AI assistance for students",
+    href: "https://gemini.google/students/",
+    logo: "/benifits/gemini.png",
+  },
+  {
+    name: "Perplexity Pro",
+    description: "AI-powered research and answer engine",
+    href: "https://plex.it/referrals/OGC3S7CZ",
+    logo: "/benifits/perp.png",
+  },
+  {
+    name: "Notion Plus",
+    description: "Free workspace for students and educators",
+    href: "https://www.notion.so/students",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/4/45/Notion_app_logo.png",
+  },
+  {
+    name: "JetBrains Pack",
+    description: "Free professional developer tools and IDEs",
+    href: "https://www.jetbrains.com/community/education/",
+    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jetbrains/jetbrains-original.svg",
+  },
+  {
+    name: "Figma for Education",
+    description: "Free professional design software",
+    href: "https://www.figma.com/education/",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/3/33/Figma-logo.svg",
+  },
+];
+
+const verificationPlatforms = [
+  { name: "UNiDAYS", domain: "myunidays.com", href: "https://www.myunidays.com/IN/en-IN" },
+  { name: "StudentPeeps", domain: "studentpeeps.club", href: "https://studentpeeps.club/" },
+  { name: "StudentBeans", domain: "studentbeans.com", href: "https://www.studentbeans.com/" },
+];
+
+// Same card surface as the rest of the app: 1px border, rounded-xl, border lightens on hover
+const card =
+  "group flex items-center gap-3 sm:gap-4 rounded-xl border border-gray-200 bg-white p-3 sm:p-4 transition-colors hover:border-gray-400 hover:bg-gray-50 dark:border-white/10 dark:bg-[#18181b] dark:hover:border-white/20 dark:hover:bg-white/[0.03] pressable";
+const iconTile =
+  "flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-white/[0.06]";
+const sectionTitle = "text-base font-medium text-gray-900 dark:text-white";
+
 export default function StudentsHub() {
-  const { isLoggedIn, isLoading: authLoading } = useAuth();
-  const { theme } = useTheme();
-  const router = useRouter();
-  const isLightTheme = theme === "light";
-
-  // Generate random particle data once - fewer particles on left/right sides with random positions
-  const particles = useMemo(() => {
-    const topBottomParticles = 8; // More particles on top and bottom
-    const leftRightParticles = 3; // Fewer particles on left and right
-    const totalParticles = topBottomParticles * 2 + leftRightParticles * 2;
-
-    return Array.from({ length: totalParticles }, (_, i) => {
-      let left = "0%";
-      let top = "0%";
-      let isLeftRight = false;
-      const randomPosition = Math.random(); // Random position along the side
-
-      if (i < topBottomParticles) {
-        // Top border - random positions
-        left = `${randomPosition * 100}%`;
-        top = "-6px";
-      } else if (i < topBottomParticles + leftRightParticles) {
-        // Right border - fewer particles, random positions
-        left = "calc(100% + 2px)";
-        top = `${randomPosition * 100}%`;
-        isLeftRight = true;
-      } else if (i < topBottomParticles * 2 + leftRightParticles) {
-        // Bottom border - random positions
-        left = `${randomPosition * 100}%`;
-        top = "calc(100% + 2px)";
-      } else {
-        // Left border - fewer particles, random positions
-        left = "-6px";
-        top = `${randomPosition * 100}%`;
-        isLeftRight = true;
-      }
-
-      return {
-        left,
-        top,
-        size: isLeftRight ? 1 + Math.random() * 1.5 : 1.5 + Math.random() * 2.5, // Smaller on left/right
-        delay: Math.random() * 2,
-        duration: 1.5 + Math.random() * 1.5,
-        opacity: isLeftRight ? 0.6 : 1, // Lower opacity on left/right
-      };
-    });
-  }, []);
-
-  // Generate random stars for each Verification Platform card
-  const unidaysStars = useMemo(() => {
-    return Array.from({ length: 40 }, () => ({
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
-      size: Math.random() * 2 + 1,
-      opacity: Math.random() * 0.8 + 0.2,
-      delay: Math.random() * 3,
-      twinkleDuration: 2 + Math.random() * 3,
-      twinkleDelay: Math.random() * 2,
-      moveX: (Math.random() - 0.5) * 40,
-      moveY: (Math.random() - 0.5) * 40,
-    }));
-  }, []);
-
-  const studentpeepsStars = useMemo(() => {
-    return Array.from({ length: 40 }, () => ({
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
-      size: Math.random() * 3 + 1,
-      opacity: Math.random() * 0.8 + 0.2,
-      delay: Math.random() * 3,
-      twinkleDuration: 2 + Math.random() * 3,
-      twinkleDelay: Math.random() * 2,
-      moveX: (Math.random() - 0.5) * 40,
-      moveY: (Math.random() - 0.5) * 40,
-    }));
-  }, []);
-
-  const studentbeansStars = useMemo(() => {
-    return Array.from({ length: 40 }, () => ({
-      left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 100}%`,
-      size: Math.random() * 3 + 1,
-      opacity: Math.random() * 0.8 + 0.2,
-      delay: Math.random() * 3,
-      twinkleDuration: 2 + Math.random() * 3,
-      twinkleDelay: Math.random() * 2,
-      moveX: (Math.random() - 0.5) * 40,
-      moveY: (Math.random() - 0.5) * 40,
-    }));
-  }, []);
-
-  useEffect(() => {
-    if (!authLoading && !isLoggedIn) {
-      router.push("/login");
-    }
-  }, [isLoggedIn, authLoading, router]);
-
-  if (authLoading) {
-    return (
-      <ZeroGravityLoading
-        title="Loading Students Hub"
-        subtitle="Preparing your benefits..."
-        showNavigation={false}
-      />
-    );
-  }
-
-  if (!isLoggedIn) {
-    return (
-      <ZeroGravityLoading
-        title="Redirecting"
-        subtitle="Redirecting to login..."
-        showNavigation={false}
-      />
-    );
-  }
+  // Open to everyone: a shared link shows the hub inside the app, other sections locked
+  const { isLoggedIn } = useAuth();
 
   return (
     <DashboardLayout>
-      <div className="mt-2 sm:mt-4">
-        <div className="mb-4 sm:mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-3 text-left">
-            <BackButton href="/dashboard" />
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white mb-1 sm:mb-2">
-                Students Hub
-              </h1>
-              <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
-                Discover all the amazing benefits.
-              </p>
-            </div>
+      <div className="mt-2 space-y-8 pb-12 sm:mt-4 sm:space-y-10">
+        <div className="flex items-center gap-3">
+          {/* Guests have no dashboard to go back to */}
+          {isLoggedIn && <BackButton href="/dashboard" />}
+          <div>
+            <h1 className="mb-1 text-2xl font-light text-black dark:text-white sm:text-3xl">
+              Students Hub
+            </h1>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Free tools and student discounts you can claim.
+            </p>
           </div>
         </div>
 
-        {/* Premium Tools Section */}
-        <div className="mb-6 sm:mb-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-            {/* GitHub Student Dev Pack */}
-            <Link
-              href="https://education.github.com/pack"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block relative overflow-visible group w-full"
-            >
-              {/* Golden particles animation - random sparkles */}
-              <div className="absolute -inset-3 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none z-0">
-                {particles.map((particle, i) => (
-                  <div
-                    key={i}
-                    className="absolute bg-yellow-400 rounded-full"
-                    style={{
-                      left: particle.left,
-                      top: particle.top,
-                      width: `${particle.size}px`,
-                      height: `${particle.size}px`,
-                      opacity: particle.opacity,
-                      boxShadow:
-                        particle.opacity === 1
-                          ? "0 0 6px rgba(250, 204, 21, 0.5)"
-                          : "0 0 3px rgba(250, 204, 21, 0.3)",
-                      animation: `sparkle-fade ${particle.duration}s ease-in-out infinite`,
-                      animationDelay: `${particle.delay}s`,
-                    }}
-                  />
-                ))}
-              </div>
-
-              <div className="border-2 border-gray-200 dark:border-white/10 bg-white dark:bg-[#18181b] p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:-translate-y-0.5 relative z-10 h-full rounded-2xl">
-                <div className="flex items-center justify-between h-full">
-                  <div className="flex items-center gap-3 sm:gap-4 flex-1">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-white/10 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
-                      <Image
-                        src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"
-                        alt="GitHub"
-                        width={28}
-                        height={28}
-                        className="w-6 h-6 sm:w-7 sm:h-7 object-contain"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-base sm:text-lg font-light text-black dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors mb-0.5 sm:mb-1">
-                        GitHub Student Dev Pack
-                      </h3>
-                      <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
-                        Exclusive developer tools and resources
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-gray-400 dark:text-gray-500 opacity-0 group-hover:opacity-100 group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transform -translate-x-2 group-hover:translate-x-0 transition-all duration-300 ml-2 sm:ml-4 mr-2 sm:mr-4 flex-shrink-0">
-                    →
-                  </div>
-                </div>
-              </div>
-            </Link>
-
-            {/* Gemini Pro for Students */}
-            <Link
-              href="https://gemini.google/students/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block relative overflow-visible group w-full"
-            >
-              <div className="border-2 border-gray-200 dark:border-white/10 bg-white dark:bg-[#18181b] p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:-translate-y-0.5 h-full rounded-2xl">
-                <div className="flex items-center justify-between h-full">
-                  <div className="flex items-center gap-3 sm:gap-4 flex-1">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-white/10 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
-                      <Image
-                        src="/benifits/gemini.png"
-                        alt="Gemini"
-                        width={28}
-                        height={28}
-                        className="w-6 h-6 sm:w-7 sm:h-7 object-contain"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-base sm:text-lg font-light text-black dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors mb-0.5 sm:mb-1">
-                        Gemini Pro for Students
-                      </h3>
-                      <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
-                        Advanced AI assistance for students
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-gray-400 dark:text-gray-500 opacity-0 group-hover:opacity-100 group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transform -translate-x-2 group-hover:translate-x-0 transition-all duration-300 ml-2 sm:ml-4 mr-2 sm:mr-4 flex-shrink-0">
-                    →
-                  </div>
-                </div>
-              </div>
-            </Link>
-
-            {/* Perplexity */}
-            <Link
-              href="https://plex.it/referrals/OGC3S7CZ"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block relative overflow-visible group w-full"
-            >
-              <div className="border-2 border-gray-200 dark:border-white/10 bg-white dark:bg-[#18181b] p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:-translate-y-0.5 h-full rounded-2xl">
-                <div className="flex items-center justify-between h-full">
-                  <div className="flex items-center gap-3 sm:gap-4 flex-1">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-white/10 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
-                      <Image
-                        src="/benifits/perp.png"
-                        alt="Perplexity"
-                        width={28}
-                        height={28}
-                        className="w-6 h-6 sm:w-7 sm:h-7 object-contain"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-base sm:text-lg font-light text-black dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors mb-0.5 sm:mb-1">
-                        Perplexity Pro
-                      </h3>
-                      <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
-                        AI-powered research and answer engine
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-gray-400 dark:text-gray-500 opacity-0 group-hover:opacity-100 group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transform -translate-x-2 group-hover:translate-x-0 transition-all duration-300 ml-2 sm:ml-4 mr-2 sm:mr-4 flex-shrink-0">
-                    →
-                  </div>
-                </div>
-              </div>
-            </Link>
-
-            {/* Notion Plus */}
-            <Link
-              href="https://www.notion.so/students"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block relative overflow-visible group w-full"
-            >
-              <div className="border-2 border-gray-200 dark:border-white/10 bg-white dark:bg-[#18181b] p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:-translate-y-0.5 h-full rounded-2xl">
-                <div className="flex items-center justify-between h-full">
-                  <div className="flex items-center gap-3 sm:gap-4 flex-1">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-white/10 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="https://upload.wikimedia.org/wikipedia/commons/4/45/Notion_app_logo.png"
-                        alt="Notion"
-                        className="w-6 h-6 sm:w-7 sm:h-7 object-contain"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-base sm:text-lg font-light text-black dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors mb-0.5 sm:mb-1">
-                        Notion Plus
-                      </h3>
-                      <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
-                        Free workspace for students and educators
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-gray-400 dark:text-gray-500 opacity-0 group-hover:opacity-100 group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transform -translate-x-2 group-hover:translate-x-0 transition-all duration-300 ml-2 sm:ml-4 mr-2 sm:mr-4 flex-shrink-0">
-                    →
-                  </div>
-                </div>
-              </div>
-            </Link>
-
-            {/* JetBrains */}
-            <Link
-              href="https://www.jetbrains.com/community/education/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block relative overflow-visible group w-full"
-            >
-              <div className="border-2 border-gray-200 dark:border-white/10 bg-white dark:bg-[#18181b] p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:-translate-y-0.5 h-full rounded-2xl">
-                <div className="flex items-center justify-between h-full">
-                  <div className="flex items-center gap-3 sm:gap-4 flex-1">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-white/10 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jetbrains/jetbrains-original.svg"
-                        alt="JetBrains"
-                        className="w-6 h-6 sm:w-7 sm:h-7 object-contain"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-base sm:text-lg font-light text-black dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors mb-0.5 sm:mb-1">
-                        JetBrains Pack
-                      </h3>
-                      <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
-                        Free professional developer tools and IDEs
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-gray-400 dark:text-gray-500 opacity-0 group-hover:opacity-100 group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transform -translate-x-2 group-hover:translate-x-0 transition-all duration-300 ml-2 sm:ml-4 mr-2 sm:mr-4 flex-shrink-0">
-                    →
-                  </div>
-                </div>
-              </div>
-            </Link>
-
-            {/* Figma */}
-            <Link
-              href="https://www.figma.com/education/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block relative overflow-visible group w-full"
-            >
-              <div className="border-2 border-gray-200 dark:border-white/10 bg-white dark:bg-[#18181b] p-3 sm:p-4 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/20 hover:-translate-y-0.5 h-full rounded-2xl">
-                <div className="flex items-center justify-between h-full">
-                  <div className="flex items-center gap-3 sm:gap-4 flex-1">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-200 dark:bg-white/10 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 transition-colors overflow-hidden rounded-xl">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="https://upload.wikimedia.org/wikipedia/commons/3/33/Figma-logo.svg"
-                        alt="Figma"
-                        className="w-5 h-5 sm:w-6 sm:h-6 object-contain"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-base sm:text-lg font-light text-black dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors mb-0.5 sm:mb-1">
-                        Figma for Education
-                      </h3>
-                      <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
-                        Free professional design software
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-gray-400 dark:text-gray-500 opacity-0 group-hover:opacity-100 group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transform -translate-x-2 group-hover:translate-x-0 transition-all duration-300 ml-2 sm:ml-4 mr-2 sm:mr-4 flex-shrink-0">
-                    →
-                  </div>
-                </div>
-              </div>
-            </Link>
-          </div>
-        </div>
-
-        {/* Verification Platforms Section */}
-        <div className="mb-6 sm:mb-10">
-          <h2 className="text-xl sm:text-2xl font-light text-black dark:text-white mb-4 sm:mb-6">
-            Verification Platforms
-          </h2>
-
-
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-            {/* UNiDAYS Card */}
-            <Link
-              href="https://www.myunidays.com/IN/en-IN"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="verification-card group relative w-full sm:flex-1 overflow-hidden border-2 border-gray-300 dark:border-white/10 bg-gray-800 dark:bg-black hover:border-gray-600 dark:hover:border-white transition-all duration-300 hover:shadow-xl hover:shadow-gray-500/20 dark:hover:shadow-white/20 pressable hover:-translate-y-0.5 rounded-2xl"
-            >
-              {/* Starfield Background */}
-              <div className="absolute inset-0 bg-gray-800 dark:bg-black">
-                <CanvasStars stars={unidaysStars} />
-              </div>
-
-              {/* Card Content */}
-              <div className="relative z-10 p-4 sm:p-6 flex items-center justify-center min-h-[80px] sm:min-h-[100px]">
-                <span className="text-lg sm:text-xl font-light text-white group-hover:scale-105 transition-transform">
-                  UNiDAYS
-                </span>
-              </div>
-            </Link>
-
-            {/* StudentPeeps Card */}
-            <Link
-              href="https://studentpeeps.club/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="verification-card group relative w-full sm:flex-1 overflow-hidden border-2 border-gray-300 dark:border-white/10 bg-gray-800 dark:bg-black hover:border-gray-600 dark:hover:border-white transition-all duration-300 hover:shadow-xl hover:shadow-gray-500/20 dark:hover:shadow-white/20 pressable hover:-translate-y-0.5 rounded-2xl"
-            >
-              {/* Starfield Background */}
-              <div className="absolute inset-0 bg-gray-800 dark:bg-black">
-                <CanvasStars stars={studentpeepsStars} />
-              </div>
-
-              {/* Card Content */}
-              <div className="relative z-10 p-4 sm:p-6 flex items-center justify-center min-h-[80px] sm:min-h-[100px]">
-                <span className="text-lg sm:text-xl font-light text-white group-hover:scale-105 transition-transform">
-                  StudentPeeps
-                </span>
-              </div>
-            </Link>
-
-            {/* StudentBeans Card */}
-            <Link
-              href="https://www.studentbeans.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="verification-card group relative w-full sm:flex-1 overflow-hidden border-2 border-gray-300 dark:border-white/10 bg-gray-800 dark:bg-black hover:border-gray-600 dark:hover:border-white transition-all duration-300 hover:shadow-xl hover:shadow-gray-500/20 dark:hover:shadow-white/20 pressable hover:-translate-y-0.5 rounded-2xl"
-            >
-              {/* Starfield Background */}
-              <div className="absolute inset-0 bg-gray-800 dark:bg-black">
-                <CanvasStars stars={studentbeansStars} />
-              </div>
-
-              {/* Card Content */}
-              <div className="relative z-10 p-4 sm:p-6 flex items-center justify-center min-h-[80px] sm:min-h-[100px]">
-                <span className="text-lg sm:text-xl font-light text-white group-hover:scale-105 transition-transform">
-                  StudentBeans
-                </span>
-              </div>
-            </Link>
-          </div>
-        </div>
-
-        {/* Categories Section */}
-        <div>
-          <h2 className="text-xl sm:text-2xl font-light text-black dark:text-white mb-4 sm:mb-8">
-            Categories
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-            {categories.map((category, index) => (
+        {/* Student packs */}
+        <section className="space-y-3">
+          <h2 className={sectionTitle}>Student packs</h2>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {studentPacks.map((pack) => (
               <Link
-                key={index}
-                href={category.url}
-                className={`overflow-hidden border-2 rounded-2xl hover:border-gray-400/70 dark:hover:border-white/30 hover:shadow-2xl hover:shadow-emerald-500/20 pressable hover:-translate-y-0.5 transition-all duration-300 group cursor-pointer relative min-h-[120px] sm:min-h-[180px] ${isLightTheme
-                  ? "text-gray-900 border-white/80 shadow-[0_18px_45px_rgba(15,23,42,0.08)]"
-                  : "text-white border-gray-800/60"
-                  }`}
-                data-testid="students-hub-category-card"
-                style={{
-                  background: isLightTheme
-                    ? category.lightGradient
-                    : category.darkGradient,
-                }}
+                key={pack.name}
+                href={pack.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={card}
               >
-                {/* Theme-aware overlay to soften gradients */}
-                <div
-                  className={`absolute inset-0 transition-all duration-300 ${isLightTheme
-                    ? "bg-white/50 group-hover:bg-white/60"
-                    : "bg-gray-700/40 opacity-100"
-                    }`}
-                />
-
-                {/* Subtle gradient overlay on hover */}
-                <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                {/* Distinct border treatment */}
-                <div
-                  className={`absolute inset-0 transition-all duration-300 pointer-events-none rounded-2xl ${isLightTheme
-                    ? "border-[3px] border-white/80"
-                    : "border-2 border-white/10"
-                    }`}
-                />
-
-                {/* Content */}
-                <div className="p-4 sm:p-6 md:p-10 flex flex-col items-center justify-center h-full relative z-10">
-                  <h3
-                    className={`text-lg sm:text-xl font-light transition-all duration-300 group-hover:-translate-y-3 group-hover:scale-105 tracking-tight relative z-10 ${isLightTheme
-                      ? "text-gray-900 group-hover:text-gray-900"
-                      : "text-white group-hover:text-white"
-                      }`}
-                  >
-                    {category.title}
-                  </h3>
-                  {/* Arrow indicator on hover - hidden on mobile */}
-                  <div className="absolute top-1/2 mt-3 hidden sm:flex items-center justify-center opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 z-0">
-                    <span
-                      className={`text-sm ${isLightTheme ? "text-gray-900/70" : "text-white/80"
-                        }`}
-                    >
-                      Explore
-                    </span>
-                    <span
-                      className={`ml-2 transform group-hover:translate-x-1 transition-transform duration-300 ${isLightTheme ? "text-gray-900/80" : "text-white/80"
-                        }`}
-                    >
-                      →
-                    </span>
-                  </div>
+                <div className={iconTile}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={pack.logo} alt="" className="h-6 w-6 object-contain" />
                 </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-sm font-medium text-gray-900 dark:text-white sm:text-base">
+                    {pack.name}
+                  </h3>
+                  <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+                    {pack.description}
+                  </p>
+                </div>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-gray-400 transition-colors group-hover:text-gray-900 dark:text-gray-500 dark:group-hover:text-white" />
               </Link>
             ))}
           </div>
-        </div>
+        </section>
+
+        {/* Verification platforms */}
+        <section className="space-y-3">
+          <div>
+            <h2 className={sectionTitle}>Verification platforms</h2>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              Verify your student status once on any of these to unlock discounts from many brands.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {verificationPlatforms.map((platform) => (
+              <Link
+                key={platform.name}
+                href={platform.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={card}
+              >
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-sm font-medium text-gray-900 dark:text-white sm:text-base">
+                    {platform.name}
+                  </h3>
+                  <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+                    {platform.domain}
+                  </p>
+                </div>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-gray-400 transition-colors group-hover:text-gray-900 dark:text-gray-500 dark:group-hover:text-white" />
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Categories */}
+        <section className="space-y-3">
+          <h2 className={sectionTitle}>Categories</h2>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {categories.map((category) => {
+              const Icon = category.icon;
+              return (
+                <Link
+                  key={category.url}
+                  href={category.url}
+                  className={`${card} items-start`}
+                  data-testid="students-hub-category-card"
+                >
+                  <div className={iconTile}>
+                    <Icon className="h-5 w-5 text-gray-600 dark:text-gray-300" strokeWidth={1.75} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-medium text-gray-900 dark:text-white sm:text-base">
+                      {category.title}
+                    </h3>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
+                      {category.description}
+                    </p>
+                  </div>
+                  <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-gray-400 transition-colors group-hover:text-gray-900 dark:text-gray-500 dark:group-hover:text-white" />
+                </Link>
+              );
+            })}
+          </div>
+        </section>
       </div>
     </DashboardLayout>
   );

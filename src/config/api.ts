@@ -168,6 +168,7 @@ export const API_ENDPOINTS = {
   // Badge endpoints
   BADGES: {
     PROGRESS: `${API_BASE_URL}/api/badges/progress`,
+    PREVIEW: `${API_BASE_URL}/api/badges/preview`,
   },
   // Study Planner endpoints
   STUDY_PLANNER: {

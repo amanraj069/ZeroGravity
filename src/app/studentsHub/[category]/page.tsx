@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useMemo } from "react";
-import { useRouter, useParams } from "next/navigation";
-import { useAuth } from "@/contexts/AuthContext";
+import { useState, useMemo } from "react";
+import { useParams } from "next/navigation";
 import { DashboardLayout } from "@/components/dashboard";
-import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import BenefitsList from "@/components/studentsHub/BenefitsList";
 import { BackButton } from "@/components/BackButton";
 import { travelBenefits } from "@/data/benefits/travel";
@@ -56,8 +54,6 @@ const categoryData: Record<
 };
 
 export default function CategoryPage() {
-  const { isLoggedIn, isLoading: authLoading } = useAuth();
-  const router = useRouter();
   const params = useParams();
   const category = params?.category as string;
   const [searchQuery, setSearchQuery] = useState("");
@@ -76,32 +72,6 @@ export default function CategoryPage() {
         benefit.description.toLowerCase().includes(query)
     );
   }, [categoryInfo, searchQuery]);
-
-  useEffect(() => {
-    if (!authLoading && !isLoggedIn) {
-      router.push("/login");
-    }
-  }, [isLoggedIn, authLoading, router]);
-
-  if (authLoading) {
-    return (
-      <ZeroGravityLoading
-        title="Loading Category"
-        subtitle="Preparing your benefits..."
-        showNavigation={false}
-      />
-    );
-  }
-
-  if (!isLoggedIn) {
-    return (
-      <ZeroGravityLoading
-        title="Redirecting"
-        subtitle="Redirecting to login..."
-        showNavigation={false}
-      />
-    );
-  }
 
   if (!categoryInfo) {
     return (
@@ -143,7 +113,7 @@ export default function CategoryPage() {
               placeholder="Search benefits..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-4 py-2.5 pl-10 pr-10 border-2 border-gray-300 dark:border-white/10 bg-white dark:bg-[#18181b] rounded-2xl text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-gray-400 dark:focus:border-gray-500 focus:ring-0 transition-all duration-300 font-light text-sm shadow-sm"
+              className="w-full h-10 px-4 pl-10 pr-10 border border-gray-200 dark:border-white/10 bg-white dark:bg-[#18181b] rounded-lg text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-gray-400 dark:focus:border-white/30 focus:ring-0 transition-colors text-sm"
             />
             <svg
               className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500"
