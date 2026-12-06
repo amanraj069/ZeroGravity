@@ -69,7 +69,7 @@ export default function TimeTravelModal({ ticketsOwned, using, onClose, onUse }:
               <button
                 key={date}
                 onClick={() => toggleDate(date)}
-                className="flex items-center gap-1 rounded-lg border border-emerald-500/40 py-1 pl-2.5 pr-1.5 text-sm text-emerald-700 transition-colors hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+                className="flex items-center gap-1 rounded-lg border border-gray-300 py-1 pl-2.5 pr-1.5 text-sm text-gray-900 transition-colors hover:bg-gray-100 dark:border-white/20 dark:text-white dark:hover:bg-white/[0.06]"
               >
                 {formatShortDate(date)}
                 <X size={12} />

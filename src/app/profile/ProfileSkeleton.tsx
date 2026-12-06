@@ -37,15 +37,15 @@ export default function ProfileSkeleton({ own = true }: { own?: boolean }) {
 
       {/* Photo card (60%) + badges and streaks (40%) */}
       <div className="mb-4 flex flex-col gap-3 md:gap-4 lg:flex-row">
-        <div className={`${card} relative flex w-full flex-col justify-center p-3 md:p-5 lg:w-[60%]`}>
-          <div className="absolute right-2 top-2 h-6 w-6 rounded-full skeleton" />
-          <div className="flex items-center gap-4 md:gap-6">
-            <div className="h-24 w-24 shrink-0 rounded-xl skeleton md:h-32 md:w-32 lg:h-40 lg:w-40" />
-            <div className="min-w-0 flex-1">
-              <div className="h-6 w-40 max-w-full rounded skeleton md:h-8 md:w-56" />
-              <div className="mt-2 h-6 w-28 rounded-full skeleton" />
-              <div className="mt-3 h-4 w-32 rounded skeleton" />
-              <div className="mt-3 hidden h-4 w-48 rounded skeleton sm:block" />
+        <div className={`${card} relative flex w-full flex-col justify-center p-4 md:p-6 lg:w-[60%]`}>
+          <div className="absolute right-4 top-4 h-8 w-8 rounded-lg skeleton md:right-6 md:top-6" />
+          <div className="flex items-center gap-4 md:gap-6 lg:gap-8">
+            <div className="h-24 w-24 shrink-0 rounded-xl skeleton md:h-36 md:w-36 lg:h-52 lg:w-52" />
+            <div className="min-w-0 flex-1 pr-10">
+              <div className="h-6 w-40 max-w-full rounded skeleton md:h-8 md:w-56 lg:h-9" />
+              <div className="mt-2.5 h-6 w-32 rounded-full skeleton" />
+              <div className="mt-2 h-4 w-32 rounded skeleton" />
+              <div className="mt-5 hidden h-4 w-48 rounded skeleton sm:block" />
             </div>
           </div>
         </div>

@@ -221,33 +221,31 @@ export default function ShopPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
 
                 {/* ── Time Travel Ticket ── */}
-                <div className={`bg-white dark:bg-[#141821] rounded-xl shadow-sm border border-gray-200 dark:border-white/10 overflow-hidden hover:shadow-md transition-shadow ${purchasedPowerUpId === "timeTravelTicket" ? "animate-powerup-premium" : ""}`}>
+                <div className={`bg-white dark:bg-[#18181b] rounded-xl border border-gray-200 dark:border-white/10 overflow-hidden hover:border-gray-300 dark:hover:border-white/20 transition-colors ${purchasedPowerUpId === "timeTravelTicket" ? "animate-powerup-premium" : ""}`}>
                   {/* Card inner — dark area with icon and description */}
-                  <div className="mx-3 mt-3 rounded-lg bg-gradient-to-br from-[#2a2a2e] to-[#1a1a1e] dark:from-[#1a1d26] dark:to-[#0e1018] p-5 md:p-6 text-center relative overflow-hidden">
-                    {/* Subtle glow */}
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl" />
+                  <div className="mx-3 mt-3 rounded-lg border border-gray-100 bg-gray-50 dark:border-white/[0.06] dark:bg-white/[0.03] p-5 md:p-6 text-center relative overflow-hidden">
                     {/* Icon */}
                     <div className="relative z-10 w-16 h-16 md:w-20 md:h-20 mx-auto mb-4">
-                      <div className="w-full h-full rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 rotate-[8deg]">
-                        <div className="w-[85%] h-[85%] rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center -rotate-[8deg]">
-                          <svg className="w-8 h-8 md:w-10 md:h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <div className="w-full h-full rounded-xl bg-gray-200 dark:bg-white/10 flex items-center justify-center rotate-[8deg]">
+                        <div className="w-[85%] h-[85%] rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-[#232327] flex items-center justify-center -rotate-[8deg]">
+                          <svg className="w-8 h-8 md:w-10 md:h-10 text-gray-900 dark:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                         </div>
                       </div>
                     </div>
                     {/* Description */}
-                    <p className="text-white/90 text-sm md:text-base font-medium leading-relaxed">
+                    <p className="text-gray-700 dark:text-gray-200 text-sm md:text-base font-medium leading-relaxed">
                       Travel Back in Time to<br />
-                      Bridge <span className="font-bold text-white text-lg">1</span> Missing Streak Day
+                      Bridge <span className="font-semibold text-gray-900 dark:text-white text-lg">1</span> Missing Streak Day
                     </p>
 
                     {/* Monthly Limit badge */}
-                    <div className="absolute top-2.5 left-2.5 bg-black/40 dark:bg-black/60 text-white/90 text-[10px] font-medium px-2 py-0.5 rounded-full backdrop-blur-sm border border-white/10">
+                    <div className="absolute top-2.5 left-2.5 border border-gray-200 bg-white text-gray-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-gray-300 text-[10px] font-medium px-2 py-0.5 rounded-full">
                       {Math.max(0, (tt?.monthlyLimit || 5) - (tt?.monthlyPurchased || 0))} left/mo
                     </div>
                     {/* Inventory badge */}
-                    <div className="absolute top-2.5 right-2.5 bg-emerald-500/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm">
+                    <div className="absolute top-2.5 right-2.5 border border-gray-200 bg-white text-gray-900 dark:border-white/10 dark:bg-white/[0.06] dark:text-white text-[10px] font-semibold tabular-nums px-2 py-0.5 rounded-full">
                       {tt?.owned || 0}/{tt?.max || 10}
                     </div>
                   </div>
@@ -274,7 +272,7 @@ export default function ShopPage() {
                         {buying === "timeTravelTicket" ? "..." : (tt?.owned || 0) >= (tt?.max || 7) ? `Max (${tt?.max})` : (tt?.monthlyPurchased || 0) >= (tt?.monthlyLimit || 5) ? "Limit Reached" : "Buy"}
                       </button>
                       {(tt?.owned || 0) > 0 && (
-                        <button onClick={() => setShowCalendar(true)} className="flex-1 py-2 text-xs md:text-sm font-semibold rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white transition-colors shadow-sm">
+                        <button onClick={() => setShowCalendar(true)} className="flex-1 py-2 text-xs md:text-sm font-semibold rounded-lg bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-colors">
                           View & Use
                         </button>
                       )}
@@ -284,29 +282,28 @@ export default function ShopPage() {
                 </div>
 
                 {/* ── Future Voyager ── */}
-                <div className={`bg-white dark:bg-[#141821] rounded-xl shadow-sm border border-gray-200 dark:border-white/10 overflow-hidden hover:shadow-md transition-shadow ${purchasedPowerUpId === "futureVoyager" ? "animate-powerup-premium" : ""}`}>
-                  <div className="mx-3 mt-3 rounded-lg bg-gradient-to-br from-[#2a2a2e] to-[#1a1a1e] dark:from-[#1a1d26] dark:to-[#0e1018] p-5 md:p-6 text-center relative overflow-hidden">
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-violet-500/10 rounded-full blur-2xl" />
+                <div className={`bg-white dark:bg-[#18181b] rounded-xl border border-gray-200 dark:border-white/10 overflow-hidden hover:border-gray-300 dark:hover:border-white/20 transition-colors ${purchasedPowerUpId === "futureVoyager" ? "animate-powerup-premium" : ""}`}>
+                  <div className="mx-3 mt-3 rounded-lg border border-gray-100 bg-gray-50 dark:border-white/[0.06] dark:bg-white/[0.03] p-5 md:p-6 text-center relative overflow-hidden">
                     <div className="relative z-10 w-16 h-16 md:w-20 md:h-20 mx-auto mb-4">
-                      <div className="w-full h-full rounded-xl bg-gradient-to-br from-violet-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-500/20 rotate-[-6deg]">
-                        <div className="w-[85%] h-[85%] rounded-lg bg-gradient-to-br from-violet-500 to-indigo-700 flex items-center justify-center rotate-[6deg]">
-                          <svg className="w-8 h-8 md:w-10 md:h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <div className="w-full h-full rounded-xl bg-gray-200 dark:bg-white/10 flex items-center justify-center rotate-[-6deg]">
+                        <div className="w-[85%] h-[85%] rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-[#232327] flex items-center justify-center rotate-[6deg]">
+                          <svg className="w-8 h-8 md:w-10 md:h-10 text-gray-900 dark:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
                         </div>
                       </div>
                     </div>
-                    <p className="text-white/90 text-sm md:text-base font-medium leading-relaxed">
+                    <p className="text-gray-700 dark:text-gray-200 text-sm md:text-base font-medium leading-relaxed">
                       Voyage to the Future and<br />
-                      Pre-Complete <span className="font-bold text-white text-lg">1</span> Day&apos;s Tasks
+                      Pre-Complete <span className="font-semibold text-gray-900 dark:text-white text-lg">1</span> Day&apos;s Tasks
                     </p>
 
                     {/* Monthly Limit badge */}
-                    <div className="absolute top-2.5 left-2.5 bg-black/40 dark:bg-black/60 text-white/90 text-[10px] font-medium px-2 py-0.5 rounded-full backdrop-blur-sm border border-white/10">
+                    <div className="absolute top-2.5 left-2.5 border border-gray-200 bg-white text-gray-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-gray-300 text-[10px] font-medium px-2 py-0.5 rounded-full">
                       {Math.max(0, (fv?.monthlyLimit || 5) - (fv?.monthlyPurchased || 0))} left/mo
                     </div>
                     {/* Inventory badge */}
-                    <div className="absolute top-2.5 right-2.5 bg-violet-500/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm">
+                    <div className="absolute top-2.5 right-2.5 border border-gray-200 bg-white text-gray-900 dark:border-white/10 dark:bg-white/[0.06] dark:text-white text-[10px] font-semibold tabular-nums px-2 py-0.5 rounded-full">
                       {fv?.owned || 0}/{fv?.max || 5}
                     </div>
                   </div>
@@ -328,7 +325,7 @@ export default function ShopPage() {
                           <select 
                             value={futureDate} 
                             onChange={e => setFutureDate(e.target.value)} 
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-white/15 bg-transparent text-sm text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-violet-500 appearance-none pr-8 cursor-pointer transition-colors"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-white/15 bg-transparent text-sm text-gray-900 dark:text-gray-100 rounded-lg focus:outline-none focus:ring-0 focus:border-gray-500 dark:focus:border-white/30 appearance-none pr-8 cursor-pointer transition-colors"
                           >
                             <option value="" disabled>Select Date...</option>
                             <option value={tomorrowValue}>{tomorrowLabel}</option>
@@ -340,7 +337,7 @@ export default function ShopPage() {
                         </div>
                         <div className="flex gap-2 mt-2">
                           <button onClick={() => { setShowDatePicker(false); setFutureDate(""); }} className="flex-1 py-2 text-xs font-medium rounded-lg border border-gray-200 dark:border-white/10 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors">Cancel</button>
-                          <button onClick={handleUseVoyager} disabled={!futureDate || usingVoyager} className="flex-1 py-2 text-xs font-semibold rounded-lg bg-violet-500 hover:bg-violet-600 text-white disabled:opacity-50 shadow-sm transition-all">
+                          <button onClick={handleUseVoyager} disabled={!futureDate || usingVoyager} className="flex-1 py-2 text-xs font-semibold rounded-lg bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 disabled:opacity-50 transition-colors">
                             {usingVoyager ? "..." : "Confirm"}
                           </button>
                         </div>
@@ -355,7 +352,7 @@ export default function ShopPage() {
                           {buying === "futureVoyager" ? "..." : (fv?.owned || 0) >= (fv?.max || 7) ? `Max (${fv?.max})` : (fv?.monthlyPurchased || 0) >= (fv?.monthlyLimit || 5) ? "Limit Reached" : "Buy"}
                         </button>
                         {(fv?.owned || 0) > 0 && (
-                          <button onClick={() => setShowDatePicker(true)} className="flex-1 py-2 text-xs md:text-sm font-semibold rounded-lg bg-violet-500 hover:bg-violet-600 text-white transition-colors shadow-sm">
+                          <button onClick={() => setShowDatePicker(true)} className="flex-1 py-2 text-xs md:text-sm font-semibold rounded-lg bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-colors">
                             Use
                           </button>
                         )}
