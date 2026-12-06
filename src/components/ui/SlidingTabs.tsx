@@ -40,28 +40,34 @@ export default function SlidingTabs<T extends string>({
   const sm = size === "sm";
   const listRef = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
-  // No glide on the very first placement, only when the selection moves
+  // Glide only when the selection changes. First placement and resizes (the bar settling as the
+  // page loads) snap into place; animating those made the pill grow in from the wrong size.
   const [glide, setGlide] = useState(false);
+  const shownActive = useRef<T | null>(null);
 
   useIsoLayoutEffect(() => {
     const list = listRef.current;
     if (!list) return;
-    const measure = () => {
+    const measure = (animate: boolean) => {
       const tab = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+      setGlide(animate);
       setPill(tab ? { x: tab.offsetLeft, y: tab.offsetTop, w: tab.offsetWidth, h: tab.offsetHeight } : null);
     };
-    measure();
-    const ro = new ResizeObserver(measure);
+    measure(shownActive.current !== null && shownActive.current !== active);
+    shownActive.current = active;
+    let first = true;
+    const ro = new ResizeObserver(() => {
+      // The observer reports once on attach; that's the placement we just did
+      if (first) {
+        first = false;
+        return;
+      }
+      measure(false);
+    });
     ro.observe(list);
     list.querySelectorAll('[role="tab"]').forEach((t) => ro.observe(t));
     return () => ro.disconnect();
   }, [active, tabs.length]);
-
-  useEffect(() => {
-    if (!pill || glide) return;
-    const id = requestAnimationFrame(() => setGlide(true));
-    return () => cancelAnimationFrame(id);
-  }, [pill, glide]);
 
   return (
     <div

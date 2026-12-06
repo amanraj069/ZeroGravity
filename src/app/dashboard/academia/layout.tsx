@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/config/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Academia",
-  description: "Academic resources and materials.",
-};
+  description: "Your courses, grades and academic progress.",
+  path: "/dashboard/academia",
+});
 
 export default function Layout({
   children,

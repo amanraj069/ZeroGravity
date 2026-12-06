@@ -10,10 +10,23 @@ const startsWithAny = (pathname: string, prefixes: string[]) =>
 // public ones wait until we know you're logged in.
 export const PRIVATE_APP_ROUTES = ["/dashboard", "/shop", "/settings", "/badges", "/profileVisitors", "/studentsHub"];
 export const PUBLIC_APP_ROUTES = ["/profile", "/leaderboard"];
+// Open to signed-out visitors too, inside the shell, with every other section locked (shareable pages)
+export const GUEST_APP_ROUTES = ["/studentsHub", "/badges"];
 
 export const isTakeQuizPath = (pathname: string) => pathname.includes("/take");
 export const isPrivateAppPath = (pathname: string) => startsWithAny(pathname, PRIVATE_APP_ROUTES);
 export const isPublicAppPath = (pathname: string) => startsWithAny(pathname, PUBLIC_APP_ROUTES);
+export const isGuestAppPath = (pathname: string) => startsWithAny(pathname.split("?")[0], GUEST_APP_ROUTES);
+
+/**
+ * Signed out, these open in the shell with a locked view in place of the page (the sections in the
+ * sidebar, profiles and settings). Quiz results (/leaderboard/<quiz>) stay open to quiz players.
+ */
+export const isGuestLockedPath = (pathname: string) => {
+  const path = pathname.split("?")[0];
+  if (isGuestAppPath(path) || isTakeQuizPath(path)) return false;
+  return isPrivateAppPath(path) || path === "/leaderboard" || startsWithAny(path, ["/profile"]);
+};
 
 /** Whether a logged-in user sees this page inside the shell */
 export const isShellPath = (pathname: string) =>

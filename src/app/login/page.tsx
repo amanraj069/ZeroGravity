@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, Suspense } from "react";
+import { safeNextPath } from "@/lib/nextPath";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
@@ -26,9 +27,9 @@ function LoginForm() {
     // Signed in (already, or just now): go to the start page chosen in Settings
     if (user) {
       const start = user.preferences?.startPage;
-      router.replace(start ? START_PAGE_PATH[start] : "/dashboard");
+      router.replace(safeNextPath(searchParams?.get("next")) ?? (start ? START_PAGE_PATH[start] : "/dashboard"));
     }
-  }, [user, router]);
+  }, [user, router, searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,4 +1,4 @@
-import { API_ENDPOINTS, apiCallWithAuth } from "@/config/api";
+import { API_ENDPOINTS, apiCall, apiCallWithAuth } from "@/config/api";
 
 export interface BadgeProgress {
   id: string;
@@ -556,6 +556,18 @@ export const fetchBadgeProgress = async (): Promise<BadgeData | null> => {
     const data = await response.json();
     if (data.success) return data.data as BadgeData;
     return null;
+  } catch {
+    return null;
+  }
+};
+
+/** The collection as a signed-out visitor sees it: nothing earned, hidden badges stay mysteries */
+export const fetchBadgePreview = async (): Promise<BadgeData | null> => {
+  try {
+    const response = await apiCall(API_ENDPOINTS.BADGES.PREVIEW);
+    if (!response.ok) return null;
+    const data = await response.json();
+    return data.success ? (data.data as BadgeData) : null;
   } catch {
     return null;
   }

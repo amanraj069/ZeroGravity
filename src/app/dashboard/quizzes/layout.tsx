@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/config/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Quizzes",
-  description: "Take quizzes and test your knowledge.",
-};
+  description: "Practice quizzes and live quizzes you host.",
+  path: "/dashboard/quizzes",
+});
 
 export default function Layout({
   children,

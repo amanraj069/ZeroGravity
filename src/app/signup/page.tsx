@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { safeNextPath } from "@/lib/nextPath";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,6 +17,8 @@ export default function Signup() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const luckyCode = searchParams?.get("luckyCode");
+  // Back to the page they wanted (e.g. a locked section they tried as a guest)
+  const afterSignup = safeNextPath(searchParams?.get("next")) ?? "/dashboard";
   const { sendOtp, verifyOtp, resendOtp, loginWithGoogle, user } = useAuth();
   const [isLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -43,9 +46,9 @@ export default function Signup() {
   useEffect(() => {
     // Redirect to dashboard if user is already logged in (but not during signup process)
     if (user && !isSignupInProgress) {
-      router.push("/dashboard");
+      router.push(afterSignup);
     }
-  }, [user, router, isSignupInProgress]);
+  }, [user, router, isSignupInProgress, afterSignup]);
 
   // Resend cooldown timer
   useEffect(() => {
@@ -206,7 +209,7 @@ export default function Signup() {
       if (result.success) {
         setSuccessMessage("Email verified successfully! Redirecting...");
         setTimeout(() => {
-          router.push("/dashboard");
+          router.push(afterSignup);
         }, 1500);
       } else {
         setOtpError(result.message);
@@ -260,7 +263,7 @@ export default function Signup() {
       setError("");
       try {
         const result = await loginWithGoogle(credential, luckyCode);
-        if (result.success) router.push("/dashboard");
+        if (result.success) router.push(afterSignup);
         else {
           setError(result.message || "Google authentication failed");
           setIsSignupInProgress(false);
@@ -273,7 +276,7 @@ export default function Signup() {
         setIsGoogleLoading(false);
       }
     },
-    [loginWithGoogle, router, luckyCode],
+    [loginWithGoogle, router, luckyCode, afterSignup],
   );
 
   const handleGoogleSignInError = useCallback(() => {

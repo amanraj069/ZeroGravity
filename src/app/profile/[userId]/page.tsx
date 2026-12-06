@@ -44,9 +44,9 @@ export default function PublicProfile() {
       if (window.innerWidth < 768) {
         setAvatarSize(96); // mobile: w-24
       } else if (window.innerWidth < 1024) {
-        setAvatarSize(128); // tablet: md:w-32
+        setAvatarSize(144); // tablet: md:w-36
       } else {
-        setAvatarSize(160); // desktop: lg:w-40
+        setAvatarSize(208); // desktop: lg:w-52
       }
     };
     handleResize();
@@ -189,10 +189,10 @@ export default function PublicProfile() {
         {/* Top Sections: 60% / 40% Split */}
         <div className="flex flex-col lg:flex-row gap-3 md:gap-4 mb-4">
           {/* Left Section (60%) */}
-          <div className="w-full lg:w-[60%] border border-gray-200 dark:border-white/10 p-3 md:p-5 bg-white dark:bg-[#18181b] relative flex flex-col justify-center rounded-xl">
+          <div className="w-full lg:w-[60%] border border-gray-200 dark:border-white/10 p-4 md:p-6 bg-white dark:bg-[#18181b] relative flex flex-col justify-center rounded-xl">
             <button
               onClick={handleShareProfile}
-              className="absolute top-2 right-2 w-6 h-6 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors rounded-full z-10 group p-0 shadow-sm"
+              className="absolute top-4 right-4 md:top-6 md:right-6 w-8 h-8 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors rounded-lg z-10 group p-0"
               title="Share profile link"
             >
               <Share2 className="w-3.5 h-3.5 m-0" />
@@ -204,11 +204,11 @@ export default function PublicProfile() {
             </button>
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 md:gap-4 w-full h-full relative">
-              <div className="flex flex-row items-center gap-4 md:gap-6 w-full sm:w-auto">
+              <div className="flex flex-row items-center gap-4 md:gap-6 lg:gap-8 w-full">
                 {/* Profile Picture */}
                 <div className="relative group flex-shrink-0">
                   <div
-                    className={`w-24 h-24 md:w-32 lg:w-40 md:h-32 lg:h-40 overflow-hidden bg-transparent flex items-center justify-center shrink-0 rounded-xl ${getAnimationClass(
+                    className={`w-24 h-24 md:w-36 md:h-36 lg:w-52 lg:h-52 overflow-hidden bg-transparent flex items-center justify-center shrink-0 rounded-xl ${getAnimationClass(
                       user.equippedBorder || "",
                     )}`}
                     style={getBorderStyle(user.equippedBorder || "default", avatarSize)}
@@ -218,8 +218,8 @@ export default function PublicProfile() {
                         <Image
                           src={user.profilePicture}
                           alt={`${user.firstName} ${user.lastName}`}
-                          width={160}
-                          height={160}
+                          width={208}
+                          height={208}
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -233,20 +233,20 @@ export default function PublicProfile() {
                 </div>
 
                 {/* Name and Username */}
-                <div className="flex-1 min-w-0 text-left flex flex-col justify-center h-full">
-                  <div className="flex flex-col gap-2 items-start">
-                    <h2 className="text-lg md:text-2xl font-bold text-black dark:text-white truncate">
+                <div className="flex-1 min-w-0 pr-10 text-left flex flex-col justify-center h-full">
+                  <div className="flex flex-col gap-2.5 items-start">
+                    <h2 className="max-w-full text-lg md:text-2xl lg:text-3xl font-bold text-black dark:text-white truncate">
                       {user.firstName} {user.lastName}
                     </h2>
                     {user.highestBadgeId && BADGE_VISUALS[user.highestBadgeId] && (
                       <div className="flex">
                         <div
-                          className={`inline-flex flex-shrink-0 items-center gap-1.5 px-2 py-0.5 bg-gradient-to-r ${BADGE_VISUALS[user.highestBadgeId].bgLight} ${BADGE_VISUALS[user.highestBadgeId].bgDark} rounded-full whitespace-nowrap`}
+                          className={`inline-flex flex-shrink-0 items-center gap-2 px-3 py-1 bg-gradient-to-r ${BADGE_VISUALS[user.highestBadgeId].bgLight} ${BADGE_VISUALS[user.highestBadgeId].bgDark} rounded-full whitespace-nowrap`}
                           title={`Highest Badge: ${user.highestBadgeId}`}
                         >
                           <BadgeArt badgeId={user.highestBadgeId} className="h-4 w-4 shrink-0" />
                           <span
-                            className={`text-[10px] font-semibold ${BADGE_VISUALS[user.highestBadgeId].textColor}`}
+                            className={`text-xs font-semibold ${BADGE_VISUALS[user.highestBadgeId].textColor}`}
                           >
                             {badgeData?.badges.find(
                               (b) => b.id === user.highestBadgeId,
@@ -259,12 +259,12 @@ export default function PublicProfile() {
                       </div>
                     )}
                   </div>
-                  <p className="mt-1.5 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+                  <p className="mt-2 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
                     @{user.username}
                   </p>
 
                   {/* Task counts below username, one quiet line (hidden on mobile) */}
-                  <div className="mt-3 hidden items-center gap-3 text-sm text-gray-500 dark:text-gray-400 sm:flex">
+                  <div className="mt-5 hidden items-center gap-3 text-sm text-gray-500 dark:text-gray-400 sm:flex">
                     <span>
                       <span className="font-semibold tabular-nums text-gray-900 dark:text-white">{activeCount}</span> active {activeCount === 1 ? "task" : "tasks"}
                     </span>

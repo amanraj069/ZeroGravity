@@ -4,6 +4,7 @@ import "./globals.css";
 import Providers from "@/components/Providers";
 import AppLayout from "@/components/AppLayout";
 import ScrollRestoration from "@/components/ScrollRestoration";
+import { SITE_NAME, SITE_URL } from "@/config/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,12 +17,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://zerogravity.aman-raj.me"),
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
     default: "zeroGravity - Goals without gravity",
-    template: "%s | zeroGravity",
+    template: `%s | ${SITE_NAME}`,
   },
-  description: "zeroGravity is a platform that empowers students to achieve their academic goals without boundaries. Track progress, take quizzes, and join the community.",
+  description: "zeroGravity helps students plan goals, track daily tasks, keep study streaks and practise with quizzes, all in one place.",
+  alternates: { canonical: "/" },
   keywords: ["education", "goals", "quizzes", "students", "learning", "zeroGravity", "academic", "study planner"],
   authors: [{ name: "Aman Raj" }],
   creator: "Aman Raj",
@@ -41,14 +44,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     title: "zeroGravity - Goals without gravity",
-    description: "zeroGravity is a platform that empowers students to achieve their academic goals without boundaries.",
-    url: "https://zerogravity.aman-raj.me",
-    siteName: "zeroGravity",
+    description: "Plan goals, track daily tasks, keep study streaks and practise with quizzes, all in one place.",
+    url: "/",
+    siteName: SITE_NAME,
   },
   twitter: {
     card: "summary_large_image",
     title: "zeroGravity - Goals without gravity",
-    description: "zeroGravity is a platform that empowers students to achieve their academic goals without boundaries.",
+    description: "Plan goals, track daily tasks, keep study streaks and practise with quizzes, all in one place.",
     creator: "@zeroGravity",
   },
 };

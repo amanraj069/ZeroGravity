@@ -1,32 +1,25 @@
 import { MetadataRoute } from "next";
+import { SITE_URL } from "@/config/site";
+
+// Only pages anyone can open. Signed-in pages are marked noindex, so they stay out.
+const ROUTES: { path: string; priority: number; changeFrequency: "weekly" | "monthly" | "yearly" }[] = [
+  { path: "", priority: 1, changeFrequency: "weekly" },
+  { path: "/about", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/signup", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/login", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/joinQuiz", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/contact", priority: 0.5, changeFrequency: "yearly" },
+  { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/terms", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/cancellation", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/shipping", priority: 0.3, changeFrequency: "yearly" },
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://zerogravity.vercel.app";
-
-  const routes = [
-    "",
-    "/about",
-    "/contact",
-    "/privacy",
-    "/terms",
-    "/cancellation",
-    "/shipping",
-    "/login",
-    "/signup",
-    "/shop",
-    "/dashboard",
-    "/dashboard/goals",
-    "/dashboard/quizzes",
-    "/dashboard/academia",
-    "/dashboard/notes",
-    "/leaderboard",
-    "/studentsHub",
-  ];
-
-  return routes.map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date().toISOString(),
-    changeFrequency: "daily",
-    priority: route === "" ? 1 : 0.8,
+  return ROUTES.map(({ path, priority, changeFrequency }) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: new Date(),
+    changeFrequency,
+    priority,
   }));
 }

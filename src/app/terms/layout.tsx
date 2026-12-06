@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/config/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms & Conditions",
-  description: "Read our terms and conditions.",
-};
+  description: "The terms that apply when you use zeroGravity, including accounts, Pro plans and acceptable use.",
+  path: "/terms",
+  indexable: true,
+});
 
 export default function Layout({
   children,

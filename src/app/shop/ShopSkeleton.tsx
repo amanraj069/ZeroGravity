@@ -11,8 +11,8 @@ export function ShopItemsSkeleton() {
         <h2 className={sectionLabel}>Power-Ups</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
           {[0, 1].map((i) => (
-            <div key={i} className="rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#141821] overflow-hidden">
-              <div className="mx-3 mt-3 flex flex-col items-center rounded-lg bg-gray-100 p-5 dark:bg-white/[0.03] md:p-6">
+            <div key={i} className="rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#18181b] overflow-hidden">
+              <div className="mx-3 mt-3 flex flex-col items-center rounded-lg border border-gray-100 bg-gray-50 p-5 dark:border-white/[0.06] dark:bg-white/[0.03] md:p-6">
                 <div className="mb-4 h-16 w-16 rounded-xl skeleton md:h-20 md:w-20" />
                 <div className="h-4 w-44 rounded skeleton" />
                 <div className="mt-2.5 h-4 w-36 rounded skeleton" />

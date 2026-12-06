@@ -281,20 +281,6 @@ textarea::placeholder {
   }
 }
 
-/* Golden particles fade animations */
-@keyframes sparkle-fade {
-  0%,
-  100% {
-    opacity: 0;
-    transform: scale(0);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 /* Shimmer Animation */
 @keyframes shimmer {
   0% {
