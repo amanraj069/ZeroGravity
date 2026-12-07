@@ -25,6 +25,7 @@ import { useGoals, useToggleGoalCompletion, useToggleMilestoneCompletion, useDel
 import { Goal, CreateGoalData, UpdateGoalData } from "@/services/goalsService";
 import GoalsSkeleton from "./GoalsSkeleton";
 import SlidingTabs from "@/components/ui/SlidingTabs";
+import { btnPrimary, emptyTitle } from "@/lib/ui";
 
 type FilterType =
   | "current"
@@ -245,7 +246,7 @@ const Goals: React.FC = () => {
   const addGoalButton = (
     <button
       onClick={() => setShowAddGoal(true)}
-      className="flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#18181b] dark:text-gray-200 dark:hover:bg-[#1f1f23] dark:hover:text-white md:w-auto md:px-3"
+      className="flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-[#1a1a1a] dark:hover:text-white md:w-auto md:px-3"
       aria-label="Add Goal"
     >
       <Plus size={14} />
@@ -275,18 +276,18 @@ const Goals: React.FC = () => {
         <div className="flex min-h-[calc(100dvh-14rem)] items-center justify-center px-4">
           <div className="max-w-md text-center">
             <AlertCircle className="w-8 h-8 text-red-500 dark:text-red-400 mx-auto mb-3" />
-            <p className="text-red-600 dark:text-red-400 mb-3">{error.message}</p>
+            <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error.message}</p>
             {!isLoggedIn ? (
               <a
                 href="/login"
-                className="bg-black dark:bg-white text-white dark:text-black px-4 py-2 rounded-lg text-sm hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors inline-block"
+                className={btnPrimary}
               >
                 Go to Login
               </a>
             ) : (
               <button
                 onClick={() => refetch()}
-                className="bg-black dark:bg-white text-white dark:text-black px-4 py-2 rounded-lg text-sm hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors"
+                className={btnPrimary}
               >
                 Try Again
               </button>
@@ -345,7 +346,7 @@ const Goals: React.FC = () => {
         {/* Mobile-optimized Goals Display */}
         <div className="space-y-4">
           {filteredGoals.length === 0 ? (
-            <div className="bg-white dark:bg-[#1f1f23] flex flex-col items-center justify-center min-h-[calc(100dvh-300px)] py-12 pb-16 px-4 text-center shadow-sm relative mt-4 rounded-xl">
+            <div className="bg-white dark:bg-[#1a1a1a] flex flex-col items-center justify-center min-h-[calc(100dvh-300px)] py-12 pb-16 px-4 text-center shadow-sm relative mt-4 rounded-xl">
               {/* Dark mode hint - only show in light mode */}
               {theme === "light" && (
                 <div className="absolute top-4 right-4 text-xs text-gray-400 flex items-center gap-1">
@@ -357,10 +358,10 @@ const Goals: React.FC = () => {
               <img
                 src="/goals/dGoals.png"
                 alt="No goals yet"
-                className="w-full max-w-[280px] sm:max-w-[380px] h-auto object-contain mx-auto mb-4"
+                className="w-full max-w-[240px] sm:max-w-[320px] h-auto object-contain mx-auto mb-4"
                 draggable={false}
               />
-              <h3 className="text-md font-medium text-gray-900 dark:text-white mb-4">
+              <h3 className={`${emptyTitle} mb-4`}>
                 {activeFilter === "current"
                   ? "No current goals"
                   : "No goals created yet"}
@@ -368,7 +369,7 @@ const Goals: React.FC = () => {
               {!showAddGoal && (
                 <button
                   onClick={() => setShowAddGoal(true)}
-                  className="bg-black dark:bg-white text-white dark:text-black px-16 py-2 text-sm hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors rounded-lg"
+                  className={btnPrimary}
                 >
                   Create Goal
                 </button>
@@ -379,7 +380,7 @@ const Goals: React.FC = () => {
               <div
                 key={goal._id}
                 className={`rounded-xl shadow-sm overflow-hidden ${goal.completed
-                  ? "bg-gray-50/50 dark:bg-[#1f1f23]/50 border border-gray-200 dark:border-white/15"
+                  ? "bg-gray-50/50 dark:bg-[#1a1a1a]/50 border border-gray-200 dark:border-white/15"
                   : mounted && isGoalOverdue(goal)
                     ? "bg-red-50/40 dark:bg-red-950/30 border-2 border-dashed border-red-400 dark:border-red-600"
                     : goal.priority === "high"
@@ -407,7 +408,7 @@ const Goals: React.FC = () => {
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex-1 min-w-0">
                           <h3
-                            className={`font-medium text-sm sm:text-base ${goal.completed
+                            className={`font-medium text-[15px] leading-snug sm:text-base ${goal.completed
                               ? "line-through text-gray-500 dark:text-gray-400"
                               : "text-gray-900 dark:text-white"
                               }`}
@@ -420,14 +421,14 @@ const Goals: React.FC = () => {
                           <button
                             onClick={() => setEditingGoal(goal)}
                             disabled={updateGoalMutation.isPending}
-                            className="p-2 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleDeleteGoal(goal._id)}
                             disabled={deleteGoalMutation.isPending}
-                            className="p-2 rounded-lg text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 transition-colors"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -435,7 +436,7 @@ const Goals: React.FC = () => {
                       </div>
 
                       {goal.description && (
-                        <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-2 leading-relaxed">
+                        <p className="text-[13px] sm:text-sm text-gray-600 dark:text-gray-400 mb-2 leading-relaxed">
                           {goal.description}
                         </p>
                       )}
@@ -455,7 +456,7 @@ const Goals: React.FC = () => {
                               {calculateProgress(goal)}%
                             </span>
                           </div>
-                          <div className="w-full bg-gray-200 dark:bg-[#2a2a2f] h-2">
+                          <div className="w-full bg-gray-200 dark:bg-[#252525] h-2">
                             <div
                               className="bg-black dark:bg-white h-2  transition-all duration-300"
                               style={{ width: `${calculateProgress(goal)}%` }}
@@ -486,11 +487,11 @@ const Goals: React.FC = () => {
                         </span>
 
                         <div className="flex items-center gap-1.5">
-                          <span className="rounded-full text-[10px] text-gray-500 dark:text-gray-400 capitalize bg-gray-100 dark:bg-[#2a2a2f] px-2 py-0.5 border border-gray-200 dark:border-gray-600">
+                          <span className="rounded-full text-xs text-gray-500 dark:text-gray-400 capitalize bg-gray-100 dark:bg-[#252525] px-2 py-0.5 border border-gray-200 dark:border-gray-600">
                             {goal.category}
                           </span>
                           <span
-                            className={`rounded-full text-[10px] px-2 py-0.5 font-medium ${goal.priority === "high"
+                            className={`rounded-full text-xs px-2 py-0.5 font-medium ${goal.priority === "high"
                               ? "bg-red-500 dark:bg-red-700 text-white dark:text-red-100 border border-red-600 dark:border-red-600"
                               : goal.priority === "medium"
                                 ? "bg-amber-500 dark:bg-amber-700 text-white dark:text-amber-100 border border-amber-600 dark:border-amber-600"
@@ -612,9 +613,9 @@ const Goals: React.FC = () => {
           actions={<div ref={setActionsSlot} className="flex items-center gap-2" />}
         />
 
-        {/* Main Navigation - Always visible */}
+        {/* Main switcher: full width and the tall size, on this page only */}
         <SlidingTabs
-          layoutId="active-goals-tab"
+          size="lg"
           active={activeView}
           onChange={handleViewChange}
           tabs={[

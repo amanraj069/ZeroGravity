@@ -1,6 +1,6 @@
 import React from "react";
 import { DashboardLayout } from "@/components/dashboard";
-import { ChevronLeft } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
 
 export function CoursesListSkeleton() {
   return (
@@ -8,33 +8,33 @@ export function CoursesListSkeleton() {
       {[...Array(4)].map((_, i) => (
         <div
           key={i}
-          className="border border-gray-200 dark:border-white/10 bg-white dark:bg-[#151518] shadow-sm rounded-xl p-4 sm:p-6"
+          className="border border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010] shadow-sm rounded-xl p-4 sm:p-5"
         >
           <div className="flex items-start justify-between mb-3 sm:mb-4">
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-3 mb-3 sm:mb-4">
+              <div className="flex items-center gap-3 mb-3">
                 {/* Course Name Skeleton */}
-                <div className="w-40 sm:w-64 h-6 sm:h-7 rounded-lg skeleton" />
+                <div className="w-40 sm:w-64 h-[21px] sm:h-[22px] rounded-md skeleton" />
               </div>
               <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
                 {/* Grade Skeleton */}
                 <div className="flex items-center gap-2">
                   <div className="w-10 h-3 rounded skeleton" />
-                  <div className="w-8 h-4 sm:h-5 rounded skeleton" />
+                  <div className="w-8 h-5 rounded skeleton" />
                 </div>
                 {/* Credits Skeleton */}
                 <div className="flex items-center gap-2">
                   <div className="w-12 h-3 rounded skeleton" />
-                  <div className="w-4 h-4 sm:h-5 rounded skeleton" />
+                  <div className="w-4 h-5 rounded skeleton" />
                 </div>
               </div>
             </div>
             
             {/* Actions Skeleton */}
-            <div className="flex gap-2 shrink-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg skeleton" />
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg skeleton" />
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg skeleton" />
+            <div className="flex gap-1 shrink-0">
+              <div className="w-8 h-8 rounded-lg skeleton" />
+              <div className="w-8 h-8 rounded-lg skeleton" />
+              <div className="w-8 h-8 rounded-lg skeleton" />
             </div>
           </div>
         </div>
@@ -47,20 +47,13 @@ export default function SemesterDetailSkeleton() {
   return (
     <DashboardLayout>
       <div className="mt-2 sm:mt-4">
-        {/* Header Skeleton */}
-        <div className="mb-4 sm:mb-8">
-          <div className="flex items-center gap-2 sm:gap-4 mb-2">
-            <div className="p-2 -ml-2 text-gray-500 dark:text-gray-400 shrink-0">
-              <ChevronLeft className="w-6 h-6 sm:w-8 sm:h-8" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="h-7 sm:h-10 w-40 sm:w-56 rounded-lg mb-1.5 sm:mb-2 skeleton" />
-              <p className="text-sm text-gray-600 dark:text-gray-400 sm:text-base">Manage your Courses</p>
-            </div>
-            {/* Add Course Button Skeleton */}
-            <div className="h-9 sm:h-11 w-16 sm:w-32 rounded-lg shrink-0 skeleton" />
-          </div>
-        </div>
+        {/* Header Skeleton: the page's own header, with bars for the name and the Add course button */}
+        <PageHeader
+          backHref="/dashboard/academia"
+          title={<span className="inline-block h-6 w-40 rounded-lg align-middle skeleton sm:h-7 sm:w-56" />}
+          subtitle="Manage your Courses"
+          actions={<div className="h-9 w-[70px] rounded-lg skeleton sm:w-[118px]" />}
+        />
 
         <CoursesListSkeleton />
       </div>

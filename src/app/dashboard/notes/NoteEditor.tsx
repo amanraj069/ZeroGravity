@@ -795,7 +795,7 @@ export default function NoteEditor({
               disabled={isTrash}
             />
             {titleError && (
-              <span className="absolute left-0 top-full mt-0.5 text-[10px] text-red-500 font-medium whitespace-nowrap animate-pulse">
+              <span className="absolute left-0 top-full mt-0.5 text-[11px] text-red-500 font-medium whitespace-nowrap animate-pulse">
                 {titleError}
               </span>
             )}
@@ -804,13 +804,13 @@ export default function NoteEditor({
 
         <div className="flex items-center gap-1 flex-shrink-0">
           {uploadingImage && (
-            <span className="flex items-center gap-1 text-[10px] text-blue-400 mr-2">
+            <span className="flex items-center gap-1 text-[11px] text-blue-400 mr-2">
               <Loader2 size={12} className="animate-spin" />
               Uploading...
             </span>
           )}
           {saving && (
-            <span className="flex items-center gap-1 text-[10px] text-gray-400 mr-2">
+            <span className="flex items-center gap-1 text-[11px] text-gray-400 mr-2">
               <Loader2 size={12} className="animate-spin" />
               Saving
             </span>
@@ -1049,7 +1049,7 @@ export default function NoteEditor({
                         className="fixed z-50 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl p-2.5 w-[210px] select-none"
                         style={{ top: tablePos.top, left: tablePos.left }}
                       >
-                        <p className="text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider px-1 pb-2">
+                        <p className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider px-1 pb-2">
                           Insert Table Grid
                         </p>
                         <div className="flex flex-col gap-1.5 p-1 bg-gray-50 dark:bg-gray-900/50 rounded-md border border-gray-100 dark:border-gray-800/80">
@@ -1091,7 +1091,7 @@ export default function NoteEditor({
                             </div>
                           ))}
                         </div>
-                        <div className="text-center text-[10px] font-medium text-gray-500 dark:text-gray-400 pt-2 mt-1.5 border-t border-gray-100 dark:border-gray-700">
+                        <div className="text-center text-[11px] font-medium text-gray-500 dark:text-gray-400 pt-2 mt-1.5 border-t border-gray-100 dark:border-gray-700">
                           {hoveredTableGrid.rows > 0 && hoveredTableGrid.cols > 0
                             ? `Insert ${hoveredTableGrid.rows} × ${hoveredTableGrid.cols} table`
                             : "Hover grid to set size"}
@@ -1139,7 +1139,7 @@ export default function NoteEditor({
                         className="fixed z-50 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl p-2.5 w-[200px]"
                         style={{ top: pickerPos.top, left: pickerPos.left }}
                       >
-                        <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-1 pb-2">
+                        <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider px-1 pb-2">
                           Highlight Color
                         </p>
                         <div className="grid grid-cols-4 gap-1.5">
@@ -1230,7 +1230,7 @@ export default function NoteEditor({
                           left: textColorPos.left,
                         }}
                       >
-                        <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-1 pb-2">
+                        <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider px-1 pb-2">
                           Text Color
                         </p>
                         <div className="grid grid-cols-5 gap-1.5">
@@ -1332,7 +1332,7 @@ export default function NoteEditor({
                           left: verticalAlignPos.left,
                         }}
                       >
-                        <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-2 pb-1.5">
+                        <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider px-2 pb-1.5">
                           Vertical Align
                         </p>
                         {[
@@ -1412,7 +1412,7 @@ export default function NoteEditor({
                           left: lineSpacingPos.left,
                         }}
                       >
-                        <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-2 pb-1.5">
+                        <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider px-2 pb-1.5">
                           Line Spacing
                         </p>
                         {LINE_SPACING_OPTIONS.map((opt) => (
@@ -1500,7 +1500,7 @@ export default function NoteEditor({
       </div>
 
       {/* Status bar */}
-      <div className="flex items-center justify-between px-6 h-[33px] border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0a0a0a] text-[10px] text-gray-400 flex-shrink-0">
+      <div className="flex items-center justify-between px-6 h-[33px] border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0a0a0a] text-[11px] text-gray-400 flex-shrink-0">
         <div className="flex items-center gap-2">
           <span>{charCount} chars</span>
           <span className="text-gray-300 dark:text-gray-600">·</span>

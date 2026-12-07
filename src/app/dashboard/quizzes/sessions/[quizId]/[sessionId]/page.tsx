@@ -22,6 +22,7 @@ import {
   Hash,
 } from "lucide-react";
 import { BackButton } from "@/components/BackButton";
+import { pageMain, pageContainer } from "@/lib/ui";
 
 export default function SessionDetailPage() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
@@ -81,14 +82,14 @@ export default function SessionDetailPage() {
       <div className="flex-1 flex flex-col bg-transparent">
         <main className="flex-1 flex flex-col items-center justify-center px-4 py-10">
           <div className="text-center">
-            <h1 className="text-2xl font-light text-gray-900 dark:text-white mb-2">
+            <h1 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
               {error || "Session not found"}
             </h1>
             <button
               onClick={() =>
                 router.push(`/dashboard/quizzes/host/${quizId}`)
               }
-              className="mt-4 px-5 py-2.5 text-sm bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors font-light rounded-lg"
+              className="mt-4 inline-flex h-9 items-center justify-center px-3.5 text-sm bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors font-medium rounded-lg"
             >
               ← Back to Quiz
             </button>
@@ -142,8 +143,8 @@ export default function SessionDetailPage() {
     entry: QuizSessionParticipant;
   }) => {
     return (
-      <div className="mt-4 sm:mt-6 pt-4 sm:pt-8 border-t border-gray-100 dark:border-white/10 animate-in slide-in-from-top-4 duration-300 -mx-2 sm:mx-0 px-2 sm:px-0 bg-gray-50/30 dark:bg-[#1f1f23]/20 rounded-b-xl">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 sm:gap-y-10">
+      <div className="mt-3 sm:mt-4 pt-4 sm:pt-5 border-t border-gray-100 dark:border-white/10 animate-in slide-in-from-top-4 duration-300 -mx-2 sm:mx-0 px-2 sm:px-0 bg-gray-50/30 dark:bg-[#1a1a1a]/20 rounded-b-xl">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 sm:gap-y-5">
           {session.questions.map((q, idx) => {
             const answer = entry.responses?.find(
               (a) => a.questionId === q.questionId,
@@ -155,13 +156,13 @@ export default function SessionDetailPage() {
             return (
               <div
                 key={q.questionId || idx}
-                className="space-y-2.5 pb-4 sm:pb-8 border-b border-gray-100/50 dark:border-white/10 last:border-0 md:odd:border-r md:odd:pr-8"
+                className="space-y-2.5 pb-4 sm:pb-5 border-b border-gray-100/50 dark:border-white/10 last:border-0 md:odd:border-r md:odd:pr-6"
               >
                 <div className="flex items-start gap-2 sm:gap-3">
                   <span
-                    className={`flex-shrink-0 w-5 h-5 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center text-[9px] sm:text-[10px] font-bold ${
+                    className={`flex-shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-md flex items-center justify-center text-[11px] font-bold ${
                       !hasAnswered
-                        ? "bg-gray-200 dark:bg-[#2a2a2f] text-gray-500"
+                        ? "bg-gray-200 dark:bg-[#252525] text-gray-500"
                         : isCorrect
                           ? "bg-green-500 text-white shadow-sm shadow-green-500/20"
                           : "bg-red-500 text-white shadow-sm shadow-red-500/20"
@@ -169,12 +170,12 @@ export default function SessionDetailPage() {
                   >
                     {idx + 1}
                   </span>
-                  <p className="text-[11px] sm:text-sm text-gray-900 dark:text-white font-medium leading-relaxed">
+                  <p className="text-[13px] sm:text-sm text-gray-900 dark:text-white font-medium leading-relaxed">
                     {q.text}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-1 pl-7 sm:pl-10">
+                <div className="grid grid-cols-1 gap-1 pl-7 sm:pl-9">
                   {q.options.map((opt) => {
                     const isSelected = answer?.selectedOptionKey === opt.key;
                     const isCorrectOpt = opt.isCorrect;
@@ -193,11 +194,11 @@ export default function SessionDetailPage() {
                     return (
                       <div
                         key={opt.key}
-                        className={`flex items-center justify-between p-1.5 sm:p-2.5 border rounded-lg text-[10px] sm:text-xs transition-all ${variantClasses}`}
+                        className={`flex items-center justify-between gap-2 px-2 py-1.5 sm:p-2.5 border rounded-lg text-xs transition-all ${variantClasses}`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <span
-                            className={`flex-shrink-0 w-3.5 h-3.5 rounded flex items-center justify-center text-[8px] font-bold ${
+                            className={`flex-shrink-0 w-[18px] h-[18px] rounded flex items-center justify-center text-[11px] font-bold ${
                               isSelected
                                 ? "bg-current/10"
                                 : "bg-gray-100 dark:bg-white/5"
@@ -235,15 +236,15 @@ export default function SessionDetailPage() {
                   })}
                 </div>
 
-                <div className="pl-7 sm:pl-10 flex items-center justify-between">
+                <div className="pl-7 sm:pl-9 flex items-center justify-between">
                   {!hasAnswered ? (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-gray-200 dark:bg-[#2a2a2f]/50 text-gray-500 dark:text-gray-400 text-[8px] font-bold uppercase tracking-wider">
-                      <AlertCircle size={8} />
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-200 dark:bg-[#252525]/50 text-gray-500 dark:text-gray-400 text-[11px] font-medium">
+                      <AlertCircle size={11} />
                       Skipped
                     </span>
                   ) : (
                     <span
-                      className={`text-[8px] font-bold uppercase tracking-wider ${isCorrect ? "text-green-500" : "text-red-500"}`}
+                      className={`text-[11px] font-medium ${isCorrect ? "text-green-500" : "text-red-500"}`}
                     >
                       {isCorrect ? "Correct" : "Incorrect"}
                     </span>
@@ -253,15 +254,15 @@ export default function SessionDetailPage() {
             );
           })}
         </div>
-        <div className="mt-6 flex justify-center pb-4">
+        <div className="mt-4 flex justify-center pb-4">
           <button
             onClick={(e) => {
               e.stopPropagation();
               setExpandedUserId(null);
             }}
-            className="px-4 py-1.5 bg-white dark:bg-[#1f1f23] border border-gray-200 dark:border-white/15 rounded-full text-[10px] font-medium text-gray-500 hover:text-gray-800 dark:hover:text-white flex items-center gap-1 transition-all hover:border-gray-400 shadow-sm"
+            className="h-8 px-3 bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-white/15 rounded-lg text-[13px] font-medium text-gray-500 hover:text-gray-800 dark:hover:text-white flex items-center gap-1.5 transition-all hover:border-gray-400 shadow-sm"
           >
-            Collapse Report <ChevronDown size={12} className="rotate-180" />
+            Collapse Report <ChevronDown size={14} className="rotate-180" />
           </button>
         </div>
       </div>
@@ -270,21 +271,21 @@ export default function SessionDetailPage() {
 
   return (
     <div className="flex-1 flex flex-col bg-transparent">
-      <main className="flex-1 flex flex-col items-center px-3 sm:px-4 py-4 sm:py-10">
-        <div className="w-full max-w-6xl space-y-3 sm:space-y-6">
+      <main className={pageMain}>
+        <div className={`${pageContainer} space-y-4 sm:space-y-6`}>
           {/* Header */}
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <BackButton
                 href={`/dashboard/quizzes/host/${quizId}`}
-                className="p-2 -ml-2 text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors shrink-0"
+                className="text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors shrink-0"
                 label="Back to Host"
               />
-              <div>
+              <div className="min-w-0">
                 <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white tracking-tight mb-0.5 sm:mb-1">
                   Session #{session.sessionNumber}
                 </h1>
-                <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-light">
+                <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 font-light">
                   {session.title}
                 </p>
               </div>
@@ -295,7 +296,7 @@ export default function SessionDetailPage() {
                 onClick={() =>
                   router.push(`/dashboard/quizzes/host/${quizId}`)
                 }
-                className="px-2 sm:px-5 py-1.5 sm:py-2.5 text-[10px] sm:text-sm border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 text-gray-900 dark:text-white font-light transition-colors whitespace-nowrap rounded-lg"
+                className="inline-flex h-9 shrink-0 items-center justify-center px-3 sm:px-3.5 text-[13px] sm:text-sm border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 text-gray-900 dark:text-white font-medium transition-colors whitespace-nowrap rounded-lg"
               >
                 ← Back to Quiz
               </button>
@@ -304,50 +305,50 @@ export default function SessionDetailPage() {
 
           {/* Session Metadata Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-            <div className="bg-gray-50 dark:bg-[#1f1f23] border border-gray-200 dark:border-white/15 rounded-xl p-3 sm:p-4">
+            <div className="bg-gray-50 dark:bg-[#1a1a1a] border border-gray-200 dark:border-white/15 rounded-xl p-3 sm:p-4">
               <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 mb-1">
                 <Clock className="w-3.5 h-3.5" />
-                <span className="text-[10px] sm:text-xs font-medium uppercase tracking-wider">
+                <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wider">
                   Date
                 </span>
               </div>
               <p className="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">
                 {formattedDate}
               </p>
-              <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
                 {formattedTime}
               </p>
             </div>
-            <div className="bg-gray-50 dark:bg-[#1f1f23] border border-gray-200 dark:border-white/15 rounded-xl p-3 sm:p-4">
+            <div className="bg-gray-50 dark:bg-[#1a1a1a] border border-gray-200 dark:border-white/15 rounded-xl p-3 sm:p-4">
               <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 mb-1">
                 <Users className="w-3.5 h-3.5" />
-                <span className="text-[10px] sm:text-xs font-medium uppercase tracking-wider">
+                <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wider">
                   Participants
                 </span>
               </div>
-              <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">
+              <p className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white">
                 {session.totalParticipants}
               </p>
             </div>
-            <div className="bg-gray-50 dark:bg-[#1f1f23] border border-gray-200 dark:border-white/15 rounded-xl p-3 sm:p-4">
+            <div className="bg-gray-50 dark:bg-[#1a1a1a] border border-gray-200 dark:border-white/15 rounded-xl p-3 sm:p-4">
               <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 mb-1">
                 <Hash className="w-3.5 h-3.5" />
-                <span className="text-[10px] sm:text-xs font-medium uppercase tracking-wider">
+                <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wider">
                   Questions
                 </span>
               </div>
-              <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">
+              <p className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white">
                 {session.totalQuestions}
               </p>
             </div>
-            <div className="bg-gray-50 dark:bg-[#1f1f23] border border-gray-200 dark:border-white/15 rounded-xl p-3 sm:p-4">
+            <div className="bg-gray-50 dark:bg-[#1a1a1a] border border-gray-200 dark:border-white/15 rounded-xl p-3 sm:p-4">
               <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 mb-1">
                 <Trophy className="w-3.5 h-3.5" />
-                <span className="text-[10px] sm:text-xs font-medium uppercase tracking-wider">
+                <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wider">
                   Duration
                 </span>
               </div>
-              <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">
+              <p className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white">
                 {durationStr}
               </p>
             </div>
@@ -355,8 +356,8 @@ export default function SessionDetailPage() {
 
           {/* Leaderboard Header */}
           <div className="flex items-center gap-2 pt-2">
-            <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
-            <h2 className="text-base sm:text-xl font-light text-gray-900 dark:text-white">
+            <Trophy className="w-4 h-4 text-gray-400" />
+            <h2 className="text-base font-medium text-gray-900 dark:text-white">
               Leaderboard
             </h2>
             <span className="text-xs text-gray-500 dark:text-gray-400 font-light">
@@ -367,7 +368,7 @@ export default function SessionDetailPage() {
           {/* Desktop Leaderboard */}
           <div className="hidden lg:block">
             {/* Column Headers */}
-            <div className="flex items-center gap-5 px-4 py-3 bg-gray-50 dark:bg-[#1f1f23] border border-gray-200 dark:border-white/15 rounded-t-xl">
+            <div className="flex items-center gap-5 px-4 py-2.5 bg-gray-50 dark:bg-[#1a1a1a] border border-gray-200 dark:border-white/15 rounded-t-xl">
               <div className="w-[200px] flex-shrink-0 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                 Participant
               </div>
@@ -403,7 +404,7 @@ export default function SessionDetailPage() {
                             : entry.quizUserId,
                         )
                       }
-                      className={`py-4 px-4 transition-all duration-300 hover:bg-gray-50 dark:hover:bg-[#1f1f23]/50 cursor-pointer ${expandedUserId === entry.quizUserId ? "bg-gray-50 dark:bg-[#1f1f23]/80 shadow-inner" : ""}`}
+                      className={`py-3 px-4 transition-all duration-300 hover:bg-gray-50 dark:hover:bg-[#1a1a1a]/50 cursor-pointer ${expandedUserId === entry.quizUserId ? "bg-gray-50 dark:bg-[#1a1a1a]/80 shadow-inner" : ""}`}
                     >
                       <div className="flex items-center gap-5">
                         {/* Left: Avatar + Name */}
@@ -414,18 +415,18 @@ export default function SessionDetailPage() {
                               alt={entry.participantName}
                               width={56}
                               height={56}
-                              className="w-14 h-14 rounded-full object-cover flex-shrink-0"
+                              className="w-10 h-10 rounded-full object-cover flex-shrink-0"
                             />
                           ) : (
                             <div
-                              className={`w-14 h-14 rounded-full flex items-center justify-center text-white text-xl font-medium flex-shrink-0 ${getAvatarColor(entry.participantName)}`}
+                              className={`w-10 h-10 rounded-full flex items-center justify-center text-white text-base font-medium flex-shrink-0 ${getAvatarColor(entry.participantName)}`}
                             >
                               {entry.participantName
                                 ?.charAt(0)
                                 ?.toUpperCase() || "?"}
                             </div>
                           )}
-                          <h3 className="text-base font-medium truncate text-gray-900 dark:text-white">
+                          <h3 className="text-[15px] font-medium truncate text-gray-900 dark:text-white">
                             {entry.participantName}
                           </h3>
                         </div>
@@ -452,7 +453,7 @@ export default function SessionDetailPage() {
                                 return (
                                   <div
                                     key={i}
-                                    className={`h-5 rounded-lg transition-all duration-300 ${bgColor}`}
+                                    className={`h-4 rounded-md transition-all duration-300 ${bgColor}`}
                                     style={{
                                       width: `${100 / totalQuestions}%`,
                                     }}
@@ -502,7 +503,7 @@ export default function SessionDetailPage() {
                                 strokeLinecap="round"
                               />
                             </svg>
-                            <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-gray-900 dark:text-white">
+                            <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-gray-900 dark:text-white">
                               {accuracy}%
                             </span>
                           </div>
@@ -513,7 +514,7 @@ export default function SessionDetailPage() {
                           <div className="text-sm font-bold text-gray-900 dark:text-white leading-none">
                             {Math.round(entry.totalScore || 0)}
                           </div>
-                          <div className="text-[9px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-widest mt-0.5 flex items-center justify-end gap-1">
+                          <div className="text-[11px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-widest mt-0.5 flex items-center justify-end gap-1">
                             pts
                             <ChevronRight
                               size={12}
@@ -532,7 +533,7 @@ export default function SessionDetailPage() {
                 })
               ) : (
                 <div className="min-h-[200px] text-center py-12 flex flex-col items-center justify-center gap-2">
-                  <h3 className="text-base font-light text-gray-900 dark:text-white mb-2">
+                  <h3 className="text-lg font-medium text-gray-900 dark:text-white">
                     No participants
                   </h3>
                   <p className="text-sm text-gray-600 dark:text-gray-400 font-light">
@@ -564,9 +565,9 @@ export default function SessionDetailPage() {
                           : entry.quizUserId,
                       )
                     }
-                    className={`py-4 px-3 transition-all duration-300 active:bg-gray-100 dark:active:bg-[#1f1f23] ${
+                    className={`py-3 px-3 transition-all duration-300 active:bg-gray-100 dark:active:bg-[#1a1a1a] ${
                       expandedUserId === entry.quizUserId
-                        ? "bg-gray-50 dark:bg-[#1f1f23]/50"
+                        ? "bg-gray-50 dark:bg-[#1a1a1a]/50"
                         : ""
                     }`}
                   >
@@ -595,7 +596,7 @@ export default function SessionDetailPage() {
                             <h3 className="text-sm font-medium truncate text-gray-900 dark:text-white">
                               {entry.participantName}
                             </h3>
-                            <div className="flex items-center gap-1.5 text-[10px] text-gray-500 font-medium">
+                            <div className="flex items-center gap-1.5 text-[11px] text-gray-500 font-medium">
                               <span className="text-green-600 dark:text-green-400">
                                 ✓{correctAnswers}
                               </span>
@@ -611,9 +612,9 @@ export default function SessionDetailPage() {
 
                         {/* Top Right: Accuracy + Score */}
                         <div className="flex items-center gap-2.5 flex-shrink-0">
-                          <div className="relative w-9 h-9">
+                          <div className="relative w-11 h-11">
                             <svg
-                              className="w-9 h-9 -rotate-90"
+                              className="w-11 h-11 -rotate-90"
                               viewBox="0 0 36 36"
                             >
                               <circle
@@ -635,7 +636,7 @@ export default function SessionDetailPage() {
                                 strokeLinecap="round"
                               />
                             </svg>
-                            <span className="absolute inset-0 flex items-center justify-center text-[8px] font-bold text-gray-900 dark:text-white">
+                            <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold tracking-tight text-gray-900 dark:text-white">
                               {accuracy}%
                             </span>
                           </div>
@@ -643,7 +644,7 @@ export default function SessionDetailPage() {
                             <div className="text-sm font-bold text-gray-900 dark:text-white leading-none">
                               {Math.round(entry.totalScore || 0)}
                             </div>
-                            <div className="text-[9px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-widest mt-1 flex items-center justify-end gap-1">
+                            <div className="text-[11px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-widest mt-1 flex items-center justify-end gap-1">
                               pts
                               <ChevronRight
                                 size={10}
@@ -662,7 +663,7 @@ export default function SessionDetailPage() {
                             (a) => a.questionId === question?.questionId,
                           );
 
-                          let bgColor = "bg-gray-100 dark:bg-[#1f1f23]";
+                          let bgColor = "bg-gray-100 dark:bg-[#1a1a1a]";
                           if (answer) {
                             bgColor = answer.isCorrect
                               ? "bg-green-500"
@@ -687,7 +688,7 @@ export default function SessionDetailPage() {
                 );
               })
             ) : (
-              <div className="text-center py-8 text-xs text-gray-600 dark:text-gray-400">
+              <div className="text-center py-8 text-sm text-gray-600 dark:text-gray-400">
                 No participant data
               </div>
             )}

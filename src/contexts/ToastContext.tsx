@@ -94,7 +94,7 @@ function ToastItem({
         if (Math.abs(offset.x) > 75 || Math.abs(velocity.x) > 500) onRemove(toast.id);
       }}
       role={toast.type === "error" ? "alert" : "status"}
-      className="group pointer-events-auto relative flex w-full items-center gap-3 rounded-xl border border-gray-200 bg-white py-3 pl-4 pr-2.5 shadow-lg shadow-black/[0.06] dark:border-white/10 dark:bg-[#18181b] dark:shadow-black/50 sm:w-auto sm:min-w-[300px] sm:max-w-[420px]"
+      className="group pointer-events-auto relative flex w-full items-center gap-3 rounded-xl border border-gray-200 bg-white py-3 pl-4 pr-2.5 shadow-lg shadow-black/[0.06] dark:border-white/10 dark:bg-[#131313] dark:shadow-black/50 sm:w-auto sm:min-w-[300px] sm:max-w-[420px]"
     >
       {TOAST_ICON[toast.type]}
       <p className="min-w-0 flex-1 text-sm font-medium text-gray-900 dark:text-gray-100">{toast.message}</p>
@@ -145,7 +145,7 @@ function DialogModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 12 }}
         transition={{ type: "spring", stiffness: 420, damping: 30 }}
-        className="bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/10 shadow-2xl rounded-2xl w-full max-w-sm overflow-hidden"
+        className="bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 shadow-2xl rounded-xl w-full max-w-sm overflow-hidden"
       >
         {/* Icon + Header */}
         <div className="px-6 pt-6 pb-4">
@@ -247,7 +247,7 @@ function AlertModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 12 }}
         transition={{ type: "spring", stiffness: 420, damping: 30 }}
-        className="bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/10 shadow-2xl rounded-2xl w-full max-w-sm overflow-hidden"
+        className="bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 shadow-2xl rounded-xl w-full max-w-sm overflow-hidden"
       >
         <div className="px-6 pt-6 pb-4">
           <div className="flex items-start gap-3">

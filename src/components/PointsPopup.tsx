@@ -47,7 +47,7 @@ export default function PointsPopup() {
     >
       {/* Dark in both themes (like the home page's cards) so the gem's glow reads well */}
       <div
-        className={`rounded-full border bg-[#0c0d11] py-2.5 pl-5 pr-4 text-white ${
+        className={`rounded-full border bg-[#0c0c0c] py-2.5 pl-5 pr-4 text-white ${
           popup.deduction
             ? "border-red-500/40 shadow-[0_12px_32px_-10px_rgba(239,68,68,0.5)]"
             : "border-emerald-400/40 shadow-[0_12px_32px_-10px_rgba(16,185,129,0.6)]"

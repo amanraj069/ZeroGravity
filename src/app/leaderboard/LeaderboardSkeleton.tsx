@@ -5,12 +5,12 @@ import PageHeader from "@/components/PageHeader";
 export default function LeaderboardSkeleton() {
   return (
     <DashboardLayout>
-      <div className="mt-2 mb-12" aria-busy="true">
+      <div className="mt-2 mb-12 sm:mt-4" aria-busy="true">
         <PageHeader
           title="Leaderboard"
           subtitle={<span className="inline-block h-4 w-44 rounded align-middle skeleton sm:w-52" />}
         />
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#18181b] dark:shadow-none">
+        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#131313] dark:shadow-none">
           <div className="flex h-[41px] items-center gap-4 border-b border-gray-200 bg-gray-50/70 px-3 dark:border-white/[0.06] dark:bg-white/[0.02] sm:px-5">
             <div className="h-3 w-8 rounded skeleton sm:ml-1" />
             <div className="ml-4 h-3 w-14 rounded skeleton sm:ml-8" />

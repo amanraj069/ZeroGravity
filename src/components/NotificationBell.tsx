@@ -11,11 +11,16 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { showPointsPopup } from "@/components/PointsPopup";
 import NotificationRow from "@/components/inbox/NotificationRow";
-import { useHasUnreadNotifications, refreshUnreadNotifications } from "@/hooks/useUnreadNotifications";
+import { useHasUnreadNotifications } from "@/hooks/useUnreadNotifications";
+
+/** The bell shows the newest few; the Inbox pages through the rest. */
+const BELL_LIMIT = 10;
 
 export default function NotificationBell() {
   const { refreshPoints } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  // Unread in the whole inbox, not only among the few shown here
+  const [unreadTotal, setUnreadTotal] = useState(0);
   // Shared with the Inbox nav item's dot, so they never show different answers
   const hasNewNotifications = useHasUnreadNotifications();
   const [isOpen, setIsOpen] = useState(false);
@@ -25,8 +30,9 @@ export default function NotificationBell() {
   const fetchNotifications = useCallback(async () => {
     if (!isOpen) return;
     try {
-      const fullData = await notificationService.getNotifications();
+      const fullData = await notificationService.getNotifications({ limit: BELL_LIMIT });
       setNotifications(fullData.notifications);
+      setUnreadTotal(fullData.unreadCount ?? 0);
     } catch (error) {
       // Ignore rate limit errors to prevent dev overlay spam
       if (error instanceof Error && (error.message.includes("429") || error.message.toLowerCase().includes("too many requests"))) {
@@ -64,8 +70,9 @@ export default function NotificationBell() {
     if (!isOpen) {
       setLoading(true);
       try {
-        const data = await notificationService.getNotifications();
+        const data = await notificationService.getNotifications({ limit: BELL_LIMIT });
         setNotifications(data.notifications);
+        setUnreadTotal(data.unreadCount ?? 0);
     } catch (error) {
       // Ignore rate limit errors to prevent dev overlay spam
       if (error instanceof Error && (error.message.includes("429") || error.message.toLowerCase().includes("too many requests"))) {
@@ -84,7 +91,6 @@ export default function NotificationBell() {
     try {
       await notificationService.markAsRead(notificationId);
       setNotifications((prev) => prev.map((n) => (n._id === notificationId ? { ...n, isRead: true } : n)));
-      refreshUnreadNotifications();
       fetchNotifications(); // Fetch in background to sync state without blocking
     } catch (error) {
       console.error("Error marking notification as read:", error);
@@ -106,7 +112,6 @@ export default function NotificationBell() {
       setNotifications((prev) =>
         prev.map((n) => (n._id === notificationId ? { ...n, isClaimed: true, isRead: true } : n))
       );
-      refreshUnreadNotifications();
 
       // Show points animation
       if (pointsToClaim > 0) {
@@ -126,7 +131,7 @@ export default function NotificationBell() {
     try {
       await notificationService.markAllAsRead();
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-      refreshUnreadNotifications();
+      setUnreadTotal(0);
       fetchNotifications(); // Fetch in background
     } catch (error) {
       console.error("Error marking all as read:", error);
@@ -146,7 +151,7 @@ export default function NotificationBell() {
         >
           <Bell className="h-6 w-6 sm:h-5 sm:w-5" />
           {hasNewNotifications && (
-            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-[#fafafa] dark:ring-[#111113]" aria-label="Unread notifications" />
+            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-[#fafafa] dark:ring-[#0c0c0c]" aria-label="Unread notifications" />
           )}
         </button>
 
@@ -159,12 +164,12 @@ export default function NotificationBell() {
               exit={{ opacity: 0, scale: 0.96, y: -4 }}
               transition={{ duration: 0.16, ease: "easeOut" }}
               style={{ transformOrigin: "top right" }}
-              className="absolute right-0 top-full z-50 mt-2 flex max-h-[min(28rem,calc(100dvh-6rem))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#18181b]"
+              className="absolute right-0 top-full z-50 mt-2 flex max-h-[min(28rem,calc(100dvh-6rem))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#131313]"
             >
-              <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3 dark:border-white/[0.06]">
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Notifications</h3>
-                <div className="flex items-center gap-3">
-                  {notifications.some((n) => !n.isRead) && (
+              <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2 dark:border-white/[0.06]">
+                <h3 className="text-[15px] font-medium text-gray-900 dark:text-white">Notifications</h3>
+                <div className="flex items-center gap-1.5">
+                  {(unreadTotal > 0 || notifications.some((n) => !n.isRead)) && (
                     <button
                       onClick={handleMarkAllAsRead}
                       className="text-xs text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
@@ -175,7 +180,7 @@ export default function NotificationBell() {
                   <button
                     onClick={() => setIsOpen(false)}
                     aria-label="Close"
-                    className="text-gray-400 transition-colors hover:text-gray-700 dark:hover:text-gray-200"
+                    className="-mr-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:text-gray-700 dark:hover:text-gray-200"
                   >
                     <X className="h-4 w-4" />
                   </button>

@@ -23,6 +23,8 @@ import {
   BADGE_VISUALS,
   BadgeData,
 } from "@/services/badgeService";
+import AvatarPlaceholder from "@/components/AvatarPlaceholder";
+import { chip } from "@/lib/ui";
 
 export default function PublicProfile() {
   const { user: currentUser, isLoggedIn, isLoading: authLoading } = useAuth();
@@ -112,9 +114,9 @@ export default function PublicProfile() {
   if (error || !profileData) {
     return (
       <DashboardLayout>
-        <div className="mt-2 space-y-3 md:space-y-4">
-          <div className="border border-gray-200 dark:border-white/10 p-4 md:p-6 bg-white dark:bg-[#18181b] rounded-xl">
-            <h1 className="text-xl md:text-2xl font-semibold text-black dark:text-white mb-2">
+        <div className="mt-2 space-y-3 sm:mt-4 md:space-y-4">
+          <div className="border border-gray-200 dark:border-white/10 p-4 sm:p-5 bg-white dark:bg-[#131313] rounded-xl">
+            <h1 className="text-lg font-medium text-black dark:text-white mb-2">
               Profile Not Found
             </h1>
             <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -143,9 +145,9 @@ export default function PublicProfile() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-3 md:space-y-4 pb-12 pt-2 lg:pt-4">
+      <div className="space-y-3 md:space-y-4 pb-12 pt-2 sm:pt-4">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2 lg:mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-1 sm:mb-4">
           <div className="flex items-center gap-3">
             <BackButton className="text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors" />
             <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">
@@ -153,7 +155,7 @@ export default function PublicProfile() {
             </h1>
             {currentUser?.userId === user.userId && (
               <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5 px-3 py-1 border border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#18181b] rounded-lg">
+                <div className="flex h-8 items-center gap-1.5 px-3 border border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#131313] rounded-lg">
                   <span className="text-sm font-semibold text-black dark:text-white">
                     {(user.points || 0).toLocaleString()}
                   </span>
@@ -168,18 +170,18 @@ export default function PublicProfile() {
             {currentUser?.userId === user.userId && (
               <InteractiveLink
                 href="/shop"
-                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-black dark:bg-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors rounded-lg"
+                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 h-9 px-3.5 text-sm font-medium whitespace-nowrap text-white bg-black dark:bg-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors rounded-lg"
               >
-                <ShoppingBag className="w-3 h-3 flex-shrink-0" />
+                <ShoppingBag className="w-4 h-4 flex-shrink-0" />
                 Shop
               </InteractiveLink>
             )}
             {currentUser?.userId === user.userId && (
               <InteractiveLink
                 href="/settings"
-                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.04] transition-colors rounded-lg"
+                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 h-9 px-3.5 text-sm font-medium whitespace-nowrap text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.04] transition-colors rounded-lg"
               >
-                <Settings className="w-3 h-3 flex-shrink-0" />
+                <Settings className="w-4 h-4 flex-shrink-0" />
                 Settings
               </InteractiveLink>
             )}
@@ -189,15 +191,15 @@ export default function PublicProfile() {
         {/* Top Sections: 60% / 40% Split */}
         <div className="flex flex-col lg:flex-row gap-3 md:gap-4 mb-4">
           {/* Left Section (60%) */}
-          <div className="w-full lg:w-[60%] border border-gray-200 dark:border-white/10 p-4 md:p-6 bg-white dark:bg-[#18181b] relative flex flex-col justify-center rounded-xl">
+          <div className="w-full lg:w-[60%] border border-gray-200 dark:border-white/10 p-4 sm:p-5 bg-white dark:bg-[#131313] relative flex flex-col justify-center rounded-xl">
             <button
               onClick={handleShareProfile}
-              className="absolute top-4 right-4 md:top-6 md:right-6 w-8 h-8 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors rounded-lg z-10 group p-0"
+              className="absolute top-4 right-4 sm:top-5 sm:right-5 w-8 h-8 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors rounded-lg z-10 group p-0"
               title="Share profile link"
             >
-              <Share2 className="w-3.5 h-3.5 m-0" />
+              <Share2 className="w-4 h-4 m-0" />
               {copied && (
-                <span className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-black dark:bg-white text-white dark:text-black text-[10px] px-2 py-1 rounded whitespace-nowrap z-20">
+                <span className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-black dark:bg-white text-white dark:text-black text-[11px] px-2 py-1 rounded whitespace-nowrap z-20">
                   Copied!
                 </span>
               )}
@@ -223,10 +225,7 @@ export default function PublicProfile() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="text-3xl md:text-5xl font-light text-gray-400 dark:text-gray-500">
-                          {user.firstName.charAt(0).toUpperCase()}
-                          {user.lastName.charAt(0).toUpperCase()}
-                        </div>
+                        <AvatarPlaceholder />
                       )}
                     </div>
                   </div>
@@ -235,7 +234,7 @@ export default function PublicProfile() {
                 {/* Name and Username */}
                 <div className="flex-1 min-w-0 pr-10 text-left flex flex-col justify-center h-full">
                   <div className="flex flex-col gap-2.5 items-start">
-                    <h2 className="max-w-full text-lg md:text-2xl lg:text-3xl font-bold text-black dark:text-white truncate">
+                    <h2 className="max-w-full text-lg md:text-xl lg:text-2xl font-bold text-black dark:text-white truncate">
                       {user.firstName} {user.lastName}
                     </h2>
                     {user.highestBadgeId && BADGE_VISUALS[user.highestBadgeId] && (
@@ -281,7 +280,7 @@ export default function PublicProfile() {
           {/* Right Section (40%) - Badges & Streak */}
           <div className="w-full lg:w-[40%] flex flex-col gap-3 md:gap-4 justify-between">
             {/* Badges Strip */}
-            <div className="flex-1 relative border border-gray-200 dark:border-white/10 p-3 bg-white dark:bg-white/[0.03] overflow-hidden hover:border-gray-400 dark:hover:border-white/20 transition-all group flex flex-col justify-center rounded-xl">
+            <div className="flex-1 relative border border-gray-200 dark:border-white/10 p-3 sm:p-4 bg-white dark:bg-white/[0.03] overflow-hidden hover:border-gray-400 dark:hover:border-white/20 transition-all group flex flex-col justify-center rounded-xl">
               <div className="flex items-center justify-between mb-2 w-full">
                 <div className="text-xs font-medium text-gray-700 dark:text-gray-300">
                   Badges
@@ -304,7 +303,7 @@ export default function PublicProfile() {
                   return (
                     <div
                       key={slot}
-                      className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-2 sm:p-3 md:p-4 border transition-all bg-white dark:bg-[#18181b] shadow-sm rounded-xl relative min-h-[90px] sm:min-h-[110px] md:min-h-[120px]
+                      className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-2 sm:p-3 md:p-4 border transition-all bg-white dark:bg-[#131313] shadow-sm rounded-xl relative min-h-[90px] sm:min-h-[110px] md:min-h-[120px]
                         ${badgeId ? "border-gray-200 dark:border-white/10" : "border-dashed border-gray-300 dark:border-white/10 opacity-40"}`}
                     >
                       {badgeId && badgeVisual ? (
@@ -318,7 +317,7 @@ export default function PublicProfile() {
                         </>
                       ) : (
                         <div className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 w-full h-full">
-                          <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-lg bg-gray-50 dark:bg-[#050b14]/50 flex items-center justify-center border border-gray-200 dark:border-white/10 shrink-0">
+                          <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-lg bg-gray-50 dark:bg-[#0a0a0a]/50 flex items-center justify-center border border-gray-200 dark:border-white/10 shrink-0">
                             <div className="w-2 h-2 rounded-full bg-gray-300 dark:bg-white/10" />
                           </div>
                           <div className="text-[11px] sm:text-xs font-medium text-gray-400 dark:text-gray-500">
@@ -335,9 +334,9 @@ export default function PublicProfile() {
             {/* Streak Grid 2 Columns */}
             <div className="grid grid-cols-2 gap-3 h-auto">
               {/* Current Streak */}
-              <div className="relative flex flex-col justify-center overflow-hidden rounded-xl border border-gray-200 bg-white p-2.5 shadow-sm dark:border-white/10 dark:bg-[#18181b] dark:shadow-none md:p-3">
+              <div className="relative flex flex-col justify-center overflow-hidden rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-white/10 dark:bg-[#131313] dark:shadow-none sm:p-4">
                 <div className="relative z-10 flex items-center justify-between w-full">
-                  <div className="text-xs md:text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <div className="text-xs font-medium text-gray-500 dark:text-gray-400">
                     <span className="md:hidden">Current<br />Streak</span>
                     <span className="hidden md:inline">Current Streak</span>
                   </div>
@@ -361,9 +360,9 @@ export default function PublicProfile() {
                 </div>
               </div>
               {/* Highest Streak */}
-              <div className="relative flex flex-col justify-center overflow-hidden rounded-xl border border-gray-200 bg-white p-2.5 shadow-sm dark:border-white/10 dark:bg-[#18181b] dark:shadow-none md:p-3">
+              <div className="relative flex flex-col justify-center overflow-hidden rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-white/10 dark:bg-[#131313] dark:shadow-none sm:p-4">
                 <div className="relative z-10 flex items-center justify-between w-full">
-                  <div className="text-xs md:text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <div className="text-xs font-medium text-gray-500 dark:text-gray-400">
                     <span className="md:hidden">Highest<br />Streak</span>
                     <span className="hidden md:inline">Highest Streak</span>
                   </div>
@@ -398,7 +397,7 @@ export default function PublicProfile() {
         />
 
         {/* Profile Details Card */}
-        <div className="border border-gray-200 dark:border-white/10 p-4 md:p-6 bg-white dark:bg-[#18181b] rounded-xl">
+        <div className="border border-gray-200 dark:border-white/10 p-4 sm:p-5 bg-white dark:bg-[#131313] rounded-xl">
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -414,7 +413,7 @@ export default function PublicProfile() {
                   Subscription
                 </label>
                 <span
-                  className={`inline-block px-2.5 py-0.5 text-xs rounded-full font-semibold capitalize ${user.subscription === "pro"
+                  className={`${chip} capitalize ${user.subscription === "pro"
                     ? "bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-400 border border-amber-200 dark:border-amber-900/40 shadow-[0_0_8px_rgba(245,158,11,0.1)]"
                     : "bg-gray-100 dark:bg-white/10 text-gray-800 dark:text-gray-300"
                     }`}
@@ -437,7 +436,7 @@ export default function PublicProfile() {
                   Account Status
                 </label>
                 <span
-                  className={`inline-block px-2 py-0.5 text-xs rounded-full ${user.isActive
+                  className={`${chip} ${user.isActive
                     ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400"
                     : "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400"
                     }`}

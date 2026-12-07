@@ -84,7 +84,7 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
         <Icon size={compact ? 15 : 17} strokeWidth={1.75} />
         {!n.isRead && (
           <span
-            className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#18181b]"
+            className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#131313]"
             aria-label="Unread"
           />
         )}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import LoadMore from "@/components/ui/LoadMore";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, CheckCheck, Inbox as InboxIcon, Sparkles, X } from "lucide-react";
@@ -9,13 +10,18 @@ import { DashboardLayout } from "@/components/dashboard";
 import PageHeader from "@/components/PageHeader";
 import { showPointsPopup } from "@/components/PointsPopup";
 import { StarField } from "@/components/space/SpaceScene";
-import { notificationService, type Notification } from "@/services/notificationService";
+import { notificationService, type InboxFilter, type Notification } from "@/services/notificationService";
 import { isReward } from "@/components/inbox/notificationKinds";
 import NotificationRow from "@/components/inbox/NotificationRow";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 
-type Filter = "all" | "unread" | "rewards" | "updates";
+type Filter = InboxFilter;
 
+/** Notifications fetched per request. Older ones come in with "Load more". */
+const PAGE_SIZE = 20;
+
+// The server filters each tab; `test` is the same rule, used to keep the list right after a
+// local change (reading something in the Unread tab takes it out of that tab).
 const FILTERS: { id: Filter; label: string; test: (n: Notification) => boolean }[] = [
   { id: "all", label: "All", test: () => true },
   { id: "unread", label: "Unread", test: (n) => !n.isRead },
@@ -62,14 +68,24 @@ function timeLabel(iso: string, now: Date) {
 export default function InboxPage() {
   const { isLoggedIn, isLoading: authLoading, refreshPoints } = useAuth();
   const router = useRouter();
+  // The pages loaded so far for the open tab, newest first
   const [items, setItems] = useState<Notification[]>([]);
+  // Where the next page starts; null when everything is loaded
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  // Totals for every tab over the whole inbox, from the server
+  const [serverCounts, setServerCounts] = useState<Record<Filter, number> | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [moreError, setMoreError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [claiming, setClaiming] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
   // Hidden until we know it wasn't dismissed, so it never flashes for people who closed it
   const [showAgentBanner, setShowAgentBanner] = useState(false);
+  // The newest list request. An answer to any earlier one is dropped, so a slow page for a tab
+  // the user has already left can't land in the tab they are looking at.
+  const latestRequest = useRef(0);
 
   useEffect(() => {
     try {
@@ -92,88 +108,178 @@ export default function InboxPage() {
     if (!authLoading && !isLoggedIn) router.push("/login");
   }, [authLoading, isLoggedIn, router]);
 
-  const load = useCallback(async () => {
-    setError(null);
+  // First page of a tab. Replaces whatever is on screen. `keepError` leaves a message about a
+  // failed action in place while the list is brought back in line with the server.
+  const load = useCallback(async (tab: Filter, { keepError = false } = {}) => {
+    const request = ++latestRequest.current;
+    if (!keepError) setError(null);
+    setMoreError(null);
     try {
-      const data = await notificationService.getNotifications();
-      setItems(Array.isArray(data?.notifications) ? data.notifications : []);
+      const data = await notificationService.getNotifications({ filter: tab, limit: PAGE_SIZE });
+      if (request !== latestRequest.current) return;
+      const test = FILTERS.find((f) => f.id === tab)!.test;
+      setItems(data.notifications.filter(test));
+      setNextCursor(data.hasMore ? data.nextCursor : null);
+      setServerCounts(data.counts ?? null);
       setNow(new Date());
     } catch (e) {
+      if (request !== latestRequest.current) return;
+      setItems([]);
+      setNextCursor(null);
       setError(e instanceof Error ? e.message : "Couldn't load your inbox.");
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    if (isLoggedIn) load();
-  }, [isLoggedIn, load]);
+    if (isLoggedIn) load(filter);
+  }, [isLoggedIn, filter, load]);
+
+  const changeFilter = (tab: Filter) => {
+    if (tab === filter) return;
+    setFilter(tab);
+    setLoading(true);
+    setItems([]);
+    setNextCursor(null);
+  };
+
+  // The next page of the open tab, added below what is already there
+  const loadMore = useCallback(async () => {
+    if (!nextCursor) return;
+    const request = ++latestRequest.current;
+    setLoadingMore(true);
+    setMoreError(null);
+    try {
+      const data = await notificationService.getNotifications({
+        filter,
+        limit: PAGE_SIZE,
+        cursor: nextCursor,
+      });
+      if (request !== latestRequest.current) return;
+      const test = FILTERS.find((f) => f.id === filter)!.test;
+      setItems((prev) => {
+        // A row can only repeat if the same page was answered twice; keep the first copy
+        const seen = new Set(prev.map((n) => n._id));
+        return [...prev, ...data.notifications.filter((n) => !seen.has(n._id) && test(n))];
+      });
+      setNextCursor(data.hasMore ? data.nextCursor : null);
+      if (data.counts) setServerCounts(data.counts);
+    } catch (e) {
+      if (request !== latestRequest.current) return;
+      setMoreError(e instanceof Error ? e.message : "Couldn't load more.");
+    } finally {
+      if (request === latestRequest.current) setLoadingMore(false);
+    }
+  }, [filter, nextCursor]);
+
+  // Reading or clearing rows can empty the Unread tab while older unread ones are still on the
+  // server. Fetch them, so "nothing here" is only ever shown when it is true.
+  useEffect(() => {
+    if (!loading && !loadingMore && !error && !moreError && items.length === 0 && nextCursor) {
+      loadMore();
+    }
+  }, [loading, loadingMore, error, moreError, items.length, nextCursor, loadMore]);
+
+  // One notification became read, here, before the server confirms it
+  const applyRead = (id: string, patch: Partial<Notification> = {}) => {
+    const wasUnread = items.find((n) => n._id === id)?.isRead === false;
+    setItems((prev) =>
+      filter === "unread"
+        ? prev.filter((n) => n._id !== id)
+        : prev.map((n) => (n._id === id ? { ...n, ...patch, isRead: true } : n)),
+    );
+    if (wasUnread) {
+      setServerCounts((c) => (c ? { ...c, unread: Math.max(0, c.unread - 1) } : c));
+    }
+  };
 
   const markRead = async (id: string) => {
-    setItems((prev) => prev.map((n) => (n._id === id ? { ...n, isRead: true } : n)));
+    applyRead(id);
     try {
       await notificationService.markAsRead(id);
     } catch {
-      load(); // resync if it failed
+      load(filter); // resync if it failed
     }
   };
 
   const markAllRead = async () => {
-    setItems((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    setItems((prev) => (filter === "unread" ? [] : prev.map((n) => ({ ...n, isRead: true }))));
+    if (filter === "unread") {
+      // Nothing is unread any more, including a page that may be on its way
+      latestRequest.current++;
+      setLoadingMore(false);
+      setNextCursor(null);
+    }
+    setServerCounts((c) => (c ? { ...c, unread: 0 } : c));
     try {
       await notificationService.markAllAsRead();
     } catch {
-      load();
+      load(filter);
     }
   };
 
   const claim = async (id: string) => {
+    if (claiming) return;
     setClaiming(id);
     try {
       const res = await notificationService.claimPoints(id);
-      const wasUnread = items.find((n) => n._id === id)?.isRead === false;
-      setItems((prev) => prev.map((n) => (n._id === id ? { ...n, isClaimed: true, isRead: true } : n)));
-      if (wasUnread) notificationService.markAsRead(id).catch(() => {});
+      // Claiming also marks it read, on the server and here
+      applyRead(id, { isClaimed: true });
       showPointsPopup(res.pointsAdded);
       await refreshPoints();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't claim those points.");
+      // It may have been claimed in another tab: show what the server has
+      load(filter, { keepError: true });
     } finally {
       setClaiming(null);
     }
   };
 
+  // Totals come from the server, because the list on screen is only part of the inbox. An older
+  // server sends none; then the list is the whole inbox and can be counted directly.
   const counts = useMemo(
-    () => Object.fromEntries(FILTERS.map((f) => [f.id, items.filter(f.test).length])) as Record<Filter, number>,
-    [items],
+    () =>
+      serverCounts ??
+      (filter === "all" && !loading
+        ? (Object.fromEntries(FILTERS.map((f) => [f.id, items.filter(f.test).length])) as Record<Filter, number>)
+        : null),
+    [serverCounts, filter, loading, items],
   );
 
   const groups = useMemo(() => {
-    const visible = items.filter(FILTERS.find((f) => f.id === filter)!.test);
     const out: { label: string; items: Notification[] }[] = [];
-    for (const n of visible) {
+    for (const n of items) {
       const label = groupLabel(n.createdAt, now);
       const last = out[out.length - 1];
       if (last?.label === label) last.items.push(n);
       else out.push({ label, items: [n] });
     }
     return out;
-  }, [items, filter, now]);
+  }, [items, now]);
 
-  const unread = counts.unread ?? 0;
+  const unread = counts?.unread ?? items.filter((n) => !n.isRead).length;
+  // Never fewer than what is on screen (a notification can arrive between two requests)
+  const total = Math.max(counts?.[filter] ?? 0, items.length);
 
   return (
     <DashboardLayout>
       <div className="mt-2 w-full sm:mt-4">
         <PageHeader
           title="Inbox"
-          subtitle={loading ? "Loading…" : unread > 0 ? `${unread} unread` : "You're all caught up"}
+          subtitle={
+            loading && !counts ? "Loading…" : unread > 0 ? `${unread.toLocaleString()} unread` : "You're all caught up"
+          }
           actions={
             unread > 0 && (
               <button
                 type="button"
                 onClick={markAllRead}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 active:scale-[0.98] dark:border-white/10 dark:bg-[#18181b] dark:text-gray-200 dark:hover:bg-[#1f1f23]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 active:scale-[0.98] dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-[#1a1a1a]"
               >
                 <CheckCheck size={15} /> Mark all read
               </button>
@@ -192,7 +298,7 @@ export default function InboxPage() {
               transition={{ duration: 0.22, ease: "easeOut" }}
               className="overflow-hidden"
             >
-              <div className="relative mb-6 overflow-hidden rounded-2xl bg-[#07080c] py-4 pl-5 pr-12 text-white ring-1 ring-white/[0.06]">
+              <div className="relative mb-6 overflow-hidden rounded-xl bg-[#07080c] py-4 pl-5 pr-12 text-white ring-1 ring-white/[0.06]">
                 <StarField count={28} maxTop={100} seed={6} />
                 <button
                   type="button"
@@ -223,21 +329,23 @@ export default function InboxPage() {
         <SlidingTabs
           layoutId="inbox-filter"
           active={filter}
-          onChange={setFilter}
+          onChange={changeFilter}
           tabs={FILTERS.map((f) => ({
             id: f.id,
             label: f.label,
             badge:
-              !loading && counts[f.id] > 0 ? (
-                <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts[f.id]}</span>
+              counts && counts[f.id] > 0 ? (
+                <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">
+                  {counts[f.id] > 999 ? "999+" : counts[f.id]}
+                </span>
               ) : undefined,
           }))}
         />
 
         {/* List */}
         <div className="mt-4">
-          {loading ? (
-            <div className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:divide-white/[0.06] dark:border-white/[0.07] dark:bg-[#18181b]">
+          {loading || (items.length === 0 && (loadingMore || (nextCursor && !moreError))) ? (
+            <div className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white dark:divide-white/[0.06] dark:border-white/[0.07] dark:bg-[#131313]">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="flex gap-3.5 px-5 py-4">
                   <div className="h-9 w-9 rounded-lg skeleton" />
@@ -249,22 +357,22 @@ export default function InboxPage() {
               ))}
             </div>
           ) : error && items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white px-6 py-16 text-center dark:border-white/[0.07] dark:bg-[#18181b]">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-gray-200 bg-white px-6 py-16 text-center dark:border-white/[0.07] dark:bg-[#131313]">
               <AlertCircle className="h-7 w-7 text-red-500 dark:text-red-400" />
               <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>
               <button
                 type="button"
                 onClick={() => {
                   setLoading(true);
-                  load();
+                  load(filter);
                 }}
-                className="mt-4 inline-flex h-9 items-center rounded-lg bg-gray-900 px-4 text-sm font-medium text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
+                className="mt-4 inline-flex h-9 items-center rounded-lg bg-gray-900 px-3.5 text-sm font-medium text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
               >
                 Try again
               </button>
             </div>
-          ) : groups.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 px-6 py-16 text-center dark:border-white/10">
+          ) : groups.length === 0 && !moreError ? (
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 px-6 py-16 text-center dark:border-white/10">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-400 dark:bg-white/[0.05] dark:text-gray-500">
                 <InboxIcon size={20} strokeWidth={1.75} />
               </span>
@@ -281,7 +389,7 @@ export default function InboxPage() {
               {groups.map((g) => (
                 <section key={g.label}>
                   <h2 className="mb-2 px-1 text-xs font-medium text-gray-500 dark:text-gray-400">{g.label}</h2>
-                  <ul className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:divide-white/[0.06] dark:border-white/[0.07] dark:bg-[#18181b]">
+                  <ul className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white dark:divide-white/[0.06] dark:border-white/[0.07] dark:bg-[#131313]">
                     <AnimatePresence initial={false}>
                       {g.items.map((n) => (
                         <NotificationRow
@@ -297,6 +405,18 @@ export default function InboxPage() {
                   </ul>
                 </section>
               ))}
+
+              {/* Older notifications, a page at a time */}
+              <LoadMore
+                className="pb-2"
+                shown={items.length}
+                total={total}
+                hasMore={Boolean(nextCursor)}
+                loading={loadingMore}
+                error={moreError}
+                onLoadMore={loadMore}
+                pageSize={PAGE_SIZE}
+              />
             </div>
           )}
         </div>

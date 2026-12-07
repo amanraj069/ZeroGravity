@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 /**
@@ -50,10 +50,23 @@ export function useNavigateTo() {
     () => null,
   );
 
-  // Arrived somewhere else: done
+  // Arrived somewhere else: done (seen by anything that stays mounted across pages)
   useEffect(() => {
     if (target && from !== pathname) set(null);
   }, [pathname]);
+
+  // The page the click happened on went away: done. Without this, a destination that does not use
+  // this hook left the spinner pending, and coming straight back showed it again on the old card.
+  const pathRef = useRef(pathname);
+  useEffect(() => {
+    pathRef.current = pathname;
+  }, [pathname]);
+  useEffect(
+    () => () => {
+      if (target && from === pathRef.current) set(null);
+    },
+    [],
+  );
 
   const navigate = useCallback(
     (path: string) => {

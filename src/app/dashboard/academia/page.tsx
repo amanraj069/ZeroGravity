@@ -7,6 +7,7 @@ import { DashboardLayout } from "@/components/dashboard";
 import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import { motion, AnimatePresence } from "framer-motion";
 import { BackButton } from "@/components/BackButton";
+import { Lock } from "lucide-react";
 import {
   academiaService,
   type Semester,
@@ -15,6 +16,7 @@ import {
 } from "@/services/academiaService";
 import AcademiaSkeleton, { AcademiaGridSkeleton } from "@/components/academia/AcademiaSkeleton";
 import { useNavigateTo } from "@/lib/useNavigateTo";
+import { btnSmSize } from "@/lib/ui";
 
 export default function AcademiaPage() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
@@ -273,19 +275,15 @@ export default function AcademiaPage() {
     <DashboardLayout>
       <div className="mt-2 sm:mt-4">
         {/* Header */}
-        <div className="mb-4 sm:mb-8">
-          <div className="mb-2">
+        <div className="mb-4 sm:mb-6">
+          <div>
             {/* Title and CGPA on same row on mobile */}
-            <div className="flex items-center gap-2 sm:gap-4 mb-2">
+            <div className="flex items-center gap-3">
               <BackButton />
-              <div className="flex-1 min-w-0">
-                <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white mb-0.5 sm:mb-1">
+              <div className="min-w-0 flex-1">
+                <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">
                   Academia
                 </h1>
-                <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
-                  <span className="sm:hidden">Store your academics (encrypted)</span>
-                  <span className="hidden sm:inline">Store your academics in encrypted format</span>
-                </p>
               </div>
               {(() => {
                 const cgpaResult = calculateCGPA(semesters);
@@ -298,16 +296,15 @@ export default function AcademiaPage() {
                           setTimeout(() => setShowCGPAError(false), 3000);
                         }
                       }}
-                      className="text-right group/cgpa transition-opacity hover:opacity-80"
+                      // One line, the same 36px box as the header buttons on other pages
+                      className="inline-flex h-9 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 transition-colors hover:border-gray-300 dark:border-white/10 dark:bg-[#131313] dark:hover:border-white/20"
                     >
-                      <p className="text-xs text-gray-500 dark:text-gray-500 font-medium leading-tight mb-0.5">
-                        CGPA
-                      </p>
-                      <p className="text-xl sm:text-3xl font-black text-gray-900 dark:text-white leading-tight tabular-nums">
+                      <span className="text-sm text-gray-500 dark:text-gray-400">CGPA</span>
+                      <span className="text-base font-semibold tabular-nums text-gray-900 dark:text-white">
                         {cgpaResult.cgpa !== null
                           ? cgpaResult.cgpa.toFixed(2)
                           : "—"}
-                      </p>
+                      </span>
                     </button>
                   </div>
                 );
@@ -315,7 +312,7 @@ export default function AcademiaPage() {
             </div>
             {/* CGPA error message */}
             {showCGPAError && (
-              <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+              <p className="mt-1.5 text-right text-xs text-red-600 dark:text-red-400">
                 You need grades in all courses of one sem to see CGPA
               </p>
             )}
@@ -324,8 +321,8 @@ export default function AcademiaPage() {
 
         {/* Error Message */}
         {error && (
-          <div className="mb-3 sm:mb-6 p-3 sm:p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-300 dark:border-red-800 shadow-sm">
-            <p className="text-red-600 dark:text-red-400 text-xs sm:text-sm">
+          <div className="mb-3 sm:mb-6 p-3 sm:p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-300 dark:border-red-800 shadow-sm rounded-lg">
+            <p className="text-red-600 dark:text-red-400 text-sm">
               {error}
             </p>
           </div>
@@ -337,7 +334,7 @@ export default function AcademiaPage() {
         ) : (
           <>
             {/* Semesters Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6 mb-3 sm:mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mb-3 sm:mb-6">
               <AnimatePresence initial={false} mode="popLayout">
                 {semesters.map((semester, index) => (
                   <motion.div
@@ -390,7 +387,7 @@ export default function AcademiaPage() {
                       }
                     }}
                     onDragLeave={handleDragLeave}
-                    className={`group border border-gray-200 dark:border-white/10 bg-white dark:bg-[#151518] hover:border-emerald-300/20 dark:hover:border-emerald-200/40 hover:bg-gray-50 dark:hover:bg-[#1f1f23] shadow-sm transition-all duration-300 p-4 sm:p-6 relative cursor-move rounded-xl ${draggedSemesterId === semester.semesterId
+                    className={`group border border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010] hover:border-emerald-300/20 dark:hover:border-emerald-200/40 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] shadow-sm transition-all duration-300 p-4 sm:p-5 relative cursor-move rounded-xl ${draggedSemesterId === semester.semesterId
                       ? "opacity-90 z-50"
                       : ""
                       } ${dragOverIndex === index &&
@@ -416,19 +413,19 @@ export default function AcademiaPage() {
                               handleCancelEdit();
                             }
                           }}
-                          className="w-full px-3 py-2 border-2 border-gray-300 dark:border-gray-600 bg-white dark:bg-[#2a2a2f] text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent text-lg sm:text-xl font-semibold"
+                          className="w-full h-10 rounded-lg px-3 border-2 border-gray-300 dark:border-gray-600 bg-white dark:bg-[#252525] text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent text-sm font-medium"
                           autoFocus
                         />
                         <div className="flex gap-2">
                           <button
                             onClick={() => handleSaveEdit(semester.semesterId)}
-                            className="px-3 sm:px-4 py-2 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors text-xs sm:text-sm"
+                            className={`${btnSmSize} bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200`}
                           >
                             Save
                           </button>
                           <button
                             onClick={handleCancelEdit}
-                            className="px-3 sm:px-4 py-2 bg-gray-200 dark:bg-[#2a2a2f] text-gray-800 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors text-xs sm:text-sm"
+                            className={`${btnSmSize} bg-gray-200 dark:bg-[#252525] text-gray-800 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600`}
                           >
                             Cancel
                           </button>
@@ -439,31 +436,31 @@ export default function AcademiaPage() {
                       <>
                         {/* Current Badge / Course Count */}
                         {index === semesters.length - 1 ? (
-                          <div className="absolute top-3 sm:top-4 right-3 sm:right-4 opacity-100 group-hover:opacity-0 transition-opacity duration-200 pointer-events-none">
-                            <span className="px-2 py-0.5 text-xs font-medium bg-emerald-950/80 dark:bg-emerald-400/10 text-white dark:text-emerald-400 border border-emerald-500/20 rounded-full shadow-sm">
+                          <div className="absolute top-4 sm:top-5 right-4 sm:right-5 opacity-100 group-hover:opacity-0 transition-opacity duration-200 pointer-events-none">
+                            <span className="px-2 py-0.5 text-xs font-medium bg-emerald-950/80 dark:bg-emerald-400/10 text-white dark:text-emerald-400 border border-emerald-500/20 rounded-md shadow-sm">
                               Current
                             </span>
                           </div>
                         ) : (
-                          <div className="absolute top-3 sm:top-4 right-3 sm:right-4 opacity-100 group-hover:opacity-0 transition-opacity duration-200 pointer-events-none">
-                            <p className="text-xs sm:text-sm font-medium text-gray-400 dark:text-gray-500">
+                          <div className="absolute top-4 sm:top-5 right-4 sm:right-5 opacity-100 group-hover:opacity-0 transition-opacity duration-200 pointer-events-none">
+                            <p className="text-xs font-medium text-gray-400 dark:text-gray-500">
                               {semester.courses.length} course{semester.courses.length !== 1 ? "s" : ""}
                             </p>
                           </div>
                         )}
 
                         {/* Action Buttons */}
-                        <div className="absolute top-2 sm:top-4 right-2 sm:right-4 flex gap-1 sm:gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                        <div className="absolute top-2.5 sm:top-3.5 right-2.5 sm:right-3.5 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                           <button
                             onClick={(e) => {
                               e.preventDefault();
                               handleEditSemester(semester);
                             }}
-                            className="p-2 text-gray-400 dark:text-gray-500 hover:text-black dark:hover:text-white transition-colors"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 dark:text-gray-500 hover:text-black dark:hover:text-white transition-colors"
                             title="Edit semester name"
                           >
                             <svg
-                              className="w-5 h-5"
+                              className="w-4 h-4"
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
@@ -484,14 +481,14 @@ export default function AcademiaPage() {
                             disabled={
                               deletingSemesterId === semester.semesterId
                             }
-                            className="p-2 text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             title="Delete semester"
                           >
                             {deletingSemesterId === semester.semesterId ? (
-                              <div className="w-5 h-5 border-2 border-red-600 dark:border-red-400 border-t-transparent rounded-full animate-spin"></div>
+                              <div className="w-4 h-4 border-2 border-red-600 dark:border-red-400 border-t-transparent rounded-full animate-spin"></div>
                             ) : (
                               <svg
-                                className="w-5 h-5"
+                                className="w-4 h-4"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -520,12 +517,12 @@ export default function AcademiaPage() {
                           className="flex flex-col h-full cursor-pointer"
                         >
                           {navigatingTo === `/dashboard/academia/${semester.semesterId}` && (
-                            <div className="absolute inset-0 bg-white/50 dark:bg-[#151518]/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-30 transition-all">
+                            <div className="absolute inset-0 bg-white/50 dark:bg-[#101010]/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-30 transition-all">
                               <div className="w-7 h-7 border-[3px] border-black dark:border-white border-t-transparent rounded-full animate-spin" />
                             </div>
                           )}
                           <div className="flex items-center gap-2 mb-3">
-                            <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white transition-colors truncate">
+                            <h3 className="text-[15px] sm:text-base font-medium leading-snug text-gray-900 dark:text-white transition-colors truncate">
                               {semester.name.includes(":")
                                 ? `Semester ${semester.order + 1}`
                                 : semester.name}
@@ -535,11 +532,11 @@ export default function AcademiaPage() {
                             {(() => {
                               const sgpa = calculateSGPA(semester.courses);
                               return sgpa !== null ? (
-                                <p className="text-sm sm:text-base font-semibold text-black dark:text-white">
+                                <p className="text-sm font-semibold text-black dark:text-white">
                                   SGPA: {sgpa.toFixed(2)}
                                 </p>
                               ) : (
-                                <p className="text-sm sm:text-base font-semibold text-gray-400 dark:text-gray-500">
+                                <p className="text-sm font-semibold text-gray-400 dark:text-gray-500">
                                   No grades yet
                                 </p>
                               );
@@ -555,13 +552,13 @@ export default function AcademiaPage() {
                               0,
                             );
                             return (
-                              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-2">
+                              <p className="text-xs text-gray-600 dark:text-gray-400 mb-2">
                                 {totalAbsents} absent
                                 {totalAbsents !== 1 ? "s" : ""}
                               </p>
                             );
                           })()}
-                          <div className="flex items-center text-gray-400 dark:text-gray-500 group-hover:text-black dark:group-hover:text-white transition-colors text-xs sm:text-sm">
+                          <div className="flex items-center text-gray-400 dark:text-gray-500 group-hover:text-black dark:group-hover:text-white transition-colors text-xs">
                             <span className="mr-2">View Details</span>
                             <span className="transform group-hover:translate-x-1 transition-transform duration-300">
                               →
@@ -578,7 +575,7 @@ export default function AcademiaPage() {
               <button
                 onClick={handleAddSemester}
                 disabled={addingSemester}
-                className="border-2 border-dashed border-gray-200 dark:border-white/10 bg-white dark:bg-[#151518]/40 hover:border-emerald-300/50 dark:hover:border-emerald-200/30 hover:bg-gray-50 dark:hover:bg-[#1f1f23] shadow-sm transition-all duration-300 press-soft hover:-translate-y-0.5 p-4 sm:p-6 flex items-center justify-center min-h-[120px] sm:min-h-[140px] disabled:opacity-50 disabled:cursor-not-allowed rounded-xl group/add"
+                className="border-2 border-dashed border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010]/40 hover:border-emerald-300/50 dark:hover:border-emerald-200/30 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] shadow-sm transition-all duration-300 press-soft hover:-translate-y-0.5 p-4 sm:p-5 flex items-center justify-center min-h-[111px] sm:min-h-[120px] disabled:opacity-50 disabled:cursor-not-allowed rounded-xl group/add"
               >
                 {addingSemester ? (
                   <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
@@ -587,12 +584,12 @@ export default function AcademiaPage() {
                   </div>
                 ) : (
                   <div className="flex flex-col items-center gap-2">
-                    <div className="w-10 h-10 rounded-full bg-gray-50 dark:bg-[#1f1f23] flex items-center justify-center group-hover/add:bg-emerald-500/10 transition-colors border border-gray-200 dark:border-white/15 group-hover/add:border-emerald-500/30">
-                      <span className="text-2xl sm:text-3xl text-gray-400 dark:text-gray-500 group-hover/add:text-emerald-400 transition-colors">
+                    <div className="w-10 h-10 rounded-full bg-gray-50 dark:bg-[#1a1a1a] flex items-center justify-center group-hover/add:bg-emerald-500/10 transition-colors border border-gray-200 dark:border-white/15 group-hover/add:border-emerald-500/30">
+                      <span className="text-2xl text-gray-400 dark:text-gray-500 group-hover/add:text-emerald-400 transition-colors">
                         +
                       </span>
                     </div>
-                    <span className="text-xs sm:text-sm font-medium text-gray-400 dark:text-gray-500 group-hover/add:text-emerald-400 transition-colors">
+                    <span className="text-sm font-medium text-gray-400 dark:text-gray-500 group-hover/add:text-emerald-400 transition-colors">
                       Add semester
                     </span>
                   </div>
@@ -601,6 +598,12 @@ export default function AcademiaPage() {
             </div>
           </>
         )}
+
+        {/* The page's one-line description lives here, under the semesters, so the title row stays clean */}
+        <p className="mt-6 flex items-center justify-center gap-1.5 pb-2 text-xs text-gray-500 dark:text-gray-400 sm:mt-8">
+          <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          Your academics are stored in encrypted format
+        </p>
       </div>
     </DashboardLayout>
   );

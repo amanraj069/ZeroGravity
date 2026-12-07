@@ -48,7 +48,7 @@ export const DocumentOutline: React.FC<DocumentOutlineProps> = ({
             >
               <span className="flex items-center gap-1.5">
                 <span
-                  className={`text-[9px] font-bold flex-shrink-0 px-1 py-0.5 rounded ${
+                  className={`text-[11px] font-bold flex-shrink-0 px-1 py-0.5 rounded ${
                     h.level === 1
                       ? "text-blue-600 bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400"
                       : h.level === 2

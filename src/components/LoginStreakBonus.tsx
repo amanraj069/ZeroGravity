@@ -112,7 +112,7 @@ export default function LoginStreakBonus({
         role="dialog"
         aria-modal="true"
         aria-labelledby="streak-bonus-title"
-        className="relative w-full max-w-3xl max-h-full overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0c0d11]"
+        className="relative w-full max-w-3xl max-h-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0c0c0c]"
       >
         {/* Header: the same night sky and planet as the home page */}
         <div className="relative overflow-hidden bg-[#07080c] px-6 pt-8 pb-20 text-white md:px-8">
@@ -228,7 +228,7 @@ export default function LoginStreakBonus({
             <button
               onClick={handleClaim}
               disabled={isClaiming}
-              className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-gray-900 px-6 text-sm font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100 md:w-auto"
+              className="group inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-gray-900 px-6 text-sm font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100 md:w-auto"
             >
               {isClaiming ? (
                 <>

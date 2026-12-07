@@ -39,6 +39,8 @@ import {
 } from "recharts";
 import { PracticeQuizInsightsSkeleton } from "@/components/quizzes/PracticeQuizInsightsSkeleton";
 import { useNavigateTo } from "@/lib/useNavigateTo";
+import SlidingTabs from "@/components/ui/SlidingTabs";
+import { pageMain, pageContainer } from "@/lib/ui";
 
 export default function PracticeQuizInsightsPage() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
@@ -155,11 +157,11 @@ export default function PracticeQuizInsightsPage() {
 
   return (
     <div className="bg-transparent flex-1 flex flex-col">
-      <main className="flex-1 py-8 sm:py-12">
-        <div className="max-w-6xl mx-auto px-4">
+      <main className={pageMain}>
+        <div className={pageContainer}>
           {/* Header */}
-          <div className="mb-2 sm:mb-8 flex flex-wrap items-start sm:items-center justify-between gap-3 sm:gap-4">
-            <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-[200px] order-1">
+          <div className="mb-4 sm:mb-6 flex flex-wrap items-start sm:items-center justify-between gap-3 sm:gap-4">
+            <div className="flex items-center gap-3 flex-1 min-w-[180px] order-1">
               <BackButton href={`/dashboard/quizzes/practice/${quizId}`} />
               <div>
                 <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white mb-0.5 sm:mb-1">
@@ -179,16 +181,16 @@ export default function PracticeQuizInsightsPage() {
               const progressUrl = `/dashboard/quizzes/practice/progress?category=${encodeURIComponent(preferredCategory)}`;
               return (
             <div className="relative group shrink-0 order-2 sm:order-3 self-start sm:self-auto mt-0.5 sm:mt-0">
-              <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 opacity-50 blur group-hover:opacity-80 animate-pulse transition duration-500"></div>
+              <div className="ai-glow" aria-hidden />
               <button
                 onClick={() => handleNavigate(progressUrl)}
                 onMouseEnter={() => router.prefetch(progressUrl)}
-                className="relative flex items-center justify-center gap-1.5 bg-black text-white dark:bg-white dark:text-black px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors whitespace-nowrap disabled:opacity-70"
+                className="relative flex h-9 items-center justify-center gap-1.5 bg-black text-white dark:bg-white dark:text-black px-3 sm:px-3.5 text-[13px] sm:text-sm font-medium rounded-lg hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors whitespace-nowrap disabled:opacity-70"
               >
                 {navigatingTo !== null ? (
-                  <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-white dark:border-black border-t-transparent rounded-full animate-spin"></div>
+                  <div className="w-4 h-4 border-2 border-white dark:border-black border-t-transparent rounded-full animate-spin"></div>
                 ) : (
-                  <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <Sparkles className="w-4 h-4" />
                 )}
                 <span className="hidden sm:inline">Category AI insights</span>
                 <span className="sm:hidden">AI Insights</span>
@@ -198,64 +200,40 @@ export default function PracticeQuizInsightsPage() {
             })()}
 
             {attempts.length > 1 && (
-              <div className="order-3 sm:order-2 flex bg-gray-200/50 dark:bg-[#1a1a1d] p-1.5 rounded-xl shadow-inner border border-gray-200/50 dark:border-white/10 flex-1 sm:flex-none overflow-x-auto hide-scrollbar w-full sm:w-auto mt-1 sm:mt-0">
-                {attempts.map((a) => {
-                  const isActive = selectedAttemptId === a.attemptId;
-                  return (
-                    <button
-                      key={a.attemptId}
-                      onClick={() => setSelectedAttemptId(a.attemptId)}
-                      className={`flex-1 sm:flex-none relative px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-xl whitespace-nowrap transition-colors z-10 ${
-                        isActive
-                          ? "text-black dark:text-white"
-                          : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                      }`}
-                    >
-                      {isActive && (
-                        <motion.div
-                          layoutId="active-attempt-tab"
-                          className="absolute inset-0 bg-white dark:bg-[#1f1f23] border border-gray-200 dark:border-white/15 rounded-xl shadow-sm"
-                          transition={{
-                            type: "spring",
-                            stiffness: 400,
-                            damping: 30,
-                          }}
-                          style={{ zIndex: -1 }}
-                        />
-                      )}
-                      Trial #{a.trialNumber}
-                    </button>
-                  );
-                })}
-              </div>
+              <SlidingTabs
+                tabs={attempts.map((a) => ({ id: a.attemptId, label: `Trial #${a.trialNumber}` }))}
+                active={selectedAttemptId}
+                onChange={setSelectedAttemptId}
+                className="order-3 sm:order-2 sm:w-auto"
+              />
             )}
           </div>
 
           {/* No attempts state */}
           {!selectedAttempt ? (
-            <div className="bg-white dark:bg-[#1f1f23] p-8 rounded-xl text-center border border-gray-100 dark:border-white/15">
+            <div className="bg-white dark:bg-[#1a1a1a] p-6 sm:p-8 rounded-xl text-center border border-gray-100 dark:border-white/15">
               <AlertTriangle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
-              <h2 className="text-xl font-semibold text-black dark:text-white">
+              <h2 className="text-lg font-medium text-black dark:text-white">
                 No Attempts Found
               </h2>
-              <p className="text-gray-500 dark:text-gray-400 mt-2">
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1.5">
                 You gave up without making any attempts.
               </p>
               {quiz.questions && (
-                <div className="mt-8 space-y-4 text-left">
+                <div className="mt-6 space-y-3 text-left">
                   {quiz.questions.map((q, i) => (
                     <div
                       key={q.questionId}
-                      className="p-4 bg-gray-50 dark:bg-[#2a2a2f]/50 rounded-xl border border-gray-100 dark:border-white/15"
+                      className="p-4 bg-gray-50 dark:bg-[#252525]/50 rounded-lg border border-gray-100 dark:border-white/15"
                     >
-                      <p className="font-medium text-black dark:text-white mb-2">
+                      <p className="text-[15px] sm:text-base font-medium leading-snug text-black dark:text-white mb-2">
                         {i + 1}. {q.text}
                       </p>
                       <p className="text-sm text-green-600 dark:text-green-400 font-medium">
                         Correct Answer:{" "}
                         {q.options.find((o) => o.key === q.correctKey)?.text}
                       </p>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 bg-white dark:bg-[#1f1f23] p-3 rounded-lg">
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 bg-white dark:bg-[#1a1a1a] p-3 rounded-lg">
                         {q.explanation}
                       </p>
                     </div>
@@ -264,45 +242,45 @@ export default function PracticeQuizInsightsPage() {
               )}
             </div>
           ) : (
-            <div className="space-y-3 sm:space-y-8">
+            <div className="space-y-3 sm:space-y-6">
               {/* Analytics Dashboard */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-6">
-                <div className="md:col-span-2 grid grid-cols-[40%_60%] md:grid-cols-2 gap-0 md:gap-6 bg-white dark:bg-[#1a1a1d] md:bg-transparent md:dark:bg-transparent rounded-xl border border-gray-100 dark:border-white/10 md:border-none shadow-sm md:shadow-none p-4 sm:p-5 md:p-0">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+                <div className="md:col-span-2 grid grid-cols-[40%_60%] md:grid-cols-2 gap-0 md:gap-4 bg-white dark:bg-[#151515] md:bg-transparent md:dark:bg-transparent rounded-xl border border-gray-100 dark:border-white/10 md:border-none shadow-sm md:shadow-none p-4 sm:p-5 md:p-0">
                   {/* Main Stats Card */}
-                  <div className="flex flex-col justify-center pr-3 sm:pr-4 border-r border-gray-100 dark:border-white/10 md:border-none md:bg-white md:dark:bg-[#1a1a1d] md:rounded-xl md:p-6 md:px-6 md:border md:dark:border-white/10 md:shadow-sm md:h-full md:justify-between">
+                  <div className="flex flex-col justify-center pr-3 sm:pr-4 border-r border-gray-100 dark:border-white/10 md:border-none md:bg-white md:dark:bg-[#151515] md:rounded-xl md:p-5 md:px-5 md:border md:dark:border-white/10 md:shadow-sm md:h-full md:justify-between">
                     <div className="hidden md:block">
-                      <h2 className="text-xl font-medium text-black dark:text-white mb-1">
+                      <h2 className="text-base font-medium text-black dark:text-white mb-1">
                         Attempt Summary
                       </h2>
-                      <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm mb-0 sm:mb-8">
+                      <p className="text-gray-500 dark:text-gray-400 text-xs mb-0 sm:mb-4">
                         {new Date(
                           selectedAttempt.completedAt,
                         ).toLocaleDateString()}
                       </p>
                     </div>
-                    <div className="flex flex-col gap-4 mt-0 md:mt-8 h-full md:h-auto justify-center">
+                    <div className="flex flex-col gap-4 mt-0 md:mt-4 h-full md:h-auto justify-center">
                       <div className="flex flex-col md:flex-row md:items-center md:justify-between">
-                        <p className="text-[9px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium tracking-widest uppercase mb-1 md:mb-0 flex items-center gap-1.5">
+                        <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium tracking-wider sm:tracking-widest uppercase mb-1 md:mb-0 flex items-center gap-1.5">
                           <TargetIcon className="w-3.5 h-3.5" /> Accuracy
                         </p>
                         <div className="flex items-baseline gap-1 mt-auto md:mt-0">
-                          <span className="text-xl sm:text-3xl md:text-4xl font-bold text-black dark:text-white leading-none">
+                          <span className="text-xl sm:text-2xl font-semibold text-black dark:text-white leading-none">
                             {selectedAttempt.score}
                           </span>
-                          <span className="text-xs sm:text-lg font-medium text-gray-400 dark:text-gray-500">
+                          <span className="text-xs sm:text-sm font-medium text-gray-400 dark:text-gray-500">
                             / {selectedAttempt.totalQuestions}
                           </span>
                         </div>
                       </div>
                       <div className="flex flex-col pt-4 border-t border-gray-100 dark:border-white/10 md:flex-row md:items-center md:justify-between">
-                        <p className="text-[9px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium tracking-widest uppercase mb-1 md:mb-0 flex items-center gap-1.5">
+                        <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium tracking-wider sm:tracking-widest uppercase mb-1 md:mb-0 flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5" /> Avg Time / Q
                         </p>
                         <div className="flex items-baseline gap-1 mt-auto md:mt-0">
-                          <span className="text-xl sm:text-3xl md:text-4xl font-bold text-black dark:text-white leading-none">
+                          <span className="text-xl sm:text-2xl font-semibold text-black dark:text-white leading-none">
                             {estimatedAvgTime}
                           </span>
-                          <span className="text-xs sm:text-lg font-medium text-gray-400 dark:text-gray-500 ml-1">
+                          <span className="text-xs sm:text-sm font-medium text-gray-400 dark:text-gray-500 ml-1">
                             secs
                           </span>
                         </div>
@@ -311,7 +289,7 @@ export default function PracticeQuizInsightsPage() {
                   </div>
 
                   {/* Accuracy Chart */}
-                  <div className="flex flex-col items-center justify-center pl-2 sm:pl-4 md:bg-white md:dark:bg-[#1a1a1d] md:rounded-xl md:p-6 md:px-6 md:border md:dark:border-white/10 md:shadow-sm md:min-h-[280px]">
+                  <div className="flex flex-col items-center justify-center pl-2 sm:pl-4 md:bg-white md:dark:bg-[#151515] md:rounded-xl md:p-5 md:px-5 md:border md:dark:border-white/10 md:shadow-sm md:min-h-[280px]">
                     <h3 className="hidden md:block text-base font-medium text-black dark:text-white w-full text-left mb-4">
                       Accuracy Ratio
                     </h3>
@@ -345,7 +323,7 @@ export default function PracticeQuizInsightsPage() {
                         </PieChart>
                       </ResponsiveContainer>
                     </div>
-                    <div className="flex gap-2 sm:gap-4 justify-between md:justify-center w-full md:w-auto text-[10px] sm:text-xs font-medium text-gray-500 dark:text-gray-400 mt-2 px-1 md:px-0">
+                    <div className="flex gap-2 sm:gap-4 justify-between md:justify-center w-full md:w-auto text-[11px] sm:text-xs font-medium text-gray-500 dark:text-gray-400 mt-2 px-1 md:px-0">
                       <div className="flex items-center gap-1 sm:gap-1.5">
                         <div className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-emerald-500"></div>
                         Correct
@@ -359,7 +337,7 @@ export default function PracticeQuizInsightsPage() {
                 </div>
 
                 {/* Progression Chart */}
-                <div className="bg-white dark:bg-[#1a1a1d] rounded-xl p-4 sm:p-6 border border-gray-100 dark:border-white/10 shadow-sm flex flex-col items-center justify-center min-h-[240px] sm:min-h-[280px]">
+                <div className="bg-white dark:bg-[#151515] rounded-xl p-4 sm:p-5 border border-gray-100 dark:border-white/10 shadow-sm flex flex-col items-center justify-center min-h-[240px] sm:min-h-[280px]">
                   <h3 className="text-base font-medium text-black dark:text-white w-full text-left mb-4">
                     Attempt Progression
                   </h3>
@@ -372,20 +350,20 @@ export default function PracticeQuizInsightsPage() {
                         >
                           <CartesianGrid
                             strokeDasharray="3 3"
-                            stroke="#374151"
+                            stroke="#404040"
                             vertical={false}
                             opacity={0.3}
                           />
                           <XAxis
                             dataKey="name"
-                            stroke="#6b7280"
+                            stroke="#737373"
                             fontSize={10}
                             tickLine={false}
                             axisLine={false}
                             padding={{ left: 30, right: 30 }}
                           />
                           <YAxis
-                            stroke="#6b7280"
+                            stroke="#737373"
                             fontSize={10}
                             tickLine={false}
                             axisLine={false}
@@ -424,8 +402,8 @@ export default function PracticeQuizInsightsPage() {
 
               {/* Detailed Breakdown — only rendered when answers are unlocked (questions present) */}
               {!answersLocked && quiz.questions && (
-                <div className="space-y-2 sm:space-y-3 pt-4 pb-4 sm:pb-16">
-                  <h3 className="text-xl font-medium text-black dark:text-white mb-4 px-2">
+                <div className="space-y-2 sm:space-y-3 pt-2 pb-4 sm:pb-8">
+                  <h3 className="text-base font-medium text-black dark:text-white mb-3 px-1">
                     Detailed Breakdown
                   </h3>
                   {quiz.questions.map((question, index) => {
@@ -462,7 +440,7 @@ export default function PracticeQuizInsightsPage() {
                     return (
                       <div
                         key={question.questionId}
-                        className={`bg-white dark:bg-[#1a1a1d] rounded-xl border transition-colors overflow-hidden ${
+                        className={`bg-white dark:bg-[#151515] rounded-xl border transition-colors overflow-hidden ${
                           isCorrect
                             ? "border-green-100 dark:border-green-900/30"
                             : isUnanswered
@@ -476,40 +454,40 @@ export default function PracticeQuizInsightsPage() {
                               isExpanded ? null : question.questionId,
                             )
                           }
-                          className="w-full p-4 sm:p-6 flex items-start sm:items-center justify-between gap-4 text-left"
+                          className="w-full p-4 sm:p-5 flex items-start sm:items-center justify-between gap-3 text-left"
                         >
-                          <div className="flex items-start gap-4">
-                            <div className="mt-1 sm:mt-0 shrink-0">
+                          <div className="flex min-w-0 items-start gap-3">
+                            <div className="mt-0.5 shrink-0">
                               {isCorrect ? (
-                                <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6 text-green-500" />
+                                <CheckCircle className="w-5 h-5 text-green-500" />
                               ) : isUnanswered ? (
-                                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 border-gray-300 dark:border-gray-600" />
+                                <div className="w-5 h-5 rounded-full border-2 border-gray-300 dark:border-gray-600" />
                               ) : (
-                                <XCircle className="w-5 h-5 sm:w-6 sm:h-6 text-red-500" />
+                                <XCircle className="w-5 h-5 text-red-500" />
                               )}
                             </div>
                             <div>
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-[10px] sm:text-sm font-medium text-gray-500 dark:text-gray-400 mb-1 block">
+                                <span className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 block">
                                   Question {index + 1}
                                 </span>
                                 {isGodQuestion && (
-                                  <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40 mb-1">
+                                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40 mb-1">
                                     {" "}
                                     Multi-answer
                                   </span>
                                 )}
                               </div>
-                              <p className="text-[12px] sm:text-base font-medium text-black dark:text-white leading-normal sm:leading-snug">
+                              <p className="text-sm sm:text-[15px] font-medium text-black dark:text-white leading-snug">
                                 {question.text}
                               </p>
                             </div>
                           </div>
                           <div className="shrink-0 text-gray-400">
                             {isExpanded ? (
-                              <ChevronUp className="w-4 h-4 sm:w-5 sm:h-5" />
+                              <ChevronUp className="w-4 h-4" />
                             ) : (
-                              <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5" />
+                              <ChevronDown className="w-4 h-4" />
                             )}
                           </div>
                         </button>
@@ -518,15 +496,15 @@ export default function PracticeQuizInsightsPage() {
                           className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
                         >
                           <div className="overflow-hidden">
-                            <div className="border-t border-gray-100 dark:border-white/10 bg-gray-50/30 dark:bg-[#1a1a1d]/50 px-3 sm:px-6 py-3 sm:py-6">
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mb-4 sm:mb-6">
+                            <div className="border-t border-gray-100 dark:border-white/10 bg-gray-50/30 dark:bg-[#151515]/50 px-4 sm:px-5 py-3 sm:py-4">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mb-3 sm:mb-4">
                                 {question.options.map((opt) => {
                                   const isSelected = userKeys.has(opt.key);
                                   const isActualCorrect = correctKeys.has(
                                     opt.key,
                                   );
                                   let optionClass =
-                                    "border-gray-200 dark:border-white/10 bg-white dark:bg-[#1f1f23] text-gray-600 dark:text-gray-400";
+                                    "border-gray-200 dark:border-white/10 bg-white dark:bg-[#1a1a1a] text-gray-600 dark:text-gray-400";
                                   if (isActualCorrect) {
                                     optionClass =
                                       "border-green-500 bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400";
@@ -537,31 +515,31 @@ export default function PracticeQuizInsightsPage() {
                                   return (
                                     <div
                                       key={opt.key}
-                                      className={`p-3 sm:p-4 rounded-xl border flex items-start gap-2 sm:gap-4 ${optionClass}`}
+                                      className={`p-3 rounded-lg border flex items-start gap-2 sm:gap-3 ${optionClass}`}
                                     >
                                       <span
-                                        className={`w-5 h-5 sm:w-6 sm:h-6 rounded-md flex items-center justify-center text-[10px] sm:text-xs font-bold shrink-0 ${
+                                        className={`w-5 h-5 sm:w-6 sm:h-6 rounded-md flex items-center justify-center text-[11px] sm:text-xs font-bold shrink-0 ${
                                           isActualCorrect
                                             ? "bg-green-200 text-green-800 dark:bg-green-800 dark:text-green-200"
                                             : isSelected
                                               ? "bg-red-200 text-red-800 dark:bg-red-800 dark:text-red-200"
-                                              : "bg-gray-100 text-gray-500 dark:bg-[#1f1f23] dark:text-gray-400"
+                                              : "bg-gray-100 text-gray-500 dark:bg-[#1a1a1a] dark:text-gray-400"
                                         }`}
                                       >
                                         {opt.key}
                                       </span>
-                                      <span className="text-xs sm:text-sm md:text-base font-medium pt-0.5">
+                                      <span className="text-[13px] sm:text-sm font-medium pt-0.5">
                                         {opt.text}
                                       </span>
                                     </div>
                                   );
                                 })}
                               </div>
-                              <div className="bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800/30 rounded-xl p-3 sm:p-5">
-                                <h4 className="text-[12px] sm:text-sm font-bold text-blue-800 dark:text-blue-300 uppercase tracking-wider mb-2">
+                              <div className="bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800/30 rounded-lg p-3 sm:p-4">
+                                <h4 className="text-xs font-bold text-blue-800 dark:text-blue-300 uppercase tracking-wider mb-1.5">
                                   Explanation
                                 </h4>
-                                <p className="text-blue-900 dark:text-blue-100/80 text-[12px] sm:text-sm leading-relaxed">
+                                <p className="text-blue-900 dark:text-blue-100/80 text-[13px] sm:text-sm leading-relaxed">
                                   {question.explanation}
                                 </p>
                               </div>
@@ -582,9 +560,9 @@ export default function PracticeQuizInsightsPage() {
                   transition={{ delay: 0.2 }}
                   className="pb-3 sm:pb-8"
                 >
-                  <div className="bg-white dark:bg-[#1a1a1d] rounded-xl border border-amber-200 dark:border-amber-800/40 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div className="bg-white dark:bg-[#151515] rounded-xl border border-amber-200 dark:border-amber-800/40 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-start gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 flex items-center justify-center shrink-0">
                         <Lock className="w-4 h-4 text-amber-500 dark:text-amber-400" />
                       </div>
                       <div>
@@ -597,20 +575,20 @@ export default function PracticeQuizInsightsPage() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto mt-3 sm:mt-0">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                       <button
                         onClick={() => router.push(`/dashboard/quizzes/practice/${quizId}`)}
-                        className="shrink-0 flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-[#1f1f23] hover:bg-gray-200 dark:hover:bg-[#1f1f23] text-gray-900 dark:text-white border border-gray-200 dark:border-white/10 text-sm font-medium rounded-lg transition-colors w-full sm:w-auto justify-center"
+                        className="shrink-0 flex h-9 items-center gap-1.5 px-3.5 bg-gray-100 dark:bg-[#1a1a1a] hover:bg-gray-200 dark:hover:bg-[#1a1a1a] text-gray-900 dark:text-white border border-gray-200 dark:border-white/10 text-sm font-medium rounded-lg transition-colors w-full sm:w-auto justify-center"
                       >
-                        <RotateCcw className="w-3.5 h-3.5" />
+                        <RotateCcw className="w-4 h-4" />
                         Retake Quiz
                       </button>
                       <button
                         onClick={handleUnlockAnswers}
                         disabled={isUnlocking}
-                        className="shrink-0 flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors w-full sm:w-auto justify-center"
+                        className="shrink-0 flex h-9 items-center gap-1.5 px-3.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors w-full sm:w-auto justify-center"
                       >
-                        <Lock className="w-3.5 h-3.5" />
+                        <Lock className="w-4 h-4" />
                         {isUnlocking ? "Unlocking..." : "Unlock Answers"}
                       </button>
                     </div>

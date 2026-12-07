@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, Suspense } from "react";
+import LoadMore from "@/components/ui/LoadMore";
+import { usePagedList, pageFromResponse } from "@/hooks/usePagedList";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
@@ -10,12 +12,17 @@ import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import Image from "next/image";
 import { Plus, Trash2, Search, BarChart2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BackButton } from "@/components/BackButton";
+import PageHeader from "@/components/PageHeader";
+import SlidingTabs from "@/components/ui/SlidingTabs";
+import { btnSize, btnSecondary, btnPrimary, btnIconDanger, cardPad, cardTitle, chip, emptyText, emptyTitle, metaText, pageContainer, pageMain, searchBox, searchInput, toolbarRow, toolbarTall } from "@/lib/ui";
 import QuizzesSkeleton, {
   QuizCardsSkeleton,
 } from "@/components/quizzes/QuizzesSkeleton";
 import PracticeQuizzesTab from "./PracticeQuizzesTab";
 import { useNavigateTo } from "@/lib/useNavigateTo";
+
+/** Hosted quizzes fetched per request. More come in with "Load more". */
+const PAGE_SIZE = 20;
 
 function QuizzesContent() {
   const router = useRouter();
@@ -35,11 +42,7 @@ function QuizzesContent() {
 
   const { isLoggedIn, isLoading: authLoading, user } = useAuth();
   const { showToast, showDialog } = useToast();
-  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [filteredQuizzes, setFilteredQuizzes] = useState<Quiz[]>([]);
-  const [searchLoading, setSearchLoading] = useState(false);
   const [deletingQuizId, setDeletingQuizId] = useState<string | null>(null);
   // Latest click wins: another button or link cancels this spinner (see useNavigateTo)
   const { navigatingTo, navigate: handleNavigate } = useNavigateTo();
@@ -52,62 +55,28 @@ function QuizzesContent() {
   useEffect(() => {
     if (!authLoading && !isLoggedIn) {
       router.push("/login");
-    } else if (isLoggedIn) {
-      fetchQuizzes();
     }
   }, [isLoggedIn, authLoading, user, router]);
 
-  useEffect(() => {
-    // Debounced search functionality
-    if (!searchTerm.trim()) {
-      setFilteredQuizzes(quizzes);
-      setSearchLoading(false);
-      return;
-    }
-
-    setSearchLoading(true);
-    const timeoutId = setTimeout(() => {
-      const filtered = quizzes.filter(
-        (quiz) =>
-          quiz.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          quiz.description?.toLowerCase().includes(searchTerm.toLowerCase()),
-      );
-      setFilteredQuizzes(filtered);
-      setSearchLoading(false);
-    }, 300);
-
-    return () => clearTimeout(timeoutId);
-  }, [searchTerm, quizzes]);
-
-  const fetchQuizzes = async () => {
-    setLoading(true);
-    try {
-      if (process.env.NODE_ENV === "development") {
-        console.log("Fetching user quizzes...");
-      }
-      const response = await listUserQuizzes();
-      if (process.env.NODE_ENV === "development") {
-        console.log("API Response:", response);
-      }
-      if (response.success) {
-        if (process.env.NODE_ENV === "development") {
-          console.log("Quizzes data:", response.data);
-        }
-        setQuizzes(response.data || []);
-      } else {
-        console.error("Failed to fetch quizzes:", response.message);
-      }
-    } catch (error) {
-      console.error("Error fetching quizzes:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Hosted quizzes come a page at a time; the search runs on the server, over all of them
+  const hosted = usePagedList<Quiz>({
+    enabled: isLoggedIn && activeTab === "hosted",
+    search: activeTab === "hosted" ? searchTerm : "",
+    pageSize: PAGE_SIZE,
+    getKey: (quiz) => quiz.quizId,
+    fetchPage: async ({ page, limit, search }) =>
+      pageFromResponse(await listUserQuizzes({ page, limit, search }), search),
+  });
+  const quizzes = hosted.items;
+  // Also while the next page is fetched after the last loaded quiz was deleted
+  const loading = hosted.loading || (quizzes.length === 0 && hosted.hasMore && !hosted.moreError);
+  const searchLoading = hosted.searching;
+  const nothingToShow = !loading && !hosted.error && !hosted.moreError && quizzes.length === 0;
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case "draft":
-        return "bg-gray-100 dark:bg-[#2a2a2f] text-gray-700 dark:text-gray-300";
+        return "bg-gray-100 dark:bg-[#252525] text-gray-700 dark:text-gray-300";
       case "published":
         return "bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300";
       case "ended":
@@ -115,7 +84,7 @@ function QuizzesContent() {
       case "active":
         return "bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300";
       default:
-        return "bg-gray-100 dark:bg-[#2a2a2f] text-gray-700 dark:text-gray-300";
+        return "bg-gray-100 dark:bg-[#252525] text-gray-700 dark:text-gray-300";
     }
   };
 
@@ -172,13 +141,7 @@ function QuizzesContent() {
     try {
       const response = await deleteQuiz(quizId);
       if (response.success) {
-        // Remove the quiz from the local state
-        setQuizzes((prevQuizzes) =>
-          prevQuizzes.filter((quiz) => quiz.quizId !== quizId),
-        );
-        setFilteredQuizzes((prevFiltered) =>
-          prevFiltered.filter((quiz) => quiz.quizId !== quizId),
-        );
+        hosted.removeItem(quizId);
         showToast("Quiz deleted.", "success");
       } else {
         showToast(`Failed to delete quiz: ${response.message || "Unknown error"}`, "error");
@@ -206,182 +169,111 @@ function QuizzesContent() {
   }
 
 
+  const trashPath = `/dashboard/quizzes/deleted?type=${activeTab === "hosted" ? "host" : "practice"}`;
+
   return (
     <div className="flex-1 flex flex-col bg-transparent">
-      <main className="flex-1 py-4 sm:py-10 pb-16 sm:pb-24">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-4">
-          {/* Header */}
-          <motion.div
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="mb-3 sm:mb-8"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <BackButton />
-                  <div>
-                    <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white mb-0">
-                      My Quizzes
-                    </h1>
-                  </div>
-                </div>
-
-                {/* Mobile icon actions */}
-                <div className="flex items-center gap-2 sm:hidden">
-                  <button
-                    onClick={() => handleNavigate("/joinQuiz")}
-                    onMouseEnter={() => router.prefetch("/joinQuiz")}
-                    className="h-8 flex items-center justify-center border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 text-black dark:text-white px-3.5 hover:bg-black/10 dark:hover:bg-white/10 active:scale-[0.98] transition-all duration-200 ease-out text-[13px] font-medium cursor-pointer rounded-xl box-border disabled:opacity-70"
-                  >
-                    {navigatingTo === "/joinQuiz" ? (
-                      <div className="w-4 h-4 border-2 border-black dark:border-white border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      "Join"
-                    )}
-                  </button>
-                  {activeTab === "practice" && (
-                    <div className="relative group">
-                      <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 opacity-50 blur group-hover:opacity-80 animate-pulse transition duration-500 rounded-xl"></div>
-                      <button
-                        onClick={() => handleNavigate("/dashboard/quizzes/practice/progress")}
-                        onMouseEnter={() => router.prefetch("/dashboard/quizzes/practice/progress")}
-                        className="relative h-8 flex items-center justify-center gap-1.5 bg-black dark:bg-white text-white dark:text-black px-3.5 hover:bg-gray-900 dark:hover:bg-gray-100 active:scale-[0.98] transition-all duration-200 text-[13px] font-medium rounded-xl box-border shadow-sm disabled:opacity-70"
-                      >
-                        {navigatingTo === "/dashboard/quizzes/practice/progress" ? (
-                          <div className="w-3.5 h-3.5 border-2 border-white dark:border-black border-t-transparent rounded-full animate-spin" />
-                        ) : (
-                          <BarChart2 className="w-3.5 h-3.5" />
-                        )}
-                        Progress
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="hidden sm:flex flex-row gap-3 items-center justify-end shrink-0">
+      <main className={pageMain}>
+        <div className={pageContainer}>
+          <PageHeader
+            title="My Quizzes"
+            actions={
+              <>
                 <button
                   onClick={() => handleNavigate("/joinQuiz")}
                   onMouseEnter={() => router.prefetch("/joinQuiz")}
-                  className="flex items-center justify-center border border-black dark:border-white bg-white dark:bg-[#1f1f23] text-black dark:text-white h-11 px-4 sm:px-6 hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black active:scale-[0.98] transition-all duration-200 ease-out text-sm font-medium cursor-pointer rounded-xl disabled:opacity-70"
+                  className={`${btnSize} max-sm:px-2.5 border border-black bg-white text-black hover:bg-black hover:text-white dark:border-white dark:bg-[#1a1a1a] dark:text-white dark:hover:bg-white dark:hover:text-black`}
                 >
                   {navigatingTo === "/joinQuiz" ? (
-                    <div className="w-5 h-5 border-2 border-black dark:border-white border-t-transparent rounded-full animate-spin" />
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                   ) : (
-                    "Join Quiz"
+                    <>
+                      <span className="sm:hidden">Join</span>
+                      <span className="hidden sm:inline">Join Quiz</span>
+                    </>
                   )}
                 </button>
                 {activeTab === "practice" && (
                   <div className="relative group">
-                    <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 opacity-50 blur group-hover:opacity-80 animate-pulse transition duration-500 rounded-xl"></div>
+                    <div className="ai-glow" aria-hidden />
                     <button
                       onClick={() => handleNavigate("/dashboard/quizzes/practice/progress")}
                       onMouseEnter={() => router.prefetch("/dashboard/quizzes/practice/progress")}
-                      className="relative flex items-center justify-center gap-2 bg-black dark:bg-white text-white dark:text-black h-11 px-4 sm:px-6 hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors text-sm font-medium cursor-pointer rounded-xl disabled:opacity-70"
+                      className={`relative ${btnSize} max-sm:px-2.5 bg-black text-white hover:bg-gray-900 dark:bg-white dark:text-black dark:hover:bg-gray-100`}
                     >
                       {navigatingTo === "/dashboard/quizzes/practice/progress" ? (
-                        <div className="w-4 h-4 border-2 border-white dark:border-black border-t-transparent rounded-full animate-spin" />
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                       ) : (
-                        <BarChart2 className="w-4 h-4" />
+                        <BarChart2 className="h-4 w-4" />
                       )}
-                      AI Progress
+                      <span className="sm:hidden">Progress</span>
+                      <span className="hidden sm:inline">AI Progress</span>
                     </button>
                   </div>
                 )}
+                {/* On a phone the trash sits beside the tabs, where there is room for it */}
                 <button
-                  onClick={() => handleNavigate(`/dashboard/quizzes/deleted?type=${activeTab === "hosted" ? "host" : "practice"}`)}
-                  onMouseEnter={() => router.prefetch(`/dashboard/quizzes/deleted?type=${activeTab === "hosted" ? "host" : "practice"}`)}
-                  className="flex items-center justify-center gap-2 bg-white dark:bg-[#1f1f23] border border-gray-300 dark:border-white/15 text-gray-700 dark:text-gray-300 h-11 px-4 sm:px-6 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-colors text-sm font-medium cursor-pointer rounded-xl disabled:opacity-70"
+                  onClick={() => handleNavigate(trashPath)}
+                  onMouseEnter={() => router.prefetch(trashPath)}
+                  className={`${btnSize} max-sm:hidden border border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50 dark:border-white/15 dark:bg-[#1a1a1a] dark:text-gray-300 dark:hover:border-gray-600`}
                 >
                   {navigatingTo?.startsWith("/dashboard/quizzes/deleted") ? (
-                    <div className="w-4 h-4 border-2 border-gray-500 dark:border-gray-300 border-t-transparent rounded-full animate-spin" />
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                   ) : (
-                    <Trash2 className="w-4 h-4 text-red-500 dark:text-red-400" />
+                    <Trash2 className="h-4 w-4 text-red-500 dark:text-red-400" />
                   )}
                   Trash
                 </button>
-              </div>
-            </div>
-          </motion.div>
+              </>
+            }
+          />
 
-          {/* Tabs and Search */}
-          <div className="flex flex-col sm:flex-row sm:items-stretch justify-between gap-2 sm:gap-4 mb-3 sm:mb-6">
-            {/* Tabs and Mobile Trash */}
-            <div className="flex items-stretch gap-2 w-full sm:flex-[3]">
-              <div className="flex flex-1 bg-gray-100/80 dark:bg-[#18181b]/80 backdrop-blur-xl p-1.5 rounded-xl border border-gray-200/50 dark:border-white/5 overflow-hidden relative z-0">
-              {(["practice", "hosted"] as const).map((tab) => {
-                const isActive = activeTab === tab;
-                return (
-                  <button
-                    key={tab}
-                    onClick={() => {
-                      setActiveTab(tab);
-                      setSearchTerm("");
-                      router.push(`/dashboard/quizzes?type=${tab === "hosted" ? "host" : "practice"}`);
-                    }}
-                    className={`press-none flex-1 relative px-5 py-2 sm:px-8 sm:py-2.5 text-xs sm:text-sm font-medium rounded-xl whitespace-nowrap transition-colors z-10 ${
-                      isActive 
-                        ? "text-black dark:text-white" 
-                        : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.div
-                        layoutId="active-quiz-type-tab"
-                        className="absolute inset-0 bg-white dark:bg-[#232327] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-xl"
-                        transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                        style={{ zIndex: -1 }}
-                      />
-                    )}
-                    {tab === "hosted" ? "Hosted Quizzes" : "Practice Quizzes"}
-                  </button>
-                );
-              })}
-              </div>
-              
-              {/* Mobile Trash Button */}
+          {/* Tabs and search */}
+          <div className={toolbarRow}>
+            <div className="flex items-center gap-2 md:w-full md:max-w-md">
+              <SlidingTabs
+                size="md"
+                className="min-w-0 flex-1"
+                active={activeTab}
+                onChange={(tab) => {
+                  setActiveTab(tab);
+                  setSearchTerm("");
+                  router.push(`/dashboard/quizzes?type=${tab === "hosted" ? "host" : "practice"}`);
+                }}
+                tabs={[
+                  { id: "practice", label: "Practice Quizzes" },
+                  { id: "hosted", label: "Hosted Quizzes" },
+                ]}
+              />
               <button
-                onClick={() => handleNavigate(`/dashboard/quizzes/deleted?type=${activeTab === "hosted" ? "host" : "practice"}`)}
-                onMouseEnter={() => router.prefetch(`/dashboard/quizzes/deleted?type=${activeTab === "hosted" ? "host" : "practice"}`)}
-                className="sm:hidden px-4 shrink-0 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 bg-gray-100/80 dark:bg-[#18181b]/80 backdrop-blur-xl border border-gray-200/50 dark:border-white/5 hover:border-red-200 dark:hover:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all rounded-xl box-border disabled:opacity-70"
-                aria-label="View Deleted"
-                title="View Deleted"
+                onClick={() => handleNavigate(trashPath)}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-gray-200/50 bg-gray-100/80 transition-colors hover:border-red-200 hover:bg-red-50 dark:border-white/5 dark:bg-[#131313]/80 dark:hover:border-red-900/50 dark:hover:bg-red-900/20 sm:hidden"
+                aria-label="View deleted quizzes"
+                title="View deleted quizzes"
               >
                 {navigatingTo?.startsWith("/dashboard/quizzes/deleted") ? (
-                  <div className="w-4 h-4 border-2 border-red-500 dark:border-red-400 border-t-transparent rounded-full animate-spin" />
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-red-500 border-t-transparent dark:border-red-400" />
                 ) : (
-                  <Trash2 className="w-4 h-4 text-red-500 dark:text-red-400" />
+                  <Trash2 className="h-4 w-4 text-red-500 dark:text-red-400" />
                 )}
               </button>
             </div>
 
-            {/* Global Search Bar */}
-            <motion.div
-              initial={false}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2, duration: 0.6 }}
-              className="relative w-full sm:flex-[2] flex items-center sm:items-stretch gap-2"
-            >
-              <div className="relative flex-1">
-                <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 z-10">
-                  <Search className="w-4 h-4" />
-                </div>
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <label className={`${searchBox} ${toolbarTall}`}>
+                <Search size={15} className="shrink-0 text-gray-400" />
                 <input
                   type="text"
                   placeholder={`Search ${activeTab === "hosted" ? "hosted" : "practice"} quizzes...`}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full h-full border border-gray-300 dark:border-white/15 bg-white dark:bg-[#1a1a1d] text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 pl-10 pr-4 py-3 sm:py-0 text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 rounded-xl sm:rounded-xl shadow-sm min-h-[48px] sm:min-h-0"
+                  className={searchInput}
                 />
                 {searchLoading && activeTab === "hosted" && (
-                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2 z-10">
-                    <div className="w-4 h-4 border-2 border-gray-300 dark:border-white/15 border-t-black dark:border-t-white animate-spin rounded-full"></div>
-                  </div>
+                  <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-gray-300 border-t-black dark:border-white/15 dark:border-t-white" />
                 )}
-              </div>
-            </motion.div>
+              </label>
+            </div>
           </div>
 
           {activeTab === "practice" ? (
@@ -392,27 +284,39 @@ function QuizzesContent() {
           {/* Loading State */}
           {loading && <QuizCardsSkeleton type="hosted" />}
 
+          {/* The list could not be loaded */}
+          {!loading && hosted.error && (
+            <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">
+              <p className="text-sm text-gray-600 dark:text-gray-400">{hosted.error}</p>
+              <button
+                type="button"
+                onClick={hosted.reload}
+                className="inline-flex h-9 items-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-[#1a1a1a]"
+              >
+                Try again
+              </button>
+            </div>
+          )}
+
           {/* Empty State */}
           <AnimatePresence>
-            {!loading &&
-              filteredQuizzes.length === 0 &&
-              quizzes.length === 0 && (
+            {nothingToShow && !hosted.appliedSearch && !searchLoading && (
                 <motion.div
                   initial={false}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  className="py-8 sm:py-16 px-4"
+                  className="px-4 py-8 sm:py-12"
                 >
                   <div className="max-w-5xl mx-auto">
                     <div className="flex flex-col lg:flex-row items-center gap-2 sm:gap-12 lg:gap-16">
                       {/* Image Container - Left Side */}
                       <div className="flex-shrink-0 lg:w-1/2">
-                        <div className="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-[400px] lg:h-[400px] mx-auto">
+                        <div className="relative mx-auto h-56 w-56 sm:h-64 sm:w-64 lg:h-80 lg:w-80">
                           <Image
                             src="/quiz/noQuizzes.png"
                             alt="No quizzes illustration"
                             fill
-                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 400px"
+                            sizes="320px"
                             className="object-cover"
                             priority
                           />
@@ -421,17 +325,17 @@ function QuizzesContent() {
 
                       {/* Content - Right Side */}
                       <div className="flex-1 lg:w-1/2 text-center lg:text-left">
-                        <div className="flex flex-col gap-4 sm:gap-5">
-                          <h2 className="hidden lg:block text-xl sm:text-2xl lg:text-3xl font-light text-gray-900 dark:text-white leading-tight">
+                        <div className="flex flex-col gap-3 sm:gap-4">
+                          <h2 className={`hidden lg:block ${emptyTitle}`}>
                             Ready to create your first quiz?
                           </h2>
-                          <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-md leading-relaxed ">
+                          <p className={emptyText}>
                             Build engaging quizzes that captivate your audience
                             and make learning interactive.
                           </p>
 
                           {/* Feature List - Desktop Only */}
-                          <div className="hidden lg:block space-y-3 max-w-md mx-auto lg:mx-0 pt-2">
+                          <div className="hidden lg:block space-y-2 max-w-md mx-auto lg:mx-0 pt-1">
                             {[
                               "Real-time results and analytics",
                               "Support for multiple participants",
@@ -458,10 +362,10 @@ function QuizzesContent() {
                             <motion.button
                               onClick={() => handleNavigate("/createQuiz")}
                               onMouseEnter={() => router.prefetch("/createQuiz")}
-                              className="inline-flex items-center justify-center px-6 py-2.5 bg-black dark:bg-white text-white dark:text-black text-sm font-medium hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white focus:ring-offset-2 dark:focus:ring-offset-gray-900 rounded-xl disabled:opacity-70"
+                              className={btnPrimary}
                             >
                               {navigatingTo === "/createQuiz" ? (
-                                <div className="w-5 h-5 border-2 border-white dark:border-black border-t-transparent rounded-full animate-spin" />
+                                <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                               ) : (
                                 "Create Your First Quiz"
                               )}
@@ -476,17 +380,14 @@ function QuizzesContent() {
           </AnimatePresence>
 
           {/* No Search Results */}
-          {!loading &&
-            !searchLoading &&
-            filteredQuizzes.length === 0 &&
-            quizzes.length > 0 && (
+          {nothingToShow && hosted.appliedSearch && !searchLoading && (
               <div className="flex flex-col items-center justify-center py-16 px-4">
                 <div className="max-w-md mx-auto text-center">
                   {/* Search Icon */}
-                  <div className="mb-6">
-                    <div className="w-20 h-20 sm:w-28 sm:h-28 mx-auto flex items-center justify-center mb-6">
+                  <div>
+                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center">
                       <svg
-                        className="w-16 h-16 sm:w-24 sm:h-24 text-black dark:text-white opacity-20 dark:opacity-40"
+                        className="h-12 w-12 text-black opacity-20 dark:text-white dark:opacity-40"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -502,21 +403,21 @@ function QuizzesContent() {
                   </div>
 
                   {/* Content */}
-                  <div className="space-y-3">
-                    <h2 className="text-xl font-light text-gray-900 dark:text-white">
+                  <div className="space-y-1.5">
+                    <h2 className={emptyTitle}>
                       No quizzes found
                     </h2>
-                    <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">
+                    <p className={emptyText}>
                       Try adjusting your search terms to find what you&apos;re
                       looking for
                     </p>
                   </div>
 
                   {/* Action Button */}
-                  <div className="mt-6">
+                  <div className="mt-5">
                     <button
                       onClick={() => setSearchTerm("")}
-                      className="inline-flex items-center justify-center px-6 py-2 border border-gray-300 dark:border-white/15 text-gray-700 dark:text-gray-300 text-sm font-medium hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-500 dark:focus:ring-gray-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900 rounded-xl"
+                      className={btnSecondary}
                     >
                       Clear Search
                     </button>
@@ -526,29 +427,29 @@ function QuizzesContent() {
             )}
 
           {/* Quizzes Grid */}
-          {!loading && filteredQuizzes.length > 0 && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          {!loading && quizzes.length > 0 && (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               <motion.button
                 onClick={() => handleNavigate("/createQuiz")}
                 onMouseEnter={() => router.prefetch("/createQuiz")}
                 whileHover={{ y: -2 }}
-                className="relative flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-white/10 bg-white dark:bg-[#1a1a1d]/40 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1f1f23] shadow-sm hover:shadow-md transition-all duration-200 p-8 rounded-xl group/add disabled:opacity-70"
-                style={{ minHeight: "180px" }}
+                className="relative flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-white/10 bg-white dark:bg-[#151515]/40 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] shadow-sm hover:shadow-md transition-all duration-200 p-5 rounded-xl group/add disabled:opacity-70"
+                style={{ minHeight: "192px" }}
               >
                 {/* Actual button content */}
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gray-50 dark:bg-[#1f1f23] flex items-center justify-center border border-gray-200 dark:border-white/15 group-hover/add:border-gray-400 transition-colors mb-3">
+                <div className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-gray-50 transition-colors group-hover/add:border-gray-400 dark:border-white/15 dark:bg-[#1a1a1a]">
                   {navigatingTo === "/createQuiz" ? (
-                    <div className="w-5 h-5 sm:w-6 sm:h-6 border-2 border-gray-400 dark:border-gray-500 border-t-transparent rounded-full animate-spin" />
+                    <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-400 border-t-transparent dark:border-gray-500" />
                   ) : (
-                    <Plus className="w-5 h-5 sm:w-6 sm:h-6 text-gray-400 dark:text-gray-500 group-hover/add:text-black dark:group-hover/add:text-white transition-colors" />
+                    <Plus className="h-5 w-5 text-gray-400 transition-colors group-hover/add:text-black dark:text-gray-500 dark:group-hover/add:text-white" />
                   )}
                 </div>
-                <span className="text-[10px] sm:text-sm font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 group-hover/add:text-black dark:group-hover/add:text-white transition-colors">
-                  {navigatingTo === "/createQuiz" ? "PREPARING..." : "ADD QUIZ"}
+                <span className="text-sm font-medium text-gray-500 transition-colors group-hover/add:text-black dark:text-gray-400 dark:group-hover/add:text-white">
+                  {navigatingTo === "/createQuiz" ? "Preparing…" : "New quiz"}
                 </span>
               </motion.button>
               <AnimatePresence initial={false} mode="popLayout">
-                {filteredQuizzes.map((quiz) => (
+                {quizzes.map((quiz) => (
                   <motion.div
                     key={quiz.quizId}
                     initial={{ opacity: 0, y: 8 }}
@@ -565,8 +466,8 @@ function QuizzesContent() {
                         : `/dashboard/quizzes/create?quizId=${quiz.quizId}&edit=true`;
                       router.prefetch(path);
                     }}
-                    className="relative flex flex-col h-full bg-white dark:bg-[#1a1a1d] shadow-sm p-5 sm:p-6 transition-all duration-300 ease-out cursor-pointer border border-gray-100 dark:border-white/10 hover:shadow-xl dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.8)] hover:border-gray-200 dark:hover:border-white/15 group rounded-xl"
-                    style={{ minHeight: "180px" }}
+                    className={`${cardPad} relative flex flex-col h-full bg-white dark:bg-[#151515] shadow-sm transition-all duration-300 ease-out cursor-pointer border border-gray-100 dark:border-white/10 hover:shadow-xl dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.8)] hover:border-gray-200 dark:hover:border-white/15 group rounded-xl`}
+                    style={{ minHeight: "192px" }}
                   >
                     {/* Loading overlay */}
                     {navigatingTo !== null && (
@@ -577,18 +478,18 @@ function QuizzesContent() {
                           ? `/dashboard/quizzes/host/${quiz.quizId}${quiz.joinCode ? `?code=${quiz.joinCode}` : ""}`
                           : `/dashboard/quizzes/create?quizId=${quiz.quizId}&edit=true`;
                         return navigatingTo === path ? (
-                          <div className="absolute inset-0 bg-white/50 dark:bg-[#1a1a1d]/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-10 transition-all">
-                            <div className="w-8 h-8 border-4 border-black dark:border-white border-t-transparent rounded-full animate-spin" />
+                          <div className="absolute inset-0 bg-white/50 dark:bg-[#151515]/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-10 transition-all">
+                            <div className="h-5 w-5 animate-spin rounded-full border-2 border-black border-t-transparent dark:border-white" />
                           </div>
                         ) : null;
                       })()
                     )}
                     {/* Header with Title and Actions */}
-                    <div className="flex items-start justify-between gap-4 mb-auto">
-                      <h3 className="text-xl sm:text-2xl font-light text-black dark:text-white group-hover:text-gray-700 dark:group-hover:text-gray-300 transition-colors line-clamp-2 leading-snug">
+                    <div className="mb-auto flex items-start justify-between gap-3">
+                      <h3 className={`${cardTitle} line-clamp-2`}>
                         {quiz.title}
                       </h3>
-                      <div className="flex flex-col items-end gap-2 shrink-0 mt-1">
+                      <div className="-mr-1.5 -mt-1.5 flex shrink-0 flex-col items-end gap-2">
                         <button
                           onClick={(e) =>
                             handleDeleteQuiz(quiz.quizId, e, quiz.status)
@@ -597,7 +498,7 @@ function QuizzesContent() {
                             deletingQuizId === quiz.quizId ||
                             quiz.status === "active"
                           }
-                          className="p-1.5 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors rounded-xl border border-transparent hover:border-red-100 dark:hover:border-red-900/50"
+                          className={btnIconDanger}
                           title={
                             quiz.status === "active"
                               ? "Cannot delete an active quiz"
@@ -613,7 +514,7 @@ function QuizzesContent() {
                       </div>
                     </div>
 
-                    <div className="flex mb-4 mt-2 items-center justify-between gap-2 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium">
+                    <div className={`${metaText} mb-3 mt-1.5 flex items-center justify-between gap-2`}>
                       <span className="truncate">
                         Created {new Date(quiz.createdAt).toLocaleDateString()}
                       </span>
@@ -630,21 +531,19 @@ function QuizzesContent() {
                     )}
 
                     {/* Quiz Stats */}
-                    <div className="flex items-end justify-between mt-auto pt-4 border-t border-gray-100 dark:border-white/10">
+                    <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-3 dark:border-white/10">
                       <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-black dark:text-white">
+                          <span className="font-semibold text-black dark:text-white">
                             {quiz.questions.length}
                           </span>
-                          <span className="text-xs sm:text-sm">
-                            Qs
-                          </span>
+                          <span>Qs</span>
                         </div>
                       </div>
                       
                       <div className="flex items-center shrink-0">
                         <span
-                          className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-xl ${getStatusColor(
+                          className={`${chip} ${getStatusColor(
                             quiz.status,
                           )}`}
                         >
@@ -656,6 +555,18 @@ function QuizzesContent() {
                 ))}
               </AnimatePresence>
             </div>
+          )}
+          {!loading && (quizzes.length > 0 || hosted.moreError) && (
+            <LoadMore
+              className="mt-6 sm:mt-8"
+              shown={hosted.items.length}
+              total={hosted.total}
+              hasMore={hosted.hasMore}
+              loading={hosted.loadingMore}
+              error={hosted.moreError}
+              onLoadMore={hosted.loadMore}
+              pageSize={PAGE_SIZE}
+            />
           )}
           </>
           )}

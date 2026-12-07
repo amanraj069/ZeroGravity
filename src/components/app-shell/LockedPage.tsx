@@ -15,7 +15,7 @@ import { withNext } from "@/lib/nextPath";
 
 // Sketch building blocks, in the card tones. Every sketch fills the same frame (full width, fixed
 // height), and is laid out like its real page: same tabs, cards and rows, a few real labels.
-const card = "rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-[#18181b]";
+const card = "rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-[#131313]";
 const label = "text-[11px] font-medium text-gray-400 dark:text-white/45";
 const strong = "text-[13px] font-medium text-gray-600 dark:text-white/75";
 
@@ -333,7 +333,7 @@ function ShopArt() {
           <div key={it.name} className={`${card} overflow-hidden`}>
             <div className="mx-2.5 mt-2.5 flex flex-col items-center gap-3 rounded-lg border border-gray-100 bg-gray-50 py-5 dark:border-white/[0.05] dark:bg-white/[0.03]">
               <span className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gray-200 dark:bg-white/10 ${it.rot}`}>
-                <span className="h-[80%] w-[80%] rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-[#232327]" />
+                <span className="h-[80%] w-[80%] rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-[#1e1e1e]" />
               </span>
               <Line w="60%" />
               <Line w="40%" soft />
@@ -464,7 +464,7 @@ function VisitorsArt() {
         </span>
         <span className="flex -space-x-2">
           {[0, 1, 2, 3].map((i) => (
-            <span key={i} className="h-8 w-8 rounded-full border-2 border-white bg-gray-200 dark:border-[#18181b] dark:bg-white/[0.12]" />
+            <span key={i} className="h-8 w-8 rounded-full border-2 border-white bg-gray-200 dark:border-[#131313] dark:bg-white/[0.12]" />
           ))}
         </span>
       </div>
@@ -527,7 +527,7 @@ export default function LockedPage({ pathname }: { pathname: string }) {
               </div>
             </div>
             <div className="absolute inset-x-0 bottom-2 flex justify-center">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#232327] dark:shadow-none">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#1e1e1e] dark:shadow-none">
                 <Lock className="h-5 w-5 text-gray-700 dark:text-gray-200" />
               </span>
             </div>

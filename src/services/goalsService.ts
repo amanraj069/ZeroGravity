@@ -85,19 +85,39 @@ export interface UpdateGoalData {
   }>;
 }
 
+// 100 goals a page: far more than anyone keeps, and still a bound
+const MAX_GOAL_PAGES = 30;
+
 export const goalsService = {
   // Get all goals with analytics
+  // The goals screen filters, sorts and counts in the browser, so it needs every goal, and the
+  // server hands them out a page at a time. Walk the pages; a page that fails fails the whole
+  // call, because half a list of goals must never be shown as the list.
   async getGoals(): Promise<GoalsResponse> {
-    const response = await apiCallWithAuth(API_ENDPOINTS.GOALS.LIST);
+    const fetchPage = async (page: number) => {
+      const response = await apiCallWithAuth(`${API_ENDPOINTS.GOALS.LIST}?limit=100&page=${page}`);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch goals: ${response.statusText}`);
+      }
+      const body = await response.json();
+      if (!body.success) {
+        throw new Error(body.message || "Failed to fetch goals");
+      }
+      return body;
+    };
 
-    if (!response.ok) {
-      throw new Error(`Failed to fetch goals: ${response.statusText}`);
-    }
-
-    const data = await response.json();
-
-    if (!data.success) {
-      throw new Error(data.message || "Failed to fetch goals");
+    const data = await fetchPage(1);
+    const seen = new Set<string>(data.data.goals.map((goal: ApiGoal) => goal._id));
+    let hasNext = data.data.pagination?.hasNext === true;
+    for (let page = 2; hasNext && page <= MAX_GOAL_PAGES; page++) {
+      const next = await fetchPage(page);
+      for (const goal of next.data.goals as ApiGoal[]) {
+        // A goal added or deleted between two requests shifts the pages; never list one twice
+        if (seen.has(goal._id)) continue;
+        seen.add(goal._id);
+        data.data.goals.push(goal);
+      }
+      hasNext = next.data.pagination?.hasNext === true && next.data.goals.length > 0;
     }
 
     // Convert date strings to Date objects and add id field for compatibility

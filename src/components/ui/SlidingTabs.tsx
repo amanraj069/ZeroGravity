@@ -17,16 +17,19 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
  * Segmented tabs whose active pill glides between options (the Goals page switcher).
  * The pill is placed from the selected tab's position inside this bar, so whatever else on the
  * page changes at the same moment (content swapping below, header buttons) can't throw it off.
- * `size="sm"` is a 40px version for toolbars, to line up with h-10 search fields and selects.
+ * One height everywhere: 40px, the toolbar height in lib/ui.ts, so a tab bar lines up with the
+ * h-10 search fields and selects beside it on every page.
  * `dense` tightens each option's padding so many short options (e.g. 7 days) fit on a phone.
- * `layoutId` is accepted for older callers but no longer needed.
+ * `size="md"` is 44px, for a page whose toolbar row is one step taller (Quizzes; pair with `toolbarTall`).
+ * `size="lg"` is the taller bar for a page's main switcher that spans the full width (Tasks & goals).
+ * `layoutId` and `size="sm"` are accepted for older callers but no longer change anything.
  */
 export default function SlidingTabs<T extends string>({
   tabs,
   active,
   onChange,
   className = "",
-  size = "md",
+  size,
   dense = false,
 }: {
   tabs: SlidingTab<T>[];
@@ -34,36 +37,35 @@ export default function SlidingTabs<T extends string>({
   onChange: (id: T) => void;
   layoutId?: string;
   className?: string;
-  size?: "md" | "sm";
+  size?: "lg" | "md" | "sm";
   dense?: boolean;
 }) {
-  const sm = size === "sm";
+  const lg = size === "lg";
   const listRef = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   // Glide only when the selection changes. First placement and resizes (the bar settling as the
   // page loads) snap into place; animating those made the pill grow in from the wrong size.
   const [glide, setGlide] = useState(false);
   const shownActive = useRef<T | null>(null);
+  const placed = useRef("");
 
   useIsoLayoutEffect(() => {
     const list = listRef.current;
     if (!list) return;
     const measure = (animate: boolean) => {
       const tab = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+      const next = tab ? { x: tab.offsetLeft, y: tab.offsetTop, w: tab.offsetWidth, h: tab.offsetHeight } : null;
+      const key = next ? `${next.x},${next.y},${next.w},${next.h}` : "";
+      // Unchanged reports are ignored, so the observer's report on attach can't cut a glide short
+      if (key === placed.current) return;
+      placed.current = key;
       setGlide(animate);
-      setPill(tab ? { x: tab.offsetLeft, y: tab.offsetTop, w: tab.offsetWidth, h: tab.offsetHeight } : null);
+      setPill(next);
     };
     measure(shownActive.current !== null && shownActive.current !== active);
     shownActive.current = active;
-    let first = true;
-    const ro = new ResizeObserver(() => {
-      // The observer reports once on attach; that's the placement we just did
-      if (first) {
-        first = false;
-        return;
-      }
-      measure(false);
-    });
+    // A page can mount while the shell still hides it (everything measures 0); this catches it appearing
+    const ro = new ResizeObserver(() => measure(false));
     ro.observe(list);
     list.querySelectorAll('[role="tab"]').forEach((t) => ro.observe(t));
     return () => ro.disconnect();
@@ -73,14 +75,14 @@ export default function SlidingTabs<T extends string>({
     <div
       ref={listRef}
       role="tablist"
-      className={`relative z-0 flex w-full overflow-x-auto border border-gray-200/50 bg-gray-100/80 backdrop-blur-xl dark:border-white/5 dark:bg-[#18181b]/80 ${
-        sm ? "h-10 shrink-0 rounded-lg p-1" : "rounded-xl p-1.5"
+      className={`relative z-0 flex w-full overflow-x-auto border border-gray-200/50 bg-gray-100/80 backdrop-blur-xl dark:border-white/5 dark:bg-[#131313]/80 ${
+        lg ? "rounded-xl p-1.5" : `${size === "md" ? "h-11" : "h-10"} shrink-0 rounded-lg p-1`
       } ${className}`}
     >
       {pill && (
         <div
           aria-hidden
-          className={`pointer-events-none absolute left-0 top-0 border border-gray-200/50 ${sm ? "rounded-md" : "rounded-xl"} bg-white shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-[#232327] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] ${
+          className={`pointer-events-none absolute left-0 top-0 ${lg ? "rounded-xl" : "rounded-md"} border border-gray-200/50 bg-white shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-[#1e1e1e] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] ${
             glide ? "transition-[transform,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" : ""
           }`}
           // Behind every label, so text stays visible mid-glide
@@ -97,11 +99,11 @@ export default function SlidingTabs<T extends string>({
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
             className={`press-none relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors ${
-              dense
-                ? `${sm ? "rounded-md" : "rounded-xl py-2 sm:py-2.5"} px-1.5 text-xs sm:px-3 sm:text-sm`
-                : sm
-                  ? "rounded-md px-3 text-sm sm:px-5"
-                  : "rounded-xl px-5 py-2 text-xs sm:px-8 sm:py-2.5 sm:text-sm"
+              lg
+                ? "rounded-xl px-5 py-2 text-xs sm:px-8 sm:py-2.5 sm:text-sm"
+                : dense
+                  ? "rounded-md px-1.5 text-xs sm:px-3 sm:text-sm"
+                  : "rounded-md px-3 text-[13px] sm:px-5 sm:text-sm"
             } ${
               isActive
                 ? "text-black dark:text-white"

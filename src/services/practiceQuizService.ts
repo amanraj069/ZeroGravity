@@ -76,9 +76,29 @@ export const generatePracticeQuiz = async (
   return response.json();
 };
 
-export const getPracticeQuizzes = async () => {
+export interface QuizListQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
+}
+
+const listQuery = (params?: QuizListQuery) => {
+  if (!params) return "";
+  const qs = new URLSearchParams();
+  if (params.page) qs.set("page", String(params.page));
+  if (params.limit) qs.set("limit", String(params.limit));
+  if (params.search) qs.set("search", params.search);
+  const text = qs.toString();
+  return text ? `?${text}` : "";
+};
+
+/**
+ * With `params`, one page of the list (searched on the server, with `pagination` in the answer).
+ * Without, every practice quiz, which the progress page needs for its category names.
+ */
+export const getPracticeQuizzes = async (params?: QuizListQuery) => {
   const response = await apiCallWithAuth(
-    `${API_BASE_URL}/api/practice-quizzes`,
+    `${API_BASE_URL}/api/practice-quizzes${listQuery(params)}`,
   );
   return response.json();
 };
@@ -141,9 +161,9 @@ export const deletePracticeQuiz = async (quizId: string) => {
   return response.json();
 };
 
-export const listDeletedPracticeQuizzes = async () => {
+export const listDeletedPracticeQuizzes = async (params?: QuizListQuery) => {
   const response = await apiCallWithAuth(
-    `${API_BASE_URL}/api/practice-quizzes/deleted/all`,
+    `${API_BASE_URL}/api/practice-quizzes/deleted/all${listQuery(params)}`,
   );
   return response.json();
 };

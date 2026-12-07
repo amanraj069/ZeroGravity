@@ -4,10 +4,13 @@ import { useCallback, useState } from "react";
 import { Ticket, X } from "lucide-react";
 import Modal, { modalButtonPrimary } from "@/components/ui/Modal";
 import ActivityGraph, { ActivityDay } from "@/components/ActivityGraph";
+import { PowerUpUseBody, type PowerUpUseResult } from "@/components/shop/PowerUpUsed";
 
 interface TimeTravelModalProps {
   ticketsOwned: number;
   using: boolean;
+  /** Set once tickets have been used: the popup shows that in place of the picker */
+  result?: PowerUpUseResult | null;
   onClose: () => void;
   onUse: (dates: string[]) => void;
 }
@@ -23,7 +26,7 @@ const needsTicket = (day: ActivityDay, today: string) =>
 const formatShortDate = (date: string) =>
   new Date(date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
-export default function TimeTravelModal({ ticketsOwned, using, onClose, onUse }: TimeTravelModalProps) {
+export default function TimeTravelModal({ ticketsOwned, using, result, onClose, onUse }: TimeTravelModalProps) {
   const [today] = useState(() => toDateString(new Date()));
   const [selected, setSelected] = useState<string[]>([]);
 
@@ -47,50 +50,58 @@ export default function TimeTravelModal({ ticketsOwned, using, onClose, onUse }:
   const atLimit = selected.length >= ticketsOwned;
 
   return (
-    <Modal title="Choose days to fix" onClose={onClose} size="max-w-3xl" busy={using} closeOnBackdrop>
-      <div className="p-5 space-y-5">
-        <ActivityGraph
-          className="border-0"
-          showPartialDays
-          selectedDates={selected}
-          isDateSelectable={(day) => needsTicket(day, today)}
-          onDateClick={toggleDate}
-          onDataLoaded={handleDataLoaded}
-        />
+    <Modal
+      title={result ? (result.count > 1 ? "Tickets used" : "Ticket used") : "Choose days to fix"}
+      onClose={onClose}
+      size="max-w-3xl"
+      busy={using}
+      closeOnBackdrop
+    >
+      <PowerUpUseBody kind="timeTravelTicket" result={result} onDone={onClose}>
+        <div className="space-y-5 p-5 sm:p-6">
+          <ActivityGraph
+            className="border-0"
+            showPartialDays
+            selectedDates={selected}
+            isDateSelectable={(day) => needsTicket(day, today)}
+            onDateClick={toggleDate}
+            onDataLoaded={handleDataLoaded}
+          />
 
-        <p className="text-center text-sm text-gray-500 dark:text-gray-400">
-          Tap the days you want to fix. You have {ticketsOwned} ticket{ticketsOwned !== 1 ? "s" : ""}, one per day.
-          {atLimit && ticketsOwned > 1 && " Unselect a day to pick another."}
-        </p>
+          <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+            Tap the days you want to fix. You have {ticketsOwned} ticket{ticketsOwned !== 1 ? "s" : ""}, one per day.
+            {atLimit && ticketsOwned > 1 && " Unselect a day to pick another."}
+          </p>
 
-        {selected.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-2">
-            {selected.map((date) => (
-              <button
-                key={date}
-                onClick={() => toggleDate(date)}
-                className="flex items-center gap-1 rounded-lg border border-gray-300 py-1 pl-2.5 pr-1.5 text-sm text-gray-900 transition-colors hover:bg-gray-100 dark:border-white/20 dark:text-white dark:hover:bg-white/[0.06]"
-              >
-                {formatShortDate(date)}
-                <X size={12} />
-              </button>
-            ))}
-          </div>
-        )}
+          {selected.length > 0 && (
+            <div className="flex flex-wrap justify-center gap-2">
+              {selected.map((date) => (
+                <button
+                  key={date}
+                  onClick={() => toggleDate(date)}
+                  className="flex h-8 items-center gap-1 rounded-lg border border-gray-300 pl-2.5 pr-1.5 text-[13px] text-gray-900 transition-colors hover:bg-gray-100 dark:border-white/20 dark:text-white dark:hover:bg-white/[0.06]"
+                >
+                  {formatShortDate(date)}
+                  <X size={12} />
+                </button>
+              ))}
+            </div>
+          )}
 
-        <button
-          onClick={() => onUse(selected)}
-          disabled={using || selected.length === 0}
-          className={`${modalButtonPrimary} w-full`}
-        >
-          <Ticket size={16} />
-          {using
-            ? "Using..."
-            : selected.length === 0
-              ? "Select a day"
-              : `Use ${selected.length} Ticket${selected.length !== 1 ? "s" : ""}`}
-        </button>
-      </div>
+          <button
+            onClick={() => onUse(selected)}
+            disabled={using || selected.length === 0}
+            className={`${modalButtonPrimary} w-full`}
+          >
+            <Ticket size={16} />
+            {using
+              ? "Using..."
+              : selected.length === 0
+                ? "Select a day"
+                : `Use ${selected.length} Ticket${selected.length !== 1 ? "s" : ""}`}
+          </button>
+        </div>
+      </PowerUpUseBody>
     </Modal>
   );
 }

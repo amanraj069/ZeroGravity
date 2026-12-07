@@ -31,6 +31,7 @@ import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { badgeLiteChosen, setBadgeLite, useBadgeLite } from "@/lib/badgeMotion";
 import { usePreferences, useSetPreference, type Preferences } from "@/lib/preferences";
 import SettingsSkeleton from "./SettingsSkeleton";
+import AvatarPlaceholder from "@/components/AvatarPlaceholder";
 
 type Tab = "profile" | "account" | "appearance" | "workspace" | "privacy";
 type OtpFor = "none" | "email" | "password";
@@ -42,6 +43,13 @@ const TABS: { id: Tab; label: string; short: string; icon: typeof UserIcon }[] =
   { id: "workspace", label: "Workspace", short: "Workspace", icon: SlidersHorizontal },
   { id: "privacy", label: "Privacy & data", short: "Privacy", icon: Lock },
 ];
+
+// Buttons that sit in the page (card footers, rows): 36px, the header/form button height in lib/ui.ts.
+// Same colours as the dialog buttons from Modal, which stay 40px beside a 40px field.
+const pageButtonPrimary =
+  "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gray-900 px-3.5 text-sm font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100";
+const pageButtonSecondary =
+  "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-gray-200 px-3.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]";
 
 const MAX_QUIZ_HOURS = 72;
 const EMPTY_OTP = ["", "", "", "", "", ""];
@@ -63,19 +71,19 @@ function Card({
 }) {
   return (
     <section
-      className={`overflow-hidden rounded-xl border bg-white shadow-sm dark:bg-[#18181b] dark:shadow-none ${
+      className={`overflow-hidden rounded-xl border bg-white shadow-sm dark:bg-[#131313] dark:shadow-none ${
         danger ? "border-red-200 dark:border-red-500/25" : "border-gray-200 dark:border-white/10"
       }`}
     >
-      <header className="px-5 pb-1 pt-5 sm:px-6">
+      <header className="px-4 pb-1 pt-4 sm:px-5 sm:pt-5">
         <h2 className={`text-base font-medium ${danger ? "text-red-600 dark:text-red-400" : "text-gray-900 dark:text-white"}`}>
           {title}
         </h2>
         {description && <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{description}</p>}
       </header>
-      <div className="px-5 pb-5 sm:px-6">{children}</div>
+      <div className="px-4 pb-4 sm:px-5 sm:pb-5">{children}</div>
       {footer && (
-        <footer className="flex flex-col-reverse gap-2 border-t border-gray-100 bg-gray-50/70 px-5 py-3 dark:border-white/[0.06] dark:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-end sm:px-6">
+        <footer className="flex flex-col-reverse gap-2 border-t border-gray-100 bg-gray-50/70 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-end sm:px-5">
           {footer}
         </footer>
       )}
@@ -142,7 +150,7 @@ function Switch({
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-white dark:focus-visible:ring-offset-[#18181b] ${
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-white dark:focus-visible:ring-offset-[#131313] ${
         checked ? "bg-gray-900 dark:bg-white" : "bg-gray-200 dark:bg-white/15"
       }`}
     >
@@ -457,16 +465,16 @@ export default function SettingsPage() {
               e.preventDefault();
               typeOtp(i, e.clipboardData.getData("text"));
             }}
-            className="h-11 w-full rounded-lg border border-gray-200 bg-white text-center text-lg font-medium text-gray-900 outline-none transition-colors focus:border-gray-400 dark:border-white/10 dark:bg-white/[0.03] dark:text-white dark:focus:border-white/30"
+            className="h-10 w-full rounded-lg border border-gray-200 bg-white text-center text-base font-medium text-gray-900 outline-none transition-colors focus:border-gray-400 dark:border-white/10 dark:bg-white/[0.03] dark:text-white dark:focus:border-white/30"
           />
         ))}
       </div>
       {otpError && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{otpError}</p>}
       <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
-        <button type="button" onClick={cancelOtp} disabled={verifying} className={modalButtonSecondary}>
+        <button type="button" onClick={cancelOtp} disabled={verifying} className={pageButtonSecondary}>
           Cancel
         </button>
-        <button type="button" onClick={verifyCode} disabled={verifying || otp.join("").length !== 6} className={modalButtonPrimary}>
+        <button type="button" onClick={verifyCode} disabled={verifying || otp.join("").length !== 6} className={pageButtonPrimary}>
           {verifying ? "Verifying..." : action}
         </button>
         <span className="text-sm text-gray-500 dark:text-gray-400 sm:ml-auto">
@@ -597,7 +605,7 @@ export default function SettingsPage() {
     <DashboardLayout>
       {photoFile && <PhotoEditor imageFile={photoFile} onSave={uploadPhoto} onCancel={() => setPhotoFile(null)} />}
 
-      <div className="mt-2 pb-10">
+      <div className="mt-2 pb-10 sm:mt-4">
         <PageHeader title="Settings" subtitle="Manage your profile, account and preferences" />
 
         {/* Phones and tablets: tabs on top */}
@@ -649,12 +657,12 @@ export default function SettingsPage() {
                           setUsername(user.username || "");
                           setPhoneNumber(user.phoneNumber || "");
                         }}
-                        className={modalButtonSecondary}
+                        className={pageButtonSecondary}
                       >
                         Discard
                       </button>
                     )}
-                    <button type="button" onClick={saveProfile} disabled={!profileDirty || saving} className={modalButtonPrimary}>
+                    <button type="button" onClick={saveProfile} disabled={!profileDirty || saving} className={pageButtonPrimary}>
                       {saving ? "Saving..." : "Save changes"}
                     </button>
                   </>
@@ -671,10 +679,7 @@ export default function SettingsPage() {
                     {user.profilePicture ? (
                       <Image src={user.profilePicture} alt="" width={64} height={64} className="h-full w-full object-cover" />
                     ) : (
-                      <span className="flex h-full w-full items-center justify-center text-xl font-light text-gray-500 dark:text-gray-300">
-                        {(user.firstName?.[0] || "").toUpperCase()}
-                        {(user.lastName?.[0] || "").toUpperCase()}
-                      </span>
+                      <AvatarPlaceholder />
                     )}
                     <span
                       className={`absolute inset-0 flex items-center justify-center bg-black/50 text-white transition-opacity ${
@@ -820,7 +825,7 @@ export default function SettingsPage() {
                           type="button"
                           onClick={() => sendCode("password")}
                           disabled={sendingOtp || !newPassword || !confirmPassword || otpFor !== "none"}
-                          className={`${modalButtonPrimary} w-full sm:w-auto`}
+                          className={`${pageButtonPrimary} w-full sm:w-auto`}
                         >
                           {sendingOtp ? "Sending..." : "Send code to my email"}
                         </button>
@@ -832,7 +837,7 @@ export default function SettingsPage() {
 
                 <Card title="Sessions">
                   <Row title="Sign out of other devices" description="Signs out every browser and phone except this one.">
-                    <button type="button" onClick={signOutOthers} disabled={signingOutOthers} className={`${modalButtonSecondary} w-full sm:w-auto`}>
+                    <button type="button" onClick={signOutOthers} disabled={signingOutOthers} className={`${pageButtonSecondary} w-full sm:w-auto`}>
                       <LogOut size={15} />
                       {signingOutOthers ? "Signing out..." : "Sign out others"}
                     </button>
@@ -850,7 +855,7 @@ export default function SettingsPage() {
                         setDeleteText("");
                         setDeleteOpen(true);
                       }}
-                      className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-red-200 px-4 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10 sm:w-auto"
+                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-red-200 px-3.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10 sm:w-auto"
                     >
                       <Trash2 size={15} />
                       Delete account
@@ -1070,7 +1075,7 @@ export default function SettingsPage() {
                     title="Download your data"
                     description="A JSON file with your tasks, goals, notes, quizzes, academics and points history."
                   >
-                    <button type="button" onClick={exportData} disabled={exporting} className={`${modalButtonSecondary} w-full sm:w-auto`}>
+                    <button type="button" onClick={exportData} disabled={exporting} className={`${pageButtonSecondary} w-full sm:w-auto`}>
                       <Download size={15} />
                       {exporting ? "Preparing..." : "Download"}
                     </button>
@@ -1084,7 +1089,7 @@ export default function SettingsPage() {
 
       {deleteOpen && (
         <Modal title="Delete your account?" onClose={() => setDeleteOpen(false)} busy={deleting}>
-          <div className="space-y-4 p-5">
+          <div className="space-y-4 p-5 sm:p-6">
             <p className="text-sm text-gray-600 dark:text-gray-300">
               You&apos;ll be signed out everywhere and your profile, streak and leaderboard spot will be removed. This
               can&apos;t be undone from the app.

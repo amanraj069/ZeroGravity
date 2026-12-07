@@ -6,7 +6,7 @@ export default function DashboardSkeleton() {
   return (
     <div className="relative mt-2 mb-24">
       {/* Header Skeleton */}
-      <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-white/5 mb-5 space-x-2">
+      <div className="flex items-center justify-between gap-4 pb-4 border-b border-gray-200 dark:border-white/[0.06] mb-5 space-x-2">
         <div className="flex items-center gap-4 min-w-0">
           <div className="h-10 sm:h-12 md:h-14 w-48 sm:w-64 rounded skeleton" />
         </div>
@@ -22,7 +22,7 @@ export default function DashboardSkeleton() {
           </div>
 
           {/* Shop Button Skeleton */}
-          <div className="h-8 sm:h-9 w-16 sm:w-20 rounded-lg skeleton" />
+          <div className="h-9 w-20 rounded-lg skeleton" />
         </div>
       </div>
 
@@ -31,7 +31,7 @@ export default function DashboardSkeleton() {
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="border border-gray-200 dark:border-white/[0.07] bg-white dark:bg-[#18181b] px-4 py-4 md:px-6 md:py-5 rounded-xl flex items-center justify-between"
+            className="border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-[#060606] p-4 sm:p-5 rounded-xl flex items-center justify-between gap-4"
           >
             <div className="flex items-center gap-4">
               <div className="h-12 w-1 rounded-full skeleton" />
@@ -40,7 +40,7 @@ export default function DashboardSkeleton() {
                 <div className="h-3 w-40 sm:w-56 rounded skeleton" />
               </div>
             </div>
-            <div className="h-8 w-8 sm:h-10 sm:w-10 border border-gray-200 dark:border-white/[0.07] rounded-full bg-gray-50 dark:bg-white/5" />
+            <div className="h-8 w-8 shrink-0 border border-gray-200 dark:border-white/[0.07] rounded-full bg-gray-50 dark:bg-white/5" />
           </div>
         ))}
       </div>
@@ -49,9 +49,9 @@ export default function DashboardSkeleton() {
       <div className="space-y-4 md:space-y-5">
         {[0, 1].map((k) => (
           <div key={k}>
-            <div className="w-full border border-slate-200/80 dark:border-white/5 bg-black/[0.02] dark:bg-[#18181b] py-6 sm:py-10 px-6 sm:px-8 flex flex-col md:flex-row items-center justify-between gap-6 rounded-2xl">
+            <div className="w-full border border-gray-200 dark:border-white/[0.06] bg-black/[0.02] dark:bg-[#060606] px-6 py-8 sm:px-8 sm:py-12 flex flex-col md:flex-row items-center justify-between gap-6 rounded-2xl">
               <div className="text-center md:text-left space-y-3 w-full md:w-2/3">
-                <div className="h-8 sm:h-12 w-48 sm:w-72 rounded mx-auto md:mx-0 skeleton" />
+                <div className="h-6 w-44 rounded mx-auto md:mx-0 skeleton sm:h-8 sm:w-64 md:h-9" />
                 <div className="space-y-2">
                   <div className="h-3.5 w-full rounded skeleton" />
                   <div className="h-3.5 w-[85%] rounded mx-auto md:mx-0 skeleton" />

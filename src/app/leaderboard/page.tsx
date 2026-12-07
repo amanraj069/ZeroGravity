@@ -11,13 +11,14 @@ import { CurrencyIcon } from "@/components/CurrencyIcon";
 import LeaderboardSkeleton from "./LeaderboardSkeleton";
 import { leaderboardService, LeaderboardEntry } from "@/services/leaderboardService";
 import { getBorderStyle, getAnimationClass } from "@/services/shopService";
+import AvatarPlaceholder from "@/components/AvatarPlaceholder";
 
 /** Weekly prizes for the top three */
 const REWARDS: Record<number, number> = { 1: 1000, 2: 500, 3: 250 };
 const MEDALS: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
 const card =
-  "overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#18181b] dark:shadow-none";
+  "overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#131313] dark:shadow-none";
 const th = "px-3 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5";
 
 function formatWeek(start: string, end: string) {
@@ -36,10 +37,7 @@ function Avatar({ user }: { user: NonNullable<LeaderboardEntry["user"]> }) {
         {user.profilePicture ? (
           <Image src={user.profilePicture} alt="" width={44} height={44} className="h-full w-full object-cover" />
         ) : (
-          <span className="text-xs font-medium text-gray-500 dark:text-gray-300">
-            {user.firstName.charAt(0).toUpperCase()}
-            {user.lastName.charAt(0).toUpperCase()}
-          </span>
+          <AvatarPlaceholder />
         )}
       </div>
     </div>
@@ -178,14 +176,14 @@ export default function Leaderboard() {
   if (error || !leaderboard) {
     return (
       <DashboardLayout>
-        <div className="mt-2">
+        <div className="mt-2 sm:mt-4">
           <PageHeader title="Leaderboard" />
-          <div className={`${card} p-6 text-center`}>
+          <div className={`${card} p-4 text-center sm:p-5`}>
             <p className="text-sm font-medium text-gray-900 dark:text-white">Couldn&apos;t load the leaderboard</p>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{error || "Please try again."}</p>
             <button
               onClick={fetchLeaderboard}
-              className="mt-4 inline-flex h-9 items-center rounded-lg bg-gray-900 px-4 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
+              className="mt-4 inline-flex h-9 items-center rounded-lg bg-gray-900 px-3.5 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
             >
               Try again
             </button>
@@ -201,7 +199,7 @@ export default function Leaderboard() {
 
   return (
     <DashboardLayout>
-      <div className="mt-2 mb-12">
+      <div className="mt-2 mb-12 sm:mt-4">
         <PageHeader
           title="Leaderboard"
           subtitle={`This week · ${formatWeek(leaderboard.weekStart, leaderboard.weekEnd)}`}
@@ -214,7 +212,7 @@ export default function Leaderboard() {
 
         {notEligible.length > 0 && (
           <section className="mt-10">
-            <h2 className="mb-1 text-lg font-medium text-gray-900 dark:text-white">
+            <h2 className="mb-1 text-base font-medium text-gray-900 dark:text-white">
               Not eligible <span className="font-normal text-gray-400 dark:text-gray-500">({notEligibleCount})</span>
             </h2>
             <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">
@@ -222,7 +220,7 @@ export default function Leaderboard() {
             </p>
             <Table entries={notEligible} ranked={false} />
             {notEligibleCount > notEligible.length && (
-              <p className="mt-3 text-center text-sm text-gray-400 dark:text-gray-500">
+              <p className="mt-3 text-center text-xs text-gray-400 dark:text-gray-500">
                 Showing the {notEligible.length} newest of {notEligibleCount} members
               </p>
             )}

@@ -11,6 +11,8 @@ export interface DailyTask {
   dailyStartTime?: string;
   dailyEndTime?: string;
   lastCompletedDate?: string;
+  // Set on tasks created by the AI planner
+  estimatedMinutes?: number;
   isActive: boolean;
   isCompletedToday?: boolean;
   createdAt: string;
@@ -56,7 +58,15 @@ export interface StudyPlanTask {
   description: string;
   priority: "low" | "medium" | "high";
   selected: boolean;
+  // How long the task should take; a day's tasks add up to the hours asked for
+  estimatedMinutes?: number;
+  // The task's slot in its plan (e.g. "d3b2"). Sent back on save so the same
+  // slot can never be saved twice.
+  key?: string;
 }
+
+// What is sent to the server when plan tasks are saved
+export type StudyPlanTaskInput = Omit<StudyPlanTask, "selected">;
 
 export interface StudyPlanQuota {
   used: number;
@@ -67,6 +77,11 @@ export interface StudyPlanQuota {
 export interface GenerateStudyPlanResponse {
   success: boolean;
   plan?: StudyPlanTask[];
+  planId?: string;
+  tasksPerDay?: number;
+  minutesPerDay?: number;
+  // Set when the plan is usable but not everything went to plan
+  notice?: string;
   topic?: string;
   startDate?: string;
   endDate?: string;
@@ -82,6 +97,8 @@ export interface BulkCreateResponse {
   success: boolean;
   data?: DailyTask[];
   count?: number;
+  // Tasks skipped because an earlier attempt had already saved them
+  alreadySaved?: number;
   message?: string;
 }
 
@@ -323,15 +340,17 @@ class DailyTasksService {
     return data;
   }
 
-  // Bulk create study tasks from a generated plan
+  // Bulk create study tasks from a generated plan. With the plan's id the save
+  // is safe to repeat: tasks an earlier attempt saved are skipped, not doubled.
   async bulkCreateStudyTasks(
-    tasks: Array<{ date: string; title: string; description: string; priority: string }>
+    tasks: StudyPlanTaskInput[],
+    planId?: string
   ): Promise<BulkCreateResponse> {
     const response = await apiCallWithAuth(
       API_ENDPOINTS.STUDY_PLANNER.BULK_CREATE,
       {
         method: "POST",
-        body: JSON.stringify({ tasks }),
+        body: JSON.stringify({ tasks, planId }),
       }
     );
 

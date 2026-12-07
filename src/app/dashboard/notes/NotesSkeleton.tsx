@@ -16,7 +16,7 @@ export default function NotesSkeleton({ isDocumentView = false }: { isDocumentVi
                 {/* Same header and toolbar as the notes page */}
                 <PageHeader
                   title="All Notes"
-                  subtitle={<span className="inline-block h-4 w-16 rounded align-middle skeleton sm:w-44" />}
+                  subtitle={<span className="inline-block h-4 w-16 rounded align-middle skeleton md:w-32" />}
                   actions={
                     <>
                       <div className="h-9 w-9 rounded-lg skeleton sm:w-[92px]" />
@@ -35,10 +35,10 @@ export default function NotesSkeleton({ isDocumentView = false }: { isDocumentVi
 
               {/* Note cards grid */}
               <div className="pt-4 sm:pt-6">
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
 
                   {/* New Note dashed card */}
-                  <div className="flex flex-col items-center justify-center h-44 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700">
+                  <div className="flex flex-col items-center justify-center h-48 rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-700">
                     <div className="w-10 h-10 rounded-full skeleton" />
                     <div className="h-[11px] w-14 rounded mt-2.5 skeleton" />
                   </div>
@@ -52,21 +52,21 @@ export default function NotesSkeleton({ isDocumentView = false }: { isDocumentVi
                   ].map((card, i) => (
                     <div
                       key={i}
-                      className="flex flex-col h-44 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-[#141414] overflow-hidden"
+                      className="flex flex-col h-48 rounded-xl border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-[#141414] overflow-hidden"
                     >
-                      <div className="flex items-center gap-2 px-3.5 pt-3.5 pb-2 flex-shrink-0">
-                        <div className="w-7 h-8 rounded-sm flex-shrink-0 skeleton" />
+                      <div className="flex items-center gap-2.5 px-4 pt-4 pb-2 flex-shrink-0">
+                        <div className="w-8 h-9 rounded flex-shrink-0 skeleton" />
                         <div className="flex-1 min-w-0">
-                          <div className={`h-[13px] ${card.title} bg-gray-200 dark:bg-gray-700 rounded`} />
+                          <div className={`h-[14px] ${card.title} bg-gray-200 dark:bg-gray-700 rounded`} />
                           <div className="h-[10px] w-10 rounded mt-1 skeleton" />
                         </div>
                       </div>
-                      <div className="flex-1 px-3.5 space-y-1.5 overflow-hidden">
+                      <div className="flex-1 px-4 space-y-1.5 overflow-hidden">
                         {card.lines.map((lw, li) => (
-                          <div key={li} className={`h-[11px] ${lw} bg-gray-100 dark:bg-gray-800/60 rounded`} />
+                          <div key={li} className={`h-3 ${lw} bg-gray-100 dark:bg-gray-800/60 rounded`} />
                         ))}
                       </div>
-                      <div className="flex items-center justify-between px-3.5 py-2 border-t border-gray-100 dark:border-white/[0.07] flex-shrink-0">
+                      <div className="flex min-h-[2.5rem] items-center justify-between px-4 py-2 border-t border-gray-100 dark:border-white/[0.07] flex-shrink-0">
                         {card.tag
                           ? <div className="h-[15px] w-16 rounded skeleton" />
                           : <div />

@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useEffect, useMemo, useState, Suspense } from "react";
+import React, { useEffect, useState, Suspense } from "react";
+import LoadMore from "@/components/ui/LoadMore";
+import { usePagedList, pageFromResponse } from "@/hooks/usePagedList";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
@@ -16,7 +18,10 @@ import {
   permanentlyDeletePracticeQuiz,
 } from "@/services/practiceQuizService";
 import { motion, AnimatePresence } from "framer-motion";
-import { Brain, Clock, Folder, Trash2, RotateCcw } from "lucide-react";
+import { Brain, Clock, Folder, Trash2, RotateCcw, Search } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
+import SlidingTabs from "@/components/ui/SlidingTabs";
+import { btnSecondary, cardPad, cardTitle, chip, emptyText, emptyTitle, pageContainer, pageMain, searchBox, searchInput, toolbarRow, toolbarTall } from "@/lib/ui";
 import DeletedQuizzesSkeleton, {
   DeletedQuizCardsSkeleton,
 } from "@/components/quizzes/DeletedQuizzesSkeleton";
@@ -39,8 +44,11 @@ type DeletedQuizCard = {
   isGivenUp?: boolean;
 };
 
+/** Deleted quizzes fetched per request. More come in with "Load more". */
+const PAGE_SIZE = 20;
+
 function DeletedQuizzesContent() {
-  const { isLoggedIn, isLoading: authLoading, user } = useAuth();
+  const { isLoggedIn, isLoading: authLoading } = useAuth();
   const { showToast, showDialog } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -49,11 +57,7 @@ function DeletedQuizzesContent() {
   const [activeTab, setActiveTab] = useState<"hosted" | "practice">(
     typeParam === "host" ? "hosted" : "practice",
   );
-  const [quizzes, setQuizzes] = useState<DeletedQuizCard[]>([]);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [filteredQuizzes, setFilteredQuizzes] = useState<DeletedQuizCard[]>([]);
-  const [searchLoading, setSearchLoading] = useState(false);
   const [processingQuizId, setProcessingQuizId] = useState<string | null>(null);
   const [processingAction, setProcessingAction] = useState<
     "restore" | "permanent" | null
@@ -73,75 +77,39 @@ function DeletedQuizzesContent() {
   useEffect(() => {
     if (!authLoading && !isLoggedIn) {
       router.push("/login");
-    } else if (isLoggedIn) {
-      fetchDeletedQuizzes();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoggedIn, authLoading, user, activeTab, router]);
+  }, [isLoggedIn, authLoading, router]);
 
-  useEffect(() => {
-    if (!searchTerm.trim()) {
-      setFilteredQuizzes(quizzes);
-      setSearchLoading(false);
-      return;
-    }
-
-    setSearchLoading(true);
-    const timeoutId = setTimeout(() => {
-      const term = searchTerm.toLowerCase();
-      const filtered = quizzes.filter((quiz) => {
-        const title = getQuizTitle(quiz).toLowerCase();
-        const desc = (quiz.description || "").toLowerCase();
-        const categories = (quiz.categories || []).join(" ").toLowerCase();
-        return (
-          title.includes(term) ||
-          desc.includes(term) ||
-          categories.includes(term)
-        );
-      });
-      setFilteredQuizzes(filtered);
-      setSearchLoading(false);
-    }, 250);
-
-    return () => clearTimeout(timeoutId);
-  }, [searchTerm, quizzes]);
-
-  const displayedQuizzes = useMemo(() => filteredQuizzes, [filteredQuizzes]);
-
-  const fetchDeletedQuizzes = async () => {
-    setLoading(true);
-    try {
+  // A page at a time for both kinds; the search runs on the server, over the whole trash
+  const trash = usePagedList<DeletedQuizCard>({
+    enabled: isLoggedIn,
+    resetKey: activeTab,
+    search: searchTerm,
+    pageSize: PAGE_SIZE,
+    getKey: (quiz) => quiz.quizId,
+    fetchPage: async ({ page, limit, search }) => {
       const response =
         activeTab === "hosted"
-          ? await listDeletedQuizzes()
-          : await listDeletedPracticeQuizzes();
-
-      if (response.success) {
-        setQuizzes((response.data || []) as DeletedQuizCard[]);
-      } else {
-        if (response.message?.includes("Pro subscription required")) {
-          showToast(
-            "Pro subscription required to access deleted quizzes.",
-            "error",
-          );
-          router.push("/dashboard/quizzes");
-        } else {
-          showToast(
-            response.message || "Failed to fetch deleted quizzes",
-            "error",
-          );
-        }
+          ? await listDeletedQuizzes({ page, limit, search })
+          : await listDeletedPracticeQuizzes({ page, limit, search });
+      if (!response.success && response.message?.includes("Pro subscription required")) {
+        showToast("Pro subscription required to access deleted quizzes.", "error");
+        router.push("/dashboard/quizzes");
       }
-    } catch (error) {
-      console.error("Error fetching deleted quizzes:", error);
-      showToast(
-        "Failed to load deleted quizzes. Please try again later.",
-        "error",
+      return pageFromResponse<DeletedQuizCard>(response, search, (quiz, term) =>
+        [quiz.title, quiz.name, quiz.topic, quiz.description, ...(quiz.categories || [])]
+          .join(" ")
+          .toLowerCase()
+          .includes(term),
       );
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+  });
+  const quizzes = trash.items;
+  const displayedQuizzes = trash.items;
+  // Also while the next page is fetched after the last loaded quiz was restored or deleted
+  const loading = trash.loading || (quizzes.length === 0 && trash.hasMore && !trash.moreError);
+  const searchLoading = trash.searching;
+  const nothingToShow = !loading && !trash.error && !trash.moreError && quizzes.length === 0;
 
   const handleRestoreQuiz = async (quizId: string, event: React.MouseEvent) => {
     event.stopPropagation();
@@ -162,10 +130,7 @@ function DeletedQuizzesContent() {
           : await restorePracticeQuiz(quizId);
 
       if (response.success) {
-        setQuizzes((prev) => prev.filter((quiz) => quiz.quizId !== quizId));
-        setFilteredQuizzes((prev) =>
-          prev.filter((quiz) => quiz.quizId !== quizId),
-        );
+        trash.removeItem(quizId);
         showToast("Quiz restored successfully!", "success");
       } else if (response.message?.includes("Pro subscription required")) {
         showToast("Pro subscription required to restore quizzes.", "error");
@@ -208,10 +173,7 @@ function DeletedQuizzesContent() {
           : await permanentlyDeletePracticeQuiz(quizId);
 
       if (response.success) {
-        setQuizzes((prev) => prev.filter((quiz) => quiz.quizId !== quizId));
-        setFilteredQuizzes((prev) =>
-          prev.filter((quiz) => quiz.quizId !== quizId),
-        );
+        trash.removeItem(quizId);
         showToast("Quiz permanently deleted", "success");
       } else if (response.message?.includes("Pro subscription required")) {
         showToast(
@@ -261,126 +223,65 @@ function DeletedQuizzesContent() {
 
   return (
     <div className="flex-1 flex flex-col bg-transparent">
-      <main className="py-6 sm:py-10 pb-16 sm:pb-24">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-4">
-          {/* Header */}
-          <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-2 sm:gap-4">
-              <button
-                onClick={() =>
-                  handleNavigate(
-                    `/dashboard/quizzes?type=${activeTab === "hosted" ? "host" : "practice"}`,
-                  )
-                }
-                onMouseEnter={() =>
-                  router.prefetch(
-                    `/dashboard/quizzes?type=${activeTab === "hosted" ? "host" : "practice"}`,
-                  )
-                }
-                className="p-2 -ml-2 text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors shrink-0 disabled:opacity-70"
-              >
-                {navigatingTo?.startsWith("/dashboard/quizzes?") ? (
-                  <div className="w-6 h-6 sm:w-8 sm:h-8 border-2 border-gray-500 dark:border-gray-400 border-t-transparent rounded-full animate-spin" />
-                ) : (
-                <svg
-                  className="w-6 h-6 sm:w-8 sm:h-8"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 19l-7-7 7-7"
-                  />
-                </svg>
+      <main className={pageMain}>
+        <div className={pageContainer}>
+          <PageHeader
+            title="Trash"
+            backHref={`/dashboard/quizzes?type=${activeTab === "hosted" ? "host" : "practice"}`}
+          />
+
+          {/* Tabs and search */}
+          <div className={toolbarRow}>
+            <SlidingTabs
+              size="md"
+              className="md:max-w-md"
+              active={activeTab}
+              onChange={(tab) => {
+                setActiveTab(tab);
+                setSearchTerm("");
+                router.push(`/dashboard/quizzes/deleted?type=${tab === "hosted" ? "host" : "practice"}`);
+              }}
+              tabs={[
+                { id: "practice", label: "Practice Quizzes" },
+                { id: "hosted", label: "Hosted Quizzes" },
+              ]}
+            />
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <label className={`${searchBox} ${toolbarTall}`}>
+                <Search size={15} className="shrink-0 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder={`Search deleted ${activeTab === "hosted" ? "hosted" : "practice"} quizzes...`}
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className={searchInput}
+                />
+                {searchLoading && (
+                  <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-gray-300 border-t-black dark:border-white/15 dark:border-t-white" />
                 )}
-              </button>
-              <div className="flex-1 min-w-0">
-                <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white mb-0.5 sm:mb-1">
-                  Trash
-                </h1>
-              </div>
-            </div>
-          </div>
-
-          {/* Tabs and Search */}
-          <div className="flex flex-col sm:flex-row sm:items-stretch justify-between gap-2 sm:gap-4 mb-3 sm:mb-6">
-            <div className="flex bg-gray-100/80 dark:bg-[#18181b]/80 backdrop-blur-xl p-1.5 rounded-2xl border border-gray-200/50 dark:border-white/5 w-full sm:flex-[3] overflow-hidden relative z-0">
-              {(["practice", "hosted"] as const).map((tab) => {
-                const isActive = activeTab === tab;
-                return (
-                  <button
-                    key={tab}
-                    onClick={() => {
-                      setActiveTab(tab);
-                      setSearchTerm("");
-                      router.push(
-                        `/dashboard/quizzes/deleted?type=${tab === "hosted" ? "host" : "practice"}`,
-                      );
-                    }}
-                    className={`flex-1 relative px-5 py-2 sm:px-8 sm:py-2.5 text-xs sm:text-sm font-medium rounded-xl whitespace-nowrap transition-colors z-10 ${
-                      isActive
-                        ? "text-black dark:text-white"
-                        : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.div
-                        layoutId="active-deleted-quiz-type-tab"
-                        className="absolute inset-0 bg-white dark:bg-[#232327] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-xl"
-                        transition={{
-                          type: "spring",
-                          stiffness: 500,
-                          damping: 30,
-                        }}
-                        style={{ zIndex: -1 }}
-                      />
-                    )}
-                    {tab === "hosted" ? "Hosted Quizzes" : "Practice Quizzes"}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="relative w-full sm:flex-[2] flex">
-              <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 z-10">
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                  />
-                </svg>
-              </div>
-              <input
-                type="text"
-                placeholder={`Search deleted ${activeTab === "hosted" ? "hosted" : "practice"} quizzes...`}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full flex-1 border border-gray-300 dark:border-white/15 bg-white dark:bg-[#1a1a1d] text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 pl-10 pr-4 py-3 sm:py-0 text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 rounded-2xl shadow-sm min-h-[48px] sm:min-h-0"
-              />
+              </label>
             </div>
           </div>
 
           {loading && <DeletedQuizCardsSkeleton />}
 
-          {!loading &&
-            displayedQuizzes.length === 0 &&
-            quizzes.length === 0 && (
-              <div className="py-16 px-4 text-center min-h-[550px] flex items-center justify-center">
+          {/* The list could not be loaded */}
+          {!loading && trash.error && (
+            <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">
+              <p className="text-sm text-gray-600 dark:text-gray-400">{trash.error}</p>
+              <button type="button" onClick={trash.reload} className={btnSecondary}>
+                Try again
+              </button>
+            </div>
+          )}
+
+          {nothingToShow && !trash.appliedSearch && !searchLoading && (
+              <div className="flex min-h-[360px] items-center justify-center px-4 py-16 text-center">
                 <div className="max-w-md mx-auto">
-                  <div className="mb-6">
-                    <div className="w-20 h-20 sm:w-28 sm:h-28 mx-auto flex items-center justify-center mb-6">
+                  <div>
+                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center">
                       <svg
-                        className="w-16 h-16 sm:w-24 sm:h-24 text-black dark:text-white opacity-20 dark:opacity-40"
+                        className="h-12 w-12 text-black opacity-20 dark:text-white dark:opacity-40"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -394,10 +295,10 @@ function DeletedQuizzesContent() {
                       </svg>
                     </div>
                   </div>
-                  <h2 className="text-xl font-light text-gray-900 dark:text-white mb-3">
+                  <h2 className={`${emptyTitle} mb-1.5`}>
                     No deleted quizzes
                   </h2>
-                  <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed mb-6">
+                  <p className={`${emptyText} mb-5`}>
                     Quizzes you delete will appear here. You can restore them or
                     permanently delete them.
                   </p>
@@ -412,10 +313,10 @@ function DeletedQuizzesContent() {
                         `/dashboard/quizzes?type=${activeTab === "hosted" ? "host" : "practice"}`,
                       )
                     }
-                    className="inline-flex items-center justify-center px-6 py-2 border border-gray-300 dark:border-white/15 text-gray-700 dark:text-gray-300 text-sm font-medium hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-all rounded-lg disabled:opacity-70"
+                    className={btnSecondary}
                   >
                     {navigatingTo?.startsWith("/dashboard/quizzes?") ? (
-                      <div className="w-5 h-5 border-2 border-gray-500 dark:border-gray-300 border-t-transparent rounded-full animate-spin" />
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                     ) : (
                       "Back to Quizzes"
                     )}
@@ -424,21 +325,15 @@ function DeletedQuizzesContent() {
               </div>
             )}
 
-          {!loading &&
-            searchLoading &&
-            displayedQuizzes.length === 0 &&
-            quizzes.length > 0 && <DeletedQuizCardsSkeleton />}
+          {nothingToShow && searchLoading && <DeletedQuizCardsSkeleton />}
 
-          {!loading &&
-            !searchLoading &&
-            displayedQuizzes.length === 0 &&
-            quizzes.length > 0 && (
+          {nothingToShow && trash.appliedSearch && !searchLoading && (
               <div className="flex flex-col items-center justify-center py-16 px-4">
                 <div className="max-w-md mx-auto text-center">
-                  <div className="mb-6">
-                    <div className="w-20 h-20 sm:w-28 sm:h-28 mx-auto flex items-center justify-center mb-6">
+                  <div>
+                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center">
                       <svg
-                        className="w-16 h-16 sm:w-24 sm:h-24 text-black dark:text-white opacity-20 dark:opacity-40"
+                        className="h-12 w-12 text-black opacity-20 dark:text-white dark:opacity-40"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -452,15 +347,15 @@ function DeletedQuizzesContent() {
                       </svg>
                     </div>
                   </div>
-                  <h2 className="text-xl font-light text-gray-900 dark:text-white mb-3">
+                  <h2 className={`${emptyTitle} mb-1.5`}>
                     No deleted quizzes found
                   </h2>
-                  <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed mb-6">
+                  <p className={`${emptyText} mb-5`}>
                     Try adjusting your search terms
                   </p>
                   <button
                     onClick={() => setSearchTerm("")}
-                    className="inline-flex items-center justify-center px-6 py-2 border border-gray-300 dark:border-white/15 text-gray-700 dark:text-gray-300 text-sm font-medium hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-all rounded-lg"
+                    className={btnSecondary}
                   >
                     Clear Search
                   </button>
@@ -469,7 +364,7 @@ function DeletedQuizzesContent() {
             )}
 
           {!loading && displayedQuizzes.length > 0 && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               <AnimatePresence initial={false} mode="popLayout">
                 {displayedQuizzes.map((quiz) => (
                   <motion.div
@@ -478,19 +373,19 @@ function DeletedQuizzesContent() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, transition: { duration: 0.15 } }}
                     transition={{ duration: 0.25, ease: "easeOut" }}
-                    className="flex flex-col h-full bg-white dark:bg-[#1a1a1d] shadow-sm p-5 sm:p-6 transition-all duration-200 border border-gray-100 dark:border-white/10 hover:border-gray-300 dark:hover:border-gray-600 hover:shadow-md rounded-xl"
-                    style={{ minHeight: "180px" }}
+                    className={`${cardPad} flex flex-col h-full bg-white dark:bg-[#151515] shadow-sm transition-all duration-200 border border-gray-100 dark:border-white/10 hover:border-gray-300 dark:hover:border-gray-600 hover:shadow-md rounded-xl`}
+                    style={{ minHeight: "192px" }}
                   >
                     {/* Header: Title and Actions */}
-                    <div className="flex items-start justify-between gap-4">
-                      <h3 className="text-xl sm:text-2xl font-light text-black dark:text-white line-clamp-2 leading-snug">
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className={`${cardTitle} line-clamp-2`}>
                         {getQuizTitle(quiz)}
                       </h3>
-                      <div className="flex items-center gap-1 shrink-0 mt-1">
+                      <div className="-mr-1.5 -mt-1.5 flex shrink-0 items-center gap-0.5">
                         <button
                           onClick={(e) => handleRestoreQuiz(quiz.quizId, e)}
                           disabled={processingQuizId === quiz.quizId}
-                          className="p-1.5 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/30 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors rounded-xl border border-transparent hover:border-green-100 dark:hover:border-green-900/50 relative z-20"
+                          className="relative z-20 inline-flex h-8 w-8 items-center justify-center rounded-lg text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/30 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                           title="Restore quiz"
                           aria-label="Restore quiz"
                         >
@@ -505,7 +400,7 @@ function DeletedQuizzesContent() {
                         <button
                           onClick={(e) => handlePermanentDelete(quiz.quizId, e)}
                           disabled={processingQuizId === quiz.quizId}
-                          className="p-1.5 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors rounded-xl border border-transparent hover:border-red-100 dark:hover:border-red-900/50 relative z-20"
+                          className="relative z-20 inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                           title="Permanently delete quiz"
                           aria-label="Permanently delete quiz"
                         >
@@ -521,11 +416,11 @@ function DeletedQuizzesContent() {
 
                     {/* Categories */}
                     {quiz.categories && quiz.categories.length > 0 ? (
-                      <div className="flex flex-row flex-wrap items-center gap-1.5 mt-3 mb-auto">
+                      <div className="mb-auto mt-2 flex flex-row flex-wrap items-center gap-1.5">
                         {quiz.categories.slice(0, 3).map((cat, idx) => (
                           <div
                             key={idx}
-                            className="flex items-center gap-1.5 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium px-2 py-1 rounded-xl bg-gray-50 dark:bg-[#1f1f23]/50 border border-gray-100 dark:border-white/10"
+                            className={`${chip} border border-gray-100 bg-gray-50 text-gray-500 dark:border-white/10 dark:bg-[#1a1a1a]/50 dark:text-gray-400`}
                           >
                             <Folder className="w-3 h-3" />
                             {cat}
@@ -533,8 +428,8 @@ function DeletedQuizzesContent() {
                         ))}
                       </div>
                     ) : (
-                      <div className="flex flex-row flex-wrap items-center gap-1.5 mt-3 mb-auto">
-                        <div className="flex items-center gap-1.5 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium px-2 py-1 rounded-xl bg-gray-50 dark:bg-[#1f1f23]/50 border border-gray-100 dark:border-white/10">
+                      <div className="mb-auto mt-2 flex flex-row flex-wrap items-center gap-1.5">
+                        <div className={`${chip} border border-gray-100 bg-gray-50 text-gray-500 dark:border-white/10 dark:bg-[#1a1a1a]/50 dark:text-gray-400`}>
                           <Folder className="w-3 h-3" />
                           {quiz.topic || "General"}
                         </div>
@@ -542,25 +437,25 @@ function DeletedQuizzesContent() {
                     )}
 
                     {/* Bottom: Stats and Badges */}
-                    <div className="flex items-end justify-between mt-6 pt-4 border-t border-gray-100 dark:border-white/10">
-                      <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
+                    <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 dark:border-white/10">
+                      <div className="flex items-center gap-4 text-[13px] text-gray-600 dark:text-gray-400">
                         <div className="flex items-center gap-1.5">
                           <Brain className="w-4 h-4 text-gray-400" />
-                          <span className="font-medium text-xs sm:text-sm">
+                          <span>
                             {getQuestionsCount(quiz)} Qs
                           </span>
                         </div>
                         {quiz.timePerQuestion != null && quiz.timePerQuestion > 0 && (
                           <div className="flex items-center gap-1.5">
                             <Clock className="w-4 h-4 text-gray-400" />
-                            <span className="font-medium text-xs sm:text-sm">
+                            <span>
                               {quiz.timePerQuestion}s / Q
                             </span>
                           </div>
                         )}
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-xl bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400">
+                        <span className={`${chip} bg-red-100 capitalize text-red-700 dark:bg-red-900/30 dark:text-red-400`}>
                           {getStatus(quiz)}
                         </span>
                       </div>
@@ -569,6 +464,18 @@ function DeletedQuizzesContent() {
                 ))}
               </AnimatePresence>
             </div>
+          )}
+          {!loading && (quizzes.length > 0 || trash.moreError) && (
+            <LoadMore
+              className="mt-6 sm:mt-8"
+              shown={quizzes.length}
+              total={trash.total}
+              hasMore={trash.hasMore}
+              loading={trash.loadingMore}
+              error={trash.moreError}
+              onLoadMore={trash.loadMore}
+              pageSize={PAGE_SIZE}
+            />
           )}
         </div>
       </main>

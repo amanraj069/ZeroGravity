@@ -144,7 +144,7 @@ const AddGoalModal: React.FC<AddGoalModalProps> = ({
 
   return (
     <Modal title={isEditing ? "Edit goal" : "New goal"} onClose={onClose} size="max-w-xl">
-      <form onSubmit={handleSubmit} className="space-y-4 p-5">
+      <form onSubmit={handleSubmit} className="space-y-4 p-5 sm:p-6">
         <div>
           <label htmlFor="goal-title" className={modalLabel}>
             Title
@@ -261,7 +261,7 @@ const AddGoalModal: React.FC<AddGoalModalProps> = ({
                       type="button"
                       onClick={() => removeMilestone(milestoneIndex)}
                       aria-label="Remove milestone"
-                      className="shrink-0 rounded-lg p-2 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                     >
                       <X size={16} />
                     </button>
@@ -273,7 +273,7 @@ const AddGoalModal: React.FC<AddGoalModalProps> = ({
           <button
             type="button"
             onClick={addMilestone}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-gray-300 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:border-gray-400 hover:text-gray-900 dark:border-white/15 dark:text-gray-400 dark:hover:border-white/30 dark:hover:text-white"
+            className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-gray-300 text-sm font-medium text-gray-600 transition-colors hover:border-gray-400 hover:text-gray-900 dark:border-white/15 dark:text-gray-400 dark:hover:border-white/30 dark:hover:text-white"
           >
             <Plus size={15} />
             Add milestone

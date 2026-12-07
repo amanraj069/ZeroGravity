@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isShellPath } from "./shellRoutes";
 
 /**
@@ -13,10 +13,14 @@ import { isShellPath } from "./shellRoutes";
  * has to be seen before that. Links can opt out with data-no-pending.
  */
 export function usePendingNavigation(pathname: string, samePage: (a: string, b: string) => boolean) {
-  const [pending, setPending] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ to: string; from: string } | null>(null);
+  const current = useRef(pathname);
 
   // Arrived (or went back/forward): nothing pending any more
-  useEffect(() => setPending(null), [pathname]);
+  useEffect(() => {
+    current.current = pathname;
+    setPending(null);
+  }, [pathname]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -28,7 +32,7 @@ export function usePendingNavigation(pathname: string, samePage: (a: string, b: 
       if (samePage(url.pathname, window.location.pathname)) return;
       // Leaving the shell (home, About, Contact…): the next page has its own frame, so no shell skeleton
       if (!isShellPath(url.pathname)) return;
-      setPending(url.pathname);
+      setPending({ to: url.pathname, from: current.current });
     };
     const onPop = () => setPending(null);
     document.addEventListener("click", onClick, true);
@@ -46,5 +50,7 @@ export function usePendingNavigation(pathname: string, samePage: (a: string, b: 
     return () => clearTimeout(t);
   }, [pending]);
 
-  return pending;
+  // Only while still on the page the click came from: the effect above clears a render late, and
+  // the arriving page must not mount inside the hidden wrapper (anything it measures would read 0)
+  return pending && pending.from === pathname ? pending.to : null;
 }

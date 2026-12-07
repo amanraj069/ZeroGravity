@@ -245,7 +245,7 @@ export default function ActivityGraph({
   if (isPrivate) {
     return (
       <div
-        className={`border border-gray-200 dark:border-white/10 p-4 bg-white dark:bg-[#18181b] rounded-xl ${className}`}
+        className={`border border-gray-200 dark:border-white/10 p-4 bg-white dark:bg-[#131313] rounded-xl ${className}`}
       >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -278,7 +278,7 @@ export default function ActivityGraph({
     return (
       <div
         aria-busy="true"
-        className={`border border-gray-200 dark:border-white/10 p-3 md:p-4 bg-white dark:bg-[#18181b] rounded-xl ${className}`}
+        className={`border border-gray-200 dark:border-white/10 p-3 md:p-4 bg-white dark:bg-[#131313] rounded-xl ${className}`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-0 mb-3">
           <div className="h-3.5 w-52 rounded skeleton sm:h-4" />
@@ -312,7 +312,7 @@ export default function ActivityGraph({
   if (!activityData) {
     return (
       <div
-        className={`border border-gray-200 dark:border-white/10 p-4 bg-white dark:bg-[#18181b] rounded-xl ${className}`}
+        className={`border border-gray-200 dark:border-white/10 p-4 bg-white dark:bg-[#131313] rounded-xl ${className}`}
       >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -328,7 +328,7 @@ export default function ActivityGraph({
 
   return (
     <div
-      className={`border border-gray-200 dark:border-white/10 p-3 md:p-4 bg-white dark:bg-[#18181b] rounded-xl ${className}`}
+      className={`border border-gray-200 dark:border-white/10 p-3 md:p-4 bg-white dark:bg-[#131313] rounded-xl ${className}`}
     >
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-0 mb-3">
@@ -360,8 +360,10 @@ export default function ActivityGraph({
         className="w-full overflow-x-auto pb-1 sm:pb-2 scrollbar-thin"
       >
         <div className="flex min-w-fit w-full">
-          {/* Day Labels Column */}
-          <div className="flex flex-col gap-[2px] sm:gap-[3px] pr-2 sm:pr-4 lg:pr-8 text-[9px] sm:text-xs text-gray-500 dark:text-gray-400 flex-shrink-0 pt-0">
+          {/* Day labels: pinned to the left edge, so they stay readable when the
+              graph is scrolled sideways (it opens scrolled to the latest month).
+              The background matches the card so day cells slide under it. */}
+          <div className="sticky left-0 z-20 flex flex-col gap-[2px] sm:gap-[3px] pr-2 sm:pr-4 lg:pr-8 text-[9px] sm:text-xs text-gray-500 dark:text-gray-400 flex-shrink-0 pt-0 bg-white dark:bg-[#131313]">
             <div className="h-[9px] sm:h-[11px]"></div>
             <div className="h-[9px] sm:h-[11px] flex items-center">Mon</div>
             <div className="h-[9px] sm:h-[11px]"></div>

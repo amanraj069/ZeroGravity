@@ -146,6 +146,7 @@ export const API_ENDPOINTS = {
     POWERUPS: `${API_BASE_URL}/api/shop/powerups`,
     BUY_POWERUP: `${API_BASE_URL}/api/shop/powerups/buy`,
     USE_TICKET: `${API_BASE_URL}/api/shop/powerups/use-ticket`,
+    VOYAGER_DAYS: `${API_BASE_URL}/api/shop/powerups/voyager-days`,
     USE_VOYAGER: `${API_BASE_URL}/api/shop/powerups/use-voyager`,
   },
   // Contact endpoints

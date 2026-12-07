@@ -88,16 +88,69 @@ export const joinQuiz = async (
   return res.json();
 };
 
-export const listParticipants = async (quizId: string) => {
-  const res = await apiCallWithAuth(API_ENDPOINTS.QUIZZES.PARTICIPANTS(quizId));
-  return res.json();
-};
+// The server hands participants out a page at a time. A lobby, a host screen and the "N joined"
+// counts all need the whole room, so these walk every page and return one complete list in the
+// same shape a single page has. A page that fails makes the whole call fail: half a room must
+// never be shown as the room.
+const MAX_PARTICIPANT_PAGES = 40;
 
-// Public endpoint for participants to see other participants
-export const listParticipantsPublic = async (quizId: string) => {
-  const res = await apiCall(API_ENDPOINTS.QUIZZES.PARTICIPANTS_PUBLIC(quizId));
-  return res.json();
-};
+async function allParticipantPages(
+  fetchPage: (page: number) => Promise<Response>,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): Promise<any> {
+  const first = await (await fetchPage(1)).json();
+  if (!first?.success || !Array.isArray(first.participants)) return first;
+
+  const seen = new Set<string>();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const participants: any[] = [];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const add = (rows: any[]) => {
+    for (const row of rows) {
+      // Someone leaving between two requests shifts the pages by one; never list a person twice
+      const id = String(row?.quizUserId ?? row?._id ?? "");
+      if (id && seen.has(id)) continue;
+      if (id) seen.add(id);
+      participants.push(row);
+    }
+  };
+  add(first.participants);
+
+  let hasNext = first.pagination?.hasNext === true;
+  for (let page = 2; hasNext && page <= MAX_PARTICIPANT_PAGES; page++) {
+    const next = await (await fetchPage(page)).json();
+    if (!next?.success || !Array.isArray(next.participants)) return next;
+    add(next.participants);
+    hasNext = next.pagination?.hasNext === true && next.participants.length > 0;
+  }
+
+  return {
+    ...first,
+    participants,
+    pagination: {
+      ...first.pagination,
+      total: Math.max(first.pagination?.total ?? 0, participants.length),
+      hasNext,
+    },
+  };
+}
+
+/** Everyone in the quiz, for its owner. */
+export const listParticipants = async (quizId: string) =>
+  allParticipantPages((page) =>
+    apiCallWithAuth(`${API_ENDPOINTS.QUIZZES.PARTICIPANTS(quizId)}?limit=500&page=${page}`),
+  );
+
+/**
+ * Everyone in the quiz, for a participant. With `me` (the caller's quizUserId) the answer also
+ * carries `isMember`: whether the server still has them in this quiz.
+ */
+export const listParticipantsPublic = async (quizId: string, me?: string) =>
+  allParticipantPages((page) => {
+    const qs = new URLSearchParams({ limit: "100", page: String(page) });
+    if (me) qs.set("me", me);
+    return apiCall(`${API_ENDPOINTS.QUIZZES.PARTICIPANTS_PUBLIC(quizId)}?${qs}`);
+  });
 
 export const hostQuiz = async (quizId: string) => {
   const res = await apiCallWithAuth(API_ENDPOINTS.QUIZZES.PUBLISH(quizId), {

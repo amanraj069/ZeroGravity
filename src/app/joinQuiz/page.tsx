@@ -384,16 +384,21 @@ function JoinQuizContent() {
 
       // Fetch initial participants list and quiz info
       try {
-        const p = await listParticipantsPublic(joined.quizId);
+        const p = await listParticipantsPublic(joined.quizId, joined.quizUserId);
         if (p?.success && p.participants) {
           setParticipants(p.participants);
 
-          // Hard guard: if current local session user is not in participant list,
-          // invalidate stale local session and send user back to join entry.
-          const isCurrentUserInQuiz = p.participants.some(
+          // Hard guard: if the server no longer has this session's user in the quiz, the local
+          // session is stale: send them back to the join entry. The server answers that
+          // directly (isMember). Only an older server, which does not, is judged by the list,
+          // and then only when the list is known to be the whole room.
+          const inList = p.participants.some(
             (participant: QuizParticipant) =>
               participant.quizUserId === joined.quizUserId,
           );
+          const listIsComplete = p.pagination?.hasNext !== true;
+          const isCurrentUserInQuiz =
+            typeof p.isMember === "boolean" ? p.isMember : inList || !listIsComplete;
 
           if (!isCurrentUserInQuiz) {
             invalidateLocalSession();
@@ -640,7 +645,7 @@ function JoinQuizContent() {
           <div className="max-w-6xl mx-auto w-full sm:px-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8 items-stretch">
               {/* Form section - First on mobile, Second on desktop */}
-              <div className="bg-white/90 dark:bg-[#1c1c1f]/90 backdrop-blur-sm p-5 sm:p-8 lg:p-10 border border-gray-200 dark:border-white/15 shadow-lg h-auto lg:h-[75dvh] flex flex-col justify-start order-1 lg:order-2 rounded-xl">
+              <div className="bg-white/90 dark:bg-[#171717]/90 backdrop-blur-sm p-5 sm:p-8 lg:p-10 border border-gray-200 dark:border-white/15 shadow-lg h-auto lg:h-[75dvh] flex flex-col justify-start order-1 lg:order-2 rounded-xl">
                 <div className="mb-4 sm:mb-6">
                   <h3 className="text-lg sm:text-xl font-light text-gray-900 dark:text-white mb-1 sm:mb-2">
                     Ready to Launch?
@@ -696,7 +701,7 @@ function JoinQuizContent() {
               </div>
 
               {/* Avatar Selection - Second on mobile, First on desktop */}
-              <div className="bg-white/80 dark:bg-[#1c1c1f]/80 backdrop-blur-sm p-4 sm:p-6 lg:p-8 border border-gray-200 dark:border-white/15 min-h-[350px] h-[40dvh] sm:h-[50dvh] lg:h-[75dvh] flex flex-col order-2 lg:order-1 rounded-xl">
+              <div className="bg-white/80 dark:bg-[#171717]/80 backdrop-blur-sm p-4 sm:p-6 lg:p-8 border border-gray-200 dark:border-white/15 min-h-[350px] h-[40dvh] sm:h-[50dvh] lg:h-[75dvh] flex flex-col order-2 lg:order-1 rounded-xl">
                 <div className="mb-4 sm:mb-6">
                   <h3 className="text-lg sm:text-xl font-light text-gray-900 dark:text-white mb-1 sm:mb-2">
                     Choose Your Avatar
@@ -807,7 +812,7 @@ function JoinQuizContent() {
         <div className="w-full max-w-6xl">
           {showKickedOut ? (
             <div className="flex flex-col items-center justify-center min-h-[500px] py-12">
-              <div className="bg-white dark:bg-[#1c1c1f] border border-gray-200 dark:border-white/15 p-8 sm:p-12 max-w-md w-full text-center rounded-xl">
+              <div className="bg-white dark:bg-[#171717] border border-gray-200 dark:border-white/15 p-8 sm:p-12 max-w-md w-full text-center rounded-xl">
                 <div className="w-20 h-20 sm:w-28 sm:h-28 mx-auto mb-6 sm:mb-8 flex items-center justify-center">                  <span className="text-5xl sm:text-7xl">💀</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-light text-gray-900 dark:text-white mb-3 tracking-tight">
@@ -855,9 +860,9 @@ function JoinQuizContent() {
               </button>
             </div>
           ) : currentQuestion ? (
-            <div className="bg-white dark:bg-[#1c1c1f] border border-gray-200 dark:border-white/15 min-h-[75dvh] lg:min-h-[70dvh] flex flex-col rounded-xl overflow-hidden">
+            <div className="bg-white dark:bg-[#171717] border border-gray-200 dark:border-white/15 min-h-[75dvh] lg:min-h-[70dvh] flex flex-col rounded-xl overflow-hidden">
               {/* Question Header with Timer and Progress */}
-              <div className="p-4 sm:p-6 border-b border-gray-200 dark:border-white/15 bg-white dark:bg-[#1c1c1f]/80">
+              <div className="p-4 sm:p-6 border-b border-gray-200 dark:border-white/15 bg-white dark:bg-[#171717]/80">
                 <div className="flex items-center justify-between gap-4 mb-4">
                   {/* Progress Indicator */}
                   <div className="flex flex-col text-[10px] sm:text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest leading-tight">
@@ -885,7 +890,7 @@ function JoinQuizContent() {
                       ? "bg-red-500 text-white border-red-600"
                       : timeLeft <= 30
                         ? "bg-amber-500 text-white border-amber-600"
-                        : "bg-gray-100 dark:bg-[#26262a] text-gray-900 dark:text-white border-gray-200 dark:border-gray-600"
+                        : "bg-gray-100 dark:bg-[#212121] text-gray-900 dark:text-white border-gray-200 dark:border-gray-600"
                       } rounded-lg`}
                   >
                     {Math.floor(timeLeft / 60)}:
@@ -970,7 +975,7 @@ function JoinQuizContent() {
             <div className="pb-16">
               <div className="mx-auto pb-4">
                 {/* Participants Section */}
-                <div className="border border-gray-200 dark:border-white/15 bg-white dark:bg-[#1c1c1f] lg:mt-4 min-h-[50dvh] lg:min-h-[70dvh] rounded-xl overflow-hidden">
+                <div className="border border-gray-200 dark:border-white/15 bg-white dark:bg-[#171717] lg:mt-4 min-h-[50dvh] lg:min-h-[70dvh] rounded-xl overflow-hidden">
                   <div className="p-4 border-b border-gray-200 dark:border-white/15 flex items-center justify-between">
                     <h3 className="text-base font-medium text-gray-900 dark:text-white">
                       Participants
@@ -988,7 +993,7 @@ function JoinQuizContent() {
                             key={p.quizUserId}
                             className={`flex flex-row sm:flex-col items-center sm:text-center p-2 sm:p-3 transition-all rounded-xl gap-4 sm:gap-0 ${p.quizUserId === joined?.quizUserId
                               ? "border border-amber-500 bg-amber-50/50 dark:bg-amber-900/10"
-                              : "hover:bg-gray-50 dark:hover:bg-[#26262a]/50"
+                              : "hover:bg-gray-50 dark:hover:bg-[#212121]/50"
                               }`}
                           >
                             {p.participantAvatar ? (

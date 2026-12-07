@@ -1,16 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   X,
   Check,
+  Minus,
   AlertCircle,
+  Info,
   Sparkles,
   RefreshCw,
-  ChevronDown,
-  ChevronUp,
-  Settings2,
+  Pencil,
+  Clock,
   BookOpen,
   Zap,
   FlaskConical,
@@ -20,56 +21,67 @@ import { modalButtonPrimary, modalButtonSecondary, modalField, modalLabel } from
 import {
   dailyTasksService,
   StudyPlanTask,
+  StudyPlanTaskInput,
   StudyPlanQuota,
 } from "@/services/dailyTasksService";
-import LoadingSpinner from "@/components/LoadingSpinner";
+import SlidingTabs from "@/components/ui/SlidingTabs";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface StudyPlannerModalProps {
   isOpen: boolean;
   onClose: () => void;
+  // Saves the picked tasks. Must reject when the save fails: the plan is only
+  // cleared once this resolves.
   onAddSelectedTasks: (
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    tasks: any[],
-  ) => void;
+    tasks: StudyPlanTaskInput[],
+    planId?: string,
+  ) => Promise<void>;
   initialPrompt?: string;
   initialStyle?: string;
 }
 
-// Study Focus Styles definition
-interface StudyStyle {
-  id: string;
-  label: string;
-  description: string;
-  icon: React.ReactNode;
-}
+// The limits the server enforces (services/studyPlanner/budget.js). They are
+// repeated here only to show the size of the plan before it is generated; the
+// server decides the real numbers and sends them back with the plan.
+const MAX_DAYS = 30;
+const MAX_TOPIC = 500;
+const HOURS = ["1", "2", "3", "4", "5", "6", "7", "8"];
+// More hours buy longer, deeper tasks, not one task per hour: 8 hours is 5
+// tasks of about 95 minutes. Index 0 is 1 hour.
+const TASKS_FOR_HOURS = [2, 2, 3, 3, 4, 4, 5, 5];
+const tasksPerDayFor = (hours: number) =>
+  TASKS_FOR_HOURS[Math.min(Math.max(hours, 1), TASKS_FOR_HOURS.length) - 1];
 
-const STUDY_STYLES: StudyStyle[] = [
+const STUDY_STYLES = [
   {
     id: "balanced",
     label: "Balanced",
-    description: "Progressive learning from basics to advanced",
-    icon: <BookOpen className="w-4 h-4" />,
+    description: "Fundamentals first, then practice, then the advanced parts.",
+    Icon: BookOpen,
   },
   {
     id: "exam-cram",
-    label: "Exam Cram",
-    description: "High-yield concepts, active recall & mock tests",
-    icon: <Zap className="w-4 h-4" />,
+    label: "Exam cram",
+    description: "Most-tested concepts first, with recall drills and mock tests.",
+    Icon: Zap,
   },
   {
     id: "deep-dive",
-    label: "Deep Dive",
-    description: "Deep conceptual mastery & detailed note-taking",
-    icon: <FlaskConical className="w-4 h-4" />,
+    label: "Deep dive",
+    description: "Fewer topics in more depth: first principles, notes, comparisons.",
+    Icon: FlaskConical,
   },
   {
     id: "practical",
     label: "Practical",
-    description: "Hands-on coding, projects & implementation",
-    icon: <Wrench className="w-4 h-4" />,
+    description: "Something to build, run or debug every day, adding up to a project.",
+    Icon: Wrench,
   },
 ];
+
+// Tabs sit on the dialog's own surface here, so they get a visible track
+const tabsInDialog =
+  "!border-gray-200 !bg-gray-50 dark:!border-white/10 dark:!bg-white/[0.03] !backdrop-blur-none";
 
 // Helper function to get local date string in YYYY-MM-DD format
 const getLocalDateString = (date: Date = new Date()): string => {
@@ -79,6 +91,71 @@ const getLocalDateString = (date: Date = new Date()): string => {
   return `${year}-${month}-${day}`;
 };
 
+const parseLocalDate = (value: string) => new Date(value + "T00:00:00");
+
+const shortDate = (value: string) =>
+  parseLocalDate(value).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+// 45 -> "45 min", 60 -> "1 h", 90 -> "1 h 30 min"
+const formatMinutes = (minutes: number): string => {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+};
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+const PRIORITY_TAG: Record<string, string> = {
+  high: "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300",
+  medium:
+    "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300",
+  low: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300",
+};
+
+// What the plan on screen was generated from. The form can change afterwards
+// without the plan's heading changing with it.
+interface PlanMeta {
+  topic: string;
+  days: number;
+  tasksPerDay: number;
+  styleLabel: string;
+}
+
+function CheckBox({ state }: { state: "on" | "off" | "some" }) {
+  return (
+    <span
+      aria-hidden
+      className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
+        state === "off"
+          ? "border-gray-300 dark:border-gray-600"
+          : "border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-emerald-950"
+      }`}
+    >
+      {state === "on" && <Check className="h-3 w-3" strokeWidth={3} />}
+      {state === "some" && <Minus className="h-3 w-3" strokeWidth={3} />}
+    </span>
+  );
+}
+
+function Stat({ value, caption }: { value: string; caption: string }) {
+  return (
+    <div className="min-w-0 px-3 py-3 sm:px-4">
+      <dt className="truncate text-base font-semibold text-gray-900 dark:text-white sm:text-lg">
+        {value}
+      </dt>
+      <dd className="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400">{caption}</dd>
+    </div>
+  );
+}
+
+const spinner = (
+  <span
+    aria-hidden
+    className="h-4 w-4 flex-shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
+  />
+);
+
 export default function StudyPlannerModal({
   isOpen,
   onClose,
@@ -86,24 +163,31 @@ export default function StudyPlannerModal({
   initialPrompt = "",
   initialStyle = "balanced",
 }: StudyPlannerModalProps) {
-  // Study Planner State
   const [spTopic, setSpTopic] = useState(initialPrompt);
   const [spStartDate, setSpStartDate] = useState(getLocalDateString());
   const [spEndDate, setSpEndDate] = useState(() => {
     const d = new Date();
-    d.setDate(d.getDate() + 7);
+    d.setDate(d.getDate() + 6);
     return getLocalDateString(d);
   });
   const [spHoursPerDay, setSpHoursPerDay] = useState("2");
+  const [selectedStyle, setSelectedStyle] = useState(initialStyle);
   const [spIsGenerating, setSpIsGenerating] = useState(false);
   const [spPlan, setSpPlan] = useState<StudyPlanTask[]>([]);
+  const [spPlanId, setSpPlanId] = useState<string | undefined>(undefined);
+  const [spPlanMeta, setSpPlanMeta] = useState<PlanMeta | null>(null);
+  // Two screens: the settings, and the plan they produced
+  const [view, setView] = useState<"form" | "plan">("form");
+  const [spIsSaving, setSpIsSaving] = useState(false);
   const [spError, setSpError] = useState<string | null>(null);
   const [spNotice, setSpNotice] = useState<string | null>(null);
   const [spQuota, setSpQuota] = useState<StudyPlanQuota | null>(null);
-  const [spCreatedCount, setSpCreatedCount] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
-  const [spConfigExpanded, setSpConfigExpanded] = useState(false);
-  const [selectedStyle, setSelectedStyle] = useState(initialStyle);
+  const [shouldRender, setShouldRender] = useState(isOpen);
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  const { user } = useAuth();
+  const isPro = user?.subscription === "pro";
 
   // Initialize from props when modal opens
   useEffect(() => {
@@ -113,63 +197,20 @@ export default function StudyPlannerModal({
     }
   }, [isOpen, initialPrompt, initialStyle]);
 
-  const [shouldRender, setShouldRender] = useState(isOpen);
-  const [isAnimating, setIsAnimating] = useState(false);
-
-  const { user } = useAuth();
-  const isPro = user?.subscription === "pro";
-
   useEffect(() => {
     if (isOpen) {
       setShouldRender(true);
-      const timer = setTimeout(() => {
-        setIsAnimating(true);
-      }, 20);
-      return () => clearTimeout(timer);
-    } else {
-      setIsAnimating(false);
-      const timer = setTimeout(() => {
-        setShouldRender(false);
-      }, 300);
+      const timer = setTimeout(() => setIsAnimating(true), 20);
       return () => clearTimeout(timer);
     }
+    setIsAnimating(false);
+    const timer = setTimeout(() => setShouldRender(false), 300);
+    return () => clearTimeout(timer);
   }, [isOpen]);
-
-  // Rotating loading messages
-  const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
-  const loadingMessages = [
-    "Calculating optimal study trajectories...",
-    "Synthesizing knowledge nodes...",
-    "Consulting the ZeroGravity AI core...",
-    "Assembling your unique roadmap...",
-    "Optimizing neural pathways...",
-    "Bending space-time for your schedule...",
-    "Mapping out your neural journey...",
-  ];
 
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (spIsGenerating) {
-      interval = setInterval(() => {
-        setLoadingMsgIdx((prev) => (prev + 1) % loadingMessages.length);
-      }, 3000);
-    }
-    return () => clearInterval(interval);
-  }, [spIsGenerating, loadingMessages.length]);
-
-  useEffect(() => {
-    let timeout: NodeJS.Timeout;
-    if (spNotice) {
-      timeout = setTimeout(() => {
-        setSpNotice(null);
-      }, 5000);
-    }
-    return () => clearTimeout(timeout);
-  }, [spNotice]);
 
   // Fetch quota when modal opens
   useEffect(() => {
@@ -181,136 +222,87 @@ export default function StudyPlannerModal({
     }
   }, [isOpen, mounted]);
 
-  // Lock body scroll when modal is open
+  // Lock body scroll while open, and let Escape close
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
+    if (!isOpen) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "unset";
+      window.removeEventListener("keydown", onKey);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
-  const handleStyleSelect = (style: StudyStyle) => {
-    setSelectedStyle(style.id);
-  };
+  const style = STUDY_STYLES.find((s) => s.id === selectedStyle) || STUDY_STYLES[0];
+  const hours = parseInt(spHoursPerDay, 10);
 
-  const renderStyleSelector = (isCompact = false) => {
-    return (
-      <div className="flex flex-col gap-2">
-        <label className={isCompact ? "text-xs font-medium text-gray-500 dark:text-gray-400" : `${modalLabel} !mb-0`}>
-          Study focus
-        </label>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-          {STUDY_STYLES.map((style) => {
-            const isSelected = selectedStyle === style.id;
-            return (
-              <button
-                key={style.id}
-                onClick={() => handleStyleSelect(style)}
-                disabled={spIsGenerating}
-                className={`relative flex flex-col items-start gap-1 p-3 rounded-xl border text-left transition-colors duration-200 z-0 active:scale-[0.98] ${
-                  isSelected
-                    ? "bg-gray-50 dark:bg-white/[0.05] border-gray-900 dark:border-white/60"
-                    : "border-gray-200 dark:border-white/10 bg-transparent hover:border-gray-300 dark:hover:border-white/20 hover:bg-gray-50 dark:hover:bg-white/[0.03]"
-                }`}
-              >
-                <div className="flex items-center gap-1.5 w-full relative z-10">
-                  <span
-                    className={
-                      isSelected
-                        ? "text-gray-900 dark:text-white"
-                        : "text-gray-600 dark:text-gray-400"
-                    }
-                  >
-                    {style.icon}
-                  </span>
-                  <span
-                    className={`text-sm font-medium truncate ${
-                      isSelected
-                        ? "text-gray-900 dark:text-white"
-                        : "text-gray-700 dark:text-gray-300"
-                    }`}
-                  >
-                    {style.label}
-                  </span>
-                  {isSelected && (
-                    <div className="ml-auto flex-shrink-0">
-                      <Check className="w-3 h-3 text-gray-900 dark:text-white" />
-                    </div>
-                  )}
-                </div>
-                <p
-                  className={`hidden sm:block text-xs leading-snug relative z-10 ${
-                    isSelected
-                      ? "text-gray-600 dark:text-gray-400"
-                      : "text-gray-500 dark:text-gray-500"
-                  }`}
-                >
-                  {style.description}
-                </p>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
-  };
+  // The size of the plan these settings ask for, shown before generating
+  const range = useMemo(() => {
+    if (!spStartDate || !spEndDate) return { days: 0, error: "Pick a start and an end date." };
+    const start = parseLocalDate(spStartDate);
+    const end = parseLocalDate(spEndDate);
+    if (start > end) return { days: 0, error: "The end date must be on or after the start date." };
+    const days = Math.round((end.getTime() - start.getTime()) / 86400000) + 1;
+    if (days > MAX_DAYS) {
+      return { days, error: `A plan can cover up to ${MAX_DAYS} days. This range is ${days}.` };
+    }
+    return { days, error: null };
+  }, [spStartDate, spEndDate]);
+  const tasksPerDay = tasksPerDayFor(hours);
+  const totalTasks = range.days * tasksPerDay;
 
-  const handleGenerate = async () => {
-    if (!spTopic.trim()) {
+  const outOfPlans = !!(spQuota && spQuota.used >= spQuota.limit);
+  const busy = spIsGenerating || spIsSaving;
+
+  // Generate and Regenerate are the same request; only the wording of a
+  // failure differs. The plan on screen is kept until a new one has arrived,
+  // so a failed regeneration loses nothing.
+  const runGeneration = async (failureMessage: string) => {
+    const topic = spTopic.trim();
+    if (!topic) {
       setSpError("Please enter a topic.");
       return;
     }
-    if (spTopic.trim().length > 500) {
-      setSpError("Topic cannot exceed 500 characters.");
+    if (topic.length > MAX_TOPIC) {
+      setSpError(`Topic cannot exceed ${MAX_TOPIC} characters.`);
       return;
     }
-
-    // Validate date duration
-    const start = new Date(spStartDate + "T00:00:00");
-    const end = new Date(spEndDate + "T00:00:00");
-    if (start > end) {
-      setSpError("End date must be on or after start date.");
-      return;
-    }
-    const dayCount =
-      Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-    if (dayCount > 30) {
-      setSpError(
-        "Study plans are limited to a maximum of 30 days. Please adjust your date range.",
-      );
+    if (range.error) {
+      setSpError(range.error);
       return;
     }
 
     setSpError(null);
     setSpNotice(null);
     setSpIsGenerating(true);
-    setSpPlan([]);
-    setSpCreatedCount(null);
     try {
       const result = await dailyTasksService.generateStudyPlan(
-        spTopic.trim(),
+        topic,
         spStartDate,
         spEndDate,
-        parseInt(spHoursPerDay, 10),
+        hours,
         selectedStyle,
       );
       if (result.success && result.plan) {
         setSpPlan(result.plan);
+        setSpPlanId(result.planId);
+        setSpPlanMeta({
+          topic,
+          days: range.days,
+          tasksPerDay: result.tasksPerDay || tasksPerDay,
+          styleLabel: style.label,
+        });
+        setView("plan");
         if (result.quota) setSpQuota(result.quota);
-        if (result.fallbackOccurred) {
-          setSpNotice(
-            "The primary model was busy. We've used our secondary AI to generate your plan without any delay.",
-          );
-        }
+        if (result.notice) setSpNotice(result.notice);
       } else {
         // Show the specific backend error if it's a limit/quota error, otherwise generic
         const errorMsg = result.message?.includes("limit")
           ? result.message
-          : "Study plan generation failed due to high AI traffic. Please try again later or contact the administrator.";
+          : failureMessage;
         setSpError(errorMsg);
         if (result.quota) setSpQuota(result.quota);
       }
@@ -323,62 +315,82 @@ export default function StudyPlannerModal({
     }
   };
 
-  const handleRegenerate = async () => {
-    // Validate date duration
-    const start = new Date(spStartDate + "T00:00:00");
-    const end = new Date(spEndDate + "T00:00:00");
-    if (start > end) {
-      setSpError("End date must be on or after start date.");
-      return;
-    }
-    const dayCount =
-      Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-    if (dayCount > 30) {
-      setSpError(
-        "Study plans are limited to a maximum of 30 days. Please adjust your date range.",
-      );
+  const handleGenerate = () =>
+    runGeneration(
+      "Study plan generation failed due to high AI traffic. Please try again later or contact the administrator.",
+    );
+
+  const handleRegenerate = () =>
+    runGeneration(
+      "Regeneration failed. Please try again later or contact the administrator.",
+    );
+
+  // Save the picked tasks. The plan stays on screen until the save has
+  // succeeded, so a failed save (network, server) loses nothing and can simply
+  // be tried again; a repeated save cannot create a task twice.
+  const handleAddTasks = async () => {
+    const selected = spPlan.filter((t) => t.selected);
+    if (selected.length === 0) {
+      setSpError("Please select at least one task to add.");
       return;
     }
 
     setSpError(null);
-    setSpNotice(null);
-    setSpIsGenerating(true);
-    setSpPlan([]);
-    setSpCreatedCount(null);
+    setSpIsSaving(true);
     try {
-      const result = await dailyTasksService.generateStudyPlan(
-        spTopic.trim(),
-        spStartDate,
-        spEndDate,
-        parseInt(spHoursPerDay, 10),
-        selectedStyle,
+      await onAddSelectedTasks(
+        selected.map((t) => ({
+          date: t.date,
+          title: t.title,
+          description: t.description,
+          priority: t.priority,
+          estimatedMinutes: t.estimatedMinutes,
+          key: t.key,
+        })),
+        spPlanId,
       );
-      if (result.success && result.plan) {
-        setSpPlan(result.plan);
-        if (result.quota) setSpQuota(result.quota);
-        if (result.fallbackOccurred) {
-          setSpNotice(
-            "The primary model was busy. We've used our secondary AI to generate your plan without any delay.",
-          );
-        }
-      } else {
-        // Show the specific backend error if it's a limit/quota error, otherwise generic
-        const errorMsg = result.message?.includes("limit")
-          ? result.message
-          : "Regeneration failed. Please try again later or contact the administrator.";
-        setSpError(errorMsg);
-        if (result.quota) setSpQuota(result.quota);
-      }
+
+      // Saved: only now is it safe to let go of the plan
+      onClose();
+      setSpPlan([]);
+      setSpPlanId(undefined);
+      setSpPlanMeta(null);
+      setSpNotice(null);
+      setSpTopic("");
+      setView("form");
     } catch {
       setSpError(
-        "System communication failure. Please contact the administrator.",
+        "Your tasks could not be added. The plan is still here, so you can try again.",
       );
     } finally {
-      setSpIsGenerating(false);
+      setSpIsSaving(false);
     }
   };
 
+  // The plan, day by day, each task keeping its position in the full list
+  const planDays = useMemo(() => {
+    const byDate = new Map<string, { task: StudyPlanTask; idx: number }[]>();
+    spPlan.forEach((task, idx) => {
+      if (!byDate.has(task.date)) byDate.set(task.date, []);
+      byDate.get(task.date)!.push({ task, idx });
+    });
+    return [...byDate];
+  }, [spPlan]);
+
+  const selectedTasks = spPlan.filter((t) => t.selected);
+  const selectedMinutes = selectedTasks.reduce((sum, t) => sum + (t.estimatedMinutes || 0), 0);
+  const allSelected = spPlan.length > 0 && selectedTasks.length === spPlan.length;
+
+  const setSelected = (match: (task: StudyPlanTask, idx: number) => boolean, selected: boolean) =>
+    setSpPlan((prev) => prev.map((t, i) => (match(t, i) ? { ...t, selected } : t)));
+
   if (!shouldRender || !mounted) return null;
+
+  const today = getLocalDateString();
+  const waitHint =
+    totalTasks > 60
+      ? "A long plan can take up to 15 seconds."
+      : "This usually takes a few seconds.";
 
   return createPortal(
     <div
@@ -390,31 +402,29 @@ export default function StudyPlannerModal({
       onClick={onClose}
     >
       <div
-        className={`bg-white dark:bg-[#18181b] w-full max-w-4xl border border-gray-200 dark:border-white/10 shadow-2xl flex flex-col max-h-full rounded-2xl overflow-hidden relative transition-all duration-300 ease-out ${
+        role="dialog"
+        aria-modal="true"
+        aria-label="AI Planner"
+        className={`bg-white dark:bg-[#131313] w-full max-w-2xl border border-gray-200 dark:border-white/10 shadow-2xl flex flex-col max-h-full rounded-xl overflow-hidden relative transition-all duration-300 ease-out ${
           isOpen && isAnimating
             ? "scale-100 opacity-100 translate-y-0"
             : "scale-[0.97] opacity-0 translate-y-4"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-white/10 flex-shrink-0 gap-2 relative z-10">
-          <h2 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2 whitespace-nowrap">
-            <Sparkles className="w-4 h-4 text-gray-900 dark:text-white flex-shrink-0" />
+        {/* Header */}
+        <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-5 py-4 dark:border-white/10 flex-shrink-0">
+          <h2 className="flex items-center gap-2 whitespace-nowrap text-base font-semibold text-gray-900 dark:text-white">
+            <Sparkles className="h-4 w-4 flex-shrink-0" />
             <span className="truncate">
               AI Planner
-              {isPro && (
-                <span className="text-amber-500 dark:text-amber-400 ml-1">
-                  Pro
-                </span>
-              )}
+              {isPro && <span className="ml-1 text-amber-500 dark:text-amber-400">Pro</span>}
             </span>
           </h2>
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <div className="flex flex-shrink-0 items-center gap-2 sm:gap-3">
             {spQuota && (
-              <span className="text-xs font-medium px-2 py-1 bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-400 whitespace-nowrap rounded-md">
-                {spQuota.remaining}{" "}
-                <span className="hidden sm:inline">plans </span>left
+              <span className="whitespace-nowrap rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600 dark:bg-white/[0.06] dark:text-gray-400">
+                {spQuota.remaining} <span className="hidden sm:inline">plans </span>left
               </span>
             )}
             <button
@@ -427,455 +437,375 @@ export default function StudyPlannerModal({
           </div>
         </div>
 
-        {/* Modal Body */}
-        <div className="flex-1 overflow-hidden flex flex-col p-5 min-h-0 relative z-10">
-          {/* Notice Banner (for fallback) */}
-          {spNotice && (
-            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-900/50 p-3 flex items-start gap-3 mb-4 animate-in fade-in slide-in-from-top-1 rounded-xl">
-              <Sparkles className="w-5 h-5 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
-              <p className="text-sm font-medium text-amber-800 dark:text-amber-300 flex-1">
-                {spNotice}
-              </p>
-              <button
-                onClick={() => setSpNotice(null)}
-                className="text-amber-400 hover:text-amber-600 dark:hover:text-amber-200 transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-
-          {/* Error Banner */}
-          {spError && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 p-3 flex items-start gap-3 mb-4 rounded-xl">
-              <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
-              <p className="text-sm font-medium text-red-800 dark:text-red-300 flex-1">
-                {spError}
-              </p>
-              <button
-                onClick={() => setSpError(null)}
-                className="text-red-400 hover:text-red-600 dark:hover:text-red-200 transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-
-          {/* Success Banner */}
-          {spCreatedCount !== null && (
-            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-900/50 p-3 flex items-start gap-3 mb-4 rounded-xl">
-              <Check className="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
-              <p className="text-sm font-medium text-green-800 dark:text-green-300 flex-1">
-                {spCreatedCount} study task{spCreatedCount === 1 ? "" : "s"}{" "}
-                created successfully! They will appear in your daily tasks.
-              </p>
-              <button
-                onClick={() => setSpCreatedCount(null)}
-                className="text-green-400 hover:text-green-600 dark:hover:text-green-200 transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-
-          {/* Input Form */}
-          <div className="flex flex-col gap-4 flex-shrink-0">
-            {/* Topic */}
-            <div className="flex flex-col gap-2">
-              <label htmlFor="planner-topic" className={modalLabel}>
-                What do you want to study?
-              </label>
-              <textarea
-                id="planner-topic"
-                className={`${modalField} resize-none`}
-                rows={
-                  spPlan.length > 0 || spIsGenerating
-                    ? Math.min(
-                        3,
-                        Math.max(
-                          1,
-                          spTopic
-                            .split("\n")
-                            .reduce(
-                              (acc, line) =>
-                                acc + Math.max(1, Math.ceil(line.length / 80)),
-                              0,
-                            ),
-                        ),
-                      )
-                    : 4
-                }
-                value={spTopic}
-                onChange={(e) => setSpTopic(e.target.value)}
-                placeholder={'e.g. "Binary Trees & BST for my DSA exam"'}
-                disabled={spIsGenerating}
-                maxLength={500}
-              />
-            </div>
-
-            {/* Study Focus Style Selector */}
-            {spPlan.length === 0 && renderStyleSelector()}
-
-            {/* Date & Hours Row — shown always when no plan, collapsible after plan generated */}
-            {spPlan.length === 0 ? (
-              /* Before generation: show config fields inline */
-              <>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  <div className="flex flex-col min-w-0">
-                    <label className={modalLabel}>
-                      Start date
-                    </label>
-                    <input
-                      type="date"
-                      value={spStartDate}
-                      min={getLocalDateString()}
-                      onChange={(e) => setSpStartDate(e.target.value)}
-                      onClick={(e) =>
-                        (e.target as HTMLInputElement).showPicker?.()
-                      }
-                      className={`${modalField} cursor-pointer`}
-                      disabled={spIsGenerating}
-                    />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <label className={modalLabel}>
-                      End date
-                    </label>
-                    <input
-                      type="date"
-                      value={spEndDate}
-                      min={getLocalDateString()}
-                      onChange={(e) => setSpEndDate(e.target.value)}
-                      onClick={(e) =>
-                        (e.target as HTMLInputElement).showPicker?.()
-                      }
-                      className={`${modalField} cursor-pointer`}
-                      disabled={spIsGenerating}
-                    />
-                  </div>
-                  <div className="flex flex-col min-w-0 col-span-2 sm:col-span-1">
-                    <label className={modalLabel}>
-                      Hours per day
-                    </label>
-                    <select
-                      value={spHoursPerDay}
-                      onChange={(e) => setSpHoursPerDay(e.target.value)}
-                      className={`${modalField} cursor-pointer`}
-                      disabled={spIsGenerating}
-                    >
-                      {[1, 2, 3, 4, 5, 6, 8].map((h) => (
-                        <option key={h} value={h}>
-                          {h} hour{h > 1 ? "s" : ""}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </>
-            ) : (
-              /* After generation: collapsible config section */
-              !spIsGenerating && (
-                <div className="border border-gray-200 dark:border-white/15 transition-all rounded-xl overflow-hidden">
-                  <button
-                    className="w-full flex items-center justify-between px-3 py-2.5 text-xs font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#1f1f23]/50 transition-colors"
-                    onClick={() => setSpConfigExpanded(!spConfigExpanded)}
-                  >
-                    <span className="flex items-center gap-2">
-                      <Settings2 className="w-3.5 h-3.5" />
-                      Settings
-                    </span>
-                    {spConfigExpanded ? (
-                      <ChevronUp className="w-4 h-4" />
-                    ) : (
-                      <ChevronDown className="w-4 h-4" />
-                    )}
-                  </button>
-                  <div
-                    className={`grid transition-all duration-300 ease-in-out ${
-                      spConfigExpanded
-                        ? "grid-rows-[1fr] opacity-100"
-                        : "grid-rows-[0fr] opacity-0"
-                    }`}
-                  >
-                    <div className="overflow-hidden">
-                      <div className="px-3 pb-3 pt-2 border-t border-gray-200 dark:border-white/15 space-y-3">
-                        {/* Study Focus Style Selector */}
-                        {renderStyleSelector(true)}
-
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                          <div className="flex flex-col gap-1 min-w-0">
-                            <label className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                              Start Date
-                            </label>
-                            <input
-                              type="date"
-                              value={spStartDate}
-                              min={getLocalDateString()}
-                              onChange={(e) => setSpStartDate(e.target.value)}
-                              onClick={(e) =>
-                                (e.target as HTMLInputElement).showPicker?.()
-                              }
-                              className={`${modalField} cursor-pointer !py-2`}
-                            />
-                          </div>
-                          <div className="flex flex-col gap-1 min-w-0">
-                            <label className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                              End Date
-                            </label>
-                            <input
-                              type="date"
-                              value={spEndDate}
-                              min={getLocalDateString()}
-                              onChange={(e) => setSpEndDate(e.target.value)}
-                              onClick={(e) =>
-                                (e.target as HTMLInputElement).showPicker?.()
-                              }
-                              className={`${modalField} cursor-pointer !py-2`}
-                            />
-                          </div>
-                          <div className="flex flex-col gap-1 col-span-2 sm:col-span-1">
-                            <label className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                              Hours/day
-                            </label>
-                            <select
-                              value={spHoursPerDay}
-                              onChange={(e) => setSpHoursPerDay(e.target.value)}
-                              className={`${modalField} cursor-pointer !py-2`}
-                            >
-                              {[1, 2, 3, 4, 5, 6, 8].map((h) => (
-                                <option key={h} value={h}>
-                                  {h} hour{h > 1 ? "s" : ""}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )
+        {/* Messages */}
+        {(spError || spNotice) && (
+          <div className="flex-shrink-0 space-y-2 px-5 pt-4">
+            {spError && (
+              <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3 dark:border-red-900/50 dark:bg-red-900/20">
+                <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600 dark:text-red-400" />
+                <p className="flex-1 text-sm text-red-800 dark:text-red-300">{spError}</p>
+                <button
+                  onClick={() => setSpError(null)}
+                  aria-label="Dismiss"
+                  className="text-red-400 transition-colors hover:text-red-600 dark:hover:text-red-200"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+            {spNotice && (
+              <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-900/20">
+                <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600 dark:text-amber-400" />
+                <p className="flex-1 text-sm text-amber-800 dark:text-amber-300">{spNotice}</p>
+                <button
+                  onClick={() => setSpNotice(null)}
+                  aria-label="Dismiss"
+                  className="text-amber-400 transition-colors hover:text-amber-600 dark:hover:text-amber-200"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             )}
           </div>
+        )}
 
-          {/* Loading State */}
-          {spIsGenerating && (
-            <div className="flex flex-col items-center justify-center py-6 sm:py-8 gap-4 animate-in fade-in zoom-in duration-500">
-              <LoadingSpinner size="lg" showText={false} />
-              <div className="text-center space-y-2">
-                <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
-                  {loadingMessages[loadingMsgIdx]}
-                </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  This may take a moment while the AI initializes your plan.
-                </p>
+        {view === "form" ? (
+          /* Settings */
+          <div className="min-h-0 flex-1 overflow-y-auto p-5">
+            <div className="flex flex-col gap-5">
+              <div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <label htmlFor="planner-topic" className={modalLabel}>
+                    What do you want to study?
+                  </label>
+                  <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">
+                    {spTopic.length}/{MAX_TOPIC}
+                  </span>
+                </div>
+                <textarea
+                  id="planner-topic"
+                  className={`${modalField} resize-none`}
+                  rows={3}
+                  value={spTopic}
+                  onChange={(e) => setSpTopic(e.target.value)}
+                  placeholder="e.g. System design for backend interviews: caching, queues, sharding"
+                  disabled={busy}
+                  maxLength={MAX_TOPIC}
+                />
               </div>
-            </div>
-          )}
 
-          {/* Generated Plan */}
-          {spPlan.length > 0 && !spIsGenerating && (
-            <div className="mt-4 flex flex-col min-h-0 flex-1">
-              <div className="flex items-center justify-between mb-3 flex-shrink-0">
-                <h3 className="text-sm font-medium text-gray-900 dark:text-white">
-                  Generated Plan ({spPlan.filter((t) => t.selected).length}/
-                  {spPlan.length} selected)
-                </h3>
-                <div className="flex items-center gap-2">
-                  <button
-                    className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors underline"
-                    onClick={() => {
-                      const allSelected = spPlan.every((t) => t.selected);
-                      setSpPlan((prev) =>
-                        prev.map((t) => ({ ...t, selected: !allSelected })),
-                      );
-                    }}
-                  >
-                    {spPlan.every((t) => t.selected)
-                      ? "Deselect All"
-                      : "Select All"}
-                  </button>
+              <div>
+                <span className={modalLabel}>Study focus</span>
+                <div className={busy ? "pointer-events-none opacity-60" : ""}>
+                  <SlidingTabs
+                    size="sm"
+                    dense
+                    tabs={STUDY_STYLES.map(({ id, label, Icon }) => ({
+                      id,
+                      label,
+                      icon: <Icon className="hidden h-4 w-4 sm:block" />,
+                    }))}
+                    active={style.id}
+                    onChange={setSelectedStyle}
+                    className={tabsInDialog}
+                  />
+                </div>
+                <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{style.description}</p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="min-w-0">
+                  <label htmlFor="planner-start" className={modalLabel}>
+                    Start date
+                  </label>
+                  <input
+                    id="planner-start"
+                    type="date"
+                    value={spStartDate}
+                    min={today}
+                    onChange={(e) => setSpStartDate(e.target.value)}
+                    onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
+                    className={`${modalField} cursor-pointer`}
+                    disabled={busy}
+                  />
+                </div>
+                <div className="min-w-0">
+                  <label htmlFor="planner-end" className={modalLabel}>
+                    End date
+                  </label>
+                  <input
+                    id="planner-end"
+                    type="date"
+                    value={spEndDate}
+                    min={spStartDate || today}
+                    onChange={(e) => setSpEndDate(e.target.value)}
+                    onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
+                    className={`${modalField} cursor-pointer`}
+                    disabled={busy}
+                  />
                 </div>
               </div>
 
-              <div className="space-y-2 overflow-y-auto flex-1 min-h-0 scrollbar-hide">
-                {spPlan.map((task, idx) => {
-                  const dateObj = new Date(task.date + "T00:00:00");
-                  const dayName = dateObj.toLocaleDateString("en-US", {
-                    weekday: "short",
-                  });
-                  const dateDisplay = dateObj.toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                  });
+              <div>
+                <span className={modalLabel}>Hours per day</span>
+                <div className={busy ? "pointer-events-none opacity-60" : ""}>
+                  <SlidingTabs
+                    size="sm"
+                    dense
+                    tabs={HOURS.map((h) => ({ id: h, label: h }))}
+                    active={spHoursPerDay}
+                    onChange={setSpHoursPerDay}
+                    className={tabsInDialog}
+                  />
+                </div>
+              </div>
 
-                  const isTaskToday = task.date === getLocalDateString();
-                  return (
-                    <div
-                      key={idx}
-                      className={`rounded-xl border p-3 transition-all cursor-pointer ${
-                        task.selected
-                          ? isTaskToday
-                            ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50/50 dark:bg-emerald-950/20"
-                            : "border-green-300 dark:border-green-700 bg-green-50/50 dark:bg-green-950/20"
-                          : "border-gray-200 dark:border-white/15 bg-gray-50/50 dark:bg-[#1f1f23]/50 opacity-60"
-                      }`}
-                      onClick={() =>
-                        setSpPlan((prev) =>
-                          prev.map((t, i) =>
-                            i === idx ? { ...t, selected: !t.selected } : t,
-                          ),
-                        )
+              {/* What these settings add up to */}
+              <div className="rounded-xl border border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/[0.03]">
+                {range.error ? (
+                  <p className="px-4 py-3 text-sm text-red-600 dark:text-red-400">{range.error}</p>
+                ) : (
+                  <dl className="grid grid-cols-3 divide-x divide-gray-200 dark:divide-white/10">
+                    <Stat
+                      value={plural(range.days, "day")}
+                      caption={
+                        range.days === 1
+                          ? shortDate(spStartDate)
+                          : `${shortDate(spStartDate)} – ${shortDate(spEndDate)}`
                       }
-                    >
-                      <div className="flex items-start gap-3">
-                        {/* Checkbox */}
-                        <div
-                          className={`rounded-md flex-shrink-0 w-5 h-5 border-2 flex items-center justify-center mt-0.5 transition-colors ${
-                            task.selected
-                              ? isTaskToday
-                                ? "bg-emerald-600 dark:bg-emerald-700 border-emerald-600 dark:border-emerald-700 text-white"
-                                : "bg-green-600 dark:bg-green-700 border-green-600 dark:border-green-700 text-white"
-                              : "border-gray-300 dark:border-gray-600"
-                          }`}
-                        >
-                          {task.selected && <Check className="w-3 h-3" />}
-                        </div>
+                    />
+                    <Stat value={plural(totalTasks, "task")} caption={`${tasksPerDay} a day`} />
+                    <Stat
+                      value={formatMinutes(range.days * hours * 60)}
+                      caption={`${hours} h a day`}
+                    />
+                  </dl>
+                )}
+              </div>
+              {!range.error && (
+                <p className="-mt-3 text-xs text-gray-500 dark:text-gray-400">
+                  About {formatMinutes(Math.round((hours * 60) / tasksPerDay / 5) * 5)} a task. More hours make each
+                  task deeper, not the list longer.
+                </p>
+              )}
 
-                        {/* Content */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-2 mb-1">
-                            <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                              {task.title}
-                            </h4>
-                            <div className="flex items-center gap-2 flex-shrink-0">
-                              <span
-                                className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                                  task.priority === "high"
-                                    ? "bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
-                                    : task.priority === "medium"
-                                      ? "bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
-                                      : "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
-                                }`}
-                              >
-                                {task.priority}
-                              </span>
-                            </div>
-                          </div>
-                          {task.description && (
-                            <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">
-                              {task.description}
-                            </p>
-                          )}
-                          <span
-                            className={`text-[10px] font-medium flex items-center gap-1 ${
-                              isTaskToday
-                                ? "text-emerald-500 dark:text-emerald-400"
-                                : "text-gray-400 dark:text-gray-500"
-                            }`}
+              {spIsGenerating && (
+                <p
+                  role="status"
+                  className="flex items-center gap-2.5 text-sm text-gray-600 dark:text-gray-300"
+                >
+                  {spinner}
+                  Writing {plural(totalTasks, "task")}. {waitHint}
+                </p>
+              )}
+            </div>
+          </div>
+        ) : (
+          /* The plan */
+          <div className="flex min-h-0 flex-1 flex-col">
+            {spPlanMeta && (
+              <div className="flex-shrink-0 border-b border-gray-200 px-5 py-3 dark:border-white/10">
+                <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
+                  {spPlanMeta.topic}
+                </p>
+                <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                  {plural(spPlanMeta.days, "day")} · {plural(spPlanMeta.tasksPerDay, "task")} a day ·{" "}
+                  {spPlanMeta.styleLabel}
+                </p>
+              </div>
+            )}
+
+            {spIsGenerating ? (
+              <p
+                role="status"
+                className="flex flex-1 items-center justify-center gap-2.5 px-5 py-16 text-sm text-gray-600 dark:text-gray-300"
+              >
+                {spinner}
+                Writing a new plan. {waitHint}
+              </p>
+            ) : (
+              <>
+                <div className="flex flex-shrink-0 items-center justify-between gap-3 px-5 pb-1 pt-3">
+                  <p className="text-sm text-gray-600 dark:text-gray-300">
+                    {selectedTasks.length} of {spPlan.length} selected
+                    {selectedMinutes > 0 && (
+                      <span className="text-gray-400 dark:text-gray-500">
+                        {" "}
+                        · {formatMinutes(selectedMinutes)}
+                      </span>
+                    )}
+                  </p>
+                  <button
+                    type="button"
+                    className="text-sm font-medium text-gray-900 hover:underline dark:text-white"
+                    onClick={() => setSelected(() => true, !allSelected)}
+                  >
+                    {allSelected ? "Deselect all" : "Select all"}
+                  </button>
+                </div>
+
+                <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
+                  {planDays.map(([date, rows]) => {
+                    const picked = rows.filter((r) => r.task.selected);
+                    const minutes = picked.reduce(
+                      (sum, r) => sum + (r.task.estimatedMinutes || 0),
+                      0,
+                    );
+                    const dayState =
+                      picked.length === 0 ? "off" : picked.length === rows.length ? "on" : "some";
+                    const dayLabel = parseLocalDate(date).toLocaleDateString("en-US", {
+                      weekday: "short",
+                      month: "short",
+                      day: "numeric",
+                    });
+                    return (
+                      <section key={date}>
+                        {/* Stays in view while its tasks scroll under it */}
+                        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-white py-2.5 dark:bg-[#131313]">
+                          <button
+                            type="button"
+                            role="checkbox"
+                            aria-checked={dayState === "on" ? true : dayState === "off" ? false : "mixed"}
+                            aria-label={`All tasks on ${dayLabel}`}
+                            onClick={() => setSelected((t) => t.date === date, dayState !== "on")}
+                            className="flex min-w-0 items-center gap-3 pl-[13px] text-left"
                           >
-                            {isTaskToday ? "Today" : dayName}, {dateDisplay}
+                            <CheckBox state={dayState} />
+                            <span className="truncate text-sm font-medium text-gray-900 dark:text-white">
+                              {date === today ? `Today, ${shortDate(date)}` : dayLabel}
+                            </span>
+                          </button>
+                          <span className="flex-shrink-0 text-xs text-gray-500 dark:text-gray-400">
+                            {plural(picked.length, "task")}
+                            {minutes > 0 ? ` · ${formatMinutes(minutes)}` : ""}
                           </span>
                         </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+
+                        <ul className="space-y-2 pb-2">
+                          {rows.map(({ task, idx }) => (
+                            <li key={task.key || idx}>
+                              <button
+                                type="button"
+                                role="checkbox"
+                                aria-checked={task.selected}
+                                onClick={() => setSelected((_, i) => i === idx, !task.selected)}
+                                className={`flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors ${
+                                  task.selected
+                                    ? "border-emerald-200 bg-emerald-50/60 hover:border-emerald-400 dark:border-emerald-500/20 dark:bg-emerald-500/[0.05] dark:hover:border-emerald-500/40"
+                                    : "border-gray-200 opacity-60 hover:opacity-90 dark:border-white/10"
+                                }`}
+                              >
+                                <span className="mt-0.5">
+                                  <CheckBox state={task.selected ? "on" : "off"} />
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                  <span className="block text-sm font-medium text-gray-900 dark:text-gray-100">
+                                    {task.title}
+                                  </span>
+                                  {task.description && (
+                                    <span className="mt-1 block text-xs leading-relaxed text-gray-600 dark:text-gray-400">
+                                      {task.description}
+                                    </span>
+                                  )}
+                                  <span className="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                                    {task.estimatedMinutes ? (
+                                      <span className="flex items-center gap-1">
+                                        <Clock className="h-3 w-3" />
+                                        {formatMinutes(task.estimatedMinutes)}
+                                      </span>
+                                    ) : null}
+                                    <span
+                                      className={`rounded-full border px-2 py-0.5 text-[11px] font-medium capitalize ${
+                                        PRIORITY_TAG[task.priority] || PRIORITY_TAG.medium
+                                      }`}
+                                    >
+                                      {task.priority}
+                                    </span>
+                                  </span>
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Footer */}
+        <div className="flex flex-shrink-0 items-center gap-2 border-t border-gray-200 px-5 py-4 dark:border-white/10">
+          {view === "form" ? (
+            <>
+              {spPlan.length > 0 && (
+                <button
+                  type="button"
+                  className={modalButtonSecondary}
+                  onClick={() => setView("plan")}
+                  disabled={busy}
+                >
+                  Back to plan
+                </button>
+              )}
+              <button
+                type="button"
+                className={`${modalButtonPrimary} ml-auto ${spPlan.length > 0 ? "flex-1 sm:flex-none" : "w-full sm:w-auto"}`}
+                onClick={handleGenerate}
+                disabled={busy || !spTopic.trim() || !!range.error || outOfPlans}
+              >
+                {spIsGenerating ? spinner : <Sparkles className="h-4 w-4" />}
+                {outOfPlans
+                  ? "No plans left today"
+                  : spIsGenerating
+                    ? "Generating…"
+                    : spPlan.length > 0
+                      ? "Generate new plan"
+                      : "Generate plan"}
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className={modalButtonSecondary}
+                onClick={() => setView("form")}
+                disabled={busy}
+              >
+                <Pencil className="h-4 w-4" />
+                Edit
+              </button>
+              <button
+                type="button"
+                className={`${modalButtonSecondary} !px-3 sm:!px-4`}
+                title={outOfPlans ? "No plans left today" : "Write a different plan with the same settings"}
+                aria-label="Regenerate plan"
+                onClick={handleRegenerate}
+                disabled={busy || outOfPlans}
+              >
+                <RefreshCw className="h-4 w-4" />
+                <span className="hidden sm:inline">Regenerate</span>
+              </button>
+              <button
+                type="button"
+                className={`${modalButtonPrimary} ml-auto flex-1 truncate sm:flex-none`}
+                onClick={handleAddTasks}
+                disabled={busy || selectedTasks.length === 0}
+              >
+                {spIsSaving ? (
+                  <>
+                    {spinner}
+                    Adding…
+                  </>
+                ) : (
+                  `Add ${plural(selectedTasks.length, "task")}`
+                )}
+              </button>
+            </>
           )}
         </div>
-
-        {/* Footer before a plan exists: Generate */}
-        {spPlan.length === 0 && (
-          <div className="flex justify-end px-5 py-4 border-t border-gray-200 dark:border-white/10 flex-shrink-0 relative z-10">
-            <button
-              className={`${modalButtonPrimary} w-full sm:w-auto`}
-              onClick={handleGenerate}
-              disabled={
-                spIsGenerating ||
-                !spTopic.trim() ||
-                !!(spQuota && spQuota.used >= spQuota.limit)
-              }
-            >
-              <Sparkles className="w-4 h-4" />
-              {spQuota && spQuota.used >= spQuota.limit
-                ? "Out of credits"
-                : spIsGenerating
-                  ? "Generating..."
-                  : "Generate plan"}
-            </button>
-          </div>
-        )}
-
-        {/* Modal Footer */}
-        {spPlan.length > 0 && !spIsGenerating && (
-          <div className="px-5 py-4 border-t border-gray-200 dark:border-white/10 flex-shrink-0 relative z-10">
-            <div className="flex items-center gap-2">
-              {/* Generate New — left */}
-              <button
-                className={`${modalButtonSecondary} flex-1 sm:flex-none truncate`}
-                onClick={() => {
-                  setSpPlan([]);
-                  setSpTopic("");
-                  setSpError(null);
-                  setSpCreatedCount(null);
-                  setSpConfigExpanded(false);
-                }}
-              >
-                Generate New
-              </button>
-
-              {/* Regenerate — small icon button */}
-              <button
-                className={`${modalButtonSecondary} w-10 flex-shrink-0 !px-0`}
-                title="Regenerate plan"
-                onClick={handleRegenerate}
-                disabled={
-                  spIsGenerating || !!(spQuota && spQuota.used >= spQuota.limit)
-                }
-              >
-                <RefreshCw className="w-4 h-4" />
-              </button>
-
-              {/* Add Tasks — right, fills remaining space on mobile */}
-              <button
-                className={`${modalButtonPrimary} flex-1 sm:flex-none ml-auto truncate`}
-                onClick={() => {
-                  const selected = spPlan.filter((t) => t.selected);
-                  if (selected.length === 0) {
-                    setSpError("Please select at least one task to add.");
-                    return;
-                  }
-
-                  // Hide modal immediately
-                  onClose();
-
-                  // Tell parent to show loader and process tasks
-                  if (onAddSelectedTasks) {
-                    onAddSelectedTasks(
-                      selected.map((t) => ({
-                        date: t.date,
-                        title: t.title,
-                        description: t.description,
-                        priority: t.priority,
-                      })),
-                    );
-                  }
-
-                  // Reset state for next time
-                  setSpPlan([]);
-                  setSpTopic("");
-                  setSpConfigExpanded(false);
-                  setSpCreatedCount(null);
-                }}
-                disabled={spPlan.filter((t) => t.selected).length === 0}
-              >
-                {`Add ${spPlan.filter((t) => t.selected).length} Task${spPlan.filter((t) => t.selected).length === 1 ? "" : "s"}`}
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </div>,
     document.body,

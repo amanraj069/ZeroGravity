@@ -12,6 +12,7 @@ import ProfileSkeleton from "./ProfileSkeleton";
 import {
   Flame,
   Pencil,
+  Camera,
   ShoppingBag,
   Palette,
   Share2,
@@ -31,6 +32,7 @@ import {
 } from "@/services/shopService";
 import { BorderPreview } from "@/components/borders";
 import PhotoEditor from "@/components/PhotoEditor";
+import { chip } from "@/lib/ui";
 import BadgeArt, { compareRarity } from "@/components/badges/BadgeArt";
 import { ShowcaseBadge } from "@/components/badges/BadgeSparkles";
 import {
@@ -45,6 +47,7 @@ import {
   BadgeData,
 } from "@/services/badgeService";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
+import AvatarPlaceholder from "@/components/AvatarPlaceholder";
 
 interface StreakInfo {
   currentStreak: number;
@@ -377,19 +380,19 @@ export default function Profile() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-3 md:space-y-4 pb-12 pt-2 lg:pt-4">
+      <div className="space-y-3 md:space-y-4 pb-12 pt-2 sm:pt-4">
         {/* Header */}
         {/* Mobile: Stacked layout with points on right, buttons full width */}
         {/* Desktop: Original horizontal layout preserved */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2 lg:mb-6">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-1 sm:mb-4">
           {/* Mobile: Profile and Points in separate row, Desktop: Together on left */}
-          <div className="flex items-center justify-between sm:justify-start sm:gap-3">
+          <div className="flex items-center justify-between md:justify-start md:gap-3">
             <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">
               Profile
             </h1>
             {/* Points Display & Actions - Right on mobile, next to Profile on desktop */}
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5 px-3 py-1 border border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#18181b] rounded-lg">
+              <div className="flex h-8 items-center gap-1.5 px-3 border border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#131313] rounded-lg">
                 <span className="text-sm font-semibold text-black dark:text-white">
                   {(user.points || 0).toLocaleString()}
                 </span>
@@ -397,7 +400,7 @@ export default function Profile() {
               </div>
               <InteractiveLink
                 href="/shop"
-                className="flex sm:hidden items-center justify-center p-1.5 bg-black dark:bg-white text-white dark:text-black transition-colors rounded-lg"
+                className="flex md:hidden h-8 w-8 items-center justify-center bg-black dark:bg-white text-white dark:text-black transition-colors rounded-lg"
                 title="Shop"
                 showSpinner={true}
               >
@@ -406,30 +409,30 @@ export default function Profile() {
             </div>
           </div>
           {/* History, Shop, Edit Card, Edit Profile - Full width on mobile, original on desktop */}
-          <div className="flex items-center gap-1 sm:gap-2 w-full sm:w-auto">
+          <div className="flex items-center gap-1.5 sm:gap-2 w-full md:w-auto">
             {user?.subscription === "pro" && (
               <InteractiveLink
                 href="/profileVisitors"
-                className="flex-1 sm:flex-none flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 text-[10px] sm:text-xs font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-[#18181b] border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap min-w-0 rounded-lg"
+                className="flex-1 md:flex-none flex items-center justify-center gap-1.5 h-9 px-2 sm:px-3.5 text-[13px] sm:text-sm font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-[#131313] border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap min-w-0 rounded-lg"
               >
-                <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" />
+                <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
                 History
               </InteractiveLink>
             )}
             <InteractiveLink
               href="/shop"
-              className="hidden sm:flex flex-none items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-black dark:bg-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors whitespace-nowrap min-w-0 rounded-lg"
+              className="hidden md:flex flex-none items-center justify-center gap-1.5 h-9 px-3.5 text-sm font-medium text-white bg-black dark:bg-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors whitespace-nowrap min-w-0 rounded-lg"
             >
-              <ShoppingBag className="w-3 h-3 flex-shrink-0" />
+              <ShoppingBag className="w-4 h-4 flex-shrink-0" />
               Shop
             </InteractiveLink>
             <button
               onClick={handleOpenBorderPicker}
               disabled={isLoadingBorders}
-              className={`relative flex-1 sm:flex-none flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 text-[10px] sm:text-xs font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-[#18181b] border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-all active:scale-95 whitespace-nowrap min-w-0 rounded-lg ${isLoadingBorders ? 'pointer-events-none' : ''}`}
+              className={`relative flex-1 md:flex-none flex items-center justify-center gap-1.5 h-9 px-2 sm:px-3.5 text-[13px] sm:text-sm font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-[#131313] border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-all active:scale-95 whitespace-nowrap min-w-0 rounded-lg ${isLoadingBorders ? 'pointer-events-none' : ''}`}
             >
-              <div className={`flex items-center justify-center gap-1 sm:gap-1.5 transition-opacity duration-200 ${isLoadingBorders ? 'opacity-0' : 'opacity-100'}`}>
-                <Palette className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" />
+              <div className={`flex items-center justify-center gap-1.5 transition-opacity duration-200 ${isLoadingBorders ? 'opacity-0' : 'opacity-100'}`}>
+                <Palette className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
                 Edit Card
               </div>
               {isLoadingBorders && (
@@ -440,9 +443,9 @@ export default function Profile() {
             </button>
             <InteractiveLink
               href="/settings"
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 text-[10px] sm:text-xs font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-[#18181b] border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap min-w-0 rounded-lg"
+              className="flex-1 md:flex-none flex items-center justify-center gap-1.5 h-9 px-2 sm:px-3.5 text-[13px] sm:text-sm font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-[#131313] border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap min-w-0 rounded-lg"
             >
-              <Settings className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" />
+              <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
               Settings
             </InteractiveLink>
           </div>
@@ -451,16 +454,16 @@ export default function Profile() {
         {/* Top Sections: 60% / 40% Split */}
         <div className="flex flex-col lg:flex-row gap-3 md:gap-4 mb-4">
           {/* Left Section (60%) */}
-          <div className="w-full lg:w-[60%] border border-gray-200 dark:border-white/10 p-4 md:p-6 bg-white dark:bg-[#18181b] relative flex flex-col justify-center rounded-xl">
+          <div className="w-full lg:w-[60%] border border-gray-200 dark:border-white/10 p-4 sm:p-5 bg-white dark:bg-[#131313] relative flex flex-col justify-center rounded-xl">
             {/* Share Share Icon - Top Right Displayed on all Screens */}
             <button
               onClick={handleShareProfile}
-              className="absolute top-4 right-4 md:top-6 md:right-6 w-8 h-8 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors rounded-lg z-10 group p-0"
+              className="absolute top-4 right-4 sm:top-5 sm:right-5 w-8 h-8 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors rounded-lg z-10 group p-0"
               title="Share profile link"
             >
-              <Share2 className="w-3.5 h-3.5 m-0" />
+              <Share2 className="w-4 h-4 m-0" />
               {copied && (
-                <span className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-black dark:bg-white text-white dark:text-black text-[10px] px-2 py-1 rounded whitespace-nowrap z-20">
+                <span className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-black dark:bg-white text-white dark:text-black text-[11px] px-2 py-1 rounded whitespace-nowrap z-20">
                   Copied!
                 </span>
               )}
@@ -486,23 +489,20 @@ export default function Profile() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="text-3xl md:text-5xl font-light text-gray-400 dark:text-gray-500">
-                          {user.firstName.charAt(0).toUpperCase()}
-                          {user.lastName.charAt(0).toUpperCase()}
-                        </div>
+                        <AvatarPlaceholder />
                       )}
-                      {/* Semicircle Edit Profile Picture Button in Bottom-Right */}
+                      {/* Change photo: a small tile set into the corner, like the card's share button */}
                       <button
                         onClick={handleImageClick}
                         disabled={uploading}
-                        className="absolute bottom-0 right-0 w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 bg-black/80 hover:bg-black text-white rounded-tl-full flex items-center justify-center pl-0.5 pt-0.5 sm:pl-1.5 sm:pt-1.5 md:pl-2 md:pt-2 transition-all shadow-md backdrop-blur-sm border-t border-l border-white/20 z-30 cursor-pointer disabled:opacity-50"
-                        title="Edit profile picture"
-                        aria-label="Edit profile picture"
+                        className="absolute bottom-1 right-1 z-30 flex h-6 w-6 items-center justify-center rounded-md border border-white/20 bg-black/60 text-white transition-colors hover:bg-black/80 disabled:cursor-wait md:bottom-2 md:right-2 md:h-8 md:w-8 md:rounded-lg"
+                        title="Change profile picture"
+                        aria-label="Change profile picture"
                       >
                         {uploading ? (
-                          <div className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent md:h-3.5 md:w-3.5" />
                         ) : (
-                          <Pencil className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 text-white" />
+                          <Camera className="h-3 w-3 md:h-4 md:w-4" />
                         )}
                       </button>
                     </div>
@@ -519,7 +519,7 @@ export default function Profile() {
                 {/* Name and Username */}
                 <div className="flex-1 min-w-0 pr-10 text-left flex flex-col justify-center h-full">
                   <div className="flex flex-col gap-2.5 items-start">
-                    <h2 className="max-w-full text-lg md:text-2xl lg:text-3xl font-bold text-black dark:text-white truncate">
+                    <h2 className="max-w-full text-lg md:text-xl lg:text-2xl font-bold text-black dark:text-white truncate">
                       {user.firstName} {user.lastName}
                     </h2>
                     {badgeData &&
@@ -571,7 +571,7 @@ export default function Profile() {
 
                             {/* Display Badge Picker Dropdown */}
                             {showDisplayBadgePicker && (
-                              <div className="absolute top-full left-0 mt-1.5 z-50 bg-white dark:bg-[#1c1c24] border border-gray-200 dark:border-white/10 rounded-lg shadow-xl min-w-[200px] max-w-[260px] overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
+                              <div className="absolute top-full left-0 mt-1.5 z-50 bg-white dark:bg-[#171717] border border-gray-200 dark:border-white/10 rounded-lg shadow-xl min-w-[200px] max-w-[260px] overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
                                 <div className="px-3 py-2 border-b border-gray-100 dark:border-white/10">
                                   <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
                                     Display Badge
@@ -600,7 +600,7 @@ export default function Profile() {
                                             setShowDisplayBadgePicker(false);
                                           }}
                                           className={`w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors ${isSelected
-                                            ? "bg-gray-100 dark:bg-[#18181b]"
+                                            ? "bg-gray-100 dark:bg-[#131313]"
                                             : "hover:bg-gray-50 dark:hover:bg-white/[0.04]"
                                             }`}
                                         >
@@ -663,14 +663,14 @@ export default function Profile() {
           {/* Right Section (40%) */}
           <div className="w-full lg:w-[40%] flex flex-col gap-3 md:gap-4 justify-between">
             {/* Badges Strip (matching badges page visual style) */}
-            <div className="flex-1 relative border border-gray-200 dark:border-white/10 p-3 bg-white dark:bg-white/[0.03] overflow-hidden hover:border-gray-400 dark:hover:border-white/20 transition-all group flex flex-col justify-center rounded-xl">
+            <div className="flex-1 relative border border-gray-200 dark:border-white/10 p-3 sm:p-4 bg-white dark:bg-white/[0.03] overflow-hidden hover:border-gray-400 dark:hover:border-white/20 transition-all group flex flex-col justify-center rounded-xl">
               <div className="flex items-center justify-between mb-2 w-full">
                 <div className="text-xs font-medium text-gray-700 dark:text-gray-300">
                   Badges
                 </div>
                 <InteractiveLink
                   href="/badges"
-                  className="text-[10px] text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 transition-colors z-20"
+                  className="text-xs text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 transition-colors z-20"
                 >
                   View all →
                 </InteractiveLink>
@@ -686,8 +686,8 @@ export default function Profile() {
                       <div
                         key={slot}
                         onClick={() => setEditingBadgeSlot(slot)}
-                        className={`group/badge flex-1 min-w-0 flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-2 sm:p-3 md:p-4 border transition-all bg-white dark:bg-[#18181b] shadow-sm rounded-xl relative cursor-pointer min-h-[90px] sm:min-h-[110px] md:min-h-[120px]
-                          ${badge ? "border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/15 hover:bg-gray-50 dark:hover:bg-[#0a0e17]" : "border-dashed border-gray-300 dark:border-white/10 hover:border-gray-400 dark:hover:border-white/20 hover:bg-gray-50 dark:hover:bg-[#0a0e17]"}`}
+                        className={`group/badge flex-1 min-w-0 flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-2 sm:p-3 md:p-4 border transition-all bg-white dark:bg-[#131313] shadow-sm rounded-xl relative cursor-pointer min-h-[90px] sm:min-h-[110px] md:min-h-[120px]
+                          ${badge ? "border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/15 hover:bg-gray-50 dark:hover:bg-[#0e0e0e]" : "border-dashed border-gray-300 dark:border-white/10 hover:border-gray-400 dark:hover:border-white/20 hover:bg-gray-50 dark:hover:bg-[#0e0e0e]"}`}
                         title={
                           badge
                             ? `${badge.name}\n${badge.description}`
@@ -717,7 +717,7 @@ export default function Profile() {
                           </>
                         ) : (
                           <div className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 opacity-60 group-hover/badge:opacity-100 transition-opacity w-full h-full">
-                            <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-lg bg-gray-50 dark:bg-[#050b14]/50 group-hover/badge:bg-gray-100 dark:group-hover/badge:bg-[#050b14] flex items-center justify-center border border-gray-200 dark:border-white/10 transition-colors shrink-0">
+                            <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-lg bg-gray-50 dark:bg-[#0a0a0a]/50 group-hover/badge:bg-gray-100 dark:group-hover/badge:bg-[#0a0a0a] flex items-center justify-center border border-gray-200 dark:border-white/10 transition-colors shrink-0">
                               <Plus className="w-5 h-5 text-gray-400 dark:text-gray-500 group-hover/badge:text-gray-600 dark:group-hover/badge:text-gray-300 transition-colors" />
                             </div>
                             <div className="text-center w-full overflow-hidden">
@@ -746,9 +746,9 @@ export default function Profile() {
             {/* Streak Grid 2 Columns */}
             <div className="grid grid-cols-2 gap-3 h-auto">
               {/* Current Streak */}
-              <div className="relative flex flex-col justify-center overflow-hidden rounded-xl border border-gray-200 bg-white p-2.5 shadow-sm dark:border-white/10 dark:bg-[#18181b] dark:shadow-none md:p-3">
+              <div className="relative flex flex-col justify-center overflow-hidden rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-white/10 dark:bg-[#131313] dark:shadow-none sm:p-4">
                 <div className="relative z-10 flex items-center justify-between w-full">
-                  <div className="text-xs md:text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <div className="text-xs font-medium text-gray-500 dark:text-gray-400">
                     <span className="md:hidden">Current<br />Streak</span>
                     <span className="hidden md:inline">Current Streak</span>
                   </div>
@@ -777,9 +777,9 @@ export default function Profile() {
               </div>
 
               {/* Highest Streak */}
-              <div className="relative flex flex-col justify-center overflow-hidden rounded-xl border border-gray-200 bg-white p-2.5 shadow-sm dark:border-white/10 dark:bg-[#18181b] dark:shadow-none md:p-3">
+              <div className="relative flex flex-col justify-center overflow-hidden rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-white/10 dark:bg-[#131313] dark:shadow-none sm:p-4">
                 <div className="relative z-10 flex items-center justify-between w-full">
-                  <div className="text-xs md:text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <div className="text-xs font-medium text-gray-500 dark:text-gray-400">
                     <span className="md:hidden">Highest<br />Streak</span>
                     <span className="hidden md:inline">Highest Streak</span>
                   </div>
@@ -814,7 +814,7 @@ export default function Profile() {
         <ActivityGraph joinedDate={user.createdAt} />
 
         {/* Profile Details Card */}
-        <div className="border border-gray-200 dark:border-white/10 p-4 md:p-6 bg-white dark:bg-[#18181b] rounded-xl">
+        <div className="border border-gray-200 dark:border-white/10 p-4 sm:p-5 bg-white dark:bg-[#131313] rounded-xl">
           <div className="space-y-4">
             {/* Email */}
             <div>
@@ -842,7 +842,7 @@ export default function Profile() {
                   Subscription
                 </label>
                 <span
-                  className={`inline-block px-2.5 py-0.5 text-xs rounded-full font-semibold capitalize ${user.subscription === "pro"
+                  className={`${chip} capitalize ${user.subscription === "pro"
                     ? "bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-400 border border-amber-200 dark:border-amber-900/40 shadow-[0_0_8px_rgba(245,158,11,0.1)]"
                     : "bg-gray-100 dark:bg-white/10 text-gray-800 dark:text-gray-300"
                     }`}
@@ -868,7 +868,7 @@ export default function Profile() {
                   Account Status
                 </label>
                 <span
-                  className={`inline-block px-2 py-0.5 text-xs rounded-full ${user.isActive
+                  className={`${chip} ${user.isActive
                     ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400"
                     : "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400"
                     }`}
@@ -893,23 +893,23 @@ export default function Profile() {
       {/* Border Picker Modal — locks body scroll, closes on backdrop click */}
       {showBorderPicker && (
         <div
-          className="fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4"
+          className="zg-dialog-backdrop fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4"
           onClick={() => setShowBorderPicker(false)}
         >
           <div
-            className="bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/10 w-full max-w-4xl max-h-[75dvh] overflow-hidden rounded-xl"
+            className="zg-dialog bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 w-full max-w-4xl max-h-[75dvh] overflow-hidden rounded-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-3.5 border-b border-gray-200 dark:border-white/10 flex items-center justify-between">
-              <h2 className="text-base font-medium text-black dark:text-white">
+            <div className="px-5 py-3.5 sm:px-6 border-b border-gray-200 dark:border-white/10 flex items-center justify-between">
+              <h2 className="text-lg font-medium text-black dark:text-white">
                 Choose Border
               </h2>
               <button
                 onClick={() => setShowBorderPicker(false)}
-                className="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 transition-colors"
+                className="-mr-1.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 transition-colors"
               >
                 <svg
-                  className="w-6 h-6"
+                  className="w-4 h-4"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -923,7 +923,7 @@ export default function Profile() {
                 </svg>
               </button>
             </div>
-            <div className="p-4 overflow-y-auto max-h-[52dvh]">
+            <div className="p-5 sm:p-6 overflow-y-auto max-h-[52dvh]">
               {userBorders.length === 0 ? (
                 <div className="text-center py-8">
                   <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
@@ -931,20 +931,20 @@ export default function Profile() {
                   </p>
                   <InteractiveLink
                     href="/shop"
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors rounded-lg"
+                    className="inline-flex h-9 items-center justify-center gap-1.5 px-3.5 text-sm font-medium whitespace-nowrap bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors rounded-lg"
                   >
                     Visit Shop
                   </InteractiveLink>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                   {userBorders.map((border) => (
                     <button
                       key={border.id}
                       onClick={() => handleEquipBorder(border.id)}
                       disabled={equipping || border.equipped}
-                      className={`p-3 md:p-6 border transition-all rounded-xl ${border.equipped
-                        ? "border-black dark:border-white bg-gray-50 dark:bg-[#18181b]"
+                      className={`p-3 md:p-5 border transition-all rounded-xl ${border.equipped
+                        ? "border-black dark:border-white bg-gray-50 dark:bg-[#131313]"
                         : "border-gray-200 dark:border-white/10 hover:border-gray-400 dark:hover:border-white/20"
                         }`}
                     >
@@ -965,7 +965,7 @@ export default function Profile() {
                 </div>
               )}
             </div>
-            <div className="px-5 py-3 border-t border-gray-200 dark:border-white/10">
+            <div className="px-5 py-3 sm:px-6 border-t border-gray-200 dark:border-white/10">
               <InteractiveLink
                 href="/shop"
                 onClick={() => setShowBorderPicker(false)}
@@ -981,35 +981,35 @@ export default function Profile() {
       {/* Badge Picker Modal */}
       {editingBadgeSlot !== null && badgeData && (
         <div
-          className="fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4"
+          className="zg-dialog-backdrop fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4"
           onClick={() => setEditingBadgeSlot(null)}
         >
           <div
-            className="flex w-full max-w-4xl max-h-[75dvh] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#18181b]"
+            className="zg-dialog flex w-full max-w-4xl max-h-[75dvh] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#131313]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-6 border-b border-gray-200 dark:border-white/10 flex shrink-0 items-center justify-between shadow-sm">
-              <h2 className="text-xl font-bold text-black dark:text-white">
+            <div className="px-5 py-3.5 sm:px-6 border-b border-gray-200 dark:border-white/10 flex shrink-0 items-center justify-between shadow-sm">
+              <h2 className="text-lg font-medium text-black dark:text-white">
                 Choose Badge for Slot {editingBadgeSlot + 1}
               </h2>
               <button
                 onClick={() => setEditingBadgeSlot(null)}
-                className="p-2 text-gray-500 hover:text-black dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/[0.04] transition-colors rounded-lg"
+                className="-mr-1.5 inline-flex h-8 w-8 shrink-0 items-center justify-center text-gray-500 hover:text-black dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/[0.04] transition-colors rounded-lg"
                 aria-label="Close modal"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* The list scrolls inside the dialog (header stays put) */}
-            <div className="scrollbar-panel min-h-0 flex-1 overflow-y-auto p-6">
+            <div className="scrollbar-panel min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
               <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-4">
                 Select a Badge
               </h3>
 
               {badgeData.badges.filter((b) => b.unlocked).length === 0 ? (
                 <div className="text-center p-8 border border-dashed border-gray-300 dark:border-white/10 rounded-xl">
-                  <p className="text-gray-500 dark:text-gray-400">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
                     You haven&apos;t unlocked any badges yet.
                   </p>
                 </div>
@@ -1017,7 +1017,7 @@ export default function Profile() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                   <button
                     onClick={() => handleBadgeSelect(null)}
-                    className="relative p-3 flex flex-col items-center justify-center gap-2 transition-all group overflow-hidden border border-dashed border-gray-300 dark:border-white/10 hover:bg-red-50 dark:hover:bg-red-900/10 hover:border-red-300 dark:hover:border-red-700 bg-white dark:bg-[#18181b] shadow-sm rounded-lg text-center min-w-0"
+                    className="relative p-3 flex flex-col items-center justify-center gap-2 transition-all group overflow-hidden border border-dashed border-gray-300 dark:border-white/10 hover:bg-red-50 dark:hover:bg-red-900/10 hover:border-red-300 dark:hover:border-red-700 bg-white dark:bg-[#131313] shadow-sm rounded-lg text-center min-w-0"
                   >
                     <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-lg bg-gray-100 dark:bg-white/[0.03] flex items-center justify-center border border-gray-200 dark:border-white/10 group-hover:bg-red-100 dark:group-hover:bg-red-900/30 group-hover:border-red-200 dark:group-hover:border-red-800 transition-colors">
                       <X className="w-5 h-5 text-gray-400 dark:text-gray-500 group-hover:text-red-500 dark:group-hover:text-red-400" />
@@ -1046,7 +1046,7 @@ export default function Profile() {
                         <button
                           key={badge.id}
                           onClick={() => handleBadgeSelect(badge.id)}
-                          className={`relative p-3 flex flex-col items-center justify-between gap-1 sm:gap-2 transition-all group overflow-hidden border bg-white dark:bg-[#18181b] shadow-sm rounded-lg text-center min-w-0
+                          className={`relative p-3 flex flex-col items-center justify-between gap-1 sm:gap-2 transition-all group overflow-hidden border bg-white dark:bg-[#131313] shadow-sm rounded-lg text-center min-w-0
                             ${isCurrentSlot ? "border-green-500/50 ring-1 ring-green-500/50 dark:bg-green-900/10" : "border-gray-200 dark:border-white/10 hover:border-gray-400 dark:hover:border-white/20 hover:bg-gray-50 dark:hover:bg-white/[0.04]"}
                           `}
                           title={badge.description}
@@ -1058,11 +1058,11 @@ export default function Profile() {
                               {badge.name}
                             </div>
                             {isCurrentSlot ? (
-                              <div className="text-[7.5px] sm:text-[8px] text-green-600 dark:text-green-400 font-bold tracking-wide mt-1 truncate">
+                              <div className="text-[11px] text-green-600 dark:text-green-400 font-bold tracking-wide mt-1 truncate">
                                 EQUIPPED
                               </div>
                             ) : isEquippedElsewhere ? (
-                              <div className="text-[7.5px] sm:text-[8px] text-orange-500 dark:text-orange-400 font-bold tracking-wide mt-1 truncate">
+                              <div className="text-[11px] text-orange-500 dark:text-orange-400 font-bold tracking-wide mt-1 truncate">
                                 IN SLOT {selectedBadgeIds.indexOf(badge.id) + 1}
                               </div>
                             ) : null}
@@ -1074,7 +1074,7 @@ export default function Profile() {
               )}
             </div>
 
-            <div className="p-5 border-t border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.03]">
+            <div className="px-5 py-3 sm:px-6 border-t border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.03]">
               <InteractiveLink
                 href="/badges"
                 onClick={() => setEditingBadgeSlot(null)}

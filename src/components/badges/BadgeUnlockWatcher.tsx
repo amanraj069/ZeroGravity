@@ -219,7 +219,7 @@ export default function BadgeUnlockWatcher() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="badge-moment-title"
-            className="relative w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white px-6 pb-7 pt-10 sm:px-8 text-center shadow-2xl dark:border-white/10 dark:bg-[#18181b]"
+            className="relative w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white px-6 pb-7 pt-10 sm:px-8 text-center shadow-2xl dark:border-white/10 dark:bg-[#131313]"
             initial={{ y: 24, scale: 0.96, opacity: 0 }}
             animate={{ y: 0, scale: 1, opacity: 1 }}
             exit={{ y: 12, scale: 0.98, opacity: 0 }}
