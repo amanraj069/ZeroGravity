@@ -192,10 +192,13 @@ export default function NotesGrid({
         <div className="mt-2 sm:mt-4">
           <PageHeader
             title={viewTitle}
-            subtitle={
+            // Phone: the count sits under the title. Wider: it sits beside the sort control and
+            // reads as one line with it: "3 notes · sorted by [Recent]"
+            subtitle={<>{filteredNotes.length} {filteredNotes.length === 1 ? "note" : "notes"}</>}
+            wideSubtitle={
               <>
                 {filteredNotes.length} {filteredNotes.length === 1 ? "note" : "notes"}
-                {!isTrash && <span className="hidden sm:inline"> · sorted by {sortLabel.toLowerCase()}</span>}
+                {!isTrash && <span className="hidden md:inline"> · sorted by</span>}
               </>
             }
             actions={
@@ -204,13 +207,13 @@ export default function NotesGrid({
                 <div className="relative">
                   <button
                     onClick={() => setShowSortMenu((s) => !s)}
-                    className="flex h-9 items-center gap-1.5 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                    className="flex h-9 items-center gap-1.5 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 px-3.5 sm:-ml-4 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                     title="Sort by"
                     aria-label={`Sort by: ${sortLabel}`}
                   >
-                    <ArrowUpDown size={13} />
+                    <ArrowUpDown size={16} />
                     <span className="hidden sm:inline">{sortLabel}</span>
-                    <ChevronDown size={11} className="hidden sm:block" />
+                    <ChevronDown size={13} className="hidden sm:block" />
                   </button>
                   {showSortMenu && (
                     <>
@@ -218,7 +221,7 @@ export default function NotesGrid({
                         className="fixed inset-0 left-[var(--shell-left)] z-10"
                         onClick={() => setShowSortMenu(false)}
                       />
-                      <div className="absolute right-0 top-full mt-1 z-20 min-w-[130px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg py-1 rounded-md">
+                      <div className="absolute right-0 top-full mt-1 z-20 min-w-[150px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg py-1 rounded-lg">
                         {(["recent", "title", "oldest"] as SortOption[]).map(
                           (opt) => (
                             <button
@@ -227,7 +230,7 @@ export default function NotesGrid({
                                 setSortBy(opt);
                                 setShowSortMenu(false);
                               }}
-                              className={`w-full text-left px-3 py-1.5 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                              className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 ${
                                 sortBy === opt
                                   ? "text-gray-900 dark:text-white font-medium"
                                   : "text-gray-600 dark:text-gray-400"
@@ -248,9 +251,9 @@ export default function NotesGrid({
                 {isTrash && filteredNotes.length > 0 && (
                   <button
                     onClick={onEmptyTrash}
-                    className="flex h-9 items-center gap-1.5 text-sm font-medium text-red-500 hover:text-red-600 px-3 rounded-lg border border-red-200 dark:border-red-900/40 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors"
+                    className="flex h-9 items-center gap-1.5 text-sm font-medium text-red-500 hover:text-red-600 px-3.5 rounded-lg border border-red-200 dark:border-red-900/40 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors"
                   >
-                    <Trash2 size={13} />
+                    <Trash2 size={16} />
                     Empty Trash
                   </button>
                 )}
@@ -258,9 +261,9 @@ export default function NotesGrid({
                   <button
                     onClick={onCreateNote}
                     aria-label="New note"
-                    className="flex h-9 items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white px-3 rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-[#18181b] hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-colors"
+                    className="flex h-9 items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white px-3.5 rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-[#131313] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors"
                   >
-                    <Plus size={13} />
+                    <Plus size={16} />
                     <span className="hidden sm:inline">New note</span>
                   </button>
                 )}
@@ -285,7 +288,7 @@ export default function NotesGrid({
 
             <div className="flex flex-1 items-center gap-2">
               {/* Search */}
-              <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-[#18181b] dark:focus-within:border-white/25">
+              <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-[#131313] dark:focus-within:border-white/25">
                 <Search size={15} className="shrink-0 text-gray-400" />
                 <input
                   type="text"
@@ -305,7 +308,7 @@ export default function NotesGrid({
                     className={`flex h-10 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors ${
                       activeCategory
                         ? "border-gray-300 bg-gray-100 text-gray-900 dark:border-white/20 dark:bg-white/[0.08] dark:text-white"
-                        : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-white/10 dark:bg-[#18181b] dark:text-gray-300 dark:hover:bg-[#1f1f23]"
+                        : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-white/10 dark:bg-[#131313] dark:text-gray-300 dark:hover:bg-[#1a1a1a]"
                     }`}
                   >
                     <FolderOpen size={15} className="shrink-0 text-gray-400" />
@@ -315,7 +318,7 @@ export default function NotesGrid({
                   {showCategoryMenu && (
                     <>
                       <div className="fixed inset-0 left-[var(--shell-left)] z-10" onClick={() => setShowCategoryMenu(false)} />
-                      <div className="absolute right-0 top-full z-20 mt-1.5 max-h-80 w-60 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#18181b]">
+                      <div className="absolute right-0 top-full z-20 mt-1.5 max-h-80 w-60 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#131313]">
                         {[
                           { key: null as string | null, label: "All categories", count: counts.notes },
                           ...(counts.uncategorised ? [{ key: "__uncategorised", label: "Uncategorised", count: counts.uncategorised }] : []),
@@ -372,7 +375,7 @@ export default function NotesGrid({
               {!isTrash && view !== "favorites" && (
                 <button
                   onClick={onCreateNote}
-                  className="mt-3 text-xs text-gray-500 hover:text-gray-900 dark:hover:text-white underline transition-colors"
+                  className="mt-3 text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white underline transition-colors"
                 >
                   Create your first note
                 </button>
@@ -385,12 +388,12 @@ export default function NotesGrid({
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
               {/* New note card (not in trash) */}
               {!isTrash && (
                 <button
                   onClick={onCreateNote}
-                  className="group flex flex-col items-center justify-center h-44 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-all hover:bg-gray-50 dark:hover:bg-gray-800/30"
+                  className="group flex flex-col items-center justify-center h-48 rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-all hover:bg-gray-50 dark:hover:bg-gray-800/30"
                 >
                   <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center group-hover:bg-gray-200 dark:group-hover:bg-gray-700 transition-colors">
                     <Plus
@@ -398,7 +401,7 @@ export default function NotesGrid({
                       className="text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300"
                     />
                   </div>
-                  <span className="text-xs text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 mt-2.5 font-medium transition-colors">
+                  <span className="text-sm text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-200 mt-2.5 font-medium transition-colors">
                     New note
                   </span>
                 </button>
@@ -411,38 +414,38 @@ export default function NotesGrid({
                   <div
                     key={note._id}
                     onClick={() => onSelectNote(note._id)}
-                    className="group relative flex flex-col h-44 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-[#141414] shadow-sm dark:shadow-none hover:border-gray-400 dark:hover:border-gray-600 hover:shadow-md hover:shadow-gray-200/80 dark:hover:shadow-black/30 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer overflow-hidden"
+                    className="group relative flex flex-col h-48 rounded-xl border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-[#141414] shadow-sm dark:shadow-none hover:border-gray-400 dark:hover:border-gray-600 hover:shadow-md hover:shadow-gray-200/80 dark:hover:shadow-black/30 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer overflow-hidden"
                   >
                     {/* Document icon header */}
-                    <div className="flex items-center gap-2 px-3.5 pt-3.5 pb-2 flex-shrink-0">
-                      <div className="w-7 h-8 rounded-sm bg-gray-100 dark:bg-gray-800 flex items-center justify-center flex-shrink-0">
+                    <div className="flex items-center gap-2.5 px-4 pt-4 pb-2 flex-shrink-0">
+                      <div className="w-8 h-9 rounded bg-gray-100 dark:bg-gray-800 flex items-center justify-center flex-shrink-0">
                         <FileText
-                          size={14}
+                          size={16}
                           className="text-gray-400 dark:text-gray-500"
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-[13px] font-medium text-gray-900 dark:text-white truncate leading-tight">
+                        <h3 className="text-sm font-medium text-gray-900 dark:text-white truncate leading-tight">
                           {note.title || "Untitled"}
                         </h3>
-                        <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5 tabular-nums">
+                        <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-0.5 tabular-nums">
                           {formatDate(note.lastUpdatedDate)}
                         </p>
                       </div>
                     </div>
 
                     {/* Preview text */}
-                    <div className="flex-1 px-3.5 overflow-hidden">
-                      <p className="text-[11px] leading-relaxed text-gray-500 dark:text-gray-500 line-clamp-4">
+                    <div className="flex-1 px-4 overflow-hidden">
+                      <p className="text-xs leading-relaxed text-gray-500 dark:text-gray-500 line-clamp-4">
                         {preview || "Empty note"}
                       </p>
                     </div>
 
                     {/* Bottom bar: category + fav + trash actions */}
-                    <div className="flex min-h-[2.25rem] items-center justify-between px-3.5 py-2 flex-shrink-0">
+                    <div className="flex min-h-[2.5rem] items-center justify-between px-4 py-2 flex-shrink-0">
                       <div className="flex items-center gap-1.5">
                         {note.category && (
-                          <span className="text-[9px] px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded font-medium">
+                          <span className="text-[11px] px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-md font-medium">
                             {note.category}
                           </span>
                         )}
@@ -458,7 +461,7 @@ export default function NotesGrid({
                               className="p-1 text-gray-400 hover:text-green-600 rounded transition-colors"
                               title="Restore"
                             >
-                              <RotateCcw size={12} />
+                              <RotateCcw size={14} />
                             </button>
                             <button
                               onClick={(e) => {
@@ -468,7 +471,7 @@ export default function NotesGrid({
                               className="p-1 text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 rounded transition-colors"
                               title="Delete permanently"
                             >
-                              <Trash2 size={12} />
+                              <Trash2 size={14} />
                             </button>
                           </>
                         ) : (
@@ -476,7 +479,7 @@ export default function NotesGrid({
                             <div className="hidden sm:block">
                               {note.favorite && (
                                 <Star
-                                  size={11}
+                                  size={13}
                                   className="text-yellow-500 fill-yellow-500 flex-shrink-0"
                                 />
                               )}
@@ -495,7 +498,7 @@ export default function NotesGrid({
                                 }
                               >
                                 <Star
-                                  size={12}
+                                  size={14}
                                   className={
                                     note.favorite
                                       ? "fill-yellow-500 text-yellow-500"
@@ -511,7 +514,7 @@ export default function NotesGrid({
                                 className="p-1 text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 rounded transition-colors"
                                 title="Move to trash"
                               >
-                                <Trash2 size={12} />
+                                <Trash2 size={14} />
                               </button>
                             </div>
                           </>
@@ -535,7 +538,7 @@ export default function NotesGrid({
                           }
                         >
                           <Star
-                            size={12}
+                            size={14}
                             className={
                               note.favorite
                                 ? "fill-yellow-500 text-yellow-500"
@@ -551,7 +554,7 @@ export default function NotesGrid({
                           className="p-1 text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 rounded transition-colors"
                           title="Move to trash"
                         >
-                          <Trash2 size={12} />
+                          <Trash2 size={14} />
                         </button>
                       </div>
                     )}

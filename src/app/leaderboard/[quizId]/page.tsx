@@ -144,7 +144,7 @@ export default function LeaderboardPage() {
     if (!quiz) return null;
 
     return (
-      <div className="mt-4 sm:mt-6 pt-4 sm:pt-8 border-t border-gray-100 dark:border-white/10 animate-in slide-in-from-top-4 duration-300 -mx-2 sm:mx-0 px-2 sm:px-0 bg-gray-50/30 dark:bg-[#1c1c1f]/20 rounded-b-xl">
+      <div className="mt-4 sm:mt-6 pt-4 sm:pt-8 border-t border-gray-100 dark:border-white/10 animate-in slide-in-from-top-4 duration-300 -mx-2 sm:mx-0 px-2 sm:px-0 bg-gray-50/30 dark:bg-[#171717]/20 rounded-b-xl">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 sm:gap-y-10">
           {quiz.questions.map((q, idx) => {
             // Robust matching: by ID or by Index
@@ -164,9 +164,9 @@ export default function LeaderboardPage() {
               >
                 <div className="flex items-start gap-2 sm:gap-3">
                   <span
-                    className={`flex-shrink-0 w-5 h-5 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center text-[9px] sm:text-[10px] font-bold ${
+                    className={`flex-shrink-0 w-5 h-5 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center text-[11px] sm:text-[11px] font-bold ${
                       !hasAnswered
-                        ? "bg-gray-200 dark:bg-[#26262a] text-gray-500"
+                        ? "bg-gray-200 dark:bg-[#212121] text-gray-500"
                         : isCorrect
                           ? "bg-green-500 text-white shadow-sm shadow-green-500/20"
                           : "bg-red-500 text-white shadow-sm shadow-red-500/20"
@@ -198,11 +198,11 @@ export default function LeaderboardPage() {
                     return (
                       <div
                         key={opt.key}
-                        className={`flex items-center justify-between p-1.5 sm:p-2.5 border rounded-lg text-[10px] sm:text-xs transition-all ${variantClasses}`}
+                        className={`flex items-center justify-between p-1.5 sm:p-2.5 border rounded-lg text-[11px] sm:text-xs transition-all ${variantClasses}`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <span
-                            className={`flex-shrink-0 w-3.5 h-3.5 rounded flex items-center justify-center text-[8px] font-bold ${
+                            className={`flex-shrink-0 w-3.5 h-3.5 rounded flex items-center justify-center text-[11px] font-bold ${
                               isSelected
                                 ? "bg-current/10"
                                 : "bg-gray-100 dark:bg-white/5"
@@ -242,20 +242,20 @@ export default function LeaderboardPage() {
 
                 <div className="pl-7 sm:pl-10 flex items-center justify-between">
                   {!hasAnswered ? (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-gray-200 dark:bg-[#26262a]/50 text-gray-500 dark:text-gray-400 text-[8px] font-bold uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-gray-200 dark:bg-[#212121]/50 text-gray-500 dark:text-gray-400 text-[11px] font-bold uppercase tracking-wider">
                       <AlertCircle size={8} />
                       Skipped
                     </span>
                   ) : (
                     <div className="flex items-center gap-3">
                       {answer.responseTimeSeconds && (
-                        <div className="flex items-center gap-1 text-[8px] text-gray-500 font-medium">
+                        <div className="flex items-center gap-1 text-[11px] text-gray-500 font-medium">
                           <Clock size={8} />
                           {answer.responseTimeSeconds.toFixed(1)}s
                         </div>
                       )}
                       <span
-                        className={`text-[8px] font-bold uppercase tracking-wider ${isCorrect ? "text-green-500" : "text-red-500"}`}
+                        className={`text-[11px] font-bold uppercase tracking-wider ${isCorrect ? "text-green-500" : "text-red-500"}`}
                       >
                         {isCorrect ? "Correct" : "Incorrect"}
                       </span>
@@ -272,7 +272,7 @@ export default function LeaderboardPage() {
               e.stopPropagation();
               setExpandedUserId(null);
             }}
-            className="px-4 py-1.5 bg-white dark:bg-[#1c1c1f] border border-gray-200 dark:border-white/15 rounded-full text-[10px] font-medium text-gray-500 hover:text-gray-800 dark:hover:text-white flex items-center gap-1 transition-all hover:border-gray-400 shadow-sm"
+            className="px-4 py-1.5 bg-white dark:bg-[#171717] border border-gray-200 dark:border-white/15 rounded-full text-[11px] font-medium text-gray-500 hover:text-gray-800 dark:hover:text-white flex items-center gap-1 transition-all hover:border-gray-400 shadow-sm"
           >
             Collapse Report <ChevronDown size={12} className="rotate-180" />
           </button>
@@ -326,13 +326,13 @@ export default function LeaderboardPage() {
                 <div className="flex flex-row gap-1.5 sm:gap-3">
                   <button
                     onClick={handleBackToHosted}
-                    className="px-2 sm:px-5 py-1.5 sm:py-2.5 text-[10px] sm:text-sm bg-white dark:bg-[#1c1c1f] border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 text-gray-900 dark:text-white font-light transition-colors whitespace-nowrap rounded-lg"
+                    className="px-2 sm:px-5 py-1.5 sm:py-2.5 text-[11px] sm:text-sm bg-white dark:bg-[#171717] border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 text-gray-900 dark:text-white font-light transition-colors whitespace-nowrap rounded-lg"
                   >
                     ← Back to Control
                   </button>
                   <button
                     onClick={handleBackToPortal}
-                    className="px-2 sm:px-5 py-1.5 sm:py-2.5 text-[10px] sm:text-sm border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 text-gray-900 dark:text-white font-light transition-colors whitespace-nowrap rounded-lg"
+                    className="px-2 sm:px-5 py-1.5 sm:py-2.5 text-[11px] sm:text-sm border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 text-gray-900 dark:text-white font-light transition-colors whitespace-nowrap rounded-lg"
                   >
                     Portal
                   </button>
@@ -347,7 +347,7 @@ export default function LeaderboardPage() {
           {/* Desktop Leaderboard - Quizizz-style */}
           <div className="hidden lg:block">
             {/* Column Headers */}
-            <div className="flex items-center gap-5 px-4 py-3 bg-gray-50 dark:bg-[#1c1c1f] border border-gray-200 dark:border-white/15 rounded-t-xl">
+            <div className="flex items-center gap-5 px-4 py-3 bg-gray-50 dark:bg-[#171717] border border-gray-200 dark:border-white/15 rounded-t-xl">
               <div className="w-[200px] flex-shrink-0 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                 Participant
               </div>
@@ -412,8 +412,8 @@ export default function LeaderboardPage() {
                         className={`py-4 px-4 transition-all duration-300 ${
                           isDeleted
                             ? "opacity-60 cursor-not-allowed"
-                            : "hover:bg-gray-50 dark:hover:bg-[#1c1c1f]/50 cursor-pointer"
-                        } ${expandedUserId === entry.quizUserId ? "bg-gray-50 dark:bg-[#1c1c1f]/80 shadow-inner" : ""}`}
+                            : "hover:bg-gray-50 dark:hover:bg-[#171717]/50 cursor-pointer"
+                        } ${expandedUserId === entry.quizUserId ? "bg-gray-50 dark:bg-[#171717]/80 shadow-inner" : ""}`}
                       >
                         <div className="flex items-center gap-5">
                           {/* Left: Avatar + Name */}
@@ -526,7 +526,7 @@ export default function LeaderboardPage() {
                                   strokeLinecap="round"
                                 />
                               </svg>
-                              <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-gray-900 dark:text-white">
+                              <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-gray-900 dark:text-white">
                                 {accuracy}%
                               </span>
                             </div>
@@ -537,7 +537,7 @@ export default function LeaderboardPage() {
                             <div className="text-sm font-bold text-gray-900 dark:text-white leading-none">
                               {Math.round(entry.totalScore || 0)}
                             </div>
-                            <div className="text-[9px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-widest mt-0.5 flex items-center justify-end gap-1">
+                            <div className="text-[11px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-widest mt-0.5 flex items-center justify-end gap-1">
                               pts
                               <ChevronRight
                                 size={12}
@@ -628,9 +628,9 @@ export default function LeaderboardPage() {
                             : entry.quizUserId,
                         );
                       }}
-                      className={`py-4 px-3 transition-all duration-300 ${isDeleted ? "opacity-60" : "active:bg-gray-100 dark:active:bg-[#1c1c1f]"} ${
+                      className={`py-4 px-3 transition-all duration-300 ${isDeleted ? "opacity-60" : "active:bg-gray-100 dark:active:bg-[#171717]"} ${
                         expandedUserId === entry.quizUserId
-                          ? "bg-gray-50 dark:bg-[#1c1c1f]/50"
+                          ? "bg-gray-50 dark:bg-[#171717]/50"
                           : ""
                       }`}
                     >
@@ -665,7 +665,7 @@ export default function LeaderboardPage() {
                               >
                                 {entry.participantName}
                               </h3>
-                              <div className="flex items-center gap-1.5 text-[10px] text-gray-500 font-medium">
+                              <div className="flex items-center gap-1.5 text-[11px] text-gray-500 font-medium">
                                 <span className="text-green-600 dark:text-green-400">
                                   ✓{correctAnswers}
                                 </span>
@@ -703,7 +703,7 @@ export default function LeaderboardPage() {
                                   strokeLinecap="round"
                                 />
                               </svg>
-                              <span className="absolute inset-0 flex items-center justify-center text-[8px] font-bold text-gray-900 dark:text-white">
+                              <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-gray-900 dark:text-white">
                                 {accuracy}%
                               </span>
                             </div>
@@ -711,7 +711,7 @@ export default function LeaderboardPage() {
                               <div className="text-sm font-bold text-gray-900 dark:text-white leading-none">
                                 {Math.round(entry.totalScore || 0)}
                               </div>
-                              <div className="text-[9px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-widest mt-1 flex items-center justify-end gap-1">
+                              <div className="text-[11px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-widest mt-1 flex items-center justify-end gap-1">
                                 pts
                                 <ChevronRight
                                   size={10}
@@ -731,7 +731,7 @@ export default function LeaderboardPage() {
                                 (a) => a.questionId === question?.questionId,
                               );
 
-                              let bgColor = "bg-gray-100 dark:bg-[#1c1c1f]";
+                              let bgColor = "bg-gray-100 dark:bg-[#171717]";
                               if (answer) {
                                 bgColor = answer.isCorrect
                                   ? "bg-green-500"

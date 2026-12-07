@@ -83,7 +83,7 @@ export default function StreakBrokenPopup({
         role="dialog"
         aria-modal="true"
         aria-labelledby="streak-risk-title"
-        className="relative w-full max-w-md max-h-full overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0c0d11]"
+        className="relative w-full max-w-md max-h-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0c0c0c]"
       >
         {/* Header: the same night sky as the daily bonus popup */}
         <div className="relative overflow-hidden bg-[#07080c] px-6 pt-7 pb-6 text-white dark:border-b dark:border-white/10">
@@ -146,10 +146,10 @@ export default function StreakBrokenPopup({
                           id="streak-bridge-date"
                           value={selectedDate}
                           onChange={(e) => setSelectedDate(e.target.value)}
-                          className="h-11 w-full cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white pl-10 pr-10 text-sm text-gray-900 outline-none transition-colors focus:border-gray-400 dark:border-white/10 dark:bg-white/[0.03] dark:text-white dark:focus:border-white/30"
+                          className="h-10 w-full cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white pl-10 pr-10 text-sm text-gray-900 outline-none transition-colors focus:border-gray-400 dark:border-white/10 dark:bg-white/[0.03] dark:text-white dark:focus:border-white/30"
                         >
                           {missedDates.map((date) => (
-                            <option key={date} value={date} className="bg-white dark:bg-[#0c0d11]">
+                            <option key={date} value={date} className="bg-white dark:bg-[#0c0c0c]">
                               {formatDate(date)}
                             </option>
                           ))}
@@ -166,7 +166,7 @@ export default function StreakBrokenPopup({
                     ) : (
                       <div
                         id="streak-bridge-date"
-                        className="flex h-11 items-center gap-2.5 rounded-lg border border-gray-200 bg-gray-50 px-3.5 text-sm text-gray-900 dark:border-white/10 dark:bg-white/[0.03] dark:text-white"
+                        className="flex h-10 items-center gap-2.5 rounded-lg border border-gray-200 bg-gray-50 px-3.5 text-sm text-gray-900 dark:border-white/10 dark:bg-white/[0.03] dark:text-white"
                       >
                         <CalendarDays size={16} className="shrink-0 text-gray-400" />
                         {selectedDate ? formatDate(selectedDate) : "No day to fix"}
@@ -201,7 +201,7 @@ export default function StreakBrokenPopup({
                 <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                   <button
                     onClick={onClose}
-                    className="inline-flex h-11 items-center justify-center rounded-lg border border-gray-200 px-5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]"
+                    className="inline-flex h-10 items-center justify-center rounded-lg border border-gray-200 px-5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]"
                   >
                     Not now
                   </button>
@@ -210,7 +210,7 @@ export default function StreakBrokenPopup({
                     <button
                       onClick={handleUseTicket}
                       disabled={isRestoring || !selectedDate}
-                      className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-gray-900 px-5 text-sm font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gray-900 px-5 text-sm font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
                     >
                       {isRestoring ? (
                         <>
@@ -228,7 +228,7 @@ export default function StreakBrokenPopup({
                     <Link
                       href="/shop"
                       onClick={onClose}
-                      className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-gray-900 px-5 text-sm font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gray-900 px-5 text-sm font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
                     >
                       <ShoppingBag size={16} />
                       Go to Shop

@@ -196,7 +196,7 @@ const AddDailyTaskModal: React.FC<AddDailyTaskModalProps> = ({
 
   return (
     <Modal title={editingTask ? "Edit daily task" : "New daily task"} onClose={onClose} busy={isSubmitting}>
-      <form onSubmit={handleSubmit} className="space-y-4 p-5">
+      <form onSubmit={handleSubmit} className="space-y-4 p-5 sm:p-6">
         <div>
           <label htmlFor="title" className={modalLabel}>
             Title

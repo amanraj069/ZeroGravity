@@ -305,7 +305,7 @@ export default function CreateQuizContent({
               </div>
               <div className="mt-4">
                 <button
-                  className="w-full border border-gray-200 dark:border-white/15 p-2 text-sm bg-gray-50 dark:bg-[#1f1f23] text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-[#2a2a2f] transition-all font-medium rounded-lg"
+                  className="w-full border border-gray-200 dark:border-white/15 p-2 text-sm bg-gray-50 dark:bg-[#1a1a1a] text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-[#252525] transition-all font-medium rounded-lg"
                   onClick={() => {
                     setJsonInput(JSON.stringify(questions, null, 2));
                     setShowJsonModal(true);
@@ -511,8 +511,8 @@ export default function CreateQuizContent({
       </main>
 
       {showJsonModal && (
-        <div className="fixed inset-0 left-[var(--shell-left)] z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-6 py-4 sm:p-4">
-          <div className="bg-transparent w-full max-w-4xl p-6 shadow-xl flex flex-col gap-4 max-h-[90dvh] rounded-xl">
+        <div className="zg-dialog-backdrop fixed inset-0 left-[var(--shell-left)] z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-6 py-4 sm:p-4">
+          <div className="zg-dialog bg-transparent w-full max-w-4xl p-6 shadow-xl flex flex-col gap-4 max-h-[90dvh] rounded-xl">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-light text-gray-900 dark:text-gray-100">
                 Add questions with JSON
@@ -539,7 +539,7 @@ export default function CreateQuizContent({
 
             <div className="flex gap-2">
               <button
-                className="px-4 py-2 border border-gray-300 dark:border-white/15 text-sm font-medium bg-gray-50 dark:bg-[#1f1f23] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#2a2a2f] transition-colors rounded-lg"
+                className="px-4 py-2 border border-gray-300 dark:border-white/15 text-sm font-medium bg-gray-50 dark:bg-[#1a1a1a] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#252525] transition-colors rounded-lg"
                 onClick={() => {
                   const format = [
                     {
@@ -588,7 +588,7 @@ export default function CreateQuizContent({
 
             <div className="flex justify-end gap-3 pt-2">
               <button
-                className="px-6 py-2 text-sm border border-gray-300 dark:border-white/15 font-medium text-black dark:text-white hover:bg-gray-50 dark:hover:bg-[#1f1f23] transition-colors rounded-lg"
+                className="px-6 py-2 text-sm border border-gray-300 dark:border-white/15 font-medium text-black dark:text-white hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors rounded-lg"
                 onClick={() => setShowJsonModal(false)}
               >
                 Cancel

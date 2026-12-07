@@ -69,7 +69,7 @@ export default function HighlightsSection() {
             <motion.div key={item.title} variants={cardVariants}>
               <Link
                 href={item.href}
-                className="group flex h-full flex-col bg-white p-6 transition-colors hover:bg-gray-50 dark:bg-[#0a0a0a] dark:hover:bg-[#111216] sm:p-8"
+                className="group flex h-full flex-col bg-white p-6 transition-colors hover:bg-gray-50 dark:bg-[#0a0a0a] dark:hover:bg-[#0f0f0f] sm:p-8"
               >
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-gray-400 group-hover:shadow-sm dark:border-white/10 dark:group-hover:border-white/30">
                   <item.icon

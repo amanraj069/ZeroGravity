@@ -15,18 +15,21 @@ module.exports = {
       colors: {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        // 50-200 are Tailwind's greys (light surfaces). 300-950 are neutral, with no
+        // blue cast: they are the text, borders and hovers of dark mode, and 700-950
+        // line up with its surfaces (#131313 cards on #0c0c0c)
         gray: {
           50: "#f9fafb",
           100: "#f3f4f6",
           200: "#e5e7eb",
-          300: "#d1d5db",
-          400: "#9ca3af",
-          500: "#6b7280",
-          600: "#4b5563",
-          700: "#2a2a35",
-          800: "#202029",
-          900: "#181820",
-          950: "#111116",
+          300: "#d4d4d4",
+          400: "#a3a3a3",
+          500: "#737373",
+          600: "#525252",
+          700: "#252525",
+          800: "#1a1a1a",
+          900: "#131313",
+          950: "#0c0c0c",
         },
         light: {
           bg: "#ffffff",
@@ -37,12 +40,12 @@ module.exports = {
           muted: "#6b7280",
         },
         dark: {
-          bg: "#111116",
-          surface: "#181820",
-          card: "#202029",
-          border: "#2a2a35",
-          hover: "#353545",
-          muted: "#9a9aac",
+          bg: "#0c0c0c",
+          surface: "#131313",
+          card: "#1a1a1a",
+          border: "#252525",
+          hover: "#303030",
+          muted: "#a3a3a3",
         },
         card: {
           DEFAULT: "hsl(var(--card))",

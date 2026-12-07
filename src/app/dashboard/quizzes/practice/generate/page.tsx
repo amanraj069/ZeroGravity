@@ -11,6 +11,7 @@ import { BackButton } from "@/components/BackButton";
 import { Sparkles, AlertCircle, Plus, X, Zap, Info } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PracticeGenerateSkeleton } from "@/components/quizzes/PracticeGenerateSkeleton";
+import { pageMain, pageContainer, btnSize, fieldLabel } from "@/lib/ui";
 
 const DIFFICULTY_OPTIONS = [
   { value: "easy", label: "Easy" },
@@ -210,10 +211,10 @@ function GeneratePracticeQuizContent() {
 
   return (
     <div className="flex-1 flex flex-col bg-transparent">
-      <main className="flex-1 py-8 sm:py-12">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="flex items-center justify-between mb-4 sm:mb-8">
-            <div className="flex items-center gap-4">
+      <main className={pageMain}>
+        <div className={pageContainer}>
+          <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
+            <div className="flex min-w-0 items-center gap-3">
               <BackButton />
               <div>
                 <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">
@@ -285,26 +286,26 @@ function GeneratePracticeQuizContent() {
                   exit={{ opacity: 0, scale: 0.95, y: 10 }}
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   onClick={(e) => e.stopPropagation()}
-                  className="bg-white dark:bg-[#1f1f23] rounded-2xl shadow-2xl border border-gray-200 dark:border-white/15 max-w-md w-full overflow-hidden"
+                  className="bg-white dark:bg-[#1a1a1a] rounded-xl shadow-2xl border border-gray-200 dark:border-white/15 max-w-md w-full overflow-hidden"
                 >
                   {/* Header */}
-                  <div className="flex items-center justify-between px-5 sm:px-6 pt-5 sm:pt-6 pb-3">
+                  <div className="flex items-center justify-between px-4 sm:px-5 pt-4 sm:pt-5 pb-3">
                     <div className="flex items-center gap-2.5">
                       <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-red-500/10 dark:bg-red-500/20">
                         <Zap className="w-4 h-4 text-red-500 dark:text-red-400 fill-red-500 dark:fill-red-400" />
                       </div>
-                      <h3 className="text-base sm:text-lg font-semibold text-black dark:text-white">Agent Mode</h3>
+                      <h3 className="text-base font-semibold text-black dark:text-white">Agent Mode</h3>
                     </div>
                     <button
                       onClick={() => setShowAgentInfo(false)}
-                      className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#2a2a2f] transition-colors"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#252525] transition-colors"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
 
                   {/* Content */}
-                  <div className="px-5 sm:px-6 pb-5 sm:pb-6 space-y-4">
+                  <div className="px-4 sm:px-5 pb-4 sm:pb-5 space-y-4">
                     <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
                       Agent Mode uses a <strong>self-correcting AI pipeline</strong> powered by LangGraph to generate higher-quality quiz questions.
                     </p>
@@ -319,7 +320,7 @@ function GeneratePracticeQuizContent() {
                           { step: "4", title: "Self-Corrects", desc: "Rewrites any flawed questions automatically" },
                         ].map((item) => (
                           <div key={item.step} className="flex items-start gap-3">
-                            <div className="flex items-center justify-center w-5 h-5 rounded-full bg-red-500/10 dark:bg-red-500/20 text-red-500 dark:text-red-400 text-[10px] font-bold shrink-0 mt-0.5">
+                            <div className="flex items-center justify-center w-5 h-5 rounded-full bg-red-500/10 dark:bg-red-500/20 text-red-500 dark:text-red-400 text-[11px] font-bold shrink-0 mt-0.5">
                               {item.step}
                             </div>
                             <div>
@@ -334,7 +335,7 @@ function GeneratePracticeQuizContent() {
                     <div className="pt-3 border-t border-gray-100 dark:border-white/15 space-y-2">
                       <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Differences from standard</h4>
                       <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div className="bg-gray-50 dark:bg-[#2a2a2f]/50 rounded-lg p-2.5">
+                        <div className="bg-gray-50 dark:bg-[#252525]/50 rounded-lg p-2.5">
                           <p className="text-gray-500 dark:text-gray-400 mb-0.5">Standard Mode</p>
                           <p className="font-semibold text-black dark:text-white">1 credit · ~3s</p>
                           <p className="text-gray-500 dark:text-gray-400 mt-1">Single AI call</p>
@@ -355,22 +356,22 @@ function GeneratePracticeQuizContent() {
           <motion.div
             initial={false}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white dark:bg-[#1f1f23] p-5 sm:p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-white/15"
+            className="bg-white dark:bg-[#1a1a1a] p-4 sm:p-5 rounded-xl shadow-sm border border-gray-100 dark:border-white/15"
           >
             {quota && quota.remaining <= 0 && (
-              <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded-xl flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 mt-0.5 shrink-0" />
+              <div className="mb-5 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded-lg flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                 <p className="text-sm">
                   You have reached your daily limit of {quota.limit} AI practice quizzes. Please check back tomorrow!
                 </p>
               </div>
             )}
 
-            <form onSubmit={handleGenerate} className="space-y-5 sm:space-y-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-8">
+            <form onSubmit={handleGenerate} className="space-y-5 sm:space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                 {/* Topic */}
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 sm:mb-2">
+                  <label className={fieldLabel}>
                     What topic do you want to practice?
                   </label>
                   <textarea
@@ -382,7 +383,7 @@ function GeneratePracticeQuizContent() {
                       e.target.style.height = "auto";
                       e.target.style.height = `${e.target.scrollHeight + 2}px`;
                     }}
-                    className="w-full px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base border border-gray-300 dark:border-white/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent dark:bg-[#1f1f23] dark:text-white transition-shadow resize-none overflow-hidden min-h-[46px] sm:min-h-[50px]"
+                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-white/15 rounded-lg focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent dark:bg-[#1a1a1a] dark:text-white transition-shadow resize-none overflow-hidden min-h-[40px]"
                     rows={1}
                     disabled={isDisabled}
                     required
@@ -390,10 +391,10 @@ function GeneratePracticeQuizContent() {
                 </div>
 
                 {/* Quiz Name and Time Per Question Row */}
-                <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-5 gap-5 sm:gap-8">
+                <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-5 gap-4 sm:gap-6">
                   {/* Quiz Name (40%) */}
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 sm:mb-2">
+                    <label className={fieldLabel}>
                       Quiz Name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -401,7 +402,7 @@ function GeneratePracticeQuizContent() {
                       placeholder="e.g. DSA-Q1..."
                       value={quizName}
                       onChange={(e) => setQuizName(e.target.value)}
-                      className="w-full px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base border border-gray-300 dark:border-white/15 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent dark:bg-[#1f1f23] dark:text-white transition-shadow"
+                      className="w-full h-10 px-3 text-sm border border-gray-300 dark:border-white/15 rounded-lg focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent dark:bg-[#1a1a1a] dark:text-white transition-shadow"
                       disabled={isDisabled}
                       maxLength={30}
                       required
@@ -410,18 +411,18 @@ function GeneratePracticeQuizContent() {
 
                   {/* Time Per Question (60%) — hidden for Hard/GOD since AI controls timing */}
                   <div className="md:col-span-3">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 sm:mb-2">
+                    <label className={fieldLabel}>
                       Time Per Question <span className="text-gray-400 font-normal">({timePerQuestion}s)</span>
                     </label>
                     {(difficulty === "hard" || difficulty === "god") ? (
-                      <div className="flex items-center h-[40px] sm:h-[50px]">
-                        <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-100 dark:bg-[#2a2a2f]/50 border border-dashed border-gray-300 dark:border-gray-600 text-xs sm:text-sm text-gray-500 dark:text-gray-400 w-full">
+                      <div className="flex items-center h-10">
+                        <div className="flex h-10 items-center gap-2 px-3 rounded-lg bg-gray-100 dark:bg-[#252525]/50 border border-dashed border-gray-300 dark:border-gray-600 text-xs sm:text-sm text-gray-500 dark:text-gray-400 w-full">
                           <span>Timings will be set automatically</span>
                         </div>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-3 sm:gap-4 h-[40px] sm:h-[50px]">
-                        <div className="relative flex-1 h-2.5 sm:h-3 bg-gray-200 dark:bg-[#2a2a2f]/50 rounded-full flex items-center shadow-inner">
+                      <div className="flex items-center gap-3 sm:gap-4 h-10">
+                        <div className="relative flex-1 h-2.5 sm:h-3 bg-gray-200 dark:bg-[#252525]/50 rounded-full flex items-center shadow-inner">
                           <div 
                             className="absolute left-0 top-0 bottom-0 bg-black dark:bg-white rounded-full"
                             style={{ width: `${((timePerQuestion - 10) / 110) * 100}%` }}
@@ -441,7 +442,7 @@ function GeneratePracticeQuizContent() {
                             style={{ left: `calc(${((timePerQuestion - 10) / 110) * 100}% - 10px)` }}
                           />
                         </div>
-                        <span className="w-12 text-right text-xs sm:text-sm font-bold bg-gray-100 dark:bg-[#1f1f23] py-1.5 px-2 rounded-lg dark:text-white">
+                        <span className="w-12 text-right text-xs sm:text-sm font-bold bg-gray-100 dark:bg-[#1a1a1a] py-1.5 px-2 rounded-lg dark:text-white">
                           {timePerQuestion}s
                         </span>
                       </div>
@@ -451,7 +452,7 @@ function GeneratePracticeQuizContent() {
 
                 {/* Categories */}
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 sm:mb-2">
+                  <label className={fieldLabel}>
                     Categories <span className="text-red-500">*</span>
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
@@ -462,15 +463,15 @@ function GeneratePracticeQuizContent() {
                           initial={{ scale: 0.9, opacity: 0 }}
                           animate={{ scale: 1, opacity: 1 }}
                           exit={{ scale: 0.9, opacity: 0 }}
-                          className="group relative flex items-center h-8 sm:h-10 bg-gray-100 dark:bg-[#2a2a2f] text-gray-800 dark:text-gray-200 px-3 sm:px-4 rounded-full text-xs sm:text-sm font-medium"
+                          className="group relative flex items-center h-8 bg-gray-100 dark:bg-[#252525] text-gray-800 dark:text-gray-200 px-3 rounded-full text-xs sm:text-[13px] font-medium"
                         >
                           {cat}
                           <button
                             type="button"
                             onClick={() => handleRemoveCategory(cat)}
-                            className="ml-1.5 sm:ml-2 flex items-center justify-center text-gray-400 hover:text-black dark:hover:text-white transition-colors"
+                            className="ml-1.5 flex items-center justify-center text-gray-400 hover:text-black dark:hover:text-white transition-colors"
                           >
-                            <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                            <X className="w-3.5 h-3.5" />
                           </button>
                         </motion.div>
                       ))}
@@ -483,9 +484,9 @@ function GeneratePracticeQuizContent() {
                         type="button"
                         onClick={() => handleAddExistingCategory(cat)}
                         disabled={isDisabled}
-                        className="h-8 sm:h-10 flex items-center gap-1 sm:gap-1.5 border-2 border-dashed border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white hover:border-gray-400 dark:hover:border-gray-400 px-3 sm:px-4 rounded-full text-xs sm:text-sm font-medium transition-all hover:bg-gray-50 dark:hover:bg-[#2a2a2f]/50"
+                        className="h-8 flex items-center gap-1 border-2 border-dashed border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white hover:border-gray-400 dark:hover:border-gray-400 px-3 rounded-full text-xs sm:text-[13px] font-medium transition-all hover:bg-gray-50 dark:hover:bg-[#252525]/50"
                       >
-                        <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                        <Plus className="w-3.5 h-3.5" />
                         {cat}
                       </button>
                     ))}
@@ -507,13 +508,13 @@ function GeneratePracticeQuizContent() {
                           }}
                           autoFocus
                           placeholder="New category..."
-                          className="h-8 sm:h-10 px-3 sm:px-4 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-full focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent dark:bg-[#1f1f23] dark:text-white"
+                          className="h-8 px-3 text-xs sm:text-[13px] border border-gray-300 dark:border-gray-600 rounded-full focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent dark:bg-[#1a1a1a] dark:text-white"
                           disabled={loading}
                         />
                         <button
                           type="button"
                           onClick={handleAddCategory}
-                          className="h-8 sm:h-10 text-xs sm:text-sm bg-black text-white dark:bg-white dark:text-black px-3 sm:px-4 rounded-full font-medium"
+                          className="h-8 text-xs sm:text-[13px] bg-black text-white dark:bg-white dark:text-black px-3 rounded-full font-medium"
                         >
                           Add
                         </button>
@@ -523,9 +524,9 @@ function GeneratePracticeQuizContent() {
                         type="button"
                         onClick={() => setIsAddingCategory(true)}
                         disabled={loading}
-                        className="h-8 sm:h-10 flex items-center gap-1 bg-white dark:bg-[#1f1f23] border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-500 hover:text-black dark:hover:text-white hover:border-gray-400 dark:hover:border-gray-500 px-3 sm:px-4 rounded-full text-xs sm:text-sm font-medium transition-colors"
+                        className="h-8 flex items-center gap-1 bg-white dark:bg-[#1a1a1a] border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-500 hover:text-black dark:hover:text-white hover:border-gray-400 dark:hover:border-gray-500 px-3 rounded-full text-xs sm:text-[13px] font-medium transition-colors"
                       >
-                        <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        <Plus className="w-3.5 h-3.5" />
                         <span className="hidden sm:inline">Add Category</span>
                         <span className="sm:hidden">Add</span>
                       </button>
@@ -537,10 +538,10 @@ function GeneratePracticeQuizContent() {
 
                 {/* Difficulty Capsule Selector */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 sm:mb-3">
+                  <label className={fieldLabel}>
                     Difficulty
                   </label>
-                  <div className="flex bg-gray-100/80 dark:bg-[#18181b]/80 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl border border-gray-200/50 dark:border-white/5 relative z-0">
+                  <div className="flex h-10 bg-gray-100/80 dark:bg-[#131313]/80 p-1 rounded-lg border border-gray-200/50 dark:border-white/5 relative z-0">
                     {DIFFICULTY_OPTIONS.map((opt) => {
                       const isActive = difficulty === opt.value;
                       return (
@@ -549,7 +550,7 @@ function GeneratePracticeQuizContent() {
                           type="button"
                           onClick={() => setDifficulty(opt.value)}
                           disabled={isDisabled}
-                          className={`flex-1 relative px-3 py-1.5 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg sm:rounded-xl whitespace-nowrap transition-colors z-10 ${
+                          className={`flex-1 relative px-2 sm:px-3 text-[13px] sm:text-sm font-medium rounded-md whitespace-nowrap transition-colors z-10 ${
                             isActive
                               ? "text-black dark:text-white"
                               : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
@@ -558,7 +559,7 @@ function GeneratePracticeQuizContent() {
                           {isActive && (
                             <motion.div
                               layoutId="active-difficulty-tab"
-                              className="absolute inset-0 bg-white dark:bg-[#232327] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-lg sm:rounded-xl"
+                              className="absolute inset-0 bg-white dark:bg-[#1e1e1e] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-md"
                               transition={{ type: "spring", stiffness: 500, damping: 30 }}
                               style={{ zIndex: -1 }}
                             />
@@ -572,10 +573,10 @@ function GeneratePracticeQuizContent() {
 
                 {/* Number of Questions Capsule Selector */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 sm:mb-3">
+                  <label className={fieldLabel}>
                     Number of Questions
                   </label>
-                  <div className="flex bg-gray-100/80 dark:bg-[#18181b]/80 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl border border-gray-200/50 dark:border-white/5 relative z-0">
+                  <div className="flex h-10 bg-gray-100/80 dark:bg-[#131313]/80 p-1 rounded-lg border border-gray-200/50 dark:border-white/5 relative z-0">
                     {QUESTIONS_OPTIONS.map((opt) => {
                       const isActive = numberOfQuestions === opt.value;
                       return (
@@ -584,7 +585,7 @@ function GeneratePracticeQuizContent() {
                           type="button"
                           onClick={() => setNumberOfQuestions(opt.value)}
                           disabled={isDisabled}
-                          className={`flex-1 relative px-2 py-1.5 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg sm:rounded-xl whitespace-nowrap transition-colors z-10 ${
+                          className={`flex-1 relative px-2 sm:px-3 text-[13px] sm:text-sm font-medium rounded-md whitespace-nowrap transition-colors z-10 ${
                             isActive
                               ? "text-black dark:text-white"
                               : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
@@ -593,7 +594,7 @@ function GeneratePracticeQuizContent() {
                           {isActive && (
                             <motion.div
                               layoutId="active-questions-tab"
-                              className="absolute inset-0 bg-white dark:bg-[#232327] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-lg sm:rounded-xl"
+                              className="absolute inset-0 bg-white dark:bg-[#1e1e1e] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-md"
                               transition={{ type: "spring", stiffness: 500, damping: 30 }}
                               style={{ zIndex: -1 }}
                             />
@@ -606,14 +607,14 @@ function GeneratePracticeQuizContent() {
                 </div>
               </div>
 
-              <div className="pt-6 flex items-center justify-between border-t border-gray-100 dark:border-white/10">
+              <div className="pt-4 sm:pt-5 flex items-center justify-between gap-3 border-t border-gray-100 dark:border-white/10">
                 <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
                   {quota && (
                     <span className="flex items-center gap-1.5 flex-wrap">
                       <span>Daily Generations:</span>
-                      <strong className="text-black dark:text-white text-sm sm:text-base">{quota.used}/{quota.limit}</strong>
+                      <strong className="text-black dark:text-white text-sm">{quota.used}/{quota.limit}</strong>
                       {useAgent && (
-                        <span className="text-red-500 dark:text-red-400 text-sm sm:text-base font-semibold ml-0.5">
+                        <span className="text-red-500 dark:text-red-400 text-sm font-semibold ml-0.5">
                           (2 Credits / quiz)
                         </span>
                       )}
@@ -624,20 +625,20 @@ function GeneratePracticeQuizContent() {
                 <button
                   type="submit"
                   disabled={loading || !topic.trim() || !quizName.trim() || categories.length === 0 || (quota ? quota.remaining <= 0 : false)}
-                  className="flex items-center gap-1.5 sm:gap-2 bg-black dark:bg-white text-white dark:text-black px-4 py-2 sm:px-6 sm:py-3 rounded-xl hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base font-medium"
+                  className={`${btnSize} bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200`}
                 >
                   {loading ? (
                     <>
-                      <div className="w-4 h-4 sm:w-5 sm:h-5 border-2 border-white dark:border-black border-t-transparent animate-spin rounded-full"></div>
+                      <div className="w-4 h-4 border-2 border-white dark:border-black border-t-transparent animate-spin rounded-full"></div>
                       <span className="hidden sm:inline">{useAgent ? "Agent Generating..." : "Generating..."}</span>
                       <span className="sm:hidden">{useAgent ? "Agent..." : "Generating"}</span>
                     </>
                   ) : (
                     <>
                       {useAgent ? (
-                        <Zap className="w-4 h-4 sm:w-5 sm:h-5 fill-white dark:fill-black" />
+                        <Zap className="w-4 h-4 fill-white dark:fill-black" />
                       ) : (
-                        <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
+                        <Sparkles className="w-4 h-4" />
                       )}
                       <span className="hidden sm:inline">{useAgent ? "Generate with Agent" : "Generate Quiz"}</span>
                       <span className="sm:hidden">{useAgent ? "Agent" : "Generate"}</span>

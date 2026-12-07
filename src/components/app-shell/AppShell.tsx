@@ -19,6 +19,7 @@ import { isGuestAppPath, isGuestLockedPath } from "./shellRoutes";
 import LockedPage from "./LockedPage";
 import { withNext } from "@/lib/nextPath";
 import { useHasUnreadNotifications } from "@/hooks/useUnreadNotifications";
+import AvatarPlaceholder from "@/components/AvatarPlaceholder";
 
 /** Signed out (and done checking): the shell shows guest pages with every other section locked */
 function useIsGuest() {
@@ -85,7 +86,7 @@ function NavLink({
             className={active ? "text-gray-900 dark:text-white" : "text-gray-400/80 dark:text-gray-600"}
           />
           {collapsed && (
-            <Lock size={10} strokeWidth={2.25} className="absolute -bottom-1 -right-1.5 rounded-sm bg-[#ededf0] text-gray-500 dark:bg-[#09090b] dark:text-gray-400" />
+            <Lock size={10} strokeWidth={2.25} className="absolute -bottom-1 -right-1.5 rounded-sm bg-[#ededf0] text-gray-500 dark:bg-[#070707] dark:text-gray-400" />
           )}
         </span>
         {!collapsed && (
@@ -124,7 +125,7 @@ function NavLink({
         />
         {dot && (
           <span
-            className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-red-500 ring-2 ring-[#ededf0] dark:ring-[#09090b]"
+            className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-red-500 ring-2 ring-[#ededf0] dark:ring-[#070707]"
             aria-label="Needs attention"
           />
         )}
@@ -134,10 +135,9 @@ function NavLink({
   );
 }
 
-/** Your profile picture (or initials); also used by the landing navbar's account menu */
+/** Your profile picture (or the placeholder silhouette); also used by the landing navbar's account menu */
 export function Avatar({ size = 32, round = false }: { size?: number; round?: boolean }) {
   const { user } = useAuth();
-  const initials = `${user?.firstName?.charAt(0) || user?.username?.charAt(0) || ""}${user?.lastName?.charAt(0) || ""}`.toUpperCase();
   return (
     <span
       className={`flex shrink-0 items-center justify-center overflow-hidden ${round ? "rounded-full" : "rounded-lg"} bg-gray-200 text-xs font-medium text-gray-600 dark:bg-white/10 dark:text-gray-300`}
@@ -146,7 +146,7 @@ export function Avatar({ size = 32, round = false }: { size?: number; round?: bo
       {user?.profilePicture ? (
         <Image src={user.profilePicture} alt="" width={size} height={size} className="h-full w-full object-cover" />
       ) : (
-        initials
+        <AvatarPlaceholder />
       )}
     </span>
   );
@@ -184,7 +184,7 @@ function AccountMenu({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             transition={{ duration: 0.15 }}
             role="menu"
-            className={`absolute bottom-full z-50 mb-2 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#141416] ${
+            className={`absolute bottom-full z-50 mb-2 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#0f0f0f] ${
               collapsed ? "left-0 w-56" : "inset-x-0"
             }`}
           >
@@ -272,7 +272,7 @@ function GuestAccount({ collapsed, pathname }: { collapsed: boolean; pathname: s
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             transition={{ duration: 0.15 }}
             role="menu"
-            className={`absolute bottom-full z-50 mb-2 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#141416] ${
+            className={`absolute bottom-full z-50 mb-2 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#0f0f0f] ${
               collapsed ? "left-0 w-56" : "inset-x-0"
             }`}
           >
@@ -340,7 +340,11 @@ function SidebarContent({
   roomy?: boolean;
 }) {
   const guest = useIsGuest();
-  const hasUnread = useHasUnreadNotifications(!guest);
+  // Only once the session is confirmed. `!guest` is also true while the session
+  // is still being checked, which made signed-out visitors hit this
+  // authenticated endpoint once and get a 401.
+  const { isLoggedIn } = useAuth();
+  const hasUnread = useHasUnreadNotifications(isLoggedIn);
   return (
     <div className="flex h-full flex-col">
       {/* Logo row: same height as the top bar */}
@@ -416,7 +420,7 @@ export function MobileNavDrawer({ open, onClose, pathname }: { open: boolean; on
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
             transition={{ type: "spring", stiffness: 380, damping: 36 }}
-            className="fixed inset-y-0 left-0 z-[70] w-[min(20rem,85vw)] border-r border-gray-200 bg-[#ededf0] shadow-2xl dark:border-white/[0.06] dark:bg-[#09090b]"
+            className="fixed inset-y-0 left-0 z-[70] w-[min(20rem,85vw)] border-r border-gray-200 bg-[#ededf0] shadow-2xl dark:border-white/[0.06] dark:bg-[#070707]"
           >
             <button
               type="button"
@@ -504,14 +508,14 @@ export default function AppShell({ children, fullScreen = false }: { children: R
 
   return (
     // Three tones: canvas (frame + sidebar) -> page panel (floats, a step lighter) -> cards (another step)
-    <div className="min-h-[100dvh] bg-[#ededf0] dark:bg-[#09090b]">
+    <div className="min-h-[100dvh] bg-[#ededf0] dark:bg-[#070707]">
       {/* Desktop: covers the 8px gap above the floating panel so scrolled content doesn't peek through */}
-      <div className="fixed inset-x-0 top-0 z-30 hidden h-2 bg-[#ededf0] dark:bg-[#09090b] lg:block" aria-hidden />
+      <div className="fixed inset-x-0 top-0 z-30 hidden h-2 bg-[#ededf0] dark:bg-[#070707] lg:block" aria-hidden />
 
       {/* Desktop sidebar */}
       <aside
         data-app-chrome
-        className={`fixed inset-y-0 left-0 z-40 hidden bg-[#ededf0] transition-[width] duration-200 dark:bg-[#09090b] lg:block ${sidebarWidth}`}
+        className={`fixed inset-y-0 left-0 z-40 hidden bg-[#ededf0] transition-[width] duration-200 dark:bg-[#070707] lg:block ${sidebarWidth}`}
       >
         <SidebarContent pathname={shownPath} collapsed={collapsed} />
       </aside>
@@ -526,14 +530,14 @@ export default function AppShell({ children, fullScreen = false }: { children: R
         }`}
       >
         <div
-          className={`flex flex-1 flex-col bg-[#f7f7f8] dark:bg-[#111113] lg:mr-2 lg:mt-2 lg:rounded-t-2xl lg:border lg:border-gray-200 lg:shadow-sm dark:lg:border-white/[0.07] ${
+          className={`flex flex-1 flex-col bg-[#f7f7f8] dark:bg-[#0c0c0c] lg:mr-2 lg:mt-2 lg:rounded-t-2xl lg:border lg:border-gray-200 lg:shadow-sm dark:lg:border-white/[0.07] ${
             fullScreen ? "min-h-0 overflow-hidden lg:border-b-0" : "lg:mb-2 lg:rounded-b-2xl"
           }`}
         >
         {/* Top bar: 72px on phones (bigger touch targets), 64px on tablets, 56px + 8px gap on desktop, so overlays start at the same line */}
         <header
           data-app-chrome
-          className={`z-40 flex h-[72px] shrink-0 items-center gap-3 border-b border-gray-200 bg-[#f7f7f8]/80 px-4 backdrop-blur-md dark:border-white/[0.06] dark:bg-[#111113]/80 sm:h-16 sm:px-6 lg:h-14 lg:rounded-t-2xl ${
+          className={`z-40 flex h-[72px] shrink-0 items-center gap-3 border-b border-gray-200 bg-[#f7f7f8]/80 px-4 backdrop-blur-md dark:border-white/[0.06] dark:bg-[#0c0c0c]/80 sm:h-16 sm:px-6 lg:h-14 lg:rounded-t-2xl ${
             // Full-screen pages (Notes) don't scroll the window, so the bar sits in place there
             fullScreen ? "relative" : "sticky top-0 lg:top-2"
           }`}

@@ -147,12 +147,12 @@ export default function StreakIcon() {
       {/* Tooltip */}
       {showTooltip && (
         <div
-          className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-52 bg-white dark:bg-[#18181b] border border-gray-200 dark:border-white/10 shadow-lg z-50 p-3 rounded-xl streak-tooltip-enter"
+          className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-52 bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 shadow-lg z-50 p-3 rounded-xl streak-tooltip-enter"
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
           {/* Arrow */}
-          <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 bg-white dark:bg-[#18181b] border-l border-t border-gray-200 dark:border-white/10" />
+          <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 bg-white dark:bg-[#131313] border-l border-t border-gray-200 dark:border-white/10" />
 
           <div className="relative">
             {/* Streak Header */}

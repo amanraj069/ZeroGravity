@@ -101,7 +101,7 @@ export default function NotesList({
               Empty Trash
             </button>
           )}
-          <span className="text-[10px] text-gray-400">
+          <span className="text-[11px] text-gray-400">
             {notes.length} {notes.length === 1 ? "note" : "notes"}
           </span>
         </div>
@@ -171,11 +171,11 @@ export default function NotesList({
                       </p>
                     )}
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="text-[10px] text-gray-400">
+                      <span className="text-[11px] text-gray-400">
                         {formatDate(note.lastUpdatedDate)}
                       </span>
                       {note.category && (
-                        <span className="text-[10px] px-1.5 py-0.5 bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-sm">
+                        <span className="text-[11px] px-1.5 py-0.5 bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-sm">
                           {note.category}
                         </span>
                       )}

@@ -86,7 +86,7 @@ export function PromoModal({ open, onClose, count, claiming, onClaim, lifetime =
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="relative w-full max-w-md rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0f1014] p-6 shadow-2xl"
+            className="relative w-full max-w-md rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0e0e0e] p-6 shadow-2xl"
           >
             <button
               onClick={onClose}

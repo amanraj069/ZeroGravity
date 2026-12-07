@@ -12,8 +12,9 @@ import {
   profileVisitorsService,
   ProfileVisitor,
 } from "@/services/profileVisitorsService";
-import { BackButton } from "@/components/BackButton";
+import PageHeader from "@/components/PageHeader";
 import { getBorderStyle, getAnimationClass } from "@/services/shopService";
+import AvatarPlaceholder from "@/components/AvatarPlaceholder";
 
 export default function ProfileVisitors() {
   const { isLoggedIn, isLoading: authLoading, user } = useAuth();
@@ -94,25 +95,17 @@ export default function ProfileVisitors() {
     );
   }
 
-  const header = (
-    <div className="mb-6 flex items-center gap-3">
-      <BackButton />
-      <div>
-        <h1 className="text-xl font-light leading-none text-black dark:text-white sm:text-3xl">Profile visitors</h1>
-        <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">People who viewed your profile</p>
-      </div>
-    </div>
-  );
+  const header = <PageHeader title="Profile visitors" subtitle="People who viewed your profile" />;
 
   const notice = (icon: React.ReactNode, title: string, text: string, action?: React.ReactNode) => (
     <DashboardLayout>
-      <div className="mt-4">
+      <div className="mt-2 sm:mt-4">
         {header}
-        <div className="flex flex-col items-center rounded-2xl border border-gray-200 bg-white px-6 py-14 text-center dark:border-white/10 dark:bg-[#18181b]">
+        <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-6 py-14 text-center dark:border-white/10 dark:bg-[#131313]">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100 text-gray-600 dark:bg-white/[0.06] dark:text-gray-300">
             {icon}
           </div>
-          <h2 className="mt-4 text-sm font-semibold text-gray-900 dark:text-white">{title}</h2>
+          <h2 className="mt-4 text-lg font-medium text-gray-900 dark:text-white">{title}</h2>
           <p className="mt-1 max-w-sm text-sm text-gray-500 dark:text-gray-400">{text}</p>
           {action}
         </div>
@@ -135,9 +128,9 @@ export default function ProfileVisitors() {
       error,
       <button
         onClick={fetchVisitors}
-        className="mt-5 flex h-9 items-center gap-2 rounded-lg bg-gray-900 px-4 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
+        className="mt-5 inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gray-900 px-3.5 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
       >
-        <RotateCw className="h-3.5 w-3.5" />
+        <RotateCw className="h-4 w-4" />
         Try again
       </button>,
     );
@@ -149,15 +142,15 @@ export default function ProfileVisitors() {
 
   return (
     <DashboardLayout>
-      <div className="mt-4">
+      <div className="mt-2 sm:mt-4">
         {header}
 
         {rows.length === 0 ? (
-          <div className="flex flex-col items-center rounded-2xl border border-gray-200 bg-white px-6 py-14 text-center dark:border-white/10 dark:bg-[#18181b]">
+          <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-6 py-14 text-center dark:border-white/10 dark:bg-[#131313]">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100 text-gray-600 dark:bg-white/[0.06] dark:text-gray-300">
               <Eye className="h-4 w-4" />
             </div>
-            <h2 className="mt-4 text-sm font-semibold text-gray-900 dark:text-white">No visitors yet</h2>
+            <h2 className="mt-4 text-lg font-medium text-gray-900 dark:text-white">No visitors yet</h2>
             <p className="mt-1 max-w-sm text-sm text-gray-500 dark:text-gray-400">
               When someone opens your profile, they&apos;ll show up here.
             </p>
@@ -172,14 +165,14 @@ export default function ProfileVisitors() {
                 {totalVisits} {totalVisits === 1 ? "visit" : "visits"}
               </span>
             </div>
-            <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white dark:divide-white/[0.06] dark:border-white/10 dark:bg-[#18181b]">
+            <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white dark:divide-white/[0.06] dark:border-white/10 dark:bg-[#131313]">
               {rows.map((item) => {
                 const visitor = item.visitor;
                 return (
                   <li key={visitor.userId}>
                     <Link
                       href={`/profile/${visitor.userId}`}
-                      className="group flex items-center gap-3 px-3 py-3 transition-colors first:rounded-t-2xl hover:bg-gray-50 dark:hover:bg-white/[0.03] sm:gap-4 sm:px-5 sm:py-4"
+                      className="group flex items-center gap-3 px-4 py-3 transition-colors first:rounded-t-xl hover:bg-gray-50 dark:hover:bg-white/[0.03] sm:gap-4 sm:px-5 sm:py-4"
                     >
                       <div
                         className={`flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:h-12 sm:w-12 ${getAnimationClass(
@@ -197,10 +190,7 @@ export default function ProfileVisitors() {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                              {visitor.firstName?.charAt(0).toUpperCase()}
-                              {visitor.lastName?.charAt(0).toUpperCase()}
-                            </span>
+                            <AvatarPlaceholder />
                           )}
                         </div>
                       </div>

@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard";
-import { modalButtonPrimary } from "@/components/ui/Modal";
+import PageHeader from "@/components/PageHeader";
+import { btnPrimary } from "@/lib/ui";
 import { withNext } from "@/lib/nextPath";
 import Link from "next/link";
-import { BackButton } from "@/components/BackButton";
 import {
   fetchBadgeProgress,
   fetchBadgePreview,
@@ -48,7 +48,7 @@ function MysteryCard({ badge, onOpen, guest }: { badge: BadgeProgress; onOpen?: 
     <button
       type="button"
       onClick={onOpen}
-      className={`group relative flex w-full flex-col items-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/80 px-3 pb-4 pt-5 text-center dark:shadow-none dark:ring-0 [contain-intrinsic-size:auto_300px] [content-visibility:auto] transition-colors duration-300 ease-out hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:bg-white/[0.025] dark:hover:bg-white/[0.045] sm:px-5 sm:pb-5 sm:pt-6`}
+      className={`group relative flex w-full flex-col items-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200/80 px-3 pb-4 pt-5 text-center dark:shadow-none dark:ring-0 [contain-intrinsic-size:auto_300px] [content-visibility:auto] transition-colors duration-300 ease-out hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:bg-white/[0.025] dark:hover:bg-white/[0.045] sm:px-5 sm:pb-5 sm:pt-6`}
     >
       <div
         aria-hidden
@@ -65,7 +65,7 @@ function MysteryCard({ badge, onOpen, guest }: { badge: BadgeProgress; onOpen?: 
       </div>
 
       <div className="relative mt-2 w-full sm:mt-3">
-        <div className="text-sm font-semibold leading-tight tracking-[0.2em] text-gray-400 dark:text-gray-500 sm:text-base">? ? ?</div>
+        <div className="text-sm font-medium leading-tight tracking-[0.2em] text-gray-400 dark:text-gray-500 sm:text-base">? ? ?</div>
         <p className="mx-auto mt-1 line-clamp-2 max-w-[220px] text-[11px] italic leading-snug text-gray-500 dark:text-gray-400 sm:text-xs">
           {MYSTERY_HINT[badge.category] ?? "Keep going to uncover this badge"}
         </p>
@@ -124,7 +124,7 @@ function BadgeCard({ badge, onOpen, guest }: { badge: BadgeProgress; onOpen?: ()
     <button
       type="button"
       onClick={onOpen}
-      className={`group relative flex w-full flex-col items-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200/80 px-3 pb-4 pt-5 text-center dark:shadow-none dark:ring-0 [contain-intrinsic-size:auto_300px] [content-visibility:auto] transition-colors duration-300 ease-out hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:bg-white/[0.025] dark:hover:bg-white/[0.045] sm:px-5 sm:pb-5 sm:pt-6`}
+      className={`group relative flex w-full flex-col items-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200/80 px-3 pb-4 pt-5 text-center dark:shadow-none dark:ring-0 [contain-intrinsic-size:auto_300px] [content-visibility:auto] transition-colors duration-300 ease-out hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 dark:bg-white/[0.025] dark:hover:bg-white/[0.045] sm:px-5 sm:pb-5 sm:pt-6`}
       title={badge.description}
     >
       {/* Spotlight in the badge's colour so the emblem pops */}
@@ -155,7 +155,7 @@ function BadgeCard({ badge, onOpen, guest }: { badge: BadgeProgress; onOpen?: ()
 
       {/* Name + how to earn it */}
       <div className="relative mt-2 w-full sm:mt-3">
-        <div className="text-sm font-semibold leading-tight text-gray-900 dark:text-white sm:text-base">{badge.name}</div>
+        <div className="text-sm font-medium leading-tight text-gray-900 dark:text-white sm:text-base">{badge.name}</div>
         <p className="mx-auto mt-1 line-clamp-2 max-w-[220px] text-[11px] leading-snug text-gray-500 dark:text-gray-400 sm:text-xs">
           {badge.description}
         </p>
@@ -285,19 +285,11 @@ export default function BadgesPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-4 pb-12 pt-2 lg:pt-4">
+      <div className="mt-2 pb-12 sm:mt-4">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 mb-2 lg:mb-6">
-          <div className="flex items-center gap-3">
-            <BackButton />
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">
-                Badges
-              </h1>
-            </div>
-          </div>
-          {!guest && (
-          <div className="flex items-center gap-2">
+        <PageHeader
+          title="Badges"
+          actions={!guest && (
             <div className="relative">
               <select
                 title="Sort Badges"
@@ -310,7 +302,7 @@ export default function BadgesPage() {
                   setSortBy(newSortBy);
                   setSortOrder(newSortOrder);
                 }}
-                className="h-9 w-[88px] cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white pl-3 pr-8 text-sm font-medium text-gray-700 outline-none transition-colors hover:bg-gray-50 dark:border-white/10 dark:bg-[#18181b] dark:text-gray-200 dark:hover:bg-white/[0.05]"
+                className="h-9 w-[88px] cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white pl-3 pr-8 text-sm font-medium text-gray-700 outline-none transition-colors hover:bg-gray-50 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-white/[0.05]"
               >
                 <option value="" disabled hidden>
                   Sort
@@ -344,13 +336,12 @@ export default function BadgesPage() {
                 <ChevronDown className="h-4 w-4" />
               </div>
             </div>
-
-          </div>
           )}
-        </div>
+        />
 
+        <div className="space-y-4">
         {guest && (
-          <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-[#18181b] sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-[#131313] sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div>
               <h2 className="text-base font-medium text-gray-900 dark:text-white">
                 {badges.length} badges to earn
@@ -359,14 +350,14 @@ export default function BadgesPage() {
                 {badges.filter(isBadgeHidden).length} of them stay hidden until you&apos;re halfway there. Sign in to start uncovering them.
               </p>
             </div>
-            <Link href={withNext("/signup", "/badges")} className={`${modalButtonPrimary} shrink-0`}>
+            <Link href={withNext("/signup", "/badges")} className={btnPrimary}>
               Create a free account
             </Link>
           </div>
         )}
 
         {/* Category filter: the platform's gliding switcher */}
-        <div className="mt-6">
+        <div>
           <SlidingTabs
             dense
             layoutId="badge-category-tabs"
@@ -387,6 +378,7 @@ export default function BadgesPage() {
             />
           ))}
         </div>
+        </div>
       </div>
 
       <BadgeDetailModal
@@ -403,20 +395,17 @@ export default function BadgesPage() {
 function GuestBadgesFallback() {
   return (
     <DashboardLayout>
-      <div className="space-y-4 pb-12 pt-2 lg:pt-4">
-        <div className="mb-2 flex items-center gap-3 lg:mb-6">
-          <BackButton />
-          <h1 className="text-2xl font-light text-black dark:text-white sm:text-3xl">Badges</h1>
-        </div>
-        <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-6 py-12 text-center dark:border-white/10 dark:bg-[#18181b]">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/[0.04]">
+      <div className="mt-2 pb-12 sm:mt-4">
+        <PageHeader title="Badges" />
+        <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-6 py-12 text-center dark:border-white/10 dark:bg-[#131313]">
+          <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/[0.04]">
             <Lock className="h-5 w-5 text-gray-600 dark:text-gray-300" />
           </div>
-          <h2 className="mt-4 text-base font-medium text-gray-900 dark:text-white">Badges are earned, not given</h2>
+          <h2 className="mt-4 text-lg font-medium text-gray-900 dark:text-white">Badges are earned, not given</h2>
           <p className="mt-1 max-w-sm text-sm text-gray-500 dark:text-gray-400">
             Most of them stay hidden until you&apos;re halfway there. Sign in to start uncovering them.
           </p>
-          <Link href={withNext("/signup", "/badges")} className={`${modalButtonPrimary} mt-5`}>
+          <Link href={withNext("/signup", "/badges")} className={`${btnPrimary} mt-5`}>
             Create a free account
           </Link>
         </div>

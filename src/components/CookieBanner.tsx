@@ -35,7 +35,7 @@ export default function CookieBanner() {
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="fixed bottom-4 left-[calc(var(--shell-left)+1rem)] right-4 z-50 flex justify-center pointer-events-none"
         >
-          <div className="pointer-events-auto relative w-full max-w-2xl rounded-2xl border border-gray-200 bg-white p-4 shadow-2xl dark:border-white/10 dark:bg-[#18181b] sm:p-5">
+          <div className="pointer-events-auto relative w-full max-w-2xl rounded-xl border border-gray-200 bg-white p-4 shadow-2xl dark:border-white/10 dark:bg-[#131313] sm:p-5">
             <button
               onClick={handleAcceptNecessary}
               className="absolute right-3 top-3 rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/10 dark:hover:text-white"

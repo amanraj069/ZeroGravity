@@ -54,7 +54,7 @@ function AccountMenu() {
             exit={{ opacity: 0, y: -4, scale: 0.96 }}
             transition={{ duration: 0.16, ease: [0.2, 0.8, 0.2, 1] }}
             role="menu"
-            className="absolute right-0 top-full z-50 mt-3 w-64 origin-top-right rounded-2xl border border-gray-200 bg-white p-2 shadow-[0_16px_40px_-12px_rgba(16,24,40,0.22)] dark:border-white/10 dark:bg-[#141416] dark:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]"
+            className="absolute right-0 top-full z-50 mt-3 w-64 origin-top-right rounded-2xl border border-gray-200 bg-white p-2 shadow-[0_16px_40px_-12px_rgba(16,24,40,0.22)] dark:border-white/10 dark:bg-[#0f0f0f] dark:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]"
           >
             {user && (
               <div className="flex items-center gap-3 px-3 pb-3 pt-2">

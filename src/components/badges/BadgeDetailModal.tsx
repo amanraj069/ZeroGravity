@@ -125,7 +125,7 @@ function Content({
       role="dialog"
       aria-modal="true"
       aria-labelledby="badge-detail-title"
-      className="relative grid max-h-full w-full max-w-3xl overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#18181b] md:grid-cols-[1.05fr_1fr] md:overflow-hidden"
+      className="relative grid max-h-full w-full max-w-3xl overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#131313] md:grid-cols-[1.05fr_1fr] md:overflow-hidden"
       initial={{ opacity: 0, y: 20, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.15 } }}
@@ -135,7 +135,7 @@ function Content({
       <button
         onClick={onClose}
         aria-label="Close"
-        className="absolute right-3 top-3 z-10 rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/10 dark:hover:text-white"
+        className="absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/10 dark:hover:text-white"
       >
         <X className="h-4 w-4" />
       </button>
@@ -180,10 +180,10 @@ function Content({
 
       {/* ---- Details ---- */}
       <div className="relative flex flex-col px-6 pb-6 pt-6 sm:px-8 md:pt-10">
-        <h2 id="badge-detail-title" className="pr-8 text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
+        <h2 id="badge-detail-title" className="pr-8 text-xl font-semibold tracking-tight text-gray-900 dark:text-white">
           {hidden ? "? ? ?" : badge.name}
         </h2>
-        <p className="mt-1.5 text-base text-gray-500 dark:text-gray-400">
+        <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
           {hidden ? MYSTERY_HINT[badge.category] : badge.description}
         </p>
 
@@ -258,14 +258,14 @@ function Content({
             <div className="flex gap-2">
               <button
                 onClick={onClose}
-                className="flex h-11 flex-1 items-center justify-center rounded-xl border border-gray-200 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]"
+                className="flex h-9 flex-1 items-center justify-center rounded-lg border border-gray-200 px-3.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]"
               >
                 Close
               </button>
               {guest && (
                 <Link
                   href={withNext("/signup", "/badges")}
-                  className="flex h-11 flex-1 items-center justify-center rounded-xl bg-gray-900 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
+                  className="flex h-9 flex-1 items-center justify-center rounded-lg bg-gray-900 px-3.5 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
                 >
                   Start earning it
                 </Link>
@@ -273,7 +273,7 @@ function Content({
               {badge.unlocked && (
                 <button
                   onClick={() => setPicking(true)}
-                  className="flex h-11 flex-1 items-center justify-center rounded-xl bg-gray-900 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
+                  className="flex h-9 flex-1 items-center justify-center rounded-lg bg-gray-900 px-3.5 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
                 >
                   {slotIndex >= 0 ? "Move on profile" : "Show on profile"}
                 </button>

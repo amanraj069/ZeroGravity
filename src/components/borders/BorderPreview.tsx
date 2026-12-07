@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { getBorderStyle, getAnimationClass } from "@/services/shopService";
 import { Border } from "@/services/shopService";
+import AvatarPlaceholder from "@/components/AvatarPlaceholder";
 
 interface BorderPreviewProps {
   border: Border;
@@ -76,18 +77,8 @@ export default function BorderPreview({
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-600 dark:to-gray-700 flex items-center justify-center">
-            <span
-              className={`font-bold text-gray-500 dark:text-gray-400 ${size === "sm"
-                  ? "text-3xl"
-                  : size === "md"
-                    ? "text-4xl"
-                    : "text-5xl"
-                }`}
-            >
-              {firstName.charAt(0)}
-              {lastName.charAt(0)}
-            </span>
+          <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-600 dark:to-gray-700">
+            <AvatarPlaceholder className="dark:text-gray-400" />
           </div>
         )}
       </div>

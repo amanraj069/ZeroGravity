@@ -40,6 +40,17 @@ interface GoogleButtonConfig {
   logo_alignment?: string;
 }
 
+// Google's script keeps one client per page. Every initialize() call replaces
+// it (and logs a warning), which can leave a button that is already on screen
+// tied to a client that is no longer the current one. So the client is set up
+// once per page load, and it reaches whichever sign-in form is mounted through
+// these handlers.
+let gsiInitialized = false;
+let currentHandlers: {
+  onSuccess: (credential: string) => void;
+  onError?: () => void;
+} | null = null;
+
 export default function GoogleSignInButton({
   onSuccess,
   onError,
@@ -51,48 +62,58 @@ export default function GoogleSignInButton({
   const [isInitialized, setIsInitialized] = useState(false);
   const buttonRef = useRef<HTMLDivElement>(null);
 
-  // Initialize Google Identity Services when available
+  // The handlers the one Google client below should call right now
   useEffect(() => {
-    // Wait for Google Identity Services to load (provided by GoogleOAuthProvider)
+    currentHandlers = { onSuccess, onError };
+  });
+
+  // Set up Google Identity Services once it has loaded (the script comes from
+  // GoogleOAuthProvider). This runs once per mount and stops polling on unmount.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
     const checkGoogleLoaded = () => {
       if (!window.google?.accounts?.id) {
-        setTimeout(checkGoogleLoaded, 100);
+        timer = setTimeout(checkGoogleLoaded, 100);
         return;
       }
 
-      if (isInitialized) return;
+      if (!gsiInitialized) {
+        const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+        if (!clientId) {
+          console.error("Google Client ID is not set");
+          return;
+        }
 
-      const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-      if (!clientId) {
-        console.error("Google Client ID is not set");
-        return;
+        try {
+          window.google.accounts.id.initialize({
+            client_id: clientId,
+            callback: (response: GoogleCredentialResponse) => {
+              if (response?.credential) {
+                currentHandlers?.onSuccess(response.credential);
+              } else {
+                currentHandlers?.onError?.();
+              }
+            },
+            // Disable FedCM to avoid IdentityCredentialError
+            use_fedcm_for_prompt: false,
+            // Disable one-tap to avoid FedCM issues - just use the button
+            auto_select: false,
+            cancel_on_tap_outside: true,
+          });
+          gsiInitialized = true;
+        } catch (error) {
+          console.error("Error initializing Google Identity Services:", error);
+          currentHandlers?.onError?.();
+          return;
+        }
       }
-
-      try {
-        window.google.accounts.id.initialize({
-          client_id: clientId,
-          callback: (response: GoogleCredentialResponse) => {
-            if (response?.credential) {
-              onSuccess(response.credential);
-            } else {
-              onError?.();
-            }
-          },
-          // Disable FedCM to avoid IdentityCredentialError
-          use_fedcm_for_prompt: false,
-          // Disable one-tap to avoid FedCM issues - just use the button
-          auto_select: false,
-          cancel_on_tap_outside: true,
-        });
-        setIsInitialized(true);
-      } catch (error) {
-        console.error("Error initializing Google Identity Services:", error);
-        onError?.();
-      }
+      setIsInitialized(true);
     };
 
     checkGoogleLoaded();
-  }, [onSuccess, onError, isInitialized]);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Track if button has been rendered to prevent re-rendering
   const hasRenderedButton = useRef(false);

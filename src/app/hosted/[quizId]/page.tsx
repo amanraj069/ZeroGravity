@@ -317,7 +317,7 @@ export default function HostedQuizPage() {
                 className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-widest rounded-lg border transition-all duration-300 select-none flex-1 sm:flex-none ${
                   isPresentationMode
                     ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/30 shadow-sm"
-                    : "bg-white dark:bg-[#1c1c1f] text-gray-500 dark:text-gray-400 border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500"
+                    : "bg-white dark:bg-[#171717] text-gray-500 dark:text-gray-400 border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500"
                 }`}
               >
                 {/* Inline Toggle Track */}
@@ -325,7 +325,7 @@ export default function HostedQuizPage() {
                   className={`relative w-6 h-3.5 sm:w-7 sm:h-4 rounded-full transition-colors border flex-shrink-0 duration-300 ${
                     isPresentationMode
                       ? "bg-emerald-500 border-emerald-600 dark:border-emerald-500"
-                      : "bg-gray-200 dark:bg-[#26262a] border-gray-300 dark:border-gray-600"
+                      : "bg-gray-200 dark:bg-[#212121] border-gray-300 dark:border-gray-600"
                   }`}
                 >
                   {/* Inline Toggle Thumb */}
@@ -341,13 +341,13 @@ export default function HostedQuizPage() {
               </button>
               <button
                 onClick={handleBackToPortal}
-                className="px-3 sm:px-5 py-2 text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-widest bg-white dark:bg-[#1c1c1f] border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 text-gray-500 dark:text-gray-400 transition-colors whitespace-nowrap text-center rounded-lg flex-1 sm:flex-none"
+                className="px-3 sm:px-5 py-2 text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-widest bg-white dark:bg-[#171717] border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 text-gray-500 dark:text-gray-400 transition-colors whitespace-nowrap text-center rounded-lg flex-1 sm:flex-none"
               >
                 Portal
               </button>
               <button
                 onClick={handleViewLeaderboard}
-                className="px-3 sm:px-5 py-2 text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-widest bg-white dark:bg-[#1c1c1f] border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 text-gray-500 dark:text-gray-400 transition-colors whitespace-nowrap text-center rounded-lg flex-1 sm:flex-none"
+                className="px-3 sm:px-5 py-2 text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-widest bg-white dark:bg-[#171717] border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 text-gray-500 dark:text-gray-400 transition-colors whitespace-nowrap text-center rounded-lg flex-1 sm:flex-none"
               >
                 Leaderboard
               </button>
@@ -355,7 +355,7 @@ export default function HostedQuizPage() {
           </div>
 
           {currentIndex === -1 && isActive && quizStatus !== "ended" ? (
-            <div className="text-center py-8 sm:py-12 flex-1 flex flex-col items-center justify-center border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#1c1c1f]/30 min-h-[65dvh] sm:min-h-[75dvh] rounded-xl">
+            <div className="text-center py-8 sm:py-12 flex-1 flex flex-col items-center justify-center border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#171717]/30 min-h-[65dvh] sm:min-h-[75dvh] rounded-xl">
               <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 sm:mb-6 bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center rounded-xl">
                 <svg
                   className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-600 dark:text-yellow-400"
@@ -385,9 +385,9 @@ export default function HostedQuizPage() {
             </div>
           ) : currentQuestion ? (
             /* Question Box */
-            <div className="border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#1c1c1f]/30 overflow-hidden shadow-sm rounded-xl min-h-[65dvh] sm:min-h-[75dvh] flex-1 flex flex-col">
+            <div className="border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#171717]/30 overflow-hidden shadow-sm rounded-xl min-h-[65dvh] sm:min-h-[75dvh] flex-1 flex flex-col">
               {/* Question Header with Timer and Actions */}
-              <div className="p-4 sm:p-6 border-b border-gray-200 dark:border-white/15 bg-white dark:bg-[#1c1c1f]/50">
+              <div className="p-4 sm:p-6 border-b border-gray-200 dark:border-white/15 bg-white dark:bg-[#171717]/50">
                 <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                   <div className="flex-1 min-w-0 pr-0 lg:pr-4">
                     <h2 className="text-[14px] sm:text-lg lg:text-2xl font-normal text-gray-900 dark:text-white leading-relaxed">
@@ -402,7 +402,7 @@ export default function HostedQuizPage() {
                           ? "bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-red-200 dark:border-red-800/30 font-bold"
                           : currentQuestionTimeLeft <= 30
                             ? "bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/30"
-                            : "bg-gray-100 dark:bg-[#1c1c1f]/80 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-white/15"
+                            : "bg-gray-100 dark:bg-[#171717]/80 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-white/15"
                       }`}
                     >
                       {formatTime(currentQuestionTimeLeft)}
@@ -412,7 +412,7 @@ export default function HostedQuizPage() {
                       className={`h-8 sm:h-11 px-2.5 sm:px-4 text-[10px] sm:text-sm font-semibold flex items-center justify-center flex-1 lg:flex-none border rounded-lg ${
                         isQuestionActive
                           ? "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800/30"
-                          : "bg-gray-100 dark:bg-[#1c1c1f]/80 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-white/15"
+                          : "bg-gray-100 dark:bg-[#171717]/80 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-white/15"
                       }`}
                     >
                       <span
@@ -423,7 +423,7 @@ export default function HostedQuizPage() {
                       </span>
                     </div>
 
-                    <div className="w-px h-6 bg-gray-200 dark:bg-[#26262a] hidden lg:block mx-0.5"></div>
+                    <div className="w-px h-6 bg-gray-200 dark:bg-[#212121] hidden lg:block mx-0.5"></div>
 
                     {/* Action Buttons Group - Ensures Next takes full width when Correct is hidden with refined sizing */}
                     <div className="flex items-center gap-1.5 sm:gap-3 flex-[1.8] lg:flex-none lg:w-[220px]">
@@ -512,7 +512,7 @@ export default function HostedQuizPage() {
                         </div>
 
                         {/* Bar Container */}
-                        <div className="w-full h-[35dvh] sm:h-auto sm:flex-1 flex items-end justify-center bg-gray-100/50 dark:bg-[#1c1c1f]/50 overflow-hidden mb-1 relative border border-gray-200 dark:border-white/15 border-b-none rounded-t-lg">
+                        <div className="w-full h-[35dvh] sm:h-auto sm:flex-1 flex items-end justify-center bg-gray-100/50 dark:bg-[#171717]/50 overflow-hidden mb-1 relative border border-gray-200 dark:border-white/15 border-b-none rounded-t-lg">
                           <div
                             className={`w-full transition-all [transition-duration:800ms] [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] rounded-t-lg ${
                               isPresentationMode
@@ -537,7 +537,7 @@ export default function HostedQuizPage() {
                             className={`w-7 h-7 sm:w-12 sm:h-12 mx-auto mb-1 sm:mb-3 flex items-center justify-center text-[10px] sm:text-lg font-bold shadow-sm transition-colors duration-300 rounded-lg ${
                               shouldHighlight
                                 ? "bg-emerald-500 text-white border-2 border-emerald-500"
-                                : "bg-white dark:bg-[#1c1c1f] text-gray-900 dark:text-white border-2 border-gray-200 dark:border-white/15"
+                                : "bg-white dark:bg-[#171717] text-gray-900 dark:text-white border-2 border-gray-200 dark:border-white/15"
                             }`}
                           >
                             {option.key}
@@ -588,7 +588,7 @@ export default function HostedQuizPage() {
             </div>
           ) : quizStatus === "ended" ? (
             /* Quiz Ended */
-            <div className="text-center py-8 sm:py-12 flex-1 flex flex-col items-center justify-center border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#1c1c1f]/30 min-h-[65dvh] sm:min-h-[75dvh] rounded-xl">
+            <div className="text-center py-8 sm:py-12 flex-1 flex flex-col items-center justify-center border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#171717]/30 min-h-[65dvh] sm:min-h-[75dvh] rounded-xl">
               <div className="w-16 h-16 sm:w-24 sm:h-24 mx-auto mb-6 sm:mb-8 flex items-center justify-center">
                 <svg
                   className="w-12 h-12 sm:w-20 sm:h-20 text-black dark:text-white"
@@ -618,7 +618,7 @@ export default function HostedQuizPage() {
                 </button>
                 <button
                   onClick={handleBackToPortal}
-                  className="w-full sm:w-auto px-4 py-2 sm:px-6 sm:py-3 bg-white dark:bg-[#1c1c1f] border border-gray-200 dark:border-white/15 text-gray-900 dark:text-white text-xs sm:text-sm font-semibold hover:border-gray-400 dark:hover:border-gray-500 transition-colors rounded-lg"
+                  className="w-full sm:w-auto px-4 py-2 sm:px-6 sm:py-3 bg-white dark:bg-[#171717] border border-gray-200 dark:border-white/15 text-gray-900 dark:text-white text-xs sm:text-sm font-semibold hover:border-gray-400 dark:hover:border-gray-500 transition-colors rounded-lg"
                 >
                   Back to Portal
                 </button>
@@ -626,7 +626,7 @@ export default function HostedQuizPage() {
             </div>
           ) : !isActive ? (
             /* Quiz Not Started Yet */
-            <div className="text-center py-8 sm:py-12 flex-1 flex flex-col items-center justify-center border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#1c1c1f]/30 min-h-[65dvh] sm:min-h-[75dvh] rounded-xl">
+            <div className="text-center py-8 sm:py-12 flex-1 flex flex-col items-center justify-center border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#171717]/30 min-h-[65dvh] sm:min-h-[75dvh] rounded-xl">
               <div className="w-16 h-16 sm:w-24 sm:h-24 mx-auto mb-6 sm:mb-8 flex items-center justify-center">
                 <svg
                   className="w-12 h-12 sm:w-20 sm:h-20 text-black dark:text-white"
@@ -656,7 +656,7 @@ export default function HostedQuizPage() {
             </div>
           ) : (
             /* Quiz Active - Waiting for First Question */
-            <div className="text-center py-8 sm:py-12 flex-1 flex flex-col items-center justify-center border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#1c1c1f]/30 min-h-[65dvh] sm:min-h-[75dvh] rounded-xl">
+            <div className="text-center py-8 sm:py-12 flex-1 flex flex-col items-center justify-center border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#171717]/30 min-h-[65dvh] sm:min-h-[75dvh] rounded-xl">
               <div className="w-16 h-16 sm:w-24 sm:h-24 mx-auto mb-6 sm:mb-8 flex items-center justify-center">
                 <svg
                   className="w-12 h-12 sm:w-20 sm:h-20 text-black dark:text-white"

@@ -233,7 +233,7 @@ export default function ResizableImageComponent({
               <>
                 <button
                   onClick={handleApplyCrop}
-                  className="px-2 py-1 flex items-center gap-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold tracking-wide uppercase transition-colors"
+                  className="px-2 py-1 flex items-center gap-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold tracking-wide uppercase transition-colors"
                   title="Apply Crop"
                 >
                   <Check size={12} />
@@ -241,7 +241,7 @@ export default function ResizableImageComponent({
                 </button>
                 <button
                   onClick={() => setIsCropping(false)}
-                  className="px-2 py-1 flex items-center gap-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 text-[10px] font-bold tracking-wide uppercase transition-colors"
+                  className="px-2 py-1 flex items-center gap-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 text-[11px] font-bold tracking-wide uppercase transition-colors"
                   title="Cancel"
                 >
                   <X size={12} />

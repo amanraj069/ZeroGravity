@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useMemo } from "react";
 import { useParams } from "next/navigation";
+import { Search, X } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard";
-import BenefitsList from "@/components/studentsHub/BenefitsList";
+import BenefitsList, { Benefit } from "@/components/studentsHub/BenefitsList";
 import { BackButton } from "@/components/BackButton";
 import { travelBenefits } from "@/data/benefits/travel";
 import { technologyBenefits } from "@/data/benefits/technology";
@@ -12,7 +12,6 @@ import { softwareBenefits } from "@/data/benefits/software";
 import { entertainmentBenefits } from "@/data/benefits/entertainment";
 import { fashionBenefits } from "@/data/benefits/fashion";
 import { educationBenefits } from "@/data/benefits/education";
-import { Benefit } from "@/components/studentsHub/BenefitsList";
 
 const categoryData: Record<
   string,
@@ -76,70 +75,82 @@ export default function CategoryPage() {
   if (!categoryInfo) {
     return (
       <DashboardLayout>
-        <div className="mt-4">
-          <div className="mb-8">
-            <Link
-              href="/studentsHub"
-              className="inline-flex items-center text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors mb-4"
-            >
-              <span className="mr-2">←</span>
-              Back to Students Hub
-            </Link>
-            <h1 className="text-4xl font-light text-black dark:text-white mb-2">
-              Category Not Found
+        <div className="mt-2 flex items-center gap-3 sm:mt-4">
+          <BackButton href="/studentsHub" />
+          <div>
+            <h1 className="text-2xl font-light text-black dark:text-white sm:text-3xl">
+              Category not found
             </h1>
+            <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400 sm:mt-1 sm:text-base">
+              Go back to the Students Hub to pick a category.
+            </p>
           </div>
         </div>
       </DashboardLayout>
     );
   }
 
+  const total = categoryInfo.benefits.length;
+  const shown = filteredBenefits.length;
+  const query = searchQuery.trim();
+  const offerCount = query ? `${shown} of ${total} offers` : `${total} student offer${total === 1 ? "" : "s"}`;
+
   return (
     <DashboardLayout>
-      <div className="mt-4">
-        {/* Header Section */}
-        <div className="mb-6 sm:mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <BackButton />
-            <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white leading-tight">
-              {categoryInfo.title}
-            </h1>
+      <div className="mt-2 pb-12 sm:mt-4">
+        {/* Header: same title block as the Students Hub, search beside it on wide screens */}
+        <div className="mb-4 flex flex-col gap-3 sm:mb-6 md:flex-row md:items-center md:justify-between md:gap-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <BackButton href="/studentsHub" />
+            <div className="min-w-0">
+              <h1 className="text-2xl font-light leading-tight text-black dark:text-white sm:text-3xl">
+                {categoryInfo.title}
+              </h1>
+              <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400 md:hidden">{offerCount}</p>
+            </div>
           </div>
-          
-          {/* Search Bar */}
-          <div className="w-full md:w-72 lg:w-96 flex-shrink-0 relative">
+
+          {/* Wide screens: the count sits on the right, before the search box */}
+          <p className="hidden min-w-0 flex-1 truncate text-right text-sm text-gray-500 dark:text-gray-400 md:block">{offerCount}</p>
+
+          <label className="flex h-10 w-full shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-[#131313] dark:focus-within:border-white/25 md:w-72">
+            <Search size={15} className="shrink-0 text-gray-400" />
             <input
               type="text"
-              placeholder="Search benefits..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-10 px-4 pl-10 pr-10 border border-gray-200 dark:border-white/10 bg-white dark:bg-[#18181b] rounded-lg text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-gray-400 dark:focus:border-white/30 focus:ring-0 transition-colors text-sm"
+              placeholder="Search offers…"
+              className="min-w-0 flex-1 !bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-white"
             />
-            <svg
-              className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-black dark:hover:text-white transition-colors p-1"
+                aria-label="Clear search"
+                className="-mr-1 shrink-0 rounded p-1 text-gray-400 transition-colors hover:text-gray-900 dark:hover:text-white"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <X size={15} />
               </button>
             )}
-          </div>
+          </label>
         </div>
 
-        <BenefitsList
-          benefits={filteredBenefits}
-          categoryTitle={categoryInfo.title}
-        />
+        {shown > 0 ? (
+          <BenefitsList benefits={filteredBenefits} />
+        ) : (
+          <div className="rounded-xl border border-gray-200 px-4 py-10 text-center dark:border-white/10">
+            <p className="text-lg font-medium text-gray-900 dark:text-white">
+              No offers match &ldquo;{query}&rdquo;
+            </p>
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="mt-2 text-sm text-gray-500 underline underline-offset-2 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+            >
+              Clear search
+            </button>
+          </div>
+        )}
       </div>
     </DashboardLayout>
   );

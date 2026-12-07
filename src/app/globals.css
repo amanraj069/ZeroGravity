@@ -10,13 +10,13 @@
   --gray-50: #f9fafb;
   --gray-100: #f3f4f6;
   --gray-200: #e5e7eb;
-  --gray-300: #d1d5db;
-  --gray-400: #9ca3af;
-  --gray-500: #6b7280;
-  --gray-600: #4b5563;
-  --gray-700: #374151;
-  --gray-800: #1f2937;
-  --gray-900: #111827;
+  --gray-300: #d4d4d4;
+  --gray-400: #a3a3a3;
+  --gray-500: #737373;
+  --gray-600: #525252;
+  --gray-700: #404040;
+  --gray-800: #262626;
+  --gray-900: #171717;
   --gray-950: #030712;
 }
 
@@ -31,10 +31,10 @@
   --gray-100: #0d0b14;
   --gray-200: #13111c;
   --gray-300: #1f1d2b;
-  --gray-400: #4b5563;
-  --gray-500: #6b7280;
-  --gray-600: #9ca3af;
-  --gray-700: #d1d5db;
+  --gray-400: #525252;
+  --gray-500: #737373;
+  --gray-600: #a3a3a3;
+  --gray-700: #d4d4d4;
   --gray-800: #e5e7eb;
   --gray-900: #f3f4f6;
   --gray-950: #f9fafb;
@@ -165,9 +165,9 @@ input:-webkit-autofill:active {
 .dark input:-webkit-autofill:hover,
 .dark input:-webkit-autofill:focus,
 .dark input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 30px #111116 inset !important;
+  -webkit-box-shadow: 0 0 0 30px #0c0c0c inset !important;
   -webkit-text-fill-color: #ffffff !important;
-  background-color: #111116 !important;
+  background-color: #0c0c0c !important;
   background-clip: content-box !important;
 }
 
@@ -189,7 +189,7 @@ input[type="password"]::placeholder,
 input[type="tel"]::placeholder,
 input[type="number"]::placeholder,
 textarea::placeholder {
-  color: #9ca3af;
+  color: #a3a3a3;
   opacity: 1;
 }
 
@@ -201,7 +201,7 @@ textarea::placeholder {
 .dark textarea,
 .dark select {
   color: #ffffff;
-  background-color: #111116;
+  background-color: #0c0c0c;
 }
 
 .dark input[type="text"]::placeholder,
@@ -210,7 +210,7 @@ textarea::placeholder {
 .dark input[type="tel"]::placeholder,
 .dark input[type="number"]::placeholder,
 .dark textarea::placeholder {
-  color: #6b7280;
+  color: #737373;
   opacity: 1;
 }
 
@@ -452,74 +452,252 @@ textarea::placeholder {
   }
 }
 
-/* Power-up Premium Purchase Animation */
-@keyframes powerup-premium {
-  0% {
-    transform: scale(1) translateY(0);
-    filter: brightness(1);
-    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
-  }
-  15% {
-    transform: scale(0.96) translateY(2px);
-    filter: brightness(0.9);
-    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
-  }
-  45% {
-    transform: scale(1.05) translateY(-6px);
-    filter: brightness(1.25);
-    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 255, 255, 0.15);
-  }
-  75% {
-    transform: scale(1.01) translateY(-1px);
-    filter: brightness(1.05);
-  }
-  100% {
-    transform: scale(1) translateY(0);
-    filter: brightness(1);
-    box-shadow: none;
-  }
+/* ── Pop-up windows (components/ui/Modal and the hand-built dialogs): the dim fades in and the
+   window pops up with a small overshoot, then settles. Closing is a quick fade back down.
+   Transform and opacity only, on one layer. On weak devices (html.low-end, set by
+   PreferenceEffects) the backdrop skips its blur and its fade, which are the costly parts. ── */
+.zg-dialog-backdrop {
+  animation: zg-backdrop-in 200ms ease-out backwards;
 }
-
-@keyframes powerup-shockwave {
-  0% {
-    transform: translate(-50%, -50%) scale(0.2);
-    opacity: 1;
-    border-width: 6px;
-  }
-  40% {
-    opacity: 0.8;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(3.5);
+.zg-dialog {
+  animation: zg-dialog-in 380ms backwards;
+}
+@keyframes zg-backdrop-in {
+  from {
     opacity: 0;
-    border-width: 0px;
+  }
+}
+@keyframes zg-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.92);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.012);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+}
+.zg-dialog-backdrop.zg-dialog-closing {
+  animation: zg-backdrop-out 150ms ease-in forwards;
+}
+.zg-dialog-closing .zg-dialog {
+  animation: zg-dialog-out 150ms ease-in forwards;
+}
+@keyframes zg-backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes zg-dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+/* Items inside a pop-up arriving one after another (each sets its own animation-delay) */
+.zg-rise {
+  animation: zg-rise 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes zg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+html.low-end .zg-dialog-backdrop {
+  animation: none;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zg-dialog-backdrop,
+  .zg-dialog,
+  .zg-rise {
+    animation: none !important;
   }
 }
 
-.animate-powerup-premium {
-  animation: powerup-premium 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-  position: relative;
-  z-index: 10;
+/* ── Shop power-up artwork (components/shop/PowerUpArt). Both plates sit level, on the same
+   grid as the cards and the text under them, so the lettering reads straight and the two match.
+   They fade in once; on hover they lift a few pixels and tip up slightly, both the same way.
+   Nothing loops and there are no filters. ── */
+.powerup-art {
+  display: block;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: pu-enter 420ms ease-out backwards;
+}
+.powerup-art .pu-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease;
+}
+@keyframes pu-enter {
+  from {
+    opacity: 0;
+  }
+}
+@media (hover: hover) {
+  .powerup-card:hover .powerup-art {
+    transform: translateY(-3px) rotate(-1.5deg);
+  }
+  .powerup-card:hover .pu-shadow {
+    transform: scale(0.94);
+    opacity: 0.75;
+  }
 }
 
-
-
-.animate-powerup-premium::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(
-    ellipse at top,
-    rgba(255, 255, 255, 0.25) 0%,
-    transparent 70%
-  );
+/* Buying one: a light runs round the rim, a copy of the plate dips and swings up into the owned
+   count (app/shop/page.tsx moves it), and the count is bumped and rolls up by one. Transform and opacity only,
+   apart from the rim's dash offset on a single path for under half a second. */
+.powerup-art .pu-rim-light,
+.powerup-art .pu-rim-glow {
   opacity: 0;
-  animation: fade-in-out 1.2s ease-in-out forwards;
+}
+.pu-bought .pu-rim-light {
+  stroke-dasharray: 0.2 0.8;
+  animation: pu-rim-run 460ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pu-bought .pu-rim-glow {
+  animation: pu-rim-glow 460ms ease-out;
+}
+@keyframes pu-rim-run {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes pu-rim-glow {
+  40% {
+    opacity: 0.55;
+  }
+}
+/* Using one (components/shop/PowerUpUsed): the plate arrives, the same rim light runs, the stub
+   tears off along the perforation and stays torn, and the result fades in. The torn stub is the
+   resting state, so it still shows when motion is reduced. */
+.pu-used .powerup-art {
+  overflow: visible;
+  animation: pu-used-in 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes pu-used-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+.pu-used .pu-rim-light {
+  stroke-dasharray: 0.2 0.8;
+  animation: pu-rim-run 460ms cubic-bezier(0.4, 0, 0.2, 1) 240ms;
+}
+.pu-used .pu-rim-glow {
+  animation: pu-rim-glow 460ms ease-out 240ms;
+}
+.pu-used .pu-stub {
+  transform: translate(7px, 3px) rotate(9deg);
+  opacity: 0.55;
+  animation: pu-tear 560ms cubic-bezier(0.3, 0, 0.2, 1) 660ms backwards;
+}
+@keyframes pu-tear {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  62% {
+    transform: translate(9px, 4px) rotate(12deg);
+    opacity: 0.6;
+  }
+}
+.pu-used-text {
+  animation: pu-used-text 400ms ease-out 980ms backwards;
+}
+@keyframes pu-used-text {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* The copy in flight, outside any card so nothing clips it */
+.pu-flyer {
+  position: fixed;
+  z-index: 40;
   pointer-events: none;
-  z-index: 15;
+  will-change: transform, opacity;
+}
+.pu-flyer .powerup-art {
+  animation: none;
+  transition: none;
+}
+.pu-flyer .pu-shadow {
+  display: none;
+}
+/* The owned count: the old number leaves upwards as the new one arrives from below */
+.pu-count {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.pu-count-in {
+  display: block;
+  animation: pu-count-in 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pu-count-out {
+  position: absolute;
+  inset: 0;
+  animation: pu-count-out 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes pu-count-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+@keyframes pu-count-out {
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+/* The chip takes the hit from below: knocked up, a small rebound, then still */
+.pu-chip-received {
+  animation: pu-chip-received 520ms cubic-bezier(0.3, 0, 0.3, 1);
+}
+@keyframes pu-chip-received {
+  22% {
+    transform: translateY(-4px) scale(1.16);
+    border-color: rgb(212 212 216);
+  }
+  55% {
+    transform: translateY(1px) scale(0.97);
+  }
+  78% {
+    transform: translateY(-1px) scale(1.02);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .powerup-art,
+  .powerup-art *,
+  .pu-used-text,
+  .pu-count-in,
+  .pu-count-out,
+  .pu-chip-received {
+    animation: none !important;
+    transition: none !important;
+  }
+  .pu-count-out {
+    display: none;
+  }
+}
+html.reduce-motion .pu-count-out {
+  display: none;
 }
 
 /* Aurora border - Northern lights shifting effect */
@@ -995,7 +1173,7 @@ html.dark input[type="date"] {
 .tiptap p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   float: left;
-  color: #9ca3af;
+  color: #a3a3a3;
   pointer-events: none;
   height: 0;
   font-style: italic;
@@ -1027,7 +1205,7 @@ html.dark input[type="date"] {
   -webkit-appearance: none;
   width: 18px;
   height: 18px;
-  border: 2px solid #9ca3af;
+  border: 2px solid #a3a3a3;
   border-radius: 4px;
   cursor: pointer;
   position: relative;
@@ -1083,7 +1261,7 @@ html.dark input[type="date"] {
 }
 
 .dark .tiptap hr {
-  border-color: #374151;
+  border-color: #404040;
 }
 
 /* Code blocks */
@@ -1108,7 +1286,7 @@ html.dark input[type="date"] {
 }
 
 .dark .tiptap code {
-  background: #1f2937;
+  background: #262626;
 }
 
 /* Code block is handled by NodeView, so don't style nested code in pre */
@@ -1414,13 +1592,13 @@ html.dark input[type="date"] {
 
 /* Blockquote */
 .tiptap blockquote {
-  border-left: 3px solid #d1d5db;
+  border-left: 3px solid #d4d4d4;
   padding-left: 1rem;
   font-style: italic;
 }
 
 .dark .tiptap blockquote {
-  border-left-color: #4b5563;
+  border-left-color: #525252;
 }
 
 /* Highlight */
@@ -1442,7 +1620,7 @@ html.dark input[type="date"] {
 
 .tiptap th,
 .tiptap td {
-  border: 1px solid #d1d5db;
+  border: 1px solid #d4d4d4;
   padding: 0.5rem 0.75rem;
   text-align: left;
   min-width: 80px;
@@ -1450,7 +1628,7 @@ html.dark input[type="date"] {
 
 .dark .tiptap th,
 .dark .tiptap td {
-  border-color: #4b5563;
+  border-color: #525252;
 }
 
 .tiptap th {
@@ -1459,7 +1637,7 @@ html.dark input[type="date"] {
 }
 
 .dark .tiptap th {
-  background: #1f2937;
+  background: #262626;
 }
 
 /* Selected cells styling for merge/split operations */
@@ -1548,11 +1726,11 @@ html.dark input[type="date"] {
 
 /* Inactive: gray outline, no glow */
 .streak-fire-inactive {
-  color: #9ca3af;
+  color: #a3a3a3;
 }
 
 .dark .streak-fire-inactive {
-  color: #6b7280;
+  color: #737373;
 }
 
 /* Subtle pulse for active fire */

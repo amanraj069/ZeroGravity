@@ -175,7 +175,7 @@ export default function NotesSidebar({
 
   // ─── Render ──────────────────────────────────────────────
   return (
-    <div className="w-full h-full bg-white dark:bg-[#141416] flex flex-col select-none">
+    <div className="w-full h-full bg-white dark:bg-[#0f0f0f] flex flex-col select-none">
       {/* ── Header ───────────────────────────────────────── */}
       <div className="px-4 min-h-[42px] border-b border-gray-200 dark:border-white/[0.06] flex items-center justify-between flex-shrink-0">
         <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
@@ -241,7 +241,7 @@ export default function NotesSidebar({
                   <Icon size={15} />
                   {item.label}
                 </span>
-                <span className="text-[10px] text-gray-400 dark:text-gray-500 tabular-nums">
+                <span className="text-[11px] text-gray-400 dark:text-gray-500 tabular-nums">
                   {item.count}
                 </span>
               </button>
@@ -253,7 +253,7 @@ export default function NotesSidebar({
         <div className="flex-1 overflow-y-auto border-t border-gray-200 dark:border-white/[0.06]">
           <div
             onClick={() => setCategoriesExpanded((e) => !e)}
-            className="sticky top-0 z-10 bg-white dark:bg-[#141416] w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 cursor-pointer"
+            className="sticky top-0 z-10 bg-white dark:bg-[#0f0f0f] w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 cursor-pointer"
           >
             <span className="flex items-center gap-2">
               <FolderOpen size={13} />
@@ -397,7 +397,7 @@ export default function NotesSidebar({
                           />
                         )}
                         <span className="text-[13px] truncate">{cat.name}</span>
-                        <span className="text-[10px] text-gray-400 dark:text-gray-500 ml-auto flex-shrink-0 tabular-nums">
+                        <span className="text-[11px] text-gray-400 dark:text-gray-500 ml-auto flex-shrink-0 tabular-nums">
                           {catNotes.length}
                         </span>
                       </div>
@@ -474,7 +474,7 @@ export default function NotesSidebar({
                     )}
                     {isExpanded && catNotes.length === 0 && (
                       <div className="ml-4 border-l border-gray-200 dark:border-white/[0.06]">
-                        <p className="pl-4 py-1 text-[10px] text-gray-400 dark:text-gray-600 italic">
+                        <p className="pl-4 py-1 text-[11px] text-gray-400 dark:text-gray-600 italic">
                           No notes
                         </p>
                         <button
@@ -526,7 +526,7 @@ export default function NotesSidebar({
                     )}
                     <Inbox size={13} className="flex-shrink-0 opacity-60" />
                     <span className="text-[13px] truncate">Uncategorised</span>
-                    <span className="text-[10px] text-gray-400 dark:text-gray-500 ml-auto flex-shrink-0 tabular-nums">
+                    <span className="text-[11px] text-gray-400 dark:text-gray-500 ml-auto flex-shrink-0 tabular-nums">
                       {uncategorisedNotes.length}
                     </span>
                   </div>
@@ -563,7 +563,7 @@ export default function NotesSidebar({
                 {expandedCats.has("__uncategorised") &&
                   uncategorisedNotes.length === 0 && (
                     <div className="ml-4 border-l border-gray-200 dark:border-white/[0.06]">
-                      <p className="pl-4 py-1 text-[10px] text-gray-400 dark:text-gray-600 italic">
+                      <p className="pl-4 py-1 text-[11px] text-gray-400 dark:text-gray-600 italic">
                         No notes
                       </p>
                       <button
@@ -594,7 +594,7 @@ export default function NotesSidebar({
 
       {/* ── Bottom section: Recent (~40%) ────────────────── */}
       <div className="flex-[4] flex flex-col min-h-0 border-t border-gray-200 dark:border-white/[0.06]">
-        <div className="px-4 py-2 flex items-center gap-2 bg-white dark:bg-[#141416] flex-shrink-0">
+        <div className="px-4 py-2 flex items-center gap-2 bg-white dark:bg-[#0f0f0f] flex-shrink-0">
           <Clock size={13} className="text-gray-400 dark:text-gray-500" />
           <span className="text-xs font-medium text-gray-400 dark:text-gray-500">
             Recent
@@ -634,7 +634,7 @@ export default function NotesSidebar({
                       >
                         {n.title || "Untitled"}
                       </span>
-                      <span className="text-[10px] text-gray-400 dark:text-gray-600 flex-shrink-0 tabular-nums">
+                      <span className="text-[11px] text-gray-400 dark:text-gray-600 flex-shrink-0 tabular-nums">
                         {formatTimeAgo(n.lastUpdatedDate)}
                       </span>
                     </div>
@@ -653,9 +653,9 @@ export default function NotesSidebar({
       </div>
 
       {/* ── Footer ──────────────────────────────────────── */}
-      <div className="px-4 h-[33px] border-t border-gray-200 dark:border-white/[0.06] text-[10px] text-gray-400 dark:text-gray-600 hidden lg:flex items-center gap-3 flex-shrink-0">
+      <div className="px-4 h-[33px] border-t border-gray-200 dark:border-white/[0.06] text-[11px] text-gray-400 dark:text-gray-600 hidden lg:flex items-center gap-3 flex-shrink-0">
         <span className="flex items-center gap-1">
-          <kbd className="px-1 py-0.5 bg-gray-200 dark:bg-white/[0.07] rounded text-[9px] font-mono">
+          <kbd className="px-1 py-0.5 bg-gray-200 dark:bg-white/[0.07] rounded text-[11px] font-mono">
             ⌘N
           </kbd>{" "}
           New note

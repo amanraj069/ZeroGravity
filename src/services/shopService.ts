@@ -89,7 +89,7 @@ const BORDER_STYLES: Record<string, BorderStyleConfig> = {
     customStyle: {
       border: "4px solid transparent",
       background:
-        "linear-gradient(#18181b, #18181b) padding-box, linear-gradient(135deg, #ffffff, #71717a 25%, #f4f4f5 45%, #52525b 70%, #e4e4e7 90%, #a1a1aa) border-box",
+        "linear-gradient(#131313, #131313) padding-box, linear-gradient(135deg, #ffffff, #71717a 25%, #f4f4f5 45%, #52525b 70%, #e4e4e7 90%, #a1a1aa) border-box",
       boxShadow: "0 0 0 1px rgba(113, 113, 122, 0.5), 0 0 12px rgba(255, 255, 255, 0.35), 0 0 24px rgba(212, 212, 216, 0.15)",
     },
   },
@@ -240,6 +240,8 @@ export interface PowerUpItem {
   price: number;
   monthlyPurchased?: number;
   monthlyLimit?: number;
+  /** Future Voyager only: how many days ahead it reaches */
+  daysAhead?: number;
 }
 
 export interface StreakStatus {
@@ -271,7 +273,7 @@ export const getPowerUpInventory = async (): Promise<{
 
 export const buyPowerUp = async (
   type: "timeTravelTicket" | "futureVoyager"
-): Promise<{ success: boolean; message: string; data?: { newPoints: number; owned: number } } | null> => {
+): Promise<{ success: boolean; message: string; data?: { newPoints: number; owned: number; monthlyPurchased?: number } } | null> => {
   try {
     const response = await apiCallWithAuth(API_ENDPOINTS.SHOP.BUY_POWERUP, {
       method: "POST",
@@ -299,6 +301,31 @@ export const consumeTimeTravelTicket = async (date: string): Promise<{
     return await response.json();
   } catch (error) {
     console.error("Error using time travel ticket:", error);
+    return null;
+  }
+};
+
+/** One of the upcoming days a Future Voyager can be used on */
+export interface VoyagerDay {
+  /** YYYY-MM-DD, counted from today in IST like the server does */
+  date: string;
+  daysAhead: number;
+  tasks: number;
+  completed: number;
+  /** Every task on it is already done, so there is nothing for a voyager to do */
+  done: boolean;
+}
+
+export const getVoyagerDays = async (): Promise<{
+  success: boolean;
+  message?: string;
+  data?: { days: VoyagerDay[] };
+} | null> => {
+  try {
+    const response = await apiCallWithAuth(API_ENDPOINTS.SHOP.VOYAGER_DAYS);
+    return await response.json();
+  } catch (error) {
+    console.error("Error fetching voyager days:", error);
     return null;
   }
 };

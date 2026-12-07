@@ -848,12 +848,12 @@ export default function PhotoEditor({
   };
 
   return (
-    <div className="fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-2 sm:p-4">
+    <div className="zg-dialog-backdrop fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-2 sm:p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="photo-editor-title"
-        className="flex w-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#18181b]"
+        className="zg-dialog flex w-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#131313]"
         // The photo area is square; leave room for the header and buttons
         style={{ maxWidth: "min(640px, calc(100dvh - 230px))" }}
       >
