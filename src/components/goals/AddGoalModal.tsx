@@ -32,6 +32,7 @@ const AddGoalModal: React.FC<AddGoalModalProps> = ({
 
   const [milestones, setMilestones] = useState<
     Array<{
+      id?: string;
       title: string;
       description: string;
       targetDate: string;
@@ -51,6 +52,7 @@ const AddGoalModal: React.FC<AddGoalModalProps> = ({
 
       setMilestones(
         editingGoal.milestones.map((milestone) => ({
+          id: milestone.id,
           title: milestone.title,
           description: milestone.description || "",
           targetDate: milestone.targetDate.toISOString().split("T")[0],
@@ -80,6 +82,7 @@ const AddGoalModal: React.FC<AddGoalModalProps> = ({
         priority: formData.priority,
         targetDate: formData.targetDate,
         milestones: milestones.map((milestone) => ({
+          id: milestone.id,
           title: milestone.title,
           description: milestone.description,
           targetDate: milestone.targetDate,

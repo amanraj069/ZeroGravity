@@ -1,14 +1,14 @@
 import React, { useState } from "react";
 import LoadMore from "@/components/ui/LoadMore";
-import { btnIconDanger, btnPrimary, btnSecondary, cardPad, cardTitle, chip, emptyText, emptyTitle } from "@/lib/ui";
+import { btnIconDanger, btnPrimary, btnSecondary, cardPad, cardTitle, chip } from "@/lib/ui";
 import { usePagedList, pageFromResponse } from "@/hooks/usePagedList";
 import { useRouter } from "next/navigation";
 import { getPracticeQuizzes, deletePracticeQuiz, PracticeQuiz } from "@/services/practiceQuizService";
-import { Plus, Brain, Clock, Folder, Trash2 } from "lucide-react";
+import { Plus, Brain, Clock, Folder, Trash2, Search } from "lucide-react";
+import EmptyState from "@/components/ui/EmptyState";
 import { useToast } from "@/contexts/ToastContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { QuizCardsSkeleton } from "@/components/quizzes/QuizzesSkeleton";
-import Image from "next/image";
 import { useNavigateTo } from "@/lib/useNavigateTo";
 
 /** Practice quizzes fetched per request. More come in with "Load more". */
@@ -90,114 +90,35 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
             initial={false}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="px-4 py-8 sm:py-12"
           >
-            <div className="max-w-5xl mx-auto">
-              <div className="flex flex-col lg:flex-row items-center gap-2 sm:gap-12 lg:gap-16">
-                {/* Image Container - Left Side */}
-                <div className="flex-shrink-0 lg:w-1/2">
-                  <div className="relative mx-auto h-56 w-56 sm:h-64 sm:w-64 lg:h-80 lg:w-80">
-                    <Image
-                      src="/quiz/noQuizzes.png"
-                      alt="No practice quizzes illustration"
-                      fill
-                      sizes="320px"
-                      className="object-cover"
-                      priority
-                    />
-                  </div>
-                </div>
-
-                {/* Content - Right Side */}
-                <div className="flex-1 lg:w-1/2 text-center lg:text-left">
-                  <div className="flex flex-col gap-3 sm:gap-4">
-                    <h2 className={`hidden lg:block ${emptyTitle}`}>
-                      Ready for your first practice quiz?
-                    </h2>
-                    <p className={emptyText}>
-                      Generate AI-powered practice quizzes tailored to your needs and track your progress over time.
-                    </p>
-
-                    {/* Feature List - Desktop Only */}
-                    <div className="hidden lg:block space-y-2 max-w-md mx-auto lg:mx-0 pt-1">
-                      {[
-                        "AI-generated questions on any topic",
-                        "Adaptive difficulty levels",
-                        "Detailed performance analytics",
-                        "Instant feedback and explanations",
-                      ].map((feature, i) => (
-                        <motion.div
-                          key={i}
-                          initial={false}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: 0.5 + i * 0.1 }}
-                          className="flex items-center space-x-3"
-                        >
-                          <div className="w-1.5 h-1.5 bg-black dark:bg-white rounded-full"></div>
-                          <span className="text-sm text-gray-700 dark:text-gray-300">
-                            {feature}
-                          </span>
-                        </motion.div>
-                      ))}
-                    </div>
-
-                    {/* Action Button */}
-                    <div className="pt-2">
-                      <motion.button
-                        onClick={() => handleNavigate("/dashboard/quizzes/practice/generate")}
-                        onMouseEnter={() => router.prefetch("/dashboard/quizzes/practice/generate")}
-                        className={btnPrimary}
-                      >
-                        {navigatingTo === "/dashboard/quizzes/practice/generate" ? (
-                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                        ) : (
-                          "Generate AI Quiz"
-                        )}
-                      </motion.button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <EmptyState
+              icon={Brain}
+              title="No practice quizzes yet"
+              description="Generate a quiz on any topic and see how you improve over time."
+              action={
+                <button
+                  onClick={() => handleNavigate("/dashboard/quizzes/practice/generate")}
+                  onMouseEnter={() => router.prefetch("/dashboard/quizzes/practice/generate")}
+                  className={btnPrimary}
+                >
+                  {navigatingTo === "/dashboard/quizzes/practice/generate" ? (
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  ) : (
+                    <>
+                      <Plus className="h-4 w-4" />
+                      Generate quiz
+                    </>
+                  )}
+                </button>
+              }
+            />
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* No Search Results */}
       {nothingToShow && list.appliedSearch && !list.searching && (
-        <div className="flex flex-col items-center justify-center py-16 px-4">
-          <div className="max-w-md mx-auto text-center">
-            {/* Search Icon */}
-            <div>
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center">
-                <svg
-                  className="h-12 w-12 text-black opacity-20 dark:text-white dark:opacity-40"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1}
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                  />
-                </svg>
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="space-y-1.5">
-              <h2 className={emptyTitle}>
-                No quizzes found
-              </h2>
-              <p className={emptyText}>
-                Try adjusting your search terms to find what you&apos;re
-                looking for
-              </p>
-            </div>
-          </div>
-        </div>
+        <EmptyState icon={Search} title="No quizzes found" description="Try a different search." />
       )}
 
       {/* Quizzes Grid */}

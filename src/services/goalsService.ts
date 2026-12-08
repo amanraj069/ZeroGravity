@@ -79,6 +79,8 @@ export interface UpdateGoalData {
   targetDate?: string | Date;
   completed?: boolean;
   milestones?: Array<{
+    /** An existing milestone's id, so the server keeps its done state when others are removed */
+    id?: string;
     title: string;
     description?: string;
     targetDate: string | Date;

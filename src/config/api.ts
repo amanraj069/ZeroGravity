@@ -10,7 +10,6 @@ export const API_ENDPOINTS = {
   AUTH: {
     SESSION_STATUS: `${API_BASE_URL}/api/auth/session-status`,
     LOGIN: `${API_BASE_URL}/api/auth/login`,
-    SIGNUP: `${API_BASE_URL}/api/auth/signup`,
     LOGOUT: `${API_BASE_URL}/api/auth/logout`,
     SIGNUP_STATUS: `${API_BASE_URL}/api/auth/signup-status`,
     TOGGLE_SIGNUP: `${API_BASE_URL}/api/auth/toggle-signup`,

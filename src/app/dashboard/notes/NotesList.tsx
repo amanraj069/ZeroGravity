@@ -192,7 +192,7 @@ export default function NotesList({
                             onRestoreNote(note._id);
                           }}
                           title="Restore"
-                          className="p-1 text-gray-400 hover:text-green-600 rounded"
+                          className="p-1 text-gray-400 hover:text-gray-900 dark:hover:text-white rounded"
                         >
                           <RotateCcw size={13} />
                         </button>

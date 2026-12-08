@@ -1186,9 +1186,10 @@ html.dark input[type="date"] {
   margin: 0;
 }
 
+/* Checkbox lines up with the first line of the item, also when the text wraps */
 .tiptap ul[data-type="taskList"] li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
   padding: 2px 0;
 }
@@ -1198,6 +1199,14 @@ html.dark input[type="date"] {
   user-select: none;
   display: flex;
   align-items: center;
+  height: 1.7142857em; /* one line of prose-sm text */
+}
+
+/* Nested lists inside a task keep a small indent */
+.tiptap ul[data-type="taskList"] li > div > ul,
+.tiptap ul[data-type="taskList"] li > div > ol {
+  margin-top: 0.25rem;
+  margin-bottom: 0;
 }
 
 .tiptap ul[data-type="taskList"] li > label input[type="checkbox"] {
@@ -1612,18 +1621,51 @@ html.dark input[type="date"] {
 }
 
 /* Table styles */
+/* Wide tables scroll sideways instead of spilling past the page */
+.tiptap .tableWrapper {
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
 .tiptap table {
   border-collapse: collapse;
+  table-layout: fixed;
   width: 100%;
-  margin: 1rem 0;
+  margin: 0;
 }
 
 .tiptap th,
 .tiptap td {
+  position: relative;
   border: 1px solid #d4d4d4;
   padding: 0.5rem 0.75rem;
+  /* prose zeroes the first cell's inline padding; keep every cell the same */
+  padding-inline: 0.75rem !important;
   text-align: left;
-  min-width: 80px;
+  vertical-align: top;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.tiptap th > p,
+.tiptap td > p {
+  margin: 0;
+}
+
+/* Column resizing: drag the right edge of a cell */
+.tiptap .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: -2px;
+  width: 4px;
+  background-color: #3b82f6;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tiptap.resize-cursor {
+  cursor: col-resize;
 }
 
 .dark .tiptap th,
@@ -1640,19 +1682,24 @@ html.dark input[type="date"] {
   background: #262626;
 }
 
-/* Selected cells styling for merge/split operations */
-.tiptap td.selectedCell,
-.tiptap th.selectedCell {
-  background: rgba(59, 130, 246, 0.15) !important;
-  border: 2px solid #3b82f6 !important;
-  outline: none;
+/* Selected cells (for merge/split). A tint over the cell, so the borders don't change width
+   and the table doesn't jump while dragging. */
+.tiptap td.selectedCell::after,
+.tiptap th.selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(59, 130, 246, 0.15);
+  pointer-events: none;
 }
 
-.dark .tiptap td.selectedCell,
-.dark .tiptap th.selectedCell {
-  background: rgba(59, 130, 246, 0.25) !important;
-  border: 2px solid #60a5fa !important;
-  outline: none;
+.dark .tiptap td.selectedCell::after,
+.dark .tiptap th.selectedCell::after {
+  background: rgba(59, 130, 246, 0.25);
+}
+
+.tiptap.ProseMirror-hideselection *::selection {
+  background: transparent;
 }
 
 /* Image */

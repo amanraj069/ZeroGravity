@@ -80,6 +80,12 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* The app has its own dark mode. This tells the Dark Reader extension to leave the page
+            alone: it rewrites icon attributes before React loads, which breaks hydration (and
+            would theme an already dark page twice). It must be in the first HTML, so not metadata. */}
+        <meta name="darkreader-lock" />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
         suppressHydrationWarning

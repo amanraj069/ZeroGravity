@@ -45,14 +45,14 @@ const getWeeksInYear = (year: number) => {
   return weeks;
 };
 
-const getMonthEndDate = (year: number, month: number) => {
-  return new Date(year, month + 1, 0).toISOString().split("T")[0];
-};
+// YYYY-MM-DD of a local date. (toISOString converts to UTC first, which in India and anywhere
+// ahead of UTC turns local midnight into the previous day: month ends came out a day early.)
+const localDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-const getQuarterEndDate = (year: number, quarter: number) => {
-  const quarterEndMonth = quarter * 3;
-  return new Date(year, quarterEndMonth, 0).toISOString().split("T")[0];
-};
+const getMonthEndDate = (year: number, month: number) => localDay(new Date(year, month + 1, 0));
+
+const getQuarterEndDate = (year: number, quarter: number) => localDay(new Date(year, quarter * 3, 0));
 
 const AddGoalForm: React.FC<AddGoalFormProps> = ({
   editingGoal,
@@ -85,7 +85,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
   const [selectedQuarter, setSelectedQuarter] = useState(currentQuarter);
 
   const [milestones, setMilestones] = useState<
-    Array<{ title: string; description: string; targetDate: string }>
+    Array<{ id?: string; title: string; description: string; targetDate: string }>
   >([]);
   const [milestoneErrors, setMilestoneErrors] = useState<string[]>([]);
 
@@ -104,6 +104,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
       setSelectedQuarter(Math.floor(targetDate.getMonth() / 3) + 1);
       setMilestones(
         editingGoal.milestones.map((milestone) => ({
+          id: milestone.id,
           title: milestone.title,
           description: milestone.description || "",
           targetDate: new Date(milestone.targetDate)
@@ -186,6 +187,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
         priority: formData.priority,
         targetDate: formData.targetDate,
         milestones: milestones.map((milestone) => ({
+          id: milestone.id,
           title: milestone.title,
           description: milestone.description,
           targetDate: milestone.targetDate,

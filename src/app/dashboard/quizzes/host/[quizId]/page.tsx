@@ -29,7 +29,8 @@ import {
   QuizSessionSummary,
 } from "@/types/quiz";
 import QRCode from "qrcode";
-import { ChevronUp, X, Clock, Users, Hash } from "lucide-react";
+import { ChevronUp, X, Clock, Users, Hash, History, ListOrdered } from "lucide-react";
+import EmptyState from "@/components/ui/EmptyState";
 import { BackButton } from "@/components/BackButton";
 import { pageContainer } from "@/lib/ui";
 
@@ -826,15 +827,12 @@ export default function HostQuizPage() {
                         {sessionsExpanded && (
                           <div className="border-t border-gray-200 dark:border-white/15">
                             {sessions.length === 0 ? (
-                              <div className="px-4 py-6 text-center">
-                                <p className="text-xs text-gray-500 dark:text-gray-400 font-light">
-                                  No sessions yet
-                                </p>
-                                <p className="text-[11px] text-gray-400 dark:text-gray-500 font-light mt-1">
-                                  Host and end a quiz with 1+ participants to
-                                  save a session
-                                </p>
-                              </div>
+                              <EmptyState
+                                compact
+                                icon={History}
+                                title="No sessions yet"
+                                description="Host and end a quiz with at least one participant to save a session."
+                              />
                             ) : (
                               <div className="max-h-[200px] overflow-y-auto divide-y divide-gray-100 dark:divide-white/10">
                                 {sessions.map((session) => {
@@ -1170,9 +1168,7 @@ export default function HostQuizPage() {
                             );
                           })}
                         {board.length === 0 && (
-                          <div className="text-center py-8 text-gray-500 dark:text-gray-400 text-sm font-light">
-                            No scores yet.
-                          </div>
+                          <EmptyState compact icon={ListOrdered} title="No scores yet" description="Scores appear as participants answer." />
                         )}
                       </div>
                     </div>

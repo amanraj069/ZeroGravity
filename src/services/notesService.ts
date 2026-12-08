@@ -29,6 +29,21 @@ interface NotesQuery {
 
 // ─── Notes ───────────────────────────────────────────────────
 
+/** An API error that keeps the HTTP status, so callers can tell "invalid" (4xx) from "try again" */
+export class NotesApiError extends Error {
+  constructor(message: string, public status: number) {
+    super(message);
+    this.name = "NotesApiError";
+  }
+}
+
+/** The server sets checkBadges when a save may have earned a badge ("First Draft") */
+function maybeCheckBadges(data: { checkBadges?: boolean }) {
+  if (data.checkBadges && typeof window !== "undefined") {
+    window.dispatchEvent(new Event("zg:check-badges"));
+  }
+}
+
 export async function fetchNotes(query: NotesQuery = {}): Promise<Note[]> {
   const params = new URLSearchParams();
   if (query.trash) params.set("trash", "true");
@@ -56,20 +71,28 @@ export async function createNote(body: Partial<Note>): Promise<Note> {
     body: JSON.stringify(body),
   });
   const data = await res.json();
-  if (!data.success) throw new Error(data.message);
+  if (!data.success) throw new NotesApiError(data.message, res.status);
+  maybeCheckBadges(data);
   return data.data;
 }
 
 export async function updateNote(
   id: string,
   body: Partial<Note>,
+  opts: { keepalive?: boolean } = {},
 ): Promise<Note> {
+  // keepalive lets the last edit reach the server while the tab is closing. There is no time
+  // for the usual 401-then-token retry then, so send the token up front.
+  const token = opts.keepalive ? localStorage.getItem("authToken") : null;
   const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.UPDATE(id), {
     method: "PUT",
     body: JSON.stringify(body),
+    ...(opts.keepalive ? { keepalive: true } : {}),
+    ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
   });
   const data = await res.json();
-  if (!data.success) throw new Error(data.message);
+  if (!data.success) throw new NotesApiError(data.message, res.status);
+  maybeCheckBadges(data);
   return data.data;
 }
 

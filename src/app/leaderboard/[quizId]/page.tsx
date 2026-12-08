@@ -19,7 +19,9 @@ import {
   Clock,
   ChevronRight,
   ChevronDown,
+  ListOrdered,
 } from "lucide-react";
+import EmptyState from "@/components/ui/EmptyState";
 
 export default function LeaderboardPage() {
   const params = useParams();
@@ -555,28 +557,12 @@ export default function LeaderboardPage() {
                     );
                   })
               ) : (
-                <div className="min-h-[400px] text-center py-12 flex flex-col items-center justify-center gap-2">
-                  <div className="w-16 h-16 sm:w-24 sm:h-24 mx-auto mb-6 sm:mb-8 flex items-center justify-center">
-                    <svg
-                      className="w-12 h-12 sm:w-20 sm:h-20 text-black dark:text-white opacity-20 dark:opacity-40"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </div>
-                  <h3 className="text-base font-light text-gray-900 dark:text-white mb-2">
-                    No scores yet
-                  </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 font-light">
-                    Participants need to answer questions to appear on the
-                    leaderboard
-                  </p>
-                </div>
+                <EmptyState
+                  className="min-h-[400px]"
+                  icon={ListOrdered}
+                  title="No scores yet"
+                  description="Participants show up here once they answer a question."
+                />
               )}
             </div>
           </div>
@@ -765,9 +751,7 @@ export default function LeaderboardPage() {
                   );
                 })
             ) : (
-              <div className="text-center py-8 text-xs text-gray-600 dark:text-gray-400">
-                No scores yet
-              </div>
+              <EmptyState compact icon={ListOrdered} title="No scores yet" />
             )}
           </div>
         </div>

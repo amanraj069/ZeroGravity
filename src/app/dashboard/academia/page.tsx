@@ -272,8 +272,8 @@ export default function AcademiaPage() {
   }
 
   return (
-    <DashboardLayout>
-      <div className="mt-2 sm:mt-4">
+    <DashboardLayout fill>
+      <div className="mt-2 flex flex-1 flex-col sm:mt-4">
         {/* Header */}
         <div className="mb-4 sm:mb-6">
           <div>
@@ -387,15 +387,15 @@ export default function AcademiaPage() {
                       }
                     }}
                     onDragLeave={handleDragLeave}
-                    className={`group border border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010] hover:border-emerald-300/20 dark:hover:border-emerald-200/40 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] shadow-sm transition-all duration-300 p-4 sm:p-5 relative cursor-move rounded-xl ${draggedSemesterId === semester.semesterId
+                    className={`group border border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010] hover:border-gray-300 dark:hover:border-white/20 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] shadow-sm transition-all duration-300 p-4 sm:p-5 relative cursor-move rounded-xl ${draggedSemesterId === semester.semesterId
                       ? "opacity-90 z-50"
                       : ""
                       } ${dragOverIndex === index &&
                         draggedSemesterId !== semester.semesterId
-                        ? "border-emerald-500 dark:border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 ring-1 ring-emerald-300 dark:ring-emerald-600"
+                        ? "border-gray-400 dark:border-white/30 bg-gray-50 dark:bg-white/[0.04] ring-1 ring-gray-300 dark:ring-white/20"
                         : ""
                       } ${justSwapped && justSwapped.includes(semester.semesterId)
-                        ? "ring-1 ring-emerald-400 dark:ring-emerald-500"
+                        ? "ring-1 ring-gray-400 dark:ring-white/30"
                         : ""
                       }`}
                   >
@@ -575,7 +575,7 @@ export default function AcademiaPage() {
               <button
                 onClick={handleAddSemester}
                 disabled={addingSemester}
-                className="border-2 border-dashed border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010]/40 hover:border-emerald-300/50 dark:hover:border-emerald-200/30 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] shadow-sm transition-all duration-300 press-soft hover:-translate-y-0.5 p-4 sm:p-5 flex items-center justify-center min-h-[111px] sm:min-h-[120px] disabled:opacity-50 disabled:cursor-not-allowed rounded-xl group/add"
+                className="border-2 border-dashed border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010]/40 hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] shadow-sm transition-all duration-300 press-soft hover:-translate-y-0.5 p-4 sm:p-5 flex items-center justify-center min-h-[111px] sm:min-h-[120px] disabled:opacity-50 disabled:cursor-not-allowed rounded-xl group/add"
               >
                 {addingSemester ? (
                   <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
@@ -584,12 +584,12 @@ export default function AcademiaPage() {
                   </div>
                 ) : (
                   <div className="flex flex-col items-center gap-2">
-                    <div className="w-10 h-10 rounded-full bg-gray-50 dark:bg-[#1a1a1a] flex items-center justify-center group-hover/add:bg-emerald-500/10 transition-colors border border-gray-200 dark:border-white/15 group-hover/add:border-emerald-500/30">
-                      <span className="text-2xl text-gray-400 dark:text-gray-500 group-hover/add:text-emerald-400 transition-colors">
+                    <div className="w-10 h-10 rounded-full bg-gray-50 dark:bg-[#1a1a1a] flex items-center justify-center transition-colors border border-gray-200 dark:border-white/15 group-hover/add:border-gray-400 dark:group-hover/add:border-white/30">
+                      <span className="text-2xl text-gray-400 dark:text-gray-500 group-hover/add:text-black dark:group-hover/add:text-white transition-colors">
                         +
                       </span>
                     </div>
-                    <span className="text-sm font-medium text-gray-400 dark:text-gray-500 group-hover/add:text-emerald-400 transition-colors">
+                    <span className="text-sm font-medium text-gray-400 dark:text-gray-500 group-hover/add:text-black dark:group-hover/add:text-white transition-colors">
                       Add semester
                     </span>
                   </div>
@@ -599,8 +599,9 @@ export default function AcademiaPage() {
           </>
         )}
 
-        {/* The page's one-line description lives here, under the semesters, so the title row stays clean */}
-        <p className="mt-6 flex items-center justify-center gap-1.5 pb-2 text-xs text-gray-500 dark:text-gray-400 sm:mt-8">
+        {/* The page's one-line description: pinned to the bottom of the page while the semesters are
+            few, and pushed down after them (scrolling with the page) once there are more */}
+        <p className="mt-auto flex items-center justify-center gap-1.5 pt-6 text-xs text-gray-500 dark:text-gray-400 sm:pt-8">
           <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
           Your academics are stored in encrypted format
         </p>

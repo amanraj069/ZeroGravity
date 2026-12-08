@@ -6,6 +6,7 @@ import { Note, NoteCategory } from "@/services/notesService";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import { SidebarView } from "./NotesApp";
 import PageHeader from "@/components/PageHeader";
+import EmptyState from "@/components/ui/EmptyState";
 import {
   FileText,
   Star,
@@ -17,6 +18,7 @@ import {
   Search,
   FolderOpen,
   Check } from "lucide-react";
+import { btnPrimary } from "@/lib/ui";
 
 type SortOption = "recent" | "title" | "oldest";
 
@@ -363,30 +365,37 @@ export default function NotesGrid({
           className={`flex-1 pt-4 sm:pt-6 ${filteredNotes.length === 0 ? "flex items-center justify-center" : ""}`}
         >
           {filteredNotes.length === 0 ? (
-            <div className="flex flex-col items-center justify-center text-gray-400 dark:text-gray-600 select-none py-20">
-              <FileText size={48} strokeWidth={1} className="opacity-40" />
-              <p className="mt-4 text-sm">
-                {isTrash
-                  ? "Trash is empty"
-                  : view === "favorites"
-                    ? "No favorite notes yet"
-                    : "No notes yet"}
-              </p>
-              {!isTrash && view !== "favorites" && (
-                <button
-                  onClick={onCreateNote}
-                  className="mt-3 text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white underline transition-colors"
-                >
-                  Create your first note
-                </button>
-              )}
-              {view === "favorites" && (
-                <p className="mt-3 text-xs text-gray-500">
-                  Click the <Star size={11} className="inline -mt-0.5" /> star on
-                  any note to add it to your favorites
-                </p>
-              )}
-            </div>
+            searchQuery.trim() ? (
+              <EmptyState
+                icon={Search}
+                title="No notes found"
+                description={`Nothing matches “${searchQuery.trim()}”. Try a different search.`}
+              />
+            ) : isTrash ? (
+              <EmptyState
+                icon={Trash2}
+                title="Trash is empty"
+                description="Notes you delete show up here. You can restore them or delete them for good."
+              />
+            ) : view === "favorites" ? (
+              <EmptyState
+                icon={Star}
+                title="No favorite notes"
+                description="Star a note to keep it here."
+              />
+            ) : (
+              <EmptyState
+                icon={FileText}
+                title={activeCategory ? "No notes in this category" : "No notes yet"}
+                description="Write down ideas, links and to\u2011dos. Notes save as you type."
+                action={
+                  <button onClick={onCreateNote} className={btnPrimary}>
+                    <Plus className="h-4 w-4" />
+                    New note
+                  </button>
+                }
+              />
+            )
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
               {/* New note card (not in trash) */}
@@ -458,7 +467,7 @@ export default function NotesGrid({
                                 e.stopPropagation();
                                 onRestoreNote(note._id);
                               }}
-                              className="p-1 text-gray-400 hover:text-green-600 rounded transition-colors"
+                              className="p-1 text-gray-400 hover:text-gray-900 dark:hover:text-white rounded transition-colors"
                               title="Restore"
                             >
                               <RotateCcw size={14} />

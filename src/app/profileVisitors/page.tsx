@@ -8,6 +8,7 @@ import { DashboardLayout } from "@/components/dashboard";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, Eye, Lock, RotateCw } from "lucide-react";
+import EmptyState from "@/components/ui/EmptyState";
 import {
   profileVisitorsService,
   ProfileVisitor,
@@ -146,15 +147,11 @@ export default function ProfileVisitors() {
         {header}
 
         {rows.length === 0 ? (
-          <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-6 py-14 text-center dark:border-white/10 dark:bg-[#131313]">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100 text-gray-600 dark:bg-white/[0.06] dark:text-gray-300">
-              <Eye className="h-4 w-4" />
-            </div>
-            <h2 className="mt-4 text-lg font-medium text-gray-900 dark:text-white">No visitors yet</h2>
-            <p className="mt-1 max-w-sm text-sm text-gray-500 dark:text-gray-400">
-              When someone opens your profile, they&apos;ll show up here.
-            </p>
-          </div>
+          <EmptyState
+            icon={Eye}
+            title="No visitors yet"
+            description="When someone opens your profile, they'll show up here."
+          />
         ) : (
           <>
             <div className="mb-3 flex items-center justify-between px-1 text-xs text-gray-500 dark:text-gray-400">

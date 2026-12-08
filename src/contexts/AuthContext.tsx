@@ -71,9 +71,6 @@ interface AuthContextType {
     streakInfo?: StreakInfo;
   }>;
   logout: () => Promise<void>;
-  signup: (
-    userData: SignupData,
-  ) => Promise<{ success: boolean; message: string }>;
   loginWithGoogle: (
     credential: string,
     luckyCode?: string | null,
@@ -263,36 +260,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       }
     } catch (error) {
       console.error("Login error:", error);
-      return {
-        success: false,
-        message:
-          "Network error. Please check if the backend server is running.",
-      };
-    }
-  };
-
-  // Signup function
-  const signup = async (
-    userData: SignupData,
-  ): Promise<{ success: boolean; message: string }> => {
-    try {
-      const response = await apiCall(API_ENDPOINTS.AUTH.SIGNUP, {
-        method: "POST",
-        body: JSON.stringify(userData),
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        setUser(data.user);
-        setUserId(data.userId);
-        setIsLoggedIn(true);
-        return { success: true, message: data.message };
-      } else {
-        return { success: false, message: data.message || "Signup failed" };
-      }
-    } catch (error) {
-      console.error("Signup error:", error);
       return {
         success: false,
         message:
@@ -547,7 +514,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setUser,
     login,
     logout,
-    signup,
     loginWithGoogle,
     checkSession,
     sendOtp,
