@@ -19,9 +19,10 @@ import {
 } from "@/services/practiceQuizService";
 import { motion, AnimatePresence } from "framer-motion";
 import { Brain, Clock, Folder, Trash2, RotateCcw, Search } from "lucide-react";
+import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/PageHeader";
 import SlidingTabs from "@/components/ui/SlidingTabs";
-import { btnSecondary, cardPad, cardTitle, chip, emptyText, emptyTitle, pageContainer, pageMain, searchBox, searchInput, toolbarRow, toolbarTall } from "@/lib/ui";
+import { btnSecondary, cardPad, cardTitle, chip, pageContainer, pageMain, searchBox, searchInput, toolbarRow, toolbarTall } from "@/lib/ui";
 import DeletedQuizzesSkeleton, {
   DeletedQuizCardsSkeleton,
 } from "@/components/quizzes/DeletedQuizzesSkeleton";
@@ -276,32 +277,11 @@ function DeletedQuizzesContent() {
           )}
 
           {nothingToShow && !trash.appliedSearch && !searchLoading && (
-              <div className="flex min-h-[360px] items-center justify-center px-4 py-16 text-center">
-                <div className="max-w-md mx-auto">
-                  <div>
-                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center">
-                      <svg
-                        className="h-12 w-12 text-black opacity-20 dark:text-white dark:opacity-40"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={1}
-                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                        />
-                      </svg>
-                    </div>
-                  </div>
-                  <h2 className={`${emptyTitle} mb-1.5`}>
-                    No deleted quizzes
-                  </h2>
-                  <p className={`${emptyText} mb-5`}>
-                    Quizzes you delete will appear here. You can restore them or
-                    permanently delete them.
-                  </p>
+              <EmptyState
+                icon={Trash2}
+                title="No deleted quizzes"
+                description="Quizzes you delete show up here. You can restore them or delete them for good."
+                action={
                   <button
                     onClick={() =>
                       handleNavigate(
@@ -318,49 +298,26 @@ function DeletedQuizzesContent() {
                     {navigatingTo?.startsWith("/dashboard/quizzes?") ? (
                       <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                     ) : (
-                      "Back to Quizzes"
+                      "Back to quizzes"
                     )}
                   </button>
-                </div>
-              </div>
+                }
+              />
             )}
 
           {nothingToShow && searchLoading && <DeletedQuizCardsSkeleton />}
 
           {nothingToShow && trash.appliedSearch && !searchLoading && (
-              <div className="flex flex-col items-center justify-center py-16 px-4">
-                <div className="max-w-md mx-auto text-center">
-                  <div>
-                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center">
-                      <svg
-                        className="h-12 w-12 text-black opacity-20 dark:text-white dark:opacity-40"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={1}
-                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                        />
-                      </svg>
-                    </div>
-                  </div>
-                  <h2 className={`${emptyTitle} mb-1.5`}>
-                    No deleted quizzes found
-                  </h2>
-                  <p className={`${emptyText} mb-5`}>
-                    Try adjusting your search terms
-                  </p>
-                  <button
-                    onClick={() => setSearchTerm("")}
-                    className={btnSecondary}
-                  >
-                    Clear Search
+              <EmptyState
+                icon={Search}
+                title="No deleted quizzes found"
+                description="Try a different search."
+                action={
+                  <button onClick={() => setSearchTerm("")} className={btnSecondary}>
+                    Clear search
                   </button>
-                </div>
-              </div>
+                }
+              />
             )}
 
           {!loading && displayedQuizzes.length > 0 && (
@@ -385,7 +342,7 @@ function DeletedQuizzesContent() {
                         <button
                           onClick={(e) => handleRestoreQuiz(quiz.quizId, e)}
                           disabled={processingQuizId === quiz.quizId}
-                          className="relative z-20 inline-flex h-8 w-8 items-center justify-center rounded-lg text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/30 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                          className="relative z-20 inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                           title="Restore quiz"
                           aria-label="Restore quiz"
                         >

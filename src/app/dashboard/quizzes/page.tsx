@@ -11,6 +11,7 @@ import { Quiz } from "@/types/quiz";
 import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import Image from "next/image";
 import { Plus, Trash2, Search, BarChart2 } from "lucide-react";
+import EmptyState from "@/components/ui/EmptyState";
 import { motion, AnimatePresence } from "framer-motion";
 import PageHeader from "@/components/PageHeader";
 import SlidingTabs from "@/components/ui/SlidingTabs";
@@ -381,49 +382,16 @@ function QuizzesContent() {
 
           {/* No Search Results */}
           {nothingToShow && hosted.appliedSearch && !searchLoading && (
-              <div className="flex flex-col items-center justify-center py-16 px-4">
-                <div className="max-w-md mx-auto text-center">
-                  {/* Search Icon */}
-                  <div>
-                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center">
-                      <svg
-                        className="h-12 w-12 text-black opacity-20 dark:text-white dark:opacity-40"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={1}
-                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                        />
-                      </svg>
-                    </div>
-                  </div>
-
-                  {/* Content */}
-                  <div className="space-y-1.5">
-                    <h2 className={emptyTitle}>
-                      No quizzes found
-                    </h2>
-                    <p className={emptyText}>
-                      Try adjusting your search terms to find what you&apos;re
-                      looking for
-                    </p>
-                  </div>
-
-                  {/* Action Button */}
-                  <div className="mt-5">
-                    <button
-                      onClick={() => setSearchTerm("")}
-                      className={btnSecondary}
-                    >
-                      Clear Search
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <EmptyState
+                icon={Search}
+                title="No quizzes found"
+                description="Try a different search."
+                action={
+                  <button onClick={() => setSearchTerm("")} className={btnSecondary}>
+                    Clear search
+                  </button>
+                }
+              />
             )}
 
           {/* Quizzes Grid */}

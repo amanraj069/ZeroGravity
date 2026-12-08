@@ -26,10 +26,11 @@ import {
   Legend,
 } from "recharts";
 import { RefreshCw, Sparkles, BarChart2 } from "lucide-react";
+import EmptyState from "@/components/ui/EmptyState";
 import { BackButton } from "@/components/BackButton";
 import { useNavigateTo } from "@/lib/useNavigateTo";
 import SlidingTabs from "@/components/ui/SlidingTabs";
-import { pageMain, pageContainer } from "@/lib/ui";
+import { btnPrimary, pageMain, pageContainer } from "@/lib/ui";
 
 const getScoreColor = (score: number) => {
   if (score < 40)
@@ -339,29 +340,24 @@ export default function PracticeProgressPage() {
         </div>
 
         {attempts.length === 0 ? (
-          <div className="bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/5 rounded-xl p-6 sm:p-8 text-center flex flex-col items-center justify-center flex-1 min-h-[500px] sm:min-h-[60dvh] my-4 shadow-sm">
-            <div className="mb-6 text-gray-300 dark:text-gray-600 flex items-center justify-center">
-              <BarChart2 className="w-12 h-12 sm:w-20 sm:h-20 text-gray-300 dark:text-gray-600" />
-            </div>
-            <h2 className="text-lg font-medium mb-2">No data yet</h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 max-w-xs sm:max-w-md mx-auto leading-relaxed">
-              You haven&apos;t completed any practice quizzes yet. Take a few
-              quizzes to see your progress here!
-            </p>
-            <button
-              onClick={() => handleNavigate("/dashboard/quizzes?type=practice")}
-              onMouseEnter={() =>
-                router.prefetch("/dashboard/quizzes?type=practice")
-              }
-              className="bg-black dark:bg-white text-white dark:text-black h-9 px-3.5 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-70 flex items-center justify-center min-w-[160px]"
-            >
-              {navigatingTo === "/dashboard/quizzes?type=practice" ? (
-                <div className="w-4 h-4 border-2 border-white dark:border-black border-t-transparent rounded-full animate-spin"></div>
-              ) : (
-                "Take a Practice Quiz"
-              )}
-            </button>
-          </div>
+          <EmptyState
+            icon={BarChart2}
+            title="No progress yet"
+            description="Finish a practice quiz to see your scores and weak topics here."
+            action={
+              <button
+                onClick={() => handleNavigate("/dashboard/quizzes?type=practice")}
+                onMouseEnter={() => router.prefetch("/dashboard/quizzes?type=practice")}
+                className={btnPrimary}
+              >
+                {navigatingTo === "/dashboard/quizzes?type=practice" ? (
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                ) : (
+                  "Take a practice quiz"
+                )}
+              </button>
+            }
+          />
         ) : (
           <>
             {/* AI Insights Section */}

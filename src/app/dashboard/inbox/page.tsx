@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, CheckCheck, Inbox as InboxIcon, Sparkles, X } from "lucide-react";
+import EmptyState from "@/components/ui/EmptyState";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard";
 import PageHeader from "@/components/PageHeader";
@@ -372,13 +373,7 @@ export default function InboxPage() {
               </button>
             </div>
           ) : groups.length === 0 && !moreError ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 px-6 py-16 text-center dark:border-white/10">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-400 dark:bg-white/[0.05] dark:text-gray-500">
-                <InboxIcon size={20} strokeWidth={1.75} />
-              </span>
-              <p className="mt-4 text-sm font-medium text-gray-900 dark:text-white">{EMPTY_COPY[filter].title}</p>
-              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{EMPTY_COPY[filter].body}</p>
-            </div>
+            <EmptyState icon={InboxIcon} title={EMPTY_COPY[filter].title} description={EMPTY_COPY[filter].body} />
           ) : (
             <div className="space-y-6">
               {error && (

@@ -97,7 +97,7 @@ export default function ShopPage() {
     setPurchasing(borderId);
     try {
       const r = await purchaseBorder(borderId);
-      if (r?.success) { notify({ type: "success", text: r.message }); setUserPoints(r.data?.newPoints || userPoints); setBorders(p => p.map(b => b.id === borderId ? { ...b, owned: true } : b)); setPurchasedBorderId(borderId); setPoppedBorderId(borderId); setTimeout(() => { setPurchasedBorderId(null); setPoppedBorderId(null); }, 2000); await refreshPoints(); }
+      if (r?.success) { notify({ type: "success", text: r.message }); setUserPoints(r.data?.newPoints ?? userPoints); setBorders(p => p.map(b => b.id === borderId ? { ...b, owned: true } : b)); setPurchasedBorderId(borderId); setPoppedBorderId(borderId); setTimeout(() => { setPurchasedBorderId(null); setPoppedBorderId(null); }, 2000); await refreshPoints(); }
       else notify({ type: "error", text: r?.message || "That didn't go through. Please try again." });
     } catch { notify({ type: "error", text: "Something went wrong. Please try again." }); } finally { setPurchasing(null); }
   };

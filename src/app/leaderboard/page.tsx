@@ -7,6 +7,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import { DashboardLayout } from "@/components/dashboard";
 import PageHeader from "@/components/PageHeader";
+import EmptyState from "@/components/ui/EmptyState";
+import { Trophy } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import LeaderboardSkeleton from "./LeaderboardSkeleton";
 import { leaderboardService, LeaderboardEntry } from "@/services/leaderboardService";
@@ -71,8 +73,8 @@ function Table({
           <tbody className="divide-y divide-gray-100 dark:divide-white/[0.06]">
             {entries.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-sm text-gray-500 dark:text-gray-400">
-                  {emptyText}
+                <td colSpan={5}>
+                  <EmptyState compact icon={Trophy} title={emptyText} />
                 </td>
               </tr>
             ) : (

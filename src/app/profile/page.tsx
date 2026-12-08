@@ -23,6 +23,7 @@ import {
   Loader2,
 } from "lucide-react";
 import ActivityGraph from "@/components/ActivityGraph";
+import EmptyState from "@/components/ui/EmptyState";
 import {
   getUserBorders,
   equipBorder,
@@ -925,17 +926,20 @@ export default function Profile() {
             </div>
             <div className="p-5 sm:p-6 overflow-y-auto max-h-[52dvh]">
               {userBorders.length === 0 ? (
-                <div className="text-center py-8">
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-                    No borders yet
-                  </p>
-                  <InteractiveLink
-                    href="/shop"
-                    className="inline-flex h-9 items-center justify-center gap-1.5 px-3.5 text-sm font-medium whitespace-nowrap bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors rounded-lg"
-                  >
-                    Visit Shop
-                  </InteractiveLink>
-                </div>
+                <EmptyState
+                  compact
+                  icon={Palette}
+                  title="No borders yet"
+                  description="Borders you buy in the shop show up here."
+                  action={
+                    <InteractiveLink
+                      href="/shop"
+                      className="inline-flex h-9 items-center justify-center gap-1.5 px-3.5 text-sm font-medium whitespace-nowrap bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors rounded-lg"
+                    >
+                      Visit Shop
+                    </InteractiveLink>
+                  }
+                />
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                   {userBorders.map((border) => (

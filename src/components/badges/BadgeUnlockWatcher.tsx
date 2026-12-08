@@ -101,6 +101,9 @@ export default function BadgeUnlockWatcher() {
         const createdAt = userCreatedAt ? new Date(userCreatedAt).getTime() : 0;
         const isNewAccount = createdAt > 0 && Date.now() - createdAt < NEW_ACCOUNT_MS;
 
+        // Read before the bronze seeding below writes to it: a browser that has never stored
+        // revealed badges gets them recorded quietly, not a pop-up for each one
+        const firstRevealVisit = !readIds(REVEALED_KEY(userId));
         // First visit on this browser: remember the current state quietly (unless brand new)
         if (!readIds(SEEN_KEY(userId))) {
           localStorage.setItem(SEEN_KEY(userId), JSON.stringify(isNewAccount ? [] : unlocked.map((b) => b.id)));
@@ -123,13 +126,13 @@ export default function BadgeUnlockWatcher() {
           localStorage.setItem(WELCOME_KEY(userId), "1");
         }
         const seen = readIds(SEEN_KEY(userId));
-        const seenRevealed = readIds(REVEALED_KEY(userId));
-        if (!seenRevealed) {
+        if (firstRevealVisit) {
           localStorage.setItem(
             REVEALED_KEY(userId),
-            JSON.stringify([...unlocked, ...revealed].map((b) => b.id)),
+            JSON.stringify([...new Set([...(readIds(REVEALED_KEY(userId)) || []), ...[...unlocked, ...revealed].map((b) => b.id)])]),
           );
         }
+        const seenRevealed = firstRevealVisit ? null : readIds(REVEALED_KEY(userId));
 
         const byPrestige = (a: BadgeProgress, b: BadgeProgress) =>
           PRESTIGE_ORDER.indexOf(b.id) - PRESTIGE_ORDER.indexOf(a.id);

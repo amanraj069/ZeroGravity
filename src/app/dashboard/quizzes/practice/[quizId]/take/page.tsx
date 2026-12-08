@@ -316,7 +316,7 @@ export default function TakePracticeQuizPage() {
                 <span className="text-sm sm:text-lg font-medium text-gray-400">/ {quiz.questions.length}</span>
               </div>
             </div>
-            <div className="flex-1 flex flex-col items-center p-4 sm:p-5 bg-gradient-to-b from-transparent to-emerald-50/30 dark:to-emerald-900/10 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/20 transition-colors">
+            <div className="flex-1 flex flex-col items-center p-4 sm:p-5">
               <p className="text-[10px] sm:text-xs text-emerald-600 dark:text-emerald-400 font-medium tracking-widest uppercase mb-1.5">Points</p>
               <div className="flex items-baseline gap-1">
                 <span className="text-2xl sm:text-4xl font-bold text-emerald-500 dark:text-emerald-400">+{pointsEarned}</span>
