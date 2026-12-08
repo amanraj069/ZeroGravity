@@ -187,8 +187,8 @@ export default function ResizableImageComponent({
         {uploading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/30 rounded-lg text-white gap-2">
             <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
-            <span className="text-xs font-semibold tracking-wider uppercase text-blue-300">
-              Uploading image...
+            <span className="text-xs font-medium text-blue-200">
+              Uploading image…
             </span>
           </div>
         )}
@@ -233,7 +233,7 @@ export default function ResizableImageComponent({
               <>
                 <button
                   onClick={handleApplyCrop}
-                  className="px-2 py-1 flex items-center gap-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold tracking-wide uppercase transition-colors"
+                  className="px-2 py-1 flex items-center gap-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition-colors"
                   title="Apply Crop"
                 >
                   <Check size={12} />
@@ -241,7 +241,7 @@ export default function ResizableImageComponent({
                 </button>
                 <button
                   onClick={() => setIsCropping(false)}
-                  className="px-2 py-1 flex items-center gap-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 text-[11px] font-bold tracking-wide uppercase transition-colors"
+                  className="px-2 py-1 flex items-center gap-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium transition-colors"
                   title="Cancel"
                 >
                   <X size={12} />

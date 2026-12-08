@@ -301,7 +301,7 @@ export default function NotesSidebar({
                   />
                   <button
                     onClick={handleAddCategory}
-                    className="p-1 text-green-600 hover:text-green-700"
+                    className="p-1 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                   >
                     <Check size={13} />
                   </button>
@@ -346,7 +346,7 @@ export default function NotesSidebar({
                       />
                       <button
                         onClick={() => handleSaveEditCategory(cat._id)}
-                        className="p-1 text-green-600 hover:text-green-700"
+                        className="p-1 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                       >
                         <Check size={13} />
                       </button>
@@ -721,7 +721,7 @@ function NoteRow({
                   e.stopPropagation();
                   onRestore();
                 }}
-                className="p-0.5 hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 rounded cursor-pointer"
+                className="p-0.5 hover:bg-gray-100 dark:hover:bg-white/[0.06] text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white rounded cursor-pointer"
                 title="Restore"
               >
                 <RotateCcw size={11} />

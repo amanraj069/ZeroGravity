@@ -18,12 +18,14 @@ import {
   updateCategory,
   deleteCategory,
   togglePinCategory as togglePinCategoryApi,
+  NotesApiError,
 } from "@/services/notesService";
 import { AnimatePresence, motion } from "framer-motion";
 import NotesSidebar from "./NotesSidebar";
 import NoteEditor from "./NoteEditor";
 import NotesGrid from "./NotesGrid";
 import NotesSkeleton from "./NotesSkeleton";
+import { useToast } from "@/contexts/ToastContext";
 
 export type SidebarView = "notes" | "favorites" | "trash";
 
@@ -44,6 +46,7 @@ interface NotesAppProps {
 
 export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
   const searchParams = useSearchParams();
+  const { showToast } = useToast();
 
   // ─── Map to store pending changes for debounced saves ─────
   const pendingChangesRef = useRef<Map<string, Partial<Note>>>(new Map());
@@ -201,9 +204,9 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
       const errorMessage =
         err instanceof Error ? err.message : "Failed to create note.";
       console.error("Failed to create note:", err);
-      alert(errorMessage);
+      showToast(errorMessage, "error");
     }
-  }, [activeCategory]);
+  }, [activeCategory, showToast]);
 
   const handleCreateNoteInCategory = useCallback(
     async (categoryName: string | null) => {
@@ -223,11 +226,62 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
         const errorMessage =
           err instanceof Error ? err.message : "Failed to create note.";
         console.error("Failed to create note:", err);
-        alert(errorMessage);
+        showToast(errorMessage, "error");
       }
     },
-    [],
+    [showToast],
   );
+
+  // Saving: edits collect per note in pendingChangesRef and go out 400ms after the last keystroke.
+  // Every pending note is saved (switching notes mid-debounce used to drop the first note's edit),
+  // one save at a time so an older body can never land after a newer one, and a failed save keeps
+  // its edit and retries instead of reloading over what was typed.
+  const saveChainRef = useRef<Promise<void>>(Promise.resolve());
+  const retryTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+
+  const flushSaves = useCallback((): Promise<void> => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    const run = async () => {
+      const entries = Array.from(pendingChangesRef.current.entries());
+      if (entries.length === 0) {
+        setSaving(false);
+        return;
+      }
+      pendingChangesRef.current.clear();
+      let failed = false;
+      for (const [id, changes] of entries) {
+        try {
+          await updateNoteApi(id, changes);
+        } catch (err) {
+          console.error("Failed to save note:", err);
+          // The server refused this change as invalid (e.g. too many images): retrying would
+          // fail forever and hold up every later save of the note, so say why and drop it.
+          const status = err instanceof NotesApiError ? err.status : 0;
+          if (status >= 400 && status < 500 && ![401, 408, 429].includes(status)) {
+            showToast(err instanceof Error ? err.message : "Couldn't save this change.", "error");
+            continue;
+          }
+          failed = true;
+          // Put the edit back under anything typed since (newer keys win)
+          const newer = pendingChangesRef.current.get(id) || {};
+          pendingChangesRef.current.set(id, { ...changes, ...newer });
+        }
+      }
+      setSaveFailed(failed);
+      if (failed) {
+        if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = setTimeout(() => void flushSaves(), 4000);
+      } else if (pendingChangesRef.current.size === 0) {
+        setSaving(false);
+      }
+    };
+    saveChainRef.current = saveChainRef.current.then(run, run);
+    return saveChainRef.current;
+  }, [showToast]);
 
   const handleUpdateNote = useCallback(
     (id: string, changes: Partial<Note>) => {
@@ -235,40 +289,38 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
       setAllNotes((prev) =>
         prev.map((n) => (n._id === id ? { ...n, ...changes } : n)),
       );
-
-      // Debounced save to backend - accumulate changes properly
       setSaving(true);
-
-      // Store pending changes in a ref to accumulate multiple rapid updates
       const currentPending = pendingChangesRef.current.get(id) || {};
       pendingChangesRef.current.set(id, { ...currentPending, ...changes });
 
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-
-      saveTimerRef.current = setTimeout(async () => {
-        try {
-          // Get accumulated changes
-          const accumulatedChanges =
-            pendingChangesRef.current.get(id) || changes;
-          await updateNoteApi(id, accumulatedChanges);
-          // Clear pending changes after successful save
-          pendingChangesRef.current.delete(id);
-        } catch (err: unknown) {
-          const errorMessage =
-            err instanceof Error ? err.message : "Failed to save note.";
-          console.error("Failed to save note:", err);
-          alert(errorMessage);
-          // Revert local state to match the server state by reloading data
-          // This ensures consistency when save fails
-          loadData();
-        } finally {
-          setSaving(false);
-          saveTimerRef.current = null;
-        }
-      }, 400);
+      saveTimerRef.current = setTimeout(() => void flushSaves(), 400);
     },
-    [loadData],
+    [flushSaves],
   );
+
+  // Don't lose the last keystrokes: save when the tab hides or closes, and when leaving Notes
+  useEffect(() => {
+    const pending = pendingChangesRef.current;
+    const onHide = () => {
+      if (pending.size === 0) return;
+      for (const [id, changes] of Array.from(pending.entries())) {
+        updateNoteApi(id, changes, { keepalive: true }).catch(() => {});
+      }
+      pending.clear();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") onHide();
+    };
+    window.addEventListener("pagehide", onHide);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", onHide);
+      document.removeEventListener("visibilitychange", onVisibility);
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+      void flushSaves();
+    };
+  }, [flushSaves]);
 
   const handleTrashNote = useCallback(
     async (id: string) => {
@@ -359,13 +411,15 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
               return a.name.localeCompare(b.name);
             }),
         );
-        // Reload notes to ensure they reflect the updated category name
+        // Reload notes to ensure they reflect the updated category name (after saving
+        // pending edits, so the reload can't put older text back)
+        await flushSaves();
         await loadData();
       } catch (err) {
         console.error("Failed to update category:", err);
       }
     },
-    [loadData],
+    [loadData, flushSaves],
   );
 
   const handleDeleteCategory = useCallback(
@@ -377,12 +431,13 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
           setActiveCategory(null);
         }
         // Reload notes to clear category references from deleted category
+        await flushSaves();
         await loadData();
       } catch (err) {
         console.error("Failed to delete category:", err);
       }
     },
-    [activeCategory, loadData],
+    [activeCategory, loadData, flushSaves],
   );
 
   const handleTogglePinCategory = useCallback(async (id: string) => {
@@ -608,6 +663,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
             onTrashNote={handleTrashNote}
             onDownloadNote={handleDownloadNote}
             saving={saving}
+            saveFailed={saveFailed}
             onToggleSidebar={() => setSidebarOpen((o) => !o)}
             sidebarOpen={sidebarOpen}
             categories={categories}

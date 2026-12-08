@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Note, NoteCategory, uploadNoteImage } from "@/services/notesService";
-import { useEditor, EditorContent } from "@tiptap/react";
-import { TableToolbar } from "./components/TableToolbar";
+import { useEditor, EditorContent, type Editor } from "@tiptap/react";
+import { TableMenu } from "./components/TableToolbar";
+import LinkBubble from "./components/LinkBubble";
 
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -19,7 +20,9 @@ import TableHeader from "@tiptap/extension-table-header";
 import TextAlign from "@tiptap/extension-text-align";
 import Highlight from "@tiptap/extension-highlight";
 import Color from "@tiptap/extension-color";
-import { TextStyle } from "@tiptap/extension-text-style";
+import { TextStyle, FontSize } from "@tiptap/extension-text-style";
+import { Superscript, Subscript } from "./extensions/scriptMarks";
+import { useToast } from "@/contexts/ToastContext";
 import LineHeight from "./extensions/lineHeight";
 import CustomCodeBlock from "./extensions/customCodeBlock";
 import {
@@ -61,6 +64,10 @@ import {
   Plus,
   X,
   FolderOpen,
+  Undo2,
+  Redo2,
+  Superscript as SuperscriptIcon,
+  Subscript as SubscriptIcon,
 } from "lucide-react";
 
 // ─── Line spacing options ───────────────────────────────────
@@ -72,6 +79,12 @@ const LINE_SPACING_OPTIONS = [
   { label: "2.5", value: "2.5" },
   { label: "3.0", value: "3" },
 ];
+
+// ─── Font sizes (px). 14 is the note's normal text size. ────
+const FONT_SIZES = [10, 11, 12, 14, 16, 18, 20, 24, 30, 36];
+const DEFAULT_FONT_SIZE = 14;
+/** Rendered size of each heading level in the editor (prose-sm) */
+const HEADING_SIZES: Record<number, number> = { 1: 30, 2: 20, 3: 18 };
 
 // ─── Highlight colours ──────────────────────────────────────
 const HIGHLIGHT_COLORS = [
@@ -99,6 +112,26 @@ const TEXT_COLORS = [
 
 
 
+/** Google Docs' "Clear formatting" (⌘\): drop text styles, alignment and spacing; headings
+ *  become normal text, lists stay lists. */
+function clearFormatting(ed: Editor) {
+  ed.chain()
+    .focus()
+    .unsetAllMarks()
+    .unsetTextAlign()
+    .unsetLineHeight()
+    .command(({ tr, state }) => {
+      const { from, to } = tr.selection;
+      tr.doc.nodesBetween(from, to, (node, pos) => {
+        if (node.type.name === "heading") {
+          tr.setNodeMarkup(pos, state.schema.nodes.paragraph);
+        }
+      });
+      return true;
+    })
+    .run();
+}
+
 interface NoteEditorProps {
   note: Note | null;
   onChange: (id: string, changes: Partial<Note>) => void;
@@ -106,6 +139,8 @@ interface NoteEditorProps {
   onTrashNote: (id: string) => void;
   onDownloadNote: (id: string, format: "pdf" | "docx") => void;
   saving: boolean;
+  /** The last save failed; it is retried automatically */
+  saveFailed?: boolean;
   onToggleSidebar: () => void;
   sidebarOpen: boolean;
   categories: NoteCategory[];
@@ -120,6 +155,7 @@ export default function NoteEditor({
   onToggleFavorite,
   onTrashNote,
   saving,
+  saveFailed = false,
   onToggleSidebar,
   sidebarOpen,
   categories,
@@ -152,9 +188,12 @@ export default function NoteEditor({
   const [tablePos, setTablePos] = useState({ top: 0, left: 0 });
   const tableRef = useRef<HTMLDivElement>(null);
   const [hoveredTableGrid, setHoveredTableGrid] = useState({ rows: 0, cols: 0 });
-  const [activeTableEl, setActiveTableEl] = useState<HTMLElement | null>(null);
-  const [tableMenuCoords, setTableMenuCoords] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
-  const [tableWidth, setTableWidth] = useState<number>(0);
+  // Table actions menu: opened from the table button or by right-clicking a cell
+  const [tableMenuAt, setTableMenuAt] = useState<{ top: number; left: number } | null>(null);
+  const [showFontSize, setShowFontSize] = useState(false);
+  const [fontSizePos, setFontSizePos] = useState({ top: 0, left: 0 });
+  const fontSizeRef = useRef<HTMLDivElement>(null);
+  const { showToast } = useToast();
   const [showVerticalAlign, setShowVerticalAlign] = useState(false);
   const [verticalAlignPos, setVerticalAlignPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const verticalAlignRef = useRef<HTMLDivElement>(null);
@@ -163,20 +202,37 @@ export default function NoteEditor({
   const lineSpacingRef = useRef<HTMLDivElement>(null);
   const titleErrorTimerRef = useRef<NodeJS.Timeout | null>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // Bumped to open the link form (toolbar button, ⌘K)
+  const [linkEditRequest, setLinkEditRequest] = useState(0);
+  // Editor props are created once; they read the live editor through this ref
+  const editorRef = useRef<ReturnType<typeof useEditor>>(null);
 
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
         codeBlock: false, // We use CustomCodeBlock instead
+        // Configured separately below; StarterKit's own copies would load twice, and its link
+        // opens the page on a plain click.
+        link: false,
+        underline: false,
       }),
       CustomCodeBlock,
       Underline,
       Highlight.configure({ multicolor: true }),
       TextStyle,
       Color,
+      FontSize,
+      Superscript,
+      Subscript,
       TLink.configure({
+        // A click puts the cursor in the link and shows the link card (LinkBubble);
+        // ⌘/Ctrl-click opens it, as in Google Docs.
         openOnClick: false,
+        autolink: true,
+        linkOnPaste: true,
+        defaultProtocol: "https",
         HTMLAttributes: { class: "text-blue-500 underline cursor-pointer" },
       }),
       TImage.configure({ inline: false }),
@@ -240,48 +296,76 @@ export default function NoteEditor({
           "prose-th:border prose-th:border-gray-300 dark:prose-th:border-gray-600 prose-th:p-2 prose-th:bg-gray-100 dark:prose-th:bg-gray-800",
       },
       handleKeyDown: (_view, event) => {
-        if (event.key === "Backspace" && editor) {
-          const { selection } = editor.state;
-          const parentNode = selection.$anchor.parent;
+        const ed = editorRef.current;
+        if (!ed) return false;
+        const mod = event.metaKey || event.ctrlKey;
+
+        // ⌘K — insert or edit a link
+        if (mod && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          setLinkEditRequest((n) => n + 1);
+          return true;
+        }
+        // ⌘. superscript, ⌘, subscript (as in Google Docs)
+        if (mod && !event.shiftKey && !event.altKey && (event.key === "." || event.key === ",")) {
+          event.preventDefault();
+          if (event.key === ".") ed.chain().focus().toggleSuperscript().run();
+          else ed.chain().focus().toggleSubscript().run();
+          return true;
+        }
+        // ⌘\ — clear formatting
+        if (mod && event.key === "\\") {
+          event.preventDefault();
+          clearFormatting(ed);
+          return true;
+        }
+
+        // The list item type the cursor is in (task items and bullets nest differently)
+        const itemType = ed.isActive("taskItem")
+          ? "taskItem"
+          : ed.isActive("listItem")
+            ? "listItem"
+            : null;
+
+        if (event.key === "Backspace" && itemType) {
+          const { selection } = ed.state;
           if (
             selection.empty &&
             selection.$anchor.parentOffset === 0 &&
-            parentNode.textContent.length === 0
+            selection.$anchor.parent.textContent.length === 0
           ) {
-            if (editor.isActive("taskItem")) {
-              event.preventDefault();
-              editor.chain().focus().liftListItem("taskItem").run();
-              return true;
-            }
-            if (editor.isActive("listItem")) {
-              event.preventDefault();
-              editor.chain().focus().liftListItem("listItem").run();
-              return true;
-            }
+            event.preventDefault();
+            ed.chain().focus().liftListItem(itemType).run();
+            return true;
           }
         }
 
-        if (event.key === "Tab") {
+        if (event.key === "Tab" && !mod && !event.altKey) {
+          if (itemType) {
+            event.preventDefault();
+            if (event.shiftKey) ed.chain().focus().liftListItem(itemType).run();
+            else ed.chain().focus().sinkListItem(itemType).run();
+            // Keep focus in the note even when the item can't move further
+            return true;
+          }
+          // Tables move between cells, code blocks indent: let their own keymaps run
+          if (ed.isActive("table") || ed.isActive("codeBlock")) return false;
           event.preventDefault();
-          if (event.shiftKey) {
-            // Shift+Tab: try to lift list item or do nothing
-            editor?.chain().focus().liftListItem("listItem").run();
-          } else {
-            // Check if we're in a list — if so, sink the list item
-            if (editor?.isActive("listItem")) {
-              editor.chain().focus().sinkListItem("listItem").run();
-            } else {
-              // Otherwise insert a tab character (4 spaces)
-              editor
-                ?.chain()
-                .focus()
-                .insertContent("\u00A0\u00A0\u00A0\u00A0")
-                .run();
-            }
+          if (!event.shiftKey) {
+            ed.chain().focus().insertContent("\u00A0\u00A0\u00A0\u00A0").run();
           }
           return true;
         }
         return false;
+      },
+      handleClick: (_view, _pos, event) => {
+        // ⌘/Ctrl-click on a link opens it in a new tab
+        if (!(event.metaKey || event.ctrlKey)) return false;
+        const a = (event.target as HTMLElement | null)?.closest?.("a");
+        const href = a?.getAttribute("href");
+        if (!href) return false;
+        window.open(href, "_blank", "noopener,noreferrer");
+        return true;
       },
       handlePaste: (_view, event) => {
         const items = event.clipboardData?.items;
@@ -311,7 +395,10 @@ export default function NoteEditor({
       },
     },
     immediatelyRender: false,
+    // Re-render on every transaction so toolbar buttons follow the cursor (bold, lists, …)
+    shouldRerenderOnTransaction: true,
   });
+  editorRef.current = editor;
 
   // Sync content when active note changes
   useEffect(() => {
@@ -399,6 +486,12 @@ export default function NoteEditor({
         setShowTablePicker(false);
       }
       if (
+        fontSizeRef.current &&
+        !fontSizeRef.current.contains(e.target as Node)
+      ) {
+        setShowFontSize(false);
+      }
+      if (
         verticalAlignRef.current &&
         !verticalAlignRef.current.contains(e.target as Node)
       ) {
@@ -409,75 +502,6 @@ export default function NoteEditor({
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  useEffect(() => {
-    if (!editor) return;
-
-    const update = () => {
-      if (editor.isActive("table")) {
-        const { selection } = editor.state;
-        try {
-          const dom = editor.view.domAtPos(selection.from).node;
-          const tableDOM = dom instanceof Element 
-            ? dom.closest("table") 
-            : dom.parentElement?.closest("table");
-          if (tableDOM) {
-            setActiveTableEl(tableDOM as HTMLElement);
-            return;
-          }
-        } catch {}
-      }
-      setActiveTableEl(null);
-    };
-
-    editor.on("selectionUpdate", update);
-    editor.on("transaction", update);
-    editor.on("focus", update);
-    editor.on("blur", update);
-
-    const timer = setTimeout(update, 100);
-
-    return () => {
-      clearTimeout(timer);
-      editor.off("selectionUpdate", update);
-      editor.off("transaction", update);
-      editor.off("focus", update);
-      editor.off("blur", update);
-    };
-  }, [editor]);
-
-  useEffect(() => {
-    if (!activeTableEl || !editor) return;
-
-    const updatePosition = () => {
-      const scrollContainer = activeTableEl.closest(".overflow-y-auto") as HTMLElement;
-      if (!scrollContainer) return;
-      
-      const tableRect = activeTableEl.getBoundingClientRect();
-      const containerRect = scrollContainer.getBoundingClientRect();
-      
-      const relativeTop = tableRect.top - containerRect.top + scrollContainer.scrollTop;
-      const relativeLeft = tableRect.left - containerRect.left + scrollContainer.scrollLeft;
-      
-      // Position it exactly 38px above the table top edge
-      const top = relativeTop - 38; 
-      
-      setTableMenuCoords({ top, left: relativeLeft });
-      setTableWidth(tableRect.width);
-    };
-
-    updatePosition();
-    
-    const resizeObserver = new ResizeObserver(updatePosition);
-    resizeObserver.observe(activeTableEl);
-
-    window.addEventListener("resize", updatePosition);
-
-    return () => {
-      resizeObserver.disconnect();
-      window.removeEventListener("resize", updatePosition);
-    };
-  }, [activeTableEl, editor]);
-
   // Helper: upload an image file to Cloudinary, then insert into editor
   const handleImageUpload = useCallback(
     async (file: File) => {
@@ -486,7 +510,7 @@ export default function NoteEditor({
       if (!file.type.startsWith("image/")) return;
       // Validate file size (5MB limit)
       if (file.size > 5 * 1024 * 1024) {
-        alert("Image must be smaller than 5MB");
+        showToast("Images must be smaller than 5 MB.", "error");
         return;
       }
 
@@ -534,7 +558,7 @@ export default function NoteEditor({
         })
         .catch((err) => {
           console.error("Cloudinary background upload failed, removing image node:", err);
-          alert(err.message || "Failed to upload image. Please try again.");
+          showToast(err?.message || "Couldn't upload the image. Please try again.", "error");
           // Remove the image node from the editor to avoid broken placeholder
           if (!editor || editor.isDestroyed) return;
           editor.commands.command(({ tr }) => {
@@ -554,27 +578,12 @@ export default function NoteEditor({
           setUploadingImage(false);
         });
     },
-    [editor],
+    [editor, showToast],
   );
 
   const addLink = useCallback(() => {
-    if (!editor) return;
-    const prev = editor.getAttributes("link").href || "";
-    const url = window.prompt("Enter URL:", prev);
-    if (url === null) return;
-    if (url === "") {
-      editor.chain().focus().extendMarkRange("link").unsetLink().run();
-    } else {
-      // Ensure URL has protocol
-      const href = url.match(/^https?:\/\//) ? url : `https://${url}`;
-      editor
-        .chain()
-        .focus()
-        .extendMarkRange("link")
-        .setLink({ href })
-        .run();
-    }
-  }, [editor]);
+    setLinkEditRequest((n) => n + 1);
+  }, []);
 
   const addImage = useCallback(() => {
     if (!editor) return;
@@ -614,6 +623,7 @@ export default function NoteEditor({
     | { type: "line-spacing-picker" }
     | { type: "vertical-align-picker" }
     | { type: "table-picker" }
+    | { type: "font-size-picker" }
     | {
         icon: React.ComponentType<{ size: number }>;
         action: () => void;
@@ -625,7 +635,21 @@ export default function NoteEditor({
   const toolbarButtons: TBBtn[] = useMemo(() => {
     if (!editor) return [];
     return [
-
+      {
+        icon: Undo2,
+        action: () => editor.chain().focus().undo().run(),
+        title: "Undo (⌘Z)",
+        disabled: !editor.can().undo(),
+      },
+      {
+        icon: Redo2,
+        action: () => editor.chain().focus().redo().run(),
+        title: "Redo (⇧⌘Z)",
+        disabled: !editor.can().redo(),
+      },
+      { type: "divider" as const },
+      { type: "font-size-picker" as const },
+      { type: "divider" as const },
       {
         icon: Bold,
         action: () => editor.chain().focus().toggleBold().run(),
@@ -647,8 +671,20 @@ export default function NoteEditor({
       {
         icon: Strikethrough,
         action: () => editor.chain().focus().toggleStrike().run(),
-        title: "Strikethrough — Cross out text",
+        title: "Strikethrough — Cross out text (⇧⌘S)",
         isActive: editor.isActive("strike"),
+      },
+      {
+        icon: SuperscriptIcon,
+        action: () => editor.chain().focus().toggleSuperscript().run(),
+        title: "Superscript — Raise text, e.g. x² (⌘.)",
+        isActive: editor.isActive("superscript"),
+      },
+      {
+        icon: SubscriptIcon,
+        action: () => editor.chain().focus().toggleSubscript().run(),
+        title: "Subscript — Lower text, e.g. H₂O (⌘,)",
+        isActive: editor.isActive("subscript"),
       },
       { type: "highlight-picker" as const },
       { type: "text-color-picker" as const },
@@ -711,7 +747,7 @@ export default function NoteEditor({
       {
         icon: Link,
         action: addLink,
-        title: "Link — Add or edit a hyperlink",
+        title: "Link — Add or edit a hyperlink (⌘K)",
         isActive: editor.isActive("link"),
       },
       { icon: Image, action: addImage, title: "Image — Insert image from file" },
@@ -746,8 +782,8 @@ export default function NoteEditor({
       { type: "divider" as const },
       {
         icon: RemoveFormatting,
-        action: () => editor.chain().focus().clearNodes().unsetAllMarks().run(),
-        title: "Clear formatting — Remove all styles from selected text",
+        action: () => clearFormatting(editor),
+        title: "Clear formatting — Remove all styles from selected text (⌘\\)",
       },
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -790,6 +826,13 @@ export default function NoteEditor({
               onChange={(e) => handleTitleChange(e.target.value)}
               onFocus={() => setPrevTitle(note.title)}
               onBlur={handleTitleBlur}
+              onKeyDown={(e) => {
+                // Enter or ↓ moves from the title into the note, like a document
+                if (e.key === "Enter" || e.key === "ArrowDown") {
+                  e.preventDefault();
+                  editor?.commands.focus("start");
+                }
+              }}
               className="text-sm font-medium bg-transparent text-gray-900 dark:text-white focus:outline-none border-none min-w-0 w-full"
               placeholder="Untitled"
               disabled={isTrash}
@@ -809,7 +852,14 @@ export default function NoteEditor({
               Uploading...
             </span>
           )}
-          {saving && (
+          {saveFailed ? (
+            <span
+              className="mr-2 text-[11px] text-red-500 dark:text-red-400"
+              title="Your changes are kept here and will be saved when the connection is back"
+            >
+              Not saved, retrying…
+            </span>
+          ) : saving && (
             <span className="flex items-center gap-1 text-[11px] text-gray-400 mr-2">
               <Loader2 size={12} className="animate-spin" />
               Saving
@@ -906,7 +956,7 @@ export default function NoteEditor({
                                 setShowCategoryDropdown(false);
                               }
                             }}
-                            className="p-1 text-green-600 hover:text-green-700"
+                            className="p-1 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                           >
                             <Check size={13} />
                           </button>
@@ -999,7 +1049,14 @@ export default function NoteEditor({
 
       {/* Formatting toolbar */}
       {!isTrash && (
-        <div className="flex items-center gap-0.5 px-3 min-h-[38px] border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#111111] flex-shrink-0 overflow-x-auto">
+        <div
+          className="flex items-center gap-0.5 px-3 min-h-[38px] border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#111111] flex-shrink-0 overflow-x-auto"
+          // Like Google Docs: clicking a toolbar button (or a swatch in its menus) keeps the cursor
+          // and selection in the note, so shortcuts right after a click still reach the note
+          onMouseDown={(e) => {
+            if ((e.target as HTMLElement).closest("button")) e.preventDefault();
+          }}
+        >
           {toolbarButtons.map((btn, idx) => {
             if ("type" in btn && btn.type === "divider") {
               return (
@@ -1017,8 +1074,11 @@ export default function NoteEditor({
                 <div key="table-picker" className="relative" ref={tableRef}>
                   <button
                     onClick={(e) => {
-                      if (isTableActive) return;
                       const rect = e.currentTarget.getBoundingClientRect();
+                      if (isTableActive) {
+                        setTableMenuAt((m) => (m ? null : { top: rect.bottom + 4, left: rect.left }));
+                        return;
+                      }
                       setTablePos({ top: rect.bottom + 4, left: rect.left });
                       setShowTablePicker((s) => !s);
                       setShowHighlightPicker(false);
@@ -1026,18 +1086,15 @@ export default function NoteEditor({
                       setShowLineSpacing(false);
                       setHoveredTableGrid({ rows: 0, cols: 0 });
                     }}
-                    disabled={isTableActive}
                     className={`p-1.5 rounded transition-colors flex-shrink-0 flex items-center gap-0.5 ${
-                      isTableActive
-                        ? "text-gray-300 dark:text-gray-600 cursor-not-allowed opacity-50"
-                        : showTablePicker
+                      isTableActive || showTablePicker
                         ? "text-blue-500 bg-blue-50 dark:bg-blue-900/20"
                         : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-800"
                     }`}
-                    title={isTableActive ? "Cannot insert a table inside another table" : "Insert table — Hover to choose dimensions"}
+                    title={isTableActive ? "Table options — rows, columns, merge, delete (or right-click a cell)" : "Insert table — Hover to choose dimensions"}
                   >
                     <Table size={14} />
-                    {!isTableActive && <ChevronDown size={10} />}
+                    <ChevronDown size={10} />
                   </button>
                   {showTablePicker && !isTableActive && (
                     <>
@@ -1049,8 +1106,8 @@ export default function NoteEditor({
                         className="fixed z-50 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl p-2.5 w-[210px] select-none"
                         style={{ top: tablePos.top, left: tablePos.left }}
                       >
-                        <p className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider px-1 pb-2">
-                          Insert Table Grid
+                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400 px-1 pb-2">
+                          Insert table
                         </p>
                         <div className="flex flex-col gap-1.5 p-1 bg-gray-50 dark:bg-gray-900/50 rounded-md border border-gray-100 dark:border-gray-800/80">
                           {Array.from({ length: 10 }).map((_, rIdx) => (
@@ -1103,6 +1160,76 @@ export default function NoteEditor({
               );
             }
 
+            // Font size picker
+            if ("type" in btn && btn.type === "font-size-picker") {
+              const setSize = editor?.getAttributes("textStyle").fontSize as string | undefined;
+              const headingLevel = editor?.getAttributes("heading").level as number | undefined;
+              const current = setSize
+                ? parseInt(setSize, 10)
+                : editor?.isActive("heading") && headingLevel
+                  ? HEADING_SIZES[headingLevel]
+                  : DEFAULT_FONT_SIZE;
+              return (
+                <div key="font-size-picker" className="relative" ref={fontSizeRef}>
+                  <button
+                    onClick={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      setFontSizePos({ top: rect.bottom + 4, left: rect.left });
+                      setShowFontSize((v) => !v);
+                      setShowHighlightPicker(false);
+                      setShowTextColorPicker(false);
+                      setShowLineSpacing(false);
+                    }}
+                    className={`h-7 px-1.5 rounded transition-colors flex-shrink-0 flex items-center gap-1 text-xs tabular-nums ${
+                      showFontSize
+                        ? "text-gray-900 bg-gray-200 dark:text-white dark:bg-gray-800"
+                        : "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-800"
+                    }`}
+                    title="Font size"
+                    aria-label={`Font size ${current}`}
+                  >
+                    <span className="w-5 text-center">{current}</span>
+                    <ChevronDown size={10} />
+                  </button>
+                  {showFontSize && (
+                    <>
+                      <div
+                        className="fixed inset-0 left-[var(--shell-left)] z-40"
+                        onClick={() => setShowFontSize(false)}
+                      />
+                      <div
+                        className="fixed z-50 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl p-1 w-[96px] max-h-[320px] overflow-y-auto"
+                        style={{ top: fontSizePos.top, left: fontSizePos.left }}
+                        data-font-size-menu
+                      >
+                        {FONT_SIZES.map((size) => (
+                          <button
+                            key={size}
+                            onClick={() => {
+                              if (size === DEFAULT_FONT_SIZE) {
+                                editor?.chain().focus().unsetFontSize().run();
+                              } else {
+                                editor?.chain().focus().setFontSize(`${size}px`).run();
+                              }
+                              setShowFontSize(false);
+                            }}
+                            className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs rounded tabular-nums transition-colors ${
+                              current === size
+                                ? "bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white font-medium"
+                                : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                            }`}
+                          >
+                            {size}
+                            {current === size && <Check size={12} />}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              );
+            }
+
             // Highlight color picker
             if ("type" in btn && btn.type === "highlight-picker") {
               return (
@@ -1139,8 +1266,8 @@ export default function NoteEditor({
                         className="fixed z-50 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl p-2.5 w-[200px]"
                         style={{ top: pickerPos.top, left: pickerPos.left }}
                       >
-                        <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider px-1 pb-2">
-                          Highlight Color
+                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400 px-1 pb-2">
+                          Highlight colour
                         </p>
                         <div className="grid grid-cols-4 gap-1.5">
                           {HIGHLIGHT_COLORS.map((c) => (
@@ -1230,8 +1357,8 @@ export default function NoteEditor({
                           left: textColorPos.left,
                         }}
                       >
-                        <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider px-1 pb-2">
-                          Text Color
+                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400 px-1 pb-2">
+                          Text colour
                         </p>
                         <div className="grid grid-cols-5 gap-1.5">
                           {TEXT_COLORS.map((c) => (
@@ -1332,8 +1459,8 @@ export default function NoteEditor({
                           left: verticalAlignPos.left,
                         }}
                       >
-                        <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider px-2 pb-1.5">
-                          Vertical Align
+                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400 px-2 pb-1.5">
+                          Vertical alignment
                         </p>
                         {[
                           { label: "Align Top", value: "top", icon: AlignStartVertical },
@@ -1412,8 +1539,8 @@ export default function NoteEditor({
                           left: lineSpacingPos.left,
                         }}
                       >
-                        <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider px-2 pb-1.5">
-                          Line Spacing
+                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400 px-2 pb-1.5">
+                          Line spacing
                         </p>
                         {LINE_SPACING_OPTIONS.map((opt) => (
                           <button
@@ -1468,7 +1595,7 @@ export default function NoteEditor({
                       ? "text-gray-300 dark:text-gray-600 cursor-not-allowed opacity-50"
                       : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-800"
                   }`}
-                  title={btn.disabled ? "Cannot insert a table inside another table" : btn.title}
+                  title={btn.title}
                 >
                   <Icon size={14} />
                 </button>
@@ -1482,16 +1609,42 @@ export default function NoteEditor({
 
 
 
+      {editor && tableMenuAt && !isTrash && (
+        <TableMenu
+          editor={editor}
+          anchor={tableMenuAt}
+          onClose={() => setTableMenuAt(null)}
+        />
+      )}
+
       {/* Main content area */}
       <div className="flex flex-1 overflow-hidden">
         {/* Editor area flex container */}
         <div className="flex flex-col flex-1 overflow-hidden">
-          <div className="flex-1 overflow-y-auto relative">
-            {editor && activeTableEl && (
-              <TableToolbar
+          <div
+            ref={scrollRef}
+            className="flex-1 overflow-y-auto relative"
+            onContextMenu={(e) => {
+              // Right-click in a table cell opens the table menu
+              if (!editor || isTrash) return;
+              const cell = (e.target as HTMLElement).closest("td, th");
+              if (!cell || !editor.view.dom.contains(cell)) return;
+              e.preventDefault();
+              const { selection } = editor.state;
+              const inCellSelection = "$anchorCell" in selection;
+              const hit = editor.view.posAtCoords({ left: e.clientX, top: e.clientY });
+              // Move the cursor to the clicked cell unless several cells are selected
+              if (hit && !inCellSelection) {
+                editor.chain().focus().setTextSelection(hit.pos).run();
+              }
+              setTableMenuAt({ top: e.clientY + 2, left: e.clientX + 2 });
+            }}
+          >
+            {editor && !isTrash && (
+              <LinkBubble
                 editor={editor}
-                tableMenuCoords={tableMenuCoords}
-                tableWidth={tableWidth}
+                containerRef={scrollRef}
+                editRequest={linkEditRequest}
               />
             )}
             <EditorContent editor={editor} className="h-full" />
