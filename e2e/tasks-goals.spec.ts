@@ -1,0 +1,195 @@
+import { test, expect, Page } from "@playwright/test";
+import { mockApp, watchErrors, dailyTask, goal, localDate } from "./app-mock";
+
+// Tasks & goals: daily tasks (create, complete, delete) and goals (create, complete, delete,
+// filters). Backend mocked; the app's requests are checked as well as the screen.
+
+const daysAhead = (n: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return localDate(d);
+};
+const taskForm = (page: Page) => page.locator("form").filter({ has: page.locator("#title") });
+// A task card's first button is its tick box; edit/delete are titled
+const taskCard = (page: Page, title: string) =>
+  page.getByText(title, { exact: true }).locator("xpath=ancestor::div[contains(@class,'rounded-xl')][1]");
+// Goal cards have unlabelled icon buttons: [complete, edit, delete] in that order
+const goalCard = (page: Page, title: string) =>
+  page.getByRole("heading", { name: title, exact: true }).locator("xpath=ancestor::div[contains(@class,'gap-4')][1]");
+
+test.describe("daily tasks", () => {
+  test("with no tasks the page says so and offers to create one", async ({ page }) => {
+    const watch = watchErrors(page);
+    await mockApp(page);
+    await page.goto("/dashboard/goals?tab=daily");
+    await expect(page.getByRole("heading", { name: "No daily tasks for this date" })).toBeVisible();
+    await page.getByRole("button", { name: "Create Task" }).click();
+    await expect(page.getByRole("heading", { name: "Add Daily Task" })).toBeVisible();
+    watch.expectClean();
+  });
+
+  test("creating a task sends it and shows it in today's list", async ({ page }) => {
+    const watch = watchErrors(page);
+    const api = await mockApp(page);
+    await page.goto("/dashboard/goals?tab=daily");
+    await page.getByRole("button", { name: "Add Task" }).first().click();
+    await page.getByLabel(/Title/).fill("  Revise DP patterns  ");
+    await page.getByLabel("Priority").selectOption("high");
+    await taskForm(page).getByRole("button", { name: "Add Task" }).click();
+
+    const req = await api.waitForRequest("POST", "/api/daily-tasks");
+    // Trimmed title; by default it runs from today for a week
+    expect(req.body).toMatchObject({
+      title: "Revise DP patterns",
+      priority: "high",
+      dateStarted: localDate(),
+      dateEnded: daysAhead(7),
+    });
+    await expect(page.getByRole("heading", { name: "Add Daily Task" })).toBeHidden();
+    await expect(taskCard(page, "Revise DP patterns")).toBeVisible();
+    watch.expectClean();
+  });
+
+  test("a new task starts with the priority and length chosen in Settings", async ({ page }) => {
+    const api = await mockApp(page, {
+      state: (s) => {
+        s.user.preferences = { defaultTaskPriority: "low", defaultTaskLength: 30 };
+      },
+    });
+    await page.goto("/dashboard/goals?tab=daily");
+    await page.getByRole("button", { name: "Create Task" }).click();
+    await expect(page.getByLabel("Priority")).toHaveValue("low");
+    await page.getByLabel(/Title/).fill("Read a system design chapter");
+    await taskForm(page).getByRole("button", { name: "Add Task" }).click();
+    const req = await api.waitForRequest("POST", "/api/daily-tasks");
+    expect(req.body).toMatchObject({ priority: "low", dateEnded: daysAhead(30) });
+  });
+
+  test("a task needs a title", async ({ page }) => {
+    const api = await mockApp(page);
+    await page.goto("/dashboard/goals?tab=daily");
+    await page.getByRole("button", { name: "Create Task" }).click();
+    await taskForm(page).getByRole("button", { name: "Add Task" }).click();
+    await expect(page.getByText("Title is required")).toBeVisible();
+    expect(api.sent("POST", "/api/daily-tasks")).toEqual([]);
+    // Closing the form leaves the list untouched
+    await page.getByRole("button", { name: "Cancel" }).first().click();
+    await expect(page.getByRole("heading", { name: "Add Daily Task" })).toBeHidden();
+  });
+
+  test("ticking a task completes it for today once, and shows the points earned", async ({ page }) => {
+    const watch = watchErrors(page);
+    const api = await mockApp(page, { state: (s) => s.tasks.push(dailyTask("t1", "30 min of LeetCode")) });
+    await page.goto("/dashboard/goals?tab=daily");
+    const check = taskCard(page, "30 min of LeetCode").getByRole("button").first();
+    await expect(check.locator("svg")).toHaveCount(0);
+    await check.click();
+
+    const req = await api.waitForRequest("PATCH", "/api/daily-tasks/t1/toggle-completion");
+    expect(req.body).toEqual({ date: localDate() });
+    // Safe to retry: the server de-duplicates on this key
+    expect(req.headers["idempotency-key"]).toBeTruthy();
+    await expect(check.locator("svg")).toHaveCount(1);
+    await expect(page.getByText("+10", { exact: true })).toBeVisible();
+    expect(api.state.tasks[0].isCompletedToday).toBe(true);
+    watch.expectClean();
+  });
+
+  test("deleting a task removes it and brings back the empty state", async ({ page }) => {
+    const api = await mockApp(page, { state: (s) => s.tasks.push(dailyTask("t1", "Ship the auth refactor")) });
+    await page.goto("/dashboard/goals?tab=daily");
+    await taskCard(page, "Ship the auth refactor").getByTitle("Delete task").locator("visible=true").click();
+    await api.waitForRequest("DELETE", "/api/daily-tasks/t1");
+    await expect(page.getByText("Ship the auth refactor")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "No daily tasks for this date" })).toBeVisible();
+  });
+});
+
+test.describe("goals", () => {
+  test("the Goals tab shows an empty state and offers to create one", async ({ page }) => {
+    const watch = watchErrors(page);
+    const api = await mockApp(page);
+    await page.goto("/dashboard/goals?tab=daily");
+    await page.getByRole("tab", { name: "Goals" }).click();
+    await expect(page).toHaveURL(/tab=all/);
+    await expect(page.getByRole("heading", { name: "No current goals" })).toBeVisible();
+    await api.waitForRequest("GET", "/api/goals");
+    watch.expectClean();
+  });
+
+  test("creating a goal sends it and lists it under Current", async ({ page }) => {
+    const watch = watchErrors(page);
+    const api = await mockApp(page);
+    await page.goto("/dashboard/goals?tab=all");
+    await page.getByRole("button", { name: "Create Goal" }).click();
+    await page.getByPlaceholder("Enter goal title").fill("Finish the OS course");
+    await page.getByRole("button", { name: "Create Goal" }).click();
+
+    const req = await api.waitForRequest("POST", "/api/goals");
+    expect(req.body).toMatchObject({ title: "Finish the OS course", category: "monthly", priority: "medium", milestones: [] });
+    await expect(goalCard(page, "Finish the OS course")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No current goals" })).toBeHidden();
+    watch.expectClean();
+  });
+
+  test.describe("in India (UTC+5:30)", () => {
+    test.use({ timezoneId: "Asia/Kolkata" });
+    test("a monthly goal is due on the last day of the month", async ({ page }) => {
+      const api = await mockApp(page);
+      await page.goto("/dashboard/goals?tab=all");
+      await page.getByRole("button", { name: "Create Goal" }).click();
+      await page.getByPlaceholder("Enter goal title").fill("Finish the OS course");
+      await page.getByRole("button", { name: "Create Goal" }).click();
+      const req = await api.waitForRequest("POST", "/api/goals");
+      const now = await page.evaluate(() => ({ y: new Date().getFullYear(), m: new Date().getMonth() }));
+      const last = new Date(now.y, now.m + 1, 0).getDate();
+      expect(req.body?.targetDate).toBe(`${now.y}-${String(now.m + 1).padStart(2, "0")}-${String(last).padStart(2, "0")}`);
+    });
+  });
+
+  test("ticking a goal completes it and strikes it through", async ({ page }) => {
+    const api = await mockApp(page, { state: (s) => s.goals.push(goal("g1", "Solve 50 graph problems")) });
+    await page.goto("/dashboard/goals?tab=all");
+    const card = goalCard(page, "Solve 50 graph problems");
+    await card.getByRole("button").nth(0).click();
+    await api.waitForRequest("PATCH", "/api/goals/g1/toggle-completion");
+    await expect(page.getByRole("heading", { name: "Solve 50 graph problems" })).toHaveClass(/line-through/);
+  });
+
+  test("deleting a goal removes it", async ({ page }) => {
+    const api = await mockApp(page, { state: (s) => s.goals.push(goal("g1", "Mock interviews")) });
+    await page.goto("/dashboard/goals?tab=all");
+    await goalCard(page, "Mock interviews").getByRole("button").nth(2).click();
+    await api.waitForRequest("DELETE", "/api/goals/g1");
+    await expect(page.getByRole("heading", { name: "Mock interviews" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "No current goals" })).toBeVisible();
+  });
+
+  test("filters: a goal due next year is not current but shows under All and Yearly", async ({ page }) => {
+    await mockApp(page, {
+      state: (s) => {
+        const nextYear = new Date().getFullYear() + 1;
+        s.goals.push(goal("g1", "This month's goal"));
+        s.goals.push(goal("g2", "Land an internship", { category: "yearly", targetDate: `${nextYear}-12-31T12:00:00.000Z` }));
+      },
+    });
+    await page.goto("/dashboard/goals?tab=all");
+    await expect(page.getByRole("heading", { name: "This month's goal" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Land an internship" })).toHaveCount(0);
+
+    await page.getByRole("tab", { name: "All", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Land an internship" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This month's goal" })).toBeVisible();
+
+    await page.getByRole("tab", { name: "Yearly" }).click();
+    await expect(page.getByRole("heading", { name: "Land an internship" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This month's goal" })).toHaveCount(0);
+  });
+
+  test("Settings can make Tasks & goals open on Goals", async ({ page }) => {
+    await mockApp(page, { state: (s) => (s.user.preferences = { tasksDefaultView: "goals" }) });
+    await page.goto("/dashboard/goals");
+    await expect(page.getByRole("tab", { name: "Goals" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("heading", { name: "No current goals" })).toBeVisible();
+  });
+});
