@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/contexts/ToastContext";
 import { DashboardLayout } from "@/components/dashboard";
 import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import { motion, AnimatePresence } from "framer-motion";
@@ -22,6 +23,7 @@ export default function AcademiaPage() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
   const router = useRouter();
   const [semesters, setSemesters] = useState<Semester[]>([]);
+  const { confirmDelete } = useToast();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [addingSemester, setAddingSemester] = useState(false);
@@ -157,13 +159,17 @@ export default function AcademiaPage() {
   };
 
   const handleDeleteSemester = async (semesterId: string) => {
-    if (
-      !confirm(
-        "Are you sure you want to delete this semester? This will delete all courses in this semester.",
-      )
-    ) {
-      return;
-    }
+    const target = semesters.find((s) => s.semesterId === semesterId);
+    const courses = target?.courses?.length ?? 0;
+    const confirmed = await confirmDelete({
+      what: "semester",
+      name: target?.name,
+      detail:
+        courses > 0
+          ? `Its ${courses === 1 ? "course is" : `${courses} courses are`} deleted with it, and your CGPA is worked out again without them.`
+          : undefined,
+    });
+    if (!confirmed) return;
 
     try {
       setDeletingSemesterId(semesterId);

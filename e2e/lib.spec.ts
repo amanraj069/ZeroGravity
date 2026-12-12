@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { calculateSGPA, calculateCGPA, isSemesterComplete, type Course, type Semester } from "@/services/academiaService";
 import { normalizeHref } from "@/app/dashboard/notes/components/LinkBubble";
 import { safeNextPath, withNext } from "@/lib/nextPath";
-import { pageFromResponse } from "@/hooks/usePagedList";
+import { pageFromResponse } from "@/hooks/usePagination";
 import { isBadgeHidden, getDefaultSelectedBadges, getHighestBadge, type BadgeProgress } from "@/services/badgeService";
 import { getBorderStyle, getAnimationClass, getTierColor } from "@/services/shopService";
 import { unreadStore } from "@/lib/unreadStore";

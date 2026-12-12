@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
-import LoadMore from "@/components/ui/LoadMore";
-import { usePagedList, pageFromResponse } from "@/hooks/usePagedList";
+import React, { useState, useEffect, useRef, Suspense } from "react";
+import Pagination from "@/components/ui/Pagination";
+import { pageFromResponse, usePagination } from "@/hooks/usePagination";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
@@ -22,8 +22,8 @@ import QuizzesSkeleton, {
 import PracticeQuizzesTab from "./PracticeQuizzesTab";
 import { useNavigateTo } from "@/lib/useNavigateTo";
 
-/** Hosted quizzes fetched per request. More come in with "Load more". */
-const PAGE_SIZE = 20;
+/** Hosted quizzes per page: with the "New quiz" tile, 12 cards fill whole rows in every grid */
+const PAGE_SIZE = 11;
 
 function QuizzesContent() {
   const router = useRouter();
@@ -42,7 +42,7 @@ function QuizzesContent() {
   }, [typeParam, router]);
 
   const { isLoggedIn, isLoading: authLoading, user } = useAuth();
-  const { showToast, showDialog } = useToast();
+  const { showToast, confirmDelete } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [deletingQuizId, setDeletingQuizId] = useState<string | null>(null);
   // Latest click wins: another button or link cancels this spinner (see useNavigateTo)
@@ -59,20 +59,25 @@ function QuizzesContent() {
     }
   }, [isLoggedIn, authLoading, user, router]);
 
-  // Hosted quizzes come a page at a time; the search runs on the server, over all of them
-  const hosted = usePagedList<Quiz>({
+  const hostedTop = useRef<HTMLDivElement>(null);
+
+  // Hosted quizzes come a page at a time; the search runs on the server, over all of them.
+  // The page number is in the address bar only while this tab is open: the practice tab
+  // keeps its own there.
+  const hosted = usePagination<Quiz>({
     enabled: isLoggedIn && activeTab === "hosted",
     search: activeTab === "hosted" ? searchTerm : "",
     pageSize: PAGE_SIZE,
+    urlParam: activeTab === "hosted" ? "page" : undefined,
     getKey: (quiz) => quiz.quizId,
     fetchPage: async ({ page, limit, search }) =>
       pageFromResponse(await listUserQuizzes({ page, limit, search }), search),
   });
   const quizzes = hosted.items;
-  // Also while the next page is fetched after the last loaded quiz was deleted
-  const loading = hosted.loading || (quizzes.length === 0 && hosted.hasMore && !hosted.moreError);
+  // Also while a page is refilled after its last quiz was deleted
+  const loading = hosted.loading || (quizzes.length === 0 && hosted.pageLoading);
   const searchLoading = hosted.searching;
-  const nothingToShow = !loading && !hosted.error && !hosted.moreError && quizzes.length === 0;
+  const nothingToShow = !loading && !hosted.error && quizzes.length === 0;
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -128,11 +133,10 @@ function QuizzesContent() {
       return;
     }
 
-    const confirmed = await showDialog({
-      title: "Delete Quiz",
-      message: "Are you sure you want to delete this quiz?",
-      confirmLabel: "Delete",
-      variant: "danger",
+    const confirmed = await confirmDelete({
+      what: "quiz",
+      name: quizzes.find((q) => q.quizId === quizId)?.title,
+      toTrash: true,
     });
     if (!confirmed) {
       return;
@@ -396,7 +400,11 @@ function QuizzesContent() {
 
           {/* Quizzes Grid */}
           {!loading && quizzes.length > 0 && (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div
+              ref={hostedTop}
+              aria-busy={hosted.pageLoading}
+              className={`grid scroll-mt-24 grid-cols-1 gap-4 transition-opacity md:grid-cols-2 xl:grid-cols-3 ${hosted.pageLoading ? "opacity-60" : ""}`}
+            >
               <motion.button
                 onClick={() => handleNavigate("/createQuiz")}
                 onMouseEnter={() => router.prefetch("/createQuiz")}
@@ -503,7 +511,7 @@ function QuizzesContent() {
                       <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
                         <div className="flex items-center gap-1.5">
                           <span className="font-semibold text-black dark:text-white">
-                            {quiz.questions.length}
+                            {quiz.questionCount ?? quiz.questions?.length ?? 0}
                           </span>
                           <span>Qs</span>
                         </div>
@@ -524,16 +532,16 @@ function QuizzesContent() {
               </AnimatePresence>
             </div>
           )}
-          {!loading && (quizzes.length > 0 || hosted.moreError) && (
-            <LoadMore
+          {!loading && quizzes.length > 0 && (
+            <Pagination
               className="mt-6 sm:mt-8"
-              shown={hosted.items.length}
+              page={hosted.page}
+              totalPages={hosted.totalPages}
+              onChange={hosted.setPage}
               total={hosted.total}
-              hasMore={hosted.hasMore}
-              loading={hosted.loadingMore}
-              error={hosted.moreError}
-              onLoadMore={hosted.loadMore}
-              pageSize={PAGE_SIZE}
+              noun={["hosted quiz", "hosted quizzes"]}
+              loading={hosted.pageLoading}
+              anchorRef={hostedTop}
             />
           )}
           </>

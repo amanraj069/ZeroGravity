@@ -1,7 +1,7 @@
-import React, { useState } from "react";
-import LoadMore from "@/components/ui/LoadMore";
+import React, { useRef, useState } from "react";
+import Pagination from "@/components/ui/Pagination";
 import { btnIconDanger, btnPrimary, btnSecondary, cardPad, cardTitle, chip } from "@/lib/ui";
-import { usePagedList, pageFromResponse } from "@/hooks/usePagedList";
+import { pageFromResponse, usePagination } from "@/hooks/usePagination";
 import { useRouter } from "next/navigation";
 import { getPracticeQuizzes, deletePracticeQuiz, PracticeQuiz } from "@/services/practiceQuizService";
 import { Plus, Brain, Clock, Folder, Trash2, Search } from "lucide-react";
@@ -11,20 +11,26 @@ import { motion, AnimatePresence } from "framer-motion";
 import { QuizCardsSkeleton } from "@/components/quizzes/QuizzesSkeleton";
 import { useNavigateTo } from "@/lib/useNavigateTo";
 
-/** Practice quizzes fetched per request. More come in with "Load more". */
-const PAGE_SIZE = 24;
+/**
+ * Practice quizzes per page. With the "Generate" tile in front that is 12 cards: full rows in
+ * the 3-column, 2-column and 1-column grids alike.
+ */
+const PAGE_SIZE = 11;
 
 export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string }) {
   const [deletingQuizId, setDeletingQuizId] = useState<string | null>(null);
   // Latest click wins: another button or link cancels this spinner (see useNavigateTo)
   const { navigatingTo, navigate: handleNavigate } = useNavigateTo();
-  const { showToast, showDialog } = useToast();
+  const { showToast, confirmDelete } = useToast();
   const router = useRouter();
 
-  // A page at a time; the search runs on the server, over every practice quiz
-  const list = usePagedList<PracticeQuiz>({
+  const listTop = useRef<HTMLDivElement>(null);
+
+  // One page at a time; the search runs on the server, over every practice quiz
+  const list = usePagination<PracticeQuiz>({
     search: searchTerm,
     pageSize: PAGE_SIZE,
+    urlParam: "page",
     getKey: (quiz) => quiz.quizId,
     fetchPage: async ({ page, limit, search }) =>
       pageFromResponse<PracticeQuiz>(
@@ -36,17 +42,17 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
   });
   const quizzes = list.items;
   const filteredQuizzes = list.items;
-  // Also while the next page is fetched after the last loaded quiz was deleted
-  const loading = list.loading || (quizzes.length === 0 && list.hasMore && !list.moreError);
-  const nothingToShow = !loading && !list.error && !list.moreError && quizzes.length === 0;
+  // Also while a page is refilled after its last quiz was deleted
+  const loading = list.loading || (quizzes.length === 0 && list.pageLoading);
+  const nothingToShow = !loading && !list.error && quizzes.length === 0;
 
   const handleDelete = async (quizId: string, event: React.MouseEvent) => {
     event.stopPropagation();
-    const confirmed = await showDialog({
-      title: "Delete Practice Quiz",
-      message: "Are you sure you want to delete this practice quiz? This action cannot be undone.",
-      confirmLabel: "Delete",
-      variant: "danger",
+    const quiz = list.items.find((q) => q.quizId === quizId);
+    const confirmed = await confirmDelete({
+      what: "practice quiz",
+      name: quiz?.name || quiz?.topic,
+      toTrash: true,
     });
 
     if (!confirmed) return;
@@ -72,7 +78,7 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
   if (loading) return <QuizCardsSkeleton type="practice" />;
 
   return (
-    <div className="w-full">
+    <div ref={listTop} className="w-full scroll-mt-24">
       {/* The list could not be loaded */}
       {list.error && (
         <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">
@@ -123,7 +129,10 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
 
       {/* Quizzes Grid */}
       {!loading && filteredQuizzes.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div
+          aria-busy={list.pageLoading}
+          className={`grid grid-cols-1 gap-4 transition-opacity md:grid-cols-2 xl:grid-cols-3 ${list.pageLoading ? "opacity-60" : ""}`}
+        >
           <motion.button
             onClick={() => handleNavigate("/dashboard/quizzes/practice/generate")}
             onMouseEnter={() => router.prefetch("/dashboard/quizzes/practice/generate")}
@@ -223,16 +232,16 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
           </AnimatePresence>
         </div>
       )}
-      {(quizzes.length > 0 || list.moreError) && (
-        <LoadMore
+      {quizzes.length > 0 && (
+        <Pagination
           className="mt-6 sm:mt-8"
-          shown={list.items.length}
+          page={list.page}
+          totalPages={list.totalPages}
+          onChange={list.setPage}
           total={list.total}
-          hasMore={list.hasMore}
-          loading={list.loadingMore}
-          error={list.moreError}
-          onLoadMore={list.loadMore}
-          pageSize={PAGE_SIZE}
+          noun={["practice quiz", "practice quizzes"]}
+          loading={list.pageLoading}
+          anchorRef={listTop}
         />
       )}
     </div>

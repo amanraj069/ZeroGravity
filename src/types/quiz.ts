@@ -6,6 +6,7 @@ export interface Quiz {
   status: "draft" | "published" | "active" | "ended";
   joinCode?: string;
   ownerUserId: string;
+  /** Not sent in lists: they send questionCount */
   questions: Array<{
     questionId?: string;
     text: string;
@@ -18,6 +19,8 @@ export interface Quiz {
   deletedAt?: string | null;
   participants?: number;
   totalParticipants?: number;
+  /** Lists send the count instead of the questions */
+  questionCount?: number;
 }
 
 export interface QuizListResponse {

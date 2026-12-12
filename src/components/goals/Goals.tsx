@@ -90,7 +90,7 @@ const Goals: React.FC = () => {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
   const { theme } = useTheme();
   const searchParams = useSearchParams();
-  const { showErrorToast } = useToast();
+  const { showErrorToast, confirmDelete } = useToast();
 
   // Get tab from URL params; without one, open the side chosen in Settings
   const { tasksDefaultView } = usePreferences();
@@ -222,8 +222,15 @@ const Goals: React.FC = () => {
     await updateGoalMutation.mutateAsync({ id: goalId, data: updateData });
   };
 
-  const handleDeleteGoal = async (goalId: string) => {
-    await deleteGoalMutation.mutateAsync(goalId);
+  const handleDeleteGoal = async (goal: Goal) => {
+    const milestones = goal.milestones?.length ?? 0;
+    const confirmed = await confirmDelete({
+      what: "goal",
+      name: goal.title,
+      detail: milestones > 0 ? `Its ${milestones === 1 ? "milestone goes" : `${milestones} milestones go`} with it.` : undefined,
+    });
+    if (!confirmed) return;
+    await deleteGoalMutation.mutateAsync(goal._id);
   };
 
   const handleToggleGoalCompletion = async (goalId: string) => {
@@ -426,8 +433,10 @@ const Goals: React.FC = () => {
                             <Pencil className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => handleDeleteGoal(goal._id)}
+                            onClick={() => handleDeleteGoal(goal)}
                             disabled={deleteGoalMutation.isPending}
+                            title="Delete goal"
+                            aria-label="Delete goal"
                             className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />

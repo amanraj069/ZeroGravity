@@ -123,23 +123,25 @@ test("grading the last course of a semester brings it into the CGPA", async ({ p
   await expect(cgpaButton(page)).toHaveText(/CGPA\s*8\.67/);
 });
 
-test("deleting a course asks first, and only deletes when confirmed", async ({ page }) => {
+test("deleting a course asks first in the app's dialog, and only deletes when confirmed", async ({ page }) => {
   const api = await mockApp(page);
   await page.goto("/dashboard/academia/s1");
-  const prompts: string[] = [];
-
-  page.once("dialog", (d) => {
-    prompts.push(d.message());
-    d.dismiss();
+  // Never the browser's own confirm box
+  page.on("dialog", (d) => {
+    throw new Error(`native dialog opened: ${d.message()}`);
   });
+
   await courseCard(page, "Operating Systems").getByTitle("Delete course").click();
-  await expect.poll(() => prompts.length).toBe(1);
-  expect(prompts[0]).toContain("delete this course");
+  const dialog = page.getByRole("alertdialog", { name: "Delete course?" });
+  await expect(dialog).toContainText("“Operating Systems”");
+  await expect(dialog).toContainText("This can't be undone.");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
   expect(api.sent("DELETE", /\/courses\//)).toEqual([]);
   await expect(courseCard(page, "Operating Systems")).toBeVisible();
 
-  page.once("dialog", (d) => d.accept());
   await courseCard(page, "Operating Systems").getByTitle("Delete course").click();
+  await page.getByRole("alertdialog", { name: "Delete course?" }).getByRole("button", { name: "Delete forever" }).click();
   await api.waitForRequest("DELETE", "/api/academia/semesters/s1/courses/c2");
   await expect(page.getByRole("heading", { name: "Operating Systems" })).toHaveCount(0);
   await expect(courseCard(page, "Data Structures")).toBeVisible();

@@ -91,10 +91,10 @@ export default function PracticeQuizInsightsPage() {
 
   const handleUnlockAnswers = async () => {
     const confirmed = await showDialog({
-      title: "Give Up and Unlock Answers?",
+      title: "Give up and see the answers?",
       message:
-        "You still have trials remaining. Unlocking answers will give up this quiz and you won't be able to attempt it again. Are you sure?",
-      confirmLabel: "Give Up & Unlock",
+        "You still have trials left. Seeing the answers ends this quiz, and you won't be able to attempt it again.",
+      confirmLabel: "Give up and unlock",
       variant: "danger",
     });
 

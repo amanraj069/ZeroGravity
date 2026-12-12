@@ -192,9 +192,10 @@ export default function TakePracticeQuizPage() {
     if (!isFinished && Object.keys(userAnswers).length > 0) {
       exitFullscreen();
       const confirmed = await showDialog({
-        title: "Exit Quiz?",
-        message: "Your progress will be lost and this will NOT count as a trial. Are you sure you want to exit?",
-        confirmLabel: "Exit",
+        title: "Exit this quiz?",
+        message: "Your answers so far are lost, and this attempt won't count as a trial.",
+        confirmLabel: "Exit quiz",
+        cancelLabel: "Keep going",
         variant: "danger"
       });
       if (!confirmed) {

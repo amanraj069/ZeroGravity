@@ -46,7 +46,7 @@ interface NotesAppProps {
 
 export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
   const searchParams = useSearchParams();
-  const { showToast } = useToast();
+  const { showToast, confirmDelete } = useToast();
 
   // ─── Map to store pending changes for debounced saves ─────
   const pendingChangesRef = useRef<Map<string, Partial<Note>>>(new Map());
@@ -54,6 +54,13 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
   // ─── State ────────────────────────────────────────────────
   const [allNotes, setAllNotes] = useState<Note[]>([]);
   const [categories, setCategories] = useState<NoteCategory[]>([]);
+  // Read by the delete prompts, which name the note or category they ask about
+  const allNotesRef = useRef(allNotes);
+  allNotesRef.current = allNotes;
+  const categoriesRef = useRef(categories);
+  categoriesRef.current = categories;
+  const noteTitle = (id: string) =>
+    allNotesRef.current.find((n) => n._id === id)?.title?.trim() || "Untitled";
   const [activeNoteId, setActiveNoteId] = useState<string | null>(
     initialDocId ?? null,
   );
@@ -324,6 +331,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
 
   const handleTrashNote = useCallback(
     async (id: string) => {
+      if (!(await confirmDelete({ what: "note", name: noteTitle(id), toTrash: true }))) return;
       try {
         await trashNote(id);
         setAllNotes((prev) =>
@@ -334,7 +342,8 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
         console.error("Failed to trash note:", err);
       }
     },
-    [activeNoteId],
+    // noteTitle reads a ref, so it needs no dependency
+    [activeNoteId, confirmDelete],
   );
 
   const handleRestoreNote = useCallback(async (id: string) => {
@@ -350,6 +359,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
 
   const handleDeleteNote = useCallback(
     async (id: string) => {
+      if (!(await confirmDelete({ what: "note", name: noteTitle(id) }))) return;
       try {
         await deleteNote(id);
         setAllNotes((prev) => prev.filter((n) => n._id !== id));
@@ -358,10 +368,20 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
         console.error("Failed to delete note:", err);
       }
     },
-    [activeNoteId],
+    // noteTitle reads a ref, so it needs no dependency
+    [activeNoteId, confirmDelete],
   );
 
   const handleEmptyTrash = useCallback(async () => {
+    const count = allNotesRef.current.filter((n) => n.trash).length;
+    if (count === 0) return;
+    const confirmed = await confirmDelete({
+      what: "notes",
+      title: "Empty Trash?",
+      detail: `${count === 1 ? "The note" : `All ${count} notes`} in Trash will be deleted.`,
+      confirmLabel: "Empty Trash",
+    });
+    if (!confirmed) return;
     try {
       await emptyTrashApi();
       setAllNotes((prev) => prev.filter((n) => !n.trash));
@@ -369,7 +389,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     } catch (err) {
       console.error("Failed to empty trash:", err);
     }
-  }, []);
+  }, [confirmDelete]);
 
   const handleToggleFavorite = useCallback(async (id: string) => {
     try {
@@ -424,6 +444,17 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
 
   const handleDeleteCategory = useCallback(
     async (id: string) => {
+      const name = categoriesRef.current.find((c) => c._id === id)?.name;
+      const inIt = allNotesRef.current.filter((n) => !n.trash && name && n.category === name).length;
+      const confirmed = await confirmDelete({
+        what: "category",
+        name,
+        detail:
+          inIt > 0
+            ? `Its ${inIt === 1 ? "note stays" : `${inIt} notes stay`}, without a category.`
+            : undefined,
+      });
+      if (!confirmed) return;
       try {
         await deleteCategory(id);
         setCategories((prev) => prev.filter((c) => c._id !== id));
@@ -437,7 +468,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
         console.error("Failed to delete category:", err);
       }
     },
-    [activeCategory, loadData, flushSaves],
+    [activeCategory, loadData, flushSaves, confirmDelete],
   );
 
   const handleTogglePinCategory = useCallback(async (id: string) => {

@@ -99,6 +99,11 @@ test.describe("daily tasks", () => {
     const api = await mockApp(page, { state: (s) => s.tasks.push(dailyTask("t1", "Ship the auth refactor")) });
     await page.goto("/dashboard/goals?tab=daily");
     await taskCard(page, "Ship the auth refactor").getByTitle("Delete task").locator("visible=true").click();
+    // Asks first, naming the task
+    const dialog = page.getByRole("alertdialog", { name: "Delete task?" });
+    await expect(dialog).toContainText("“Ship the auth refactor”");
+    expect(api.sent("DELETE", "/api/daily-tasks/t1")).toEqual([]);
+    await dialog.getByRole("button", { name: "Delete forever" }).click();
     await api.waitForRequest("DELETE", "/api/daily-tasks/t1");
     await expect(page.getByText("Ship the auth refactor")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "No daily tasks for this date" })).toBeVisible();
@@ -156,10 +161,14 @@ test.describe("goals", () => {
     await expect(page.getByRole("heading", { name: "Solve 50 graph problems" })).toHaveClass(/line-through/);
   });
 
-  test("deleting a goal removes it", async ({ page }) => {
+  test("deleting a goal asks first, then removes it", async ({ page }) => {
     const api = await mockApp(page, { state: (s) => s.goals.push(goal("g1", "Mock interviews")) });
     await page.goto("/dashboard/goals?tab=all");
-    await goalCard(page, "Mock interviews").getByRole("button").nth(2).click();
+    await goalCard(page, "Mock interviews").getByTitle("Delete goal").click();
+    const dialog = page.getByRole("alertdialog", { name: "Delete goal?" });
+    await expect(dialog).toContainText("“Mock interviews”");
+    expect(api.sent("DELETE", "/api/goals/g1")).toEqual([]);
+    await dialog.getByRole("button", { name: "Delete forever" }).click();
     await api.waitForRequest("DELETE", "/api/goals/g1");
     await expect(page.getByRole("heading", { name: "Mock interviews" })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "No current goals" })).toBeVisible();

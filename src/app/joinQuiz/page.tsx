@@ -19,10 +19,12 @@ import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import { QuizQuestion } from "@/services/quizzesService";
 import { BackButton } from "@/components/BackButton";
 import { useNavigation } from "@/contexts/NavigationContext";
+import { useToast } from "@/contexts/ToastContext";
 
 function JoinQuizContent() {
   const search = useSearchParams();
   const { goBack } = useNavigation();
+  const { showDialog } = useToast();
   const prefill = search.get("code") || "";
   const [joinCode, setJoinCode] = useState(prefill);
   const [name, setName] = useState<string>("");
@@ -579,9 +581,14 @@ function JoinQuizContent() {
       return;
     }
 
-    const confirmExit = window.confirm(
-      "Are you sure you want to leave the quiz?",
-    );
+    const confirmExit = await showDialog({
+      title: "Leave this quiz?",
+      message: "Rejoin with the same code while it's live and your score picks up where you left off.",
+      confirmLabel: "Leave quiz",
+      cancelLabel: "Stay",
+      variant: "danger",
+      icon: "warning",
+    });
     if (confirmExit) {
       // If we're currently in a quiz, attempt to remove from backend
       if (joined?.quizId && joined?.quizUserId) {
