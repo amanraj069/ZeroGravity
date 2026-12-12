@@ -11,9 +11,8 @@ const twoPractice = (s: AppState) => {
 const quizCard = (page: Page, name: string) =>
   page.getByRole("heading", { name, exact: true }).locator("xpath=ancestor::div[contains(@class,'rounded-xl')][1]");
 const search = (page: Page) => page.getByPlaceholder(/Search (practice|hosted) quizzes/);
-// The app's confirm dialog (ToastContext) has no dialog role: find it by its title
-const confirmDialog = (page: Page, title: string) =>
-  page.locator("div.fixed").filter({ has: page.getByRole("heading", { name: title }) }).last();
+// The app's one confirm dialog (ToastContext), found by its title
+const confirmDialog = (page: Page, title: string) => page.getByRole("alertdialog", { name: title });
 
 test("the practice tab without quizzes offers to generate one", async ({ page }) => {
   const watch = watchErrors(page);
@@ -71,15 +70,26 @@ test("deleting a practice quiz asks first; Cancel keeps it, Delete removes it", 
   const del = quizCard(page, "SQL joins").getByTitle("Delete practice quiz");
 
   await del.click();
-  const dialog = confirmDialog(page, "Delete Practice Quiz");
-  await expect(dialog).toContainText("Are you sure you want to delete this practice quiz?");
+  const dialog = confirmDialog(page, "Delete practice quiz?");
+  // Names the quiz and says it can come back from Trash
+  await expect(dialog).toContainText("“SQL joins”");
+  await expect(dialog).toContainText("It moves to Trash, where you can restore it.");
+  // Cancel is focused first, so Enter can't delete by accident
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
   await dialog.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.getByRole("heading", { name: "Delete Practice Quiz" })).toBeHidden();
+  await expect(dialog).toBeHidden();
   expect(api.sent("DELETE", /\/api\/practice-quizzes\//)).toEqual([]);
   await expect(quizCard(page, "SQL joins")).toBeVisible();
 
+  // Escape cancels too
   await del.click();
-  await confirmDialog(page, "Delete Practice Quiz").getByRole("button", { name: "Delete" }).click();
+  await expect(confirmDialog(page, "Delete practice quiz?")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(confirmDialog(page, "Delete practice quiz?")).toBeHidden();
+  expect(api.sent("DELETE", /\/api\/practice-quizzes\//)).toEqual([]);
+
+  await del.click();
+  await confirmDialog(page, "Delete practice quiz?").getByRole("button", { name: "Delete", exact: true }).click();
   await api.waitForRequest("DELETE", "/api/practice-quizzes/pq2");
   await expect(page.getByRole("status").filter({ hasText: "Practice quiz deleted." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "SQL joins" })).toHaveCount(0);
@@ -122,7 +132,7 @@ test("Trash lists deleted practice quizzes and can restore one", async ({ page }
   await expect(page.getByText("Old regex quiz").first()).toBeVisible();
 
   await page.getByTitle("Restore quiz").click();
-  await confirmDialog(page, "Restore Quiz").getByRole("button", { name: "Restore" }).click();
+  await confirmDialog(page, "Restore practice quiz?").getByRole("button", { name: "Restore" }).click();
   await api.waitForRequest("POST", "/api/practice-quizzes/pq9/restore");
   await expect(page.getByRole("status").filter({ hasText: "Quiz restored successfully!" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "No deleted quizzes" })).toBeVisible();
@@ -136,4 +146,54 @@ test("practice progress without attempts says there is nothing yet", async ({ pa
   await expect(page).toHaveURL(/\/practice\/progress$/);
   await expect(page.getByRole("heading", { name: "No progress yet" })).toBeVisible();
   watch.expectClean();
+});
+
+test("practice quizzes come a page at a time, with page numbers that survive going back", async ({ page }) => {
+  const watch = watchErrors(page);
+  const api = await mockApp(page, {
+    state: (s) => {
+      // 25 quizzes, 11 a page: pages of 11, 11 and 3
+      for (let i = 1; i <= 25; i++) s.practiceQuizzes.push(practiceQuiz(`pq${i}`, `Practice set ${i}`));
+    },
+  });
+  await page.goto("/dashboard/quizzes?type=practice");
+  const pager = page.getByRole("navigation", { name: "Pagination" });
+  await expect(page.getByRole("heading", { name: "Practice set 1", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Practice set \d+$/ })).toHaveCount(11);
+  await expect(pager).toContainText("25 practice quizzes");
+  await expect(pager.getByRole("button", { name: "Previous page" })).toBeDisabled();
+
+  await pager.getByRole("button", { name: "Page 3" }).click();
+  await expect(page).toHaveURL(/type=practice&page=3|page=3&type=practice/);
+  await expect(page.getByRole("heading", { name: /^Practice set \d+$/ })).toHaveCount(3);
+  await expect(page.getByRole("heading", { name: "Practice set 25", exact: true })).toBeVisible();
+  await expect(pager.getByRole("button", { name: "Page 3" })).toHaveAttribute("aria-current", "page");
+  await expect(pager.getByRole("button", { name: "Next page" })).toBeDisabled();
+  // Only one page is ever asked for at a time, never the whole list
+  expect(api.sent("GET", "/api/practice-quizzes").every((r) => r.search.get("limit") === "11")).toBe(true);
+
+  // Open a quiz and come back: still on page 3
+  await page.getByRole("heading", { name: "Practice set 23", exact: true }).click();
+  await expect(page).toHaveURL(/\/practice\/pq23$/);
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Practice set 25", exact: true })).toBeVisible();
+
+  await pager.getByRole("button", { name: "Previous page" }).click();
+  await expect(page.getByRole("heading", { name: "Practice set 12", exact: true })).toBeVisible();
+  watch.expectClean();
+});
+
+test("deleting the only quiz on the last page steps back a page", async ({ page }) => {
+  await mockApp(page, {
+    state: (s) => {
+      for (let i = 1; i <= 12; i++) s.practiceQuizzes.push(practiceQuiz(`pq${i}`, `Practice set ${i}`));
+    },
+  });
+  await page.goto("/dashboard/quizzes?type=practice&page=2");
+  await expect(page.getByRole("heading", { name: /^Practice set \d+$/ })).toHaveCount(1);
+  await quizCard(page, "Practice set 12").getByTitle("Delete practice quiz").click();
+  await confirmDialog(page, "Delete practice quiz?").getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /^Practice set \d+$/ })).toHaveCount(11);
+  // Everything fits on one page again: no page numbers
+  await expect(page.getByRole("navigation", { name: "Pagination" })).toHaveCount(0);
 });

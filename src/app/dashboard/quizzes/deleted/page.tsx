@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, Suspense } from "react";
-import LoadMore from "@/components/ui/LoadMore";
-import { usePagedList, pageFromResponse } from "@/hooks/usePagedList";
+import React, { useEffect, useRef, useState, Suspense } from "react";
+import Pagination from "@/components/ui/Pagination";
+import { pageFromResponse, usePagination } from "@/hooks/usePagination";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
@@ -36,6 +36,7 @@ type DeletedQuizCard = {
   description?: string;
   categories?: string[];
   questions?: unknown[];
+  questionCount?: number;
   numberOfQuestions?: number;
   status?: string;
   createdAt?: string | Date;
@@ -45,12 +46,12 @@ type DeletedQuizCard = {
   isGivenUp?: boolean;
 };
 
-/** Deleted quizzes fetched per request. More come in with "Load more". */
-const PAGE_SIZE = 20;
+/** Deleted quizzes per page: whole rows in the 3-, 2- and 1-column grids */
+const PAGE_SIZE = 12;
 
 function DeletedQuizzesContent() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
-  const { showToast, showDialog } = useToast();
+  const { showToast, showDialog, confirmDelete } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
   const typeParam = searchParams.get("type");
@@ -81,12 +82,15 @@ function DeletedQuizzesContent() {
     }
   }, [isLoggedIn, authLoading, router]);
 
+  const listTop = useRef<HTMLDivElement>(null);
+
   // A page at a time for both kinds; the search runs on the server, over the whole trash
-  const trash = usePagedList<DeletedQuizCard>({
+  const trash = usePagination<DeletedQuizCard>({
     enabled: isLoggedIn,
     resetKey: activeTab,
     search: searchTerm,
     pageSize: PAGE_SIZE,
+    urlParam: "page",
     getKey: (quiz) => quiz.quizId,
     fetchPage: async ({ page, limit, search }) => {
       const response =
@@ -107,18 +111,21 @@ function DeletedQuizzesContent() {
   });
   const quizzes = trash.items;
   const displayedQuizzes = trash.items;
-  // Also while the next page is fetched after the last loaded quiz was restored or deleted
-  const loading = trash.loading || (quizzes.length === 0 && trash.hasMore && !trash.moreError);
+  // Also while a page is refilled after its last quiz was restored or deleted
+  const loading = trash.loading || (quizzes.length === 0 && trash.pageLoading);
   const searchLoading = trash.searching;
-  const nothingToShow = !loading && !trash.error && !trash.moreError && quizzes.length === 0;
+  const nothingToShow = !loading && !trash.error && quizzes.length === 0;
 
   const handleRestoreQuiz = async (quizId: string, event: React.MouseEvent) => {
     event.stopPropagation();
 
+    const target = quizzes.find((q) => q.quizId === quizId);
     const confirmed = await showDialog({
-      title: "Restore Quiz",
-      message: "Are you sure you want to restore this quiz?",
+      title: activeTab === "hosted" ? "Restore quiz?" : "Restore practice quiz?",
+      name: target && (target.title || target.name || target.topic),
+      message: "It goes back to your quizzes, just as it was.",
       confirmLabel: "Restore",
+      icon: "restore",
     });
     if (!confirmed) return;
 
@@ -157,11 +164,11 @@ function DeletedQuizzesContent() {
   ) => {
     event.stopPropagation();
 
-    const confirmed = await showDialog({
-      title: "Permanently delete quiz",
-      message: "Permanently delete this quiz? This action cannot be undone.",
-      confirmLabel: "Delete permanently",
-      variant: "danger",
+    const target = quizzes.find((q) => q.quizId === quizId);
+    const confirmed = await confirmDelete({
+      what: activeTab === "hosted" ? "quiz" : "practice quiz",
+      name: target && (target.title || target.name || target.topic),
+      detail: activeTab === "hosted" ? "Its questions and past session results go with it." : "Its attempts and answers go with it.",
     });
     if (!confirmed) return;
 
@@ -203,7 +210,7 @@ function DeletedQuizzesContent() {
   const getQuizTitle = (quiz: DeletedQuizCard) =>
     quiz.title || quiz.name || quiz.topic || "Untitled Quiz";
   const getQuestionsCount = (quiz: DeletedQuizCard) =>
-    quiz.questions?.length ?? quiz.numberOfQuestions ?? 0;
+    quiz.questionCount ?? quiz.questions?.length ?? quiz.numberOfQuestions ?? 0;
   const getStatus = (quiz: DeletedQuizCard) =>
     quiz.status || (quiz.isGivenUp ? "Given Up" : "Practice");
 
@@ -321,7 +328,11 @@ function DeletedQuizzesContent() {
             )}
 
           {!loading && displayedQuizzes.length > 0 && (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div
+              ref={listTop}
+              aria-busy={trash.pageLoading}
+              className={`grid scroll-mt-24 grid-cols-1 gap-4 transition-opacity md:grid-cols-2 xl:grid-cols-3 ${trash.pageLoading ? "opacity-60" : ""}`}
+            >
               <AnimatePresence initial={false} mode="popLayout">
                 {displayedQuizzes.map((quiz) => (
                   <motion.div
@@ -422,16 +433,16 @@ function DeletedQuizzesContent() {
               </AnimatePresence>
             </div>
           )}
-          {!loading && (quizzes.length > 0 || trash.moreError) && (
-            <LoadMore
+          {!loading && quizzes.length > 0 && (
+            <Pagination
               className="mt-6 sm:mt-8"
-              shown={quizzes.length}
+              page={trash.page}
+              totalPages={trash.totalPages}
+              onChange={trash.setPage}
               total={trash.total}
-              hasMore={trash.hasMore}
-              loading={trash.loadingMore}
-              error={trash.moreError}
-              onLoadMore={trash.loadMore}
-              pageSize={PAGE_SIZE}
+              noun={["deleted quiz", "deleted quizzes"]}
+              loading={trash.pageLoading}
+              anchorRef={listTop}
             />
           )}
         </div>

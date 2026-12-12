@@ -476,10 +476,12 @@ export default function HostQuizPage() {
                             <button
                               onClick={async () => {
                                 const ok = await showDialog({
-                                  title: "Remove Participant",
-                                  message: `Remove ${p.participantName} from the quiz?`,
+                                  title: "Remove participant?",
+                                  name: p.participantName,
+                                  message: "They'll be taken out of this quiz.",
                                   confirmLabel: "Remove",
                                   variant: "danger",
+                                  icon: "delete",
                                 });
                                 if (!ok) return;
                                 try {
@@ -556,11 +558,12 @@ export default function HostQuizPage() {
                     className="w-full h-9 shrink-0 mt-3 sm:mt-4 px-3.5 border border-gray-300 dark:border-gray-600 text-sm text-gray-700 dark:text-gray-300 hover:border-red-300 dark:hover:border-red-700 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors font-medium rounded-lg"
                     onClick={async () => {
                       const ok = await showDialog({
-                        title: "Clear Participants",
+                        title: "Remove all participants?",
                         message:
-                          "Clear all participants? This cannot be undone.",
-                        confirmLabel: "Clear All",
+                          "Everyone who joined is taken out of this quiz. This can't be undone.",
+                        confirmLabel: "Remove all",
                         variant: "danger",
+                        icon: "delete",
                       });
                       if (!ok) return;
                       const { clearParticipants } =
@@ -613,10 +616,10 @@ export default function HostQuizPage() {
                                 <button
                                   onClick={async () => {
                                     const ok = await showDialog({
-                                      title: "Stop Hosting",
+                                      title: "Stop hosting this quiz?",
                                       message:
-                                        "Stop hosting this quiz? This will remove the join code and clear all participants.",
-                                      confirmLabel: "Stop Hosting",
+                                        "The join code stops working and everyone who joined is taken out.",
+                                      confirmLabel: "Stop hosting",
                                       variant: "danger",
                                     });
                                     if (!ok) return;

@@ -5,10 +5,12 @@ import React, {
   useContext,
   useState,
   useCallback,
+  useEffect,
   useRef,
 } from "react";
-import { AlertCircle, Check, CheckCircle, Info, X, AlertTriangle } from "lucide-react";
+import { AlertCircle, Check, CheckCircle, Info, X, AlertTriangle, Trash2, RotateCcw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useHoldOverlay } from "@/lib/overlayLock";
 
 export type ToastType = "success" | "error" | "info";
 
@@ -24,6 +26,29 @@ interface DialogOptions {
   confirmLabel?: string;
   cancelLabel?: string;
   variant?: "danger" | "default";
+  /** The thing being acted on ("OS revision"), shown on its own line under the title */
+  name?: string;
+  /** Icon in the corner tile; danger dialogs default to a warning sign */
+  icon?: "delete" | "restore" | "warning" | "info";
+}
+
+/**
+ * Every delete on the platform asks through this, so the question always reads the same:
+ * "Delete practice quiz?", the item's name, and whether it can come back from Trash.
+ */
+export interface ConfirmDeleteOptions {
+  /** What kind of thing, lower case and singular: "practice quiz", "note", "goal" */
+  what: string;
+  /** Its name, when it has one: "OS revision" */
+  name?: string;
+  /** True when it goes to a Trash it can be restored from; false (default) when it is gone for good */
+  toTrash?: boolean;
+  /** What else goes with it, as a sentence: "Its 6 courses are deleted with it." */
+  detail?: string;
+  /** Button text; defaults to "Delete" (to Trash) or "Delete forever" */
+  confirmLabel?: string;
+  /** Title override, for collections: "Empty Trash?" */
+  title?: string;
 }
 
 interface AlertOptions {
@@ -46,6 +71,8 @@ interface ToastContextType {
   showErrorToast: (error: unknown) => void;
   /** Resolves to true if user confirmed, false if cancelled */
   showDialog: (options: DialogOptions) => Promise<boolean>;
+  /** The one way to ask before deleting anything. Resolves to true if the user confirmed. */
+  confirmDelete: (options: ConfirmDeleteOptions) => Promise<boolean>;
   /** Shows an in-app alert modal (no confirm needed) */
   showAlert: (options: AlertOptions | string) => void;
 }
@@ -116,87 +143,151 @@ function ToastItem({
   );
 }
 
+const DIALOG_CLOSE_MS = 150; // matches zg-dialog-out in globals.css
+
+const DIALOG_ICON = {
+  delete: Trash2,
+  restore: RotateCcw,
+  warning: AlertTriangle,
+  info: Info,
+} as const;
+
+/**
+ * The confirm pop-up. Same frame, position and entrance as every other dialog (`.zg-dialog`,
+ * centred in the content area right of the sidebar). Esc or a click outside cancels; Enter
+ * presses the focused button. A danger dialog focuses Cancel first, so a stray Enter never
+ * deletes anything; the default dialog focuses its confirm button.
+ */
 function DialogModal({
   dialog,
-  onClose,
+  onAnswer,
+  onGone,
 }: {
   dialog: DialogState;
-  onClose: (confirmed: boolean) => void;
+  /** The user chose: tell the caller now, so its work starts while the dialog fades */
+  onAnswer: (confirmed: boolean) => void;
+  /** The exit animation is over: remove the dialog */
+  onGone: () => void;
 }) {
   const isDanger = dialog.variant === "danger";
+  const Icon = DIALOG_ICON[dialog.icon ?? (isDanger ? "warning" : "info")];
+  const [closing, setClosing] = useState(false);
+  const answered = useRef(false);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
+  // Auto pop-ups (badges, login bonus) wait until this one is gone
+  useHoldOverlay("confirm-dialog");
+
+  const onAnswerRef = useRef(onAnswer);
+  const onGoneRef = useRef(onGone);
+  onAnswerRef.current = onAnswer;
+  onGoneRef.current = onGone;
+  const close = useCallback((confirmed: boolean) => {
+    if (answered.current) return;
+    answered.current = true;
+    setClosing(true);
+    onAnswerRef.current(confirmed);
+    // A timer, not animationend: reduced motion has no animation to end
+    setTimeout(() => onGoneRef.current(), DIALOG_CLOSE_MS);
+  }, []);
+
+  useEffect(() => {
+    (isDanger ? cancelRef : confirmRef).current?.focus({ preventScroll: true });
+  }, [isDanger]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close(false);
+      } else if (e.key === "Tab") {
+        // Keep focus on the two buttons while the dialog is open
+        e.preventDefault();
+        (document.activeElement === cancelRef.current ? confirmRef : cancelRef).current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [close]);
+
   return (
-    <motion.div
-      key={dialog.id}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.15 }}
-      className="fixed inset-0 left-[var(--shell-left)] z-[200] flex items-center justify-center px-6 sm:px-4"
-      style={{
-        backdropFilter: "blur(4px)",
-        backgroundColor: "rgba(0,0,0,0.4)",
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose(false);
+    <div
+      // Covers the top bar too (full-screen quiz pages have none), but centres the panel in the
+      // content area below it, where every other dialog sits
+      className={`zg-dialog-backdrop fixed inset-0 left-[var(--shell-left)] z-[200] flex items-center justify-center bg-black/50 px-6 pb-4 pt-[88px] backdrop-blur-sm sm:px-4 sm:pt-[80px] ${closing ? "zg-dialog-closing" : ""}`}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) close(false);
       }}
     >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 12 }}
-        transition={{ type: "spring", stiffness: 420, damping: 30 }}
-        className="bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 shadow-2xl rounded-xl w-full max-w-sm overflow-hidden"
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={`dialog-title-${dialog.id}`}
+        aria-describedby={`dialog-message-${dialog.id}`}
+        className="zg-dialog w-full max-w-sm overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#131313]"
       >
-        {/* Icon + Header */}
-        <div className="px-6 pt-6 pb-4">
-          <div className="flex items-start gap-3">
+        <div className="px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
+          <div className="flex items-start gap-3.5">
             <div
-              className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${
+              className={`zg-dialog-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                 isDanger
-                  ? "bg-red-100 dark:bg-red-900/40"
-                  : "bg-gray-100 dark:bg-white/[0.06]"
+                  ? "bg-red-50 text-red-600 ring-1 ring-inset ring-red-100 dark:bg-red-500/10 dark:text-red-400 dark:ring-red-500/20"
+                  : "bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-200/70 dark:bg-white/[0.06] dark:text-gray-300 dark:ring-white/10"
               }`}
             >
-              {isDanger ? (
-                <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
-              ) : (
-                <Info className="w-5 h-5 text-gray-700 dark:text-gray-300" />
-              )}
+              <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
             </div>
-            <div className="flex-1 min-w-0 pt-0.5">
+            <div className="min-w-0 flex-1 pt-0.5">
               {dialog.title && (
-                <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-1">
+                <h2
+                  id={`dialog-title-${dialog.id}`}
+                  className="text-[15px] font-medium leading-snug text-gray-900 dark:text-white"
+                >
                   {dialog.title}
                 </h2>
               )}
-              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+              {dialog.name && (
+                <p
+                  className="mt-1 line-clamp-2 break-words text-sm font-medium text-gray-700 dark:text-gray-200"
+                  title={dialog.name}
+                >
+                  &ldquo;{dialog.name}&rdquo;
+                </p>
+              )}
+              <p
+                id={`dialog-message-${dialog.id}`}
+                className="mt-1.5 text-sm leading-relaxed text-gray-500 dark:text-gray-400"
+              >
                 {dialog.message}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="px-6 pb-5 flex items-center justify-end gap-2.5">
+        <div className="flex items-center justify-end gap-2 border-t border-gray-100 bg-gray-50/70 px-5 py-3 dark:border-white/[0.06] dark:bg-white/[0.02] sm:px-6">
           <button
-            onClick={() => onClose(false)}
-            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/10 rounded-lg transition-colors"
+            ref={cancelRef}
+            type="button"
+            onClick={() => close(false)}
+            className="inline-flex h-9 items-center justify-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#1a1a1a] dark:text-gray-300 dark:hover:border-white/20 dark:hover:bg-[#202020] dark:hover:text-white"
           >
             {dialog.cancelLabel || "Cancel"}
           </button>
           <button
-            onClick={() => onClose(true)}
-            className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+            ref={confirmRef}
+            type="button"
+            onClick={() => close(true)}
+            className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-medium shadow-sm ${
               isDanger
-                ? "bg-red-600 hover:bg-red-700 text-white"
-                : "bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-100 text-white dark:text-gray-900"
+                ? "bg-red-600 text-white hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-500"
+                : "bg-gray-900 text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
             }`}
           >
             {dialog.confirmLabel || "Confirm"}
           </button>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }
 
@@ -325,15 +416,39 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const showDialog = useCallback((options: DialogOptions): Promise<boolean> => {
     return new Promise((resolve) => {
       const id = Math.random().toString(36).substring(2, 9);
+      // A dialog still waiting for an answer is replaced: it counts as cancelled
+      resolveRef.current?.(false);
       resolveRef.current = resolve;
       setDialog({ ...options, id, resolve });
     });
   }, []);
 
-  const handleDialogClose = useCallback((confirmed: boolean) => {
+  const confirmDelete = useCallback(
+    ({ what, name, toTrash = false, detail, confirmLabel, title }: ConfirmDeleteOptions) =>
+      showDialog({
+        title: title ?? `Delete ${what}?`,
+        name,
+        message: [
+          detail,
+          toTrash ? "It moves to Trash, where you can restore it." : "This can't be undone.",
+        ]
+          .filter(Boolean)
+          .join(" "),
+        confirmLabel: confirmLabel ?? (toTrash ? "Delete" : "Delete forever"),
+        variant: "danger",
+        icon: "delete",
+      }),
+    [showDialog],
+  );
+
+  const handleDialogAnswer = useCallback((confirmed: boolean) => {
     resolveRef.current?.(confirmed);
     resolveRef.current = null;
-    setDialog(null);
+  }, []);
+
+  // Only the dialog that finished closing is removed: one opened right after it stays
+  const handleDialogGone = useCallback((id: string) => {
+    setDialog((current) => (current?.id === id ? null : current));
   }, []);
 
   const showAlert = useCallback((options: AlertOptions | string) => {
@@ -351,7 +466,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ToastContext.Provider
-      value={{ showToast, showErrorToast, showDialog, showAlert }}
+      value={{ showToast, showErrorToast, showDialog, confirmDelete, showAlert }}
     >
       {children}
 
@@ -365,10 +480,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         </AnimatePresence>
       </div>
 
-      {/* Confirm Dialog */}
-      <AnimatePresence>
-        {dialog && <DialogModal dialog={dialog} onClose={handleDialogClose} />}
-      </AnimatePresence>
+      {/* Confirm Dialog: plays its own exit before it is removed */}
+      {dialog && (
+        <DialogModal
+          key={dialog.id}
+          dialog={dialog}
+          onAnswer={handleDialogAnswer}
+          onGone={() => handleDialogGone(dialog.id)}
+        />
+      )}
 
       {/* Alert Modal */}
       <AnimatePresence>

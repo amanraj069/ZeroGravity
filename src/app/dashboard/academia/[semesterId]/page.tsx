@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/contexts/ToastContext";
 import { DashboardLayout } from "@/components/dashboard";
 import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import {
@@ -24,6 +25,7 @@ export default function SemesterDetailPage() {
   const semesterId = params?.semesterId as string;
 
   const [semester, setSemester] = useState<Semester | null>(null);
+  const { confirmDelete } = useToast();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [expandedCourses, setExpandedCourses] = useState<Set<string>>(
@@ -166,9 +168,13 @@ export default function SemesterDetailPage() {
   };
 
   const handleDeleteCourse = async (courseId: string) => {
-    if (!confirm("Are you sure you want to delete this course?")) {
-      return;
-    }
+    const course = semester?.courses.find((c) => c.courseId === courseId);
+    const confirmed = await confirmDelete({
+      what: "course",
+      name: course?.name,
+      detail: "Its grade, credits and notes go with it, and this semester's SGPA is worked out again.",
+    });
+    if (!confirmed) return;
 
     try {
       setError("");

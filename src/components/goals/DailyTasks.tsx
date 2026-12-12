@@ -111,7 +111,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
     weekOffsetRef.current = offset;
     setWeekOffset(offset);
   };
-  const { showErrorToast } = useToast();
+  const { showErrorToast, confirmDelete } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -339,6 +339,12 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
   };
 
   const deleteTask = async (taskId: string) => {
+    const task = tasks.find((t) => t._id === taskId);
+    const confirmed = await confirmDelete({
+      what: "task",
+      name: task?.title,
+    });
+    if (!confirmed) return;
     try {
       await dailyTasksService.deleteDailyTask(taskId);
       // Reload tasks and analytics

@@ -324,10 +324,14 @@ export async function mockApp(page: Page, opts: MockOptions = {}) {
     updates: state.notifications.filter((n) => !isReward(n)).length,
   });
   const unreadCount = () => state.notifications.filter((n) => !n.isRead).length;
+  // One page of a list, as the server pages it (?page, ?limit, ?search)
   const page1 = <T,>(rows: T[], search: URLSearchParams, match: (row: T, term: string) => boolean) => {
     const term = (search.get("search") || "").toLowerCase();
-    const items = term ? rows.filter((r) => match(r, term)) : rows;
-    return { items, pagination: { page: 1, limit: 24, total: items.length, hasNext: false } };
+    const matches = term ? rows.filter((r) => match(r, term)) : rows;
+    const page = Math.max(Number(search.get("page")) || 1, 1);
+    const limit = Math.min(Math.max(Number(search.get("limit")) || 24, 1), 100);
+    const items = matches.slice((page - 1) * limit, page * limit);
+    return { items, pagination: { page, limit, total: matches.length, hasNext: page * limit < matches.length } };
   };
 
   await page.route(
