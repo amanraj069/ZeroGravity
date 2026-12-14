@@ -105,8 +105,8 @@ const RAIL: { id: string; icon: LucideIcon }[] = [
  * A pointer that moves inside the preview like someone showing the product: it glides to a
  * button, clicks (a small press and a ring), and fades out after a moment of rest. Pages drive it
  * through useDemoCursor; the features section drives it to the sidebar to change page. It steps
- * aside for good while the visitor's own mouse is inside the window, and never runs with reduced
- * motion.
+ * aside while the visitor moves their own mouse inside the window (a resting mouse hands it back
+ * after 2s), stops once they click inside, and never runs with reduced motion.
  */
 export type CursorApi = {
   /** Page walkthroughs may run: no visitor mouse in the window, no page change under way */
@@ -226,6 +226,10 @@ export function MockWindow({
   const userActed = useRef(false);
   const navSeq = useRef(0);
   const rest = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // The visitor counts as "inside" only while they actually move the mouse here. A mouse resting
+  // over the window while the page scrolls under it (the pinned section) doesn't stop the demo.
+  const stillTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(stillTimer.current), []);
   const demoDone = useRef(onDemoDone);
   demoDone.current = onDemoDone;
   useEffect(() => () => clearTimeout(rest.current), []);
@@ -329,12 +333,18 @@ export function MockWindow({
       <div
         ref={ref}
         data-theme={theme}
-        onPointerEnter={(e) => {
-          if (e.pointerType !== "mouse") return;
+        onPointerMove={(e) => {
+          if (e.pointerType !== "mouse" || (e.movementX === 0 && e.movementY === 0)) return;
+          if (!userInside.current) api.hide();
           userInside.current = true;
-          api.hide();
+          // Resting for a moment hands the window back to the demo
+          clearTimeout(stillTimer.current);
+          stillTimer.current = setTimeout(() => {
+            userInside.current = false;
+          }, 2000);
         }}
         onPointerLeave={() => {
+          clearTimeout(stillTimer.current);
           userInside.current = false;
         }}
         onPointerDown={(e) => {
@@ -440,15 +450,21 @@ function Tick({ on }: { on: boolean }) {
   );
 }
 
-/** The platform's segmented tabs, small */
+/** The platform's switcher (SlidingTabs), drawn with the preview's own colours; scrolls if narrow */
 function Segmented({ items, active }: { items: string[]; active: number }) {
+  // Keep the selected option in view when the bar has to scroll
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = bar.current?.children[active] as HTMLElement | undefined;
+    if (bar.current && el) bar.current.scrollLeft = el.offsetLeft - (bar.current.clientWidth - el.offsetWidth) / 2;
+  }, [active]);
   return (
-    <div className="flex h-8 rounded-lg border border-[var(--pv-line)] bg-[var(--pv-fill)] p-0.5">
+    <div ref={bar} className="flex h-9 overflow-x-auto rounded-lg border border-[var(--pv-line)] bg-[var(--pv-fill)] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {items.map((it, i) => (
         <span
           key={it}
           className={`flex flex-1 items-center justify-center whitespace-nowrap rounded-md px-2.5 text-[12px] font-medium ${
-            i === active ? `bg-[var(--pv-card)] ${tx} shadow-[0_0_0_1px_var(--pv-line)]` : muted
+            i === active ? `bg-[var(--pv-card)] ${tx} shadow-[0_0_0_1px_var(--pv-line),0_4px_12px_rgba(0,0,0,0.12)]` : muted
           }`}
         >
           {it}
@@ -669,18 +685,7 @@ export function PlannerMock() {
                 </div>
                 <div>
                   <p className={`mb-1.5 text-[11.5px] font-medium ${tx2}`}>Study focus</p>
-                  <div className="flex h-8 rounded-lg border border-[var(--pv-line)] bg-[var(--pv-fill)] p-0.5">
-                    {FOCUS.map((it, i) => (
-                      <span
-                        key={it}
-                        className={`flex flex-1 items-center justify-center whitespace-nowrap rounded-md text-[11.5px] font-medium ${
-                          i === 3 ? `bg-[var(--pv-card)] ${tx} shadow-[0_0_0_1px_var(--pv-line)]` : muted
-                        }`}
-                      >
-                        {it}
-                      </span>
-                    ))}
-                  </div>
+                  <Segmented items={FOCUS} active={3} />
                 </div>
                 <button
                   ref={genBtn}
@@ -721,7 +726,7 @@ export function QuizzesFrame({ tab, children }: { tab: "practice" | "live"; chil
   const id = useId();
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-8 shrink-0 rounded-lg border border-[var(--pv-line)] bg-[var(--pv-fill)] p-0.5">
+      <div className="flex h-9 shrink-0 rounded-lg border border-[var(--pv-line)] bg-[var(--pv-fill)] p-1">
         {(
           [
             ["practice", "Practice quizzes"],

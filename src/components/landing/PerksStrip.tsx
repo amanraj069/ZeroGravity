@@ -98,7 +98,7 @@ function Logo({ b }: { b: (typeof BRANDS)[number] }) {
       {b.word ? (
         <span className="sr-only">{b.name}</span>
       ) : (
-        <span className="whitespace-nowrap text-[17px] font-semibold tracking-tight">{b.name}</span>
+        <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight sm:text-[17px]">{b.name}</span>
       )}
     </span>
   );
@@ -107,7 +107,7 @@ function Logo({ b }: { b: (typeof BRANDS)[number] }) {
 export default function PerksStrip() {
   return (
     <section className={`${landingContainer} pt-20 sm:pt-24`}>
-      <p className="text-balance text-center text-sm text-gray-500 dark:text-gray-400">
+      <p className="text-balance text-center text-[13px] text-gray-500 sm:text-sm dark:text-gray-400">
         Student perks from {COUNT}+ brands, collected in{" "}
         <Link
           href="/studentsHub"

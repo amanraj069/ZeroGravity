@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { landingContainer } from "./styles";
 
-const COLUMNS: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
+// `short` is the label on phones, where the three columns sit side by side
+const COLUMNS: { title: string; links: { label: string; short?: string; href: string; external?: boolean }[] }[] = [
   {
     title: "Product",
     links: [
@@ -17,9 +18,9 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     title: "Legal",
     links: [
       { label: "Privacy", href: "/privacy" },
-      { label: "Terms and Conditions", href: "/terms" },
-      { label: "Shipping Policy", href: "/shipping" },
-      { label: "Cancellation and Refunds", href: "/cancellation" },
+      { label: "Terms and Conditions", short: "Terms", href: "/terms" },
+      { label: "Shipping Policy", short: "Shipping", href: "/shipping" },
+      { label: "Cancellation and Refunds", short: "Refunds", href: "/cancellation" },
     ],
   },
   {
@@ -34,17 +35,17 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
 
 /** Footer of the public pages: the name and line, three link columns, the copyright */
 export default function LandingFooter() {
-  const link = "text-sm text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white";
+  const link = "text-[13px] sm:text-sm text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white";
   return (
     <footer className="border-t border-gray-200 bg-[#f7f7f8] dark:border-white/[0.06] dark:bg-[#0a0a0a]">
       <div
-        className={`${landingContainer} grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:py-14 md:grid-cols-[1.5fr_1fr_1fr_1fr]`}
+        className={`${landingContainer} grid grid-cols-3 gap-x-4 gap-y-7 pb-7 pt-9 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 sm:py-14 md:grid-cols-[1.5fr_1fr_1fr_1fr]`}
       >
-        <div className="col-span-2 md:col-span-1">
-          <Link href="/" className="text-xl font-light text-gray-900 dark:text-white">
+        <div className="col-span-3 sm:col-span-2 md:col-span-1">
+          <Link href="/" className="text-base font-light sm:text-xl text-gray-900 dark:text-white">
             ZeroGravity
           </Link>
-          <p className="mt-2 max-w-[16rem] text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-xs leading-relaxed sm:mt-2 sm:max-w-[16rem] sm:text-sm text-gray-500 dark:text-gray-400">
             Plan the day. Practice what matters. Keep the streak.
           </p>
         </div>
@@ -52,10 +53,10 @@ export default function LandingFooter() {
           <nav
             key={col.title}
             aria-label={col.title}
-            className={col.title === "Contact" ? "col-span-2 sm:col-span-1" : ""}
+            className={col.title === "Contact" ? "sm:col-span-2 md:col-span-1" : ""}
           >
-            <h3 className="text-sm font-medium text-gray-900 dark:text-white">{col.title}</h3>
-            <ul className="mt-3 space-y-2.5">
+            <h3 className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500 sm:text-sm sm:normal-case sm:tracking-normal sm:text-gray-900 sm:dark:text-white">{col.title}</h3>
+            <ul className="mt-2.5 space-y-2 sm:mt-3 sm:space-y-2.5">
               {col.links.map((l) => (
                 <li key={l.label}>
                   {l.external ? (
@@ -64,11 +65,25 @@ export default function LandingFooter() {
                       className={link}
                       {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     >
-                      {l.label}
+                      {l.short ? (
+                        <>
+                          <span className="sm:hidden">{l.short}</span>
+                          <span className="max-sm:hidden">{l.label}</span>
+                        </>
+                      ) : (
+                        l.label
+                      )}
                     </a>
                   ) : (
                     <Link href={l.href} className={link}>
-                      {l.label}
+                      {l.short ? (
+                        <>
+                          <span className="sm:hidden">{l.short}</span>
+                          <span className="max-sm:hidden">{l.label}</span>
+                        </>
+                      ) : (
+                        l.label
+                      )}
                     </Link>
                   )}
                 </li>
@@ -78,7 +93,7 @@ export default function LandingFooter() {
         ))}
       </div>
       <div className={landingContainer}>
-        <p className="border-t border-gray-200 py-6 text-xs text-gray-500 dark:border-white/[0.06]">
+        <p className="border-t border-gray-200 py-4 text-center text-[11px] text-gray-500 sm:py-6 sm:text-left sm:text-xs dark:border-white/[0.06]">
           © {new Date().getFullYear()} ZeroGravity
         </p>
       </div>

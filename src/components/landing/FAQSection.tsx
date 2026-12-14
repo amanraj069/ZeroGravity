@@ -37,11 +37,11 @@ export default function FAQSection() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   return (
-    <section id="faq" className="scroll-mt-24 pb-20 sm:pb-28">
-      <div className={`${landingContainer} grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16`}>
+    <section id="faq" className="scroll-mt-24 pb-10 sm:pb-28">
+      <div className={`${landingContainer} grid gap-5 sm:gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16`}>
         <AnimatedSection>
           <h2 className={sectionHeading}>Questions</h2>
-          <p className="mt-3 max-w-xs text-base leading-relaxed text-gray-600 dark:text-gray-400">
+          <p className="mt-1.5 max-w-xs text-[13px] leading-relaxed sm:mt-3 sm:text-base text-gray-600 dark:text-gray-400">
             Anything else? Write to us from the contact page.
           </p>
         </AnimatedSection>
@@ -54,9 +54,9 @@ export default function FAQSection() {
                 <button
                   onClick={() => setExpandedId(isExpanded ? null : faq.id)}
                   aria-expanded={isExpanded}
-                  className="press-none group flex w-full items-center justify-between gap-6 py-5 text-left"
+                  className="press-none group flex w-full items-center justify-between gap-6 py-3.5 text-left sm:py-5"
                 >
-                  <span className="text-[15px] font-medium text-gray-900 dark:text-white sm:text-base">
+                  <span className="text-[13px] font-medium leading-snug sm:text-[15px] md:text-base text-gray-900 dark:text-white">
                     {faq.question}
                   </span>
                   <Plus
@@ -71,7 +71,7 @@ export default function FAQSection() {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <p className="pb-5 pr-10 text-sm leading-relaxed text-gray-600 dark:text-gray-400 sm:text-[15px]">
+                    <p className="pb-3.5 pr-8 text-[13px] sm:pb-5 sm:pr-10 sm:text-[15px] leading-relaxed text-gray-600 dark:text-gray-400">
                       {faq.answer}
                     </p>
                   </div>
