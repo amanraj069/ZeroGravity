@@ -10,13 +10,25 @@ import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/ui/EmptyState";
 import { Trophy } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
+import { CreditIcon } from "@/components/credits/CreditIcon";
 import LeaderboardSkeleton from "./LeaderboardSkeleton";
 import { leaderboardService, LeaderboardEntry } from "@/services/leaderboardService";
 import { getBorderStyle, getAnimationClass } from "@/services/shopService";
 import AvatarPlaceholder from "@/components/AvatarPlaceholder";
 
-/** Weekly prizes for the top three */
-const REWARDS: Record<number, number> = { 1: 1000, 2: 500, 3: 250 };
+/** Weekly prizes for the top 10: coins and AI credits, by place (matches config/credits.js on the server) */
+const REWARDS: Record<number, { coins: number; credits: number }> = {
+  1: { coins: 1000, credits: 30 },
+  2: { coins: 500, credits: 25 },
+  3: { coins: 250, credits: 20 },
+  4: { coins: 200, credits: 15 },
+  5: { coins: 175, credits: 12 },
+  6: { coins: 150, credits: 10 },
+  7: { coins: 125, credits: 8 },
+  8: { coins: 100, credits: 6 },
+  9: { coins: 75, credits: 5 },
+  10: { coins: 50, credits: 4 },
+};
 const MEDALS: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
 const card =
@@ -67,7 +79,7 @@ function Table({
               <th className={`${th} text-left`}>Member</th>
               <th className={`${th} hidden w-28 text-right sm:table-cell`}>Streak</th>
               <th className={`${th} w-20 text-right sm:w-28`}>Points</th>
-              <th className={`${th} hidden w-32 text-right sm:table-cell`}>Reward</th>
+              <th className={`${th} hidden w-44 text-right sm:table-cell`}>Reward</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 dark:divide-white/[0.06]">
@@ -119,9 +131,15 @@ function Table({
                     </td>
                     <td className="hidden whitespace-nowrap px-3 py-3 text-right text-sm sm:table-cell sm:px-5">
                       {reward ? (
-                        <span className="inline-flex items-center gap-1 font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
-                          +{reward.toLocaleString()}
-                          <CurrencyIcon size={13} />
+                        <span className="inline-flex items-center gap-2 font-medium tabular-nums">
+                          <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                            +{reward.coins.toLocaleString()}
+                            <CurrencyIcon size={13} />
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-gray-700 dark:text-gray-300">
+                            +{reward.credits}
+                            <CreditIcon size={14} />
+                          </span>
                         </span>
                       ) : (
                         <span className="text-gray-300 dark:text-gray-600">–</span>
@@ -209,7 +227,8 @@ export default function Leaderboard() {
 
         <Table entries={ranked} ranked emptyText="No one has earned points this week yet." />
         <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
-          The top three each week win 1,000, 500 and 250 points. Resets every Monday.
+          The top 10 each week win coins and AI credits, from 1,000 coins and 30 credits for 1st down to 50 and 4
+          for 10th. Rewards arrive in your inbox and expire after 5 days. Resets every Monday.
         </p>
 
         {notEligible.length > 0 && (

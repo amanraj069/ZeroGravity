@@ -10,6 +10,7 @@ import {
 import Link from "next/link";
 import { useVisibleInterval } from "@/hooks/useVisibleInterval";
 import StreakFlame from "@/components/StreakFlame";
+import { announcePopover, topbarPopoverPlacement, useClosesWithOtherPopovers } from "@/lib/topbarPopover";
 
 export default function StreakIcon() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
@@ -71,6 +72,16 @@ export default function StreakIcon() {
     }
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [showTooltip]);
+
+  // Opening this closes the other top bar popovers, and theirs close this
+  useEffect(() => {
+    if (showTooltip) announcePopover("streak");
+  }, [showTooltip]);
+  const closeNow = useCallback(() => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setShowTooltip(false);
+  }, []);
+  useClosesWithOtherPopovers("streak", showTooltip, closeNow);
 
   // Cleanup timeout on unmount
   useEffect(() => {
@@ -147,12 +158,12 @@ export default function StreakIcon() {
       {/* Tooltip */}
       {showTooltip && (
         <div
-          className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-52 bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 shadow-lg z-50 p-3 rounded-xl streak-tooltip-enter"
+          className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 w-52 bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 shadow-lg z-50 p-3 rounded-xl streak-tooltip-enter max-sm:translate-x-0 ${topbarPopoverPlacement}`}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
           {/* Arrow */}
-          <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 bg-white dark:bg-[#131313] border-l border-t border-gray-200 dark:border-white/10" />
+          <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 bg-white dark:bg-[#131313] border-l border-t border-gray-200 dark:border-white/10 max-sm:hidden" />
 
           <div className="relative">
             {/* Streak Header */}

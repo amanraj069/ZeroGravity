@@ -1,5 +1,7 @@
 "use client";
 
+import { CreditIcon } from "@/components/credits/CreditIcon";
+import { useCredits, useRefreshCredits } from "@/hooks/useCredits";
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -22,7 +24,6 @@ import {
   dailyTasksService,
   StudyPlanTask,
   StudyPlanTaskInput,
-  StudyPlanQuota,
 } from "@/services/dailyTasksService";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import { useAuth } from "@/contexts/AuthContext";
@@ -181,7 +182,6 @@ export default function StudyPlannerModal({
   const [spIsSaving, setSpIsSaving] = useState(false);
   const [spError, setSpError] = useState<string | null>(null);
   const [spNotice, setSpNotice] = useState<string | null>(null);
-  const [spQuota, setSpQuota] = useState<StudyPlanQuota | null>(null);
   const [mounted, setMounted] = useState(false);
   const [shouldRender, setShouldRender] = useState(isOpen);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -212,15 +212,10 @@ export default function StudyPlannerModal({
     setMounted(true);
   }, []);
 
-  // Fetch quota when modal opens
-  useEffect(() => {
-    if (isOpen && mounted) {
-      dailyTasksService
-        .getStudyPlanQuota()
-        .then(setSpQuota)
-        .catch(() => {});
-    }
-  }, [isOpen, mounted]);
+  // A plan costs AI credits; the balance is shared with the top bar
+  const { data: credits } = useCredits();
+  const refreshCredits = useRefreshCredits();
+  const planCost = credits?.costs.studyPlan ?? 8;
 
   // Lock body scroll while open, and let Escape close
   useEffect(() => {
@@ -254,7 +249,7 @@ export default function StudyPlannerModal({
   const tasksPerDay = tasksPerDayFor(hours);
   const totalTasks = range.days * tasksPerDay;
 
-  const outOfPlans = !!(spQuota && spQuota.used >= spQuota.limit);
+  const outOfPlans = !!(credits && credits.spendable < planCost);
   const busy = spIsGenerating || spIsSaving;
 
   // Generate and Regenerate are the same request; only the wording of a
@@ -296,15 +291,12 @@ export default function StudyPlannerModal({
           styleLabel: style.label,
         });
         setView("plan");
-        if (result.quota) setSpQuota(result.quota);
+        refreshCredits(result.credits);
         if (result.notice) setSpNotice(result.notice);
       } else {
-        // Show the specific backend error if it's a limit/quota error, otherwise generic
-        const errorMsg = result.message?.includes("limit")
-          ? result.message
-          : failureMessage;
-        setSpError(errorMsg);
-        if (result.quota) setSpQuota(result.quota);
+        // Not enough credits says exactly why; anything else gets the generic message
+        setSpError(result.code === "INSUFFICIENT_CREDITS" && result.message ? result.message : failureMessage);
+        refreshCredits(result.credits);
       }
     } catch {
       setSpError(
@@ -422,9 +414,13 @@ export default function StudyPlannerModal({
             </span>
           </h2>
           <div className="flex flex-shrink-0 items-center gap-2 sm:gap-3">
-            {spQuota && (
-              <span className="whitespace-nowrap rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600 dark:bg-white/[0.06] dark:text-gray-400">
-                {spQuota.remaining} <span className="hidden sm:inline">plans </span>left
+            {credits && (
+              <span
+                title="AI credits you can use now"
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-gray-100 px-2 py-1 text-xs font-medium tabular-nums text-gray-600 dark:bg-white/[0.06] dark:text-gray-400"
+              >
+                <CreditIcon size={13} />
+                {credits.spendable}
               </span>
             )}
             <button
@@ -758,12 +754,18 @@ export default function StudyPlannerModal({
               >
                 {spIsGenerating ? spinner : <Sparkles className="h-4 w-4" />}
                 {outOfPlans
-                  ? "No plans left today"
+                  ? "Not enough credits"
                   : spIsGenerating
                     ? "Generating…"
                     : spPlan.length > 0
                       ? "Generate new plan"
                       : "Generate plan"}
+                {!outOfPlans && !spIsGenerating && (
+                  <span className="ml-0.5 inline-flex items-center gap-0.5 text-xs font-medium tabular-nums opacity-70">
+                    · <CreditIcon size={12} className="ml-0.5" inverted />
+                    {planCost}
+                  </span>
+                )}
               </button>
             </>
           ) : (
@@ -780,7 +782,7 @@ export default function StudyPlannerModal({
               <button
                 type="button"
                 className={`${modalButtonSecondary} !px-3 sm:!px-4`}
-                title={outOfPlans ? "No plans left today" : "Write a different plan with the same settings"}
+                title={outOfPlans ? `Not enough AI credits (a plan costs ${planCost})` : `Write a different plan with the same settings (${planCost} credits)`}
                 aria-label="Regenerate plan"
                 onClick={handleRegenerate}
                 disabled={busy || outOfPlans}

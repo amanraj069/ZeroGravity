@@ -10,6 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import ThemeToggle from "@/components/ThemeToggle";
 import NotificationBell from "@/components/NotificationBell";
 import StreakIcon from "@/components/StreakIcon";
+import CreditsPill from "@/components/credits/CreditsPill";
 import BadgeUnlockWatcher from "@/components/badges/BadgeUnlockWatcher";
 import PointsPopup from "@/components/PointsPopup";
 import { NAV_GROUPS, isActive, sectionFor, type NavItem } from "./navigation";
@@ -576,9 +577,19 @@ export default function AppShell({ children, fullScreen = false }: { children: R
                     <ChevronRight size={14} className="shrink-0 text-gray-400 dark:text-gray-600" aria-hidden />
                   </span>
                 )}
-                <span aria-current="page" className="truncate font-medium text-gray-900 dark:text-white">
-                  {section.label}
-                </span>
+                {section.href ? (
+                  // Inside a section (an open note, a quiz…): its name leads back to the section's page
+                  <Link
+                    href={section.href}
+                    className="truncate rounded font-medium text-gray-900 transition-colors hover:text-gray-500 dark:text-white dark:hover:text-gray-400"
+                  >
+                    {section.label}
+                  </Link>
+                ) : (
+                  <span aria-current="page" className="truncate font-medium text-gray-900 dark:text-white">
+                    {section.label}
+                  </span>
+                )}
               </nav>
             </>
           )}
@@ -603,6 +614,7 @@ export default function AppShell({ children, fullScreen = false }: { children: R
             ) : isLoggedIn ? (
               <>
                 <StreakIcon />
+                <CreditsPill />
                 <NotificationBell />
                 <ThemeToggle />
               </>

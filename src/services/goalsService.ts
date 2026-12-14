@@ -1,4 +1,5 @@
 import { apiCallWithAuth, API_ENDPOINTS } from "@/config/api";
+import type { CreditBalance } from "@/services/creditsService";
 
 export interface Milestone {
   id: string;
@@ -69,6 +70,37 @@ export interface CreateGoalData {
     description?: string;
     targetDate: string | Date;
   }>;
+}
+
+export type GoalCategory = "weekly" | "monthly" | "quarterly" | "yearly";
+
+/** What the goal AI planner is asked */
+export interface GoalPlanInput {
+  goal: string;
+  context?: string;
+  category: GoalCategory;
+  priority: "low" | "medium" | "high";
+  /** YYYY-MM-DD: when the milestones may start, and the goal's target date */
+  startDate: string;
+  targetDate: string;
+}
+
+/** A drafted goal, ready to review and save with createGoal (dates are YYYY-MM-DD) */
+export interface GoalDraft {
+  title: string;
+  description: string;
+  category: GoalCategory;
+  priority: "low" | "medium" | "high";
+  targetDate: string;
+  milestones: Array<{ title: string; description?: string; targetDate: string }>;
+}
+
+export interface GoalPlanResponse {
+  success: boolean;
+  goal?: GoalDraft;
+  message?: string;
+  code?: string;
+  credits?: CreditBalance;
 }
 
 export interface UpdateGoalData {
@@ -170,6 +202,25 @@ export const goalsService = {
         createdAt: new Date(milestone.createdAt),
       })),
     };
+  },
+
+  // Draft a goal with AI. Failures come back as { success: false } with the server's reason and,
+  // when credits ran short, the balance.
+  async planGoal(input: GoalPlanInput): Promise<GoalPlanResponse> {
+    const response = await apiCallWithAuth(API_ENDPOINTS.GOALS.AI_PLAN, {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) {
+      return {
+        success: false,
+        message: data.message || `Request failed with status ${response.status}`,
+        code: data.code,
+        credits: data.credits,
+      };
+    }
+    return data;
   },
 
   // Create a new goal

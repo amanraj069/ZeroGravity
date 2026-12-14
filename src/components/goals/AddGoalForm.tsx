@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { CreateGoalData, Goal, UpdateGoalData } from "@/services/goalsService";
+import { CreateGoalData, Goal, GoalDraft, UpdateGoalData } from "@/services/goalsService";
 
 interface AddGoalFormProps {
   editingGoal?: Goal | null;
@@ -7,6 +7,8 @@ interface AddGoalFormProps {
   onUpdateGoal?: (id: string, goal: UpdateGoalData) => void;
   onCancel: () => void;
   initialCategory?: "weekly" | "monthly" | "quarterly" | "yearly";
+  /** A goal the AI planner drafted: the form opens filled with it, to edit before saving */
+  draft?: GoalDraft | null;
 }
 
 // Helper functions for date calculations
@@ -60,8 +62,11 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
   onUpdateGoal,
   onCancel,
   initialCategory,
+  draft,
 }) => {
   const isEditing = !!editingGoal;
+  // Editing and a drafted goal both arrive with their own dates, kept until a period selector changes
+  const keepsOwnDates = isEditing || !!draft;
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth();
   const currentQuarter = Math.floor(currentMonth / 3) + 1;
@@ -112,6 +117,24 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
             .split("T")[0],
         }))
       );
+    } else if (draft) {
+      const target = new Date(`${draft.targetDate}T00:00:00`);
+      setFormData({
+        title: draft.title,
+        description: draft.description || "",
+        category: draft.category,
+        priority: draft.priority,
+        targetDate: draft.targetDate,
+      });
+      setSelectedYear(target.getFullYear());
+      setSelectedMonth(target.getMonth());
+      setSelectedQuarter(Math.floor(target.getMonth() / 3) + 1);
+      const week = getWeeksInYear(target.getFullYear()).find((w) => w.start <= draft.targetDate && draft.targetDate <= w.end);
+      if (week) setSelectedWeek(week.weekNum);
+      setMilestones(
+        draft.milestones.map((m) => ({ title: m.title, description: m.description || "", targetDate: m.targetDate })),
+      );
+      setMilestoneErrors([]);
     } else {
       // Set default target date based on category
       const category = initialCategory || "monthly";
@@ -126,7 +149,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
       setMilestones([]);
       setMilestoneErrors([]);
     }
-  }, [editingGoal, currentYear, currentMonth, initialCategory]);
+  }, [editingGoal, draft, currentYear, currentMonth, initialCategory]);
 
   // Track if user has interacted with date selectors during editing
   const [hasChangedDateSelectors, setHasChangedDateSelectors] = useState(false);
@@ -134,7 +157,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
   // Reset the flag when switching between editing and creating
   useEffect(() => {
     setHasChangedDateSelectors(false);
-  }, [editingGoal]);
+  }, [editingGoal, draft]);
 
   // Update target date when category or date selection changes
   useEffect(() => {
@@ -158,7 +181,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
         break;
     }
     // Update target date if not editing, or if user has explicitly changed selectors
-    if (newTargetDate && (!isEditing || hasChangedDateSelectors)) {
+    if (newTargetDate && (!keepsOwnDates || hasChangedDateSelectors)) {
       setFormData((prev) => ({ ...prev, targetDate: newTargetDate }));
     }
   }, [
@@ -167,7 +190,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
     selectedMonth,
     selectedWeek,
     selectedQuarter,
-    isEditing,
+    keepsOwnDates,
     hasChangedDateSelectors,
   ]);
 
@@ -280,7 +303,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
     >
       <div className="mb-4 flex justify-between items-center">
         <h3 className="text-[15px] sm:text-base font-medium leading-snug text-gray-900 dark:text-white">
-          {isEditing ? "Edit Goal" : "Create Goal"}
+          {isEditing ? "Edit Goal" : draft ? "Review AI goal" : "Create Goal"}
         </h3>
         <button
           type="button"

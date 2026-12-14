@@ -1,5 +1,6 @@
 "use client";
 
+import { CreditIcon } from "@/components/credits/CreditIcon";
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { useHoldOverlay } from "@/lib/overlayLock";
@@ -25,6 +26,8 @@ interface LoginStreakBonusProps {
 // Progressive points: 50, 70, 95, 130, 170, 220, 265 = 1000 total
 const STREAK_POINTS_BY_DAY = [50, 70, 95, 130, 170, 220, 265];
 const TOTAL_POINTS = STREAK_POINTS_BY_DAY.reduce((a, b) => a + b, 0);
+// Day 7 also sends AI credits to the inbox (REWARDS.loginStreakDay7 on the server)
+const DAY7_CREDITS = 20;
 
 export default function LoginStreakBonus({
   streakInfo,
@@ -112,7 +115,7 @@ export default function LoginStreakBonus({
         role="dialog"
         aria-modal="true"
         aria-labelledby="streak-bonus-title"
-        className="relative w-full max-w-3xl max-h-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0c0c0c]"
+        className="relative w-full max-w-3xl max-h-full overflow-y-auto rounded-xl border border-gray-300 bg-white shadow-2xl dark:border-white/[0.16] dark:bg-[#0c0c0c]"
       >
         {/* Header: the same night sky and planet as the home page */}
         <div className="relative overflow-hidden bg-[#07080c] px-6 pt-8 pb-20 text-white md:px-8">
@@ -187,6 +190,17 @@ export default function LoginStreakBonus({
                   >
                     +{points}
                   </span>
+                  {dayNumber === 7 && (
+                    <span
+                      title={`Plus ${DAY7_CREDITS} AI credits, sent to your inbox`}
+                      className={`inline-flex items-center gap-1 text-xs font-medium tabular-nums md:mt-1 ${
+                        isToday ? "opacity-80" : "text-gray-500 dark:text-gray-400"
+                      }`}
+                    >
+                      +{DAY7_CREDITS}
+                      <CreditIcon size={13} />
+                    </span>
+                  )}
                 </motion.div>
               );
             })}
@@ -208,7 +222,16 @@ export default function LoginStreakBonus({
                   <p className="mt-0.5 flex items-center gap-1.5 text-2xl font-semibold tabular-nums text-gray-900 dark:text-white">
                     +{pointsToAward.toLocaleString()}
                     <CurrencyIcon size={14} className="shrink-0 !ml-1" />
+                    {streakInfo.currentDay === 7 && (
+                      <span className="ml-2 inline-flex items-center gap-1 text-base font-medium text-gray-600 dark:text-gray-300">
+                        + {DAY7_CREDITS}
+                        <CreditIcon size={16} />
+                      </span>
+                    )}
                   </p>
+                  {streakInfo.currentDay === 7 && (
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">The AI credits arrive in your inbox to claim.</p>
+                  )}
                 </div>
                 <p className="text-xs text-gray-500 dark:text-gray-400 md:ml-8">
                   <span className="font-medium text-gray-900 dark:text-white">{collected.toLocaleString()}</span> /{" "}

@@ -1,10 +1,23 @@
 "use client";
 
+import { dangerTint } from "@/lib/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
+  AlertTriangle,
+  Award,
+  Brain,
   Camera,
+  Crown,
+  FileQuestion,
+  Flame,
+  Gift,
+  ListChecks,
+  MessageSquare,
+  RotateCcw,
+  Target,
+  Trophy,
   Download,
   Eye,
   EyeOff,
@@ -14,6 +27,7 @@ import {
   Palette,
   ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   Sun,
   Trash2,
   User as UserIcon,
@@ -31,9 +45,13 @@ import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { badgeLiteChosen, setBadgeLite, useBadgeLite } from "@/lib/badgeMotion";
 import { usePreferences, useSetPreference, type Preferences } from "@/lib/preferences";
 import SettingsSkeleton from "./SettingsSkeleton";
+import { CreditIcon } from "@/components/credits/CreditIcon";
+import { resetsIn } from "@/components/credits/CreditsPill";
+import { useCredits, useRefreshCredits } from "@/hooks/useCredits";
+import { BANK_LIMIT_CHOICES, creditsService, type CreditHistoryItem, type CreditHistorySummary } from "@/services/creditsService";
 import AvatarPlaceholder from "@/components/AvatarPlaceholder";
 
-type Tab = "profile" | "account" | "appearance" | "workspace" | "privacy";
+type Tab = "profile" | "account" | "appearance" | "workspace" | "credits" | "privacy";
 type OtpFor = "none" | "email" | "password";
 
 const TABS: { id: Tab; label: string; short: string; icon: typeof UserIcon }[] = [
@@ -41,6 +59,7 @@ const TABS: { id: Tab; label: string; short: string; icon: typeof UserIcon }[] =
   { id: "account", label: "Account & security", short: "Account", icon: ShieldCheck },
   { id: "appearance", label: "Appearance", short: "Display", icon: Palette },
   { id: "workspace", label: "Workspace", short: "Workspace", icon: SlidersHorizontal },
+  { id: "credits", label: "AI credits", short: "Credits", icon: Sparkles },
   { id: "privacy", label: "Privacy & data", short: "Privacy", icon: Lock },
 ];
 
@@ -205,6 +224,313 @@ function PasswordField({
 
 /* ---------- page ---------- */
 
+/* ---------- AI credits ---------- */
+
+/** Where credits came from or went: a label and an icon for each source */
+const CREDIT_SOURCES: Record<string, { label: string; icon: typeof UserIcon }> = {
+  badge: { label: "Badge reward", icon: Award },
+  leaderboard: { label: "Weekly leaderboard", icon: Trophy },
+  streak: { label: "Login streak", icon: Flame },
+  pro: { label: "Pro monthly credits", icon: Crown },
+  reward: { label: "Reward", icon: Gift },
+  studyPlan: { label: "Task plan", icon: ListChecks },
+  goalPlan: { label: "Goal plan", icon: Target },
+  practiceQuiz: { label: "Practice quiz", icon: Brain },
+  practiceQuizAgent: { label: "Practice quiz, agent mode", icon: Brain },
+  hostedQuiz: { label: "Quiz questions", icon: FileQuestion },
+  categoryInsight: { label: "Insight refresh", icon: Sparkles },
+  chatMessage: { label: "Chat", icon: MessageSquare },
+};
+const sourceOf = (h: CreditHistoryItem) =>
+  CREDIT_SOURCES[h.feature || ""] ?? (h.type === "grant" ? CREDIT_SOURCES.pro : { label: "AI credits", icon: Sparkles });
+
+/** One line of history: what it was, where it came from, and the amount */
+function HistoryRow({ h }: { h: CreditHistoryItem }) {
+  const src = sourceOf(h);
+  const Icon = h.type === "overflow" ? AlertTriangle : h.type === "refund" ? RotateCcw : src.icon;
+  const title =
+    h.type === "overflow" ? "Lost to a full bank" : h.type === "refund" ? `Refund · ${src.label}` : src.label;
+  // Reasons often start with the label ("Task plan: OS revision", "Badge: …"): keep what's after it
+  const firstWord = src.label.split(/[\s,]/)[0].toLowerCase();
+  const prefix = h.reason?.match(/^([^:]{1,40}):\s+/);
+  const stripped =
+    prefix && prefix[1].split(/[\s(]/)[0].toLowerCase() === firstWord ? h.reason!.slice(prefix[0].length) : h.reason;
+  const detail = stripped && stripped !== src.label ? stripped : null;
+  const when = new Date(h.createdAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return (
+    <li className="flex items-start gap-3 py-3.5">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-600 dark:bg-white/[0.06] dark:text-gray-300">
+        <Icon size={16} strokeWidth={1.75} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="truncate text-sm font-medium text-gray-900 dark:text-white">{title}</p>
+          <span
+            className={`inline-flex shrink-0 items-center gap-1 text-sm font-semibold tabular-nums ${
+              h.amount > 0 ? "text-gray-900 dark:text-white" : "text-gray-500 dark:text-gray-400"
+            }`}
+          >
+            {h.amount > 0 ? `+${h.amount}` : `−${Math.abs(h.amount)}`}
+            <CreditIcon size={14} />
+          </span>
+        </div>
+        {detail && (
+          <p className="mt-0.5 line-clamp-2 text-sm text-gray-500 dark:text-gray-400" title={detail}>
+            {detail}
+          </p>
+        )}
+        <p className="mt-0.5 text-xs text-gray-400 dark:text-gray-500">
+          {when}
+          {h.bank < 0 && h.type === "spend" && ` · ${Math.abs(h.bank)} from the bank`}
+        </p>
+      </div>
+    </li>
+  );
+}
+
+function Meter({ label, value, max, note }: { label: string; value: number; max: number; note?: string }) {
+  return (
+    <div className="rounded-xl border border-gray-100 bg-gray-50/60 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
+      <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
+      <p className="mt-1 flex items-center gap-1.5 text-2xl font-semibold tabular-nums text-gray-900 dark:text-white">
+        <CreditIcon size={20} />
+        {value}
+        <span className="text-sm font-normal text-gray-400 dark:text-gray-500">/ {max}</span>
+      </p>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-gray-200/70 dark:bg-white/[0.08]">
+        <div className="h-full rounded-full bg-gray-900 dark:bg-white" style={{ width: `${Math.min(100, (value / Math.max(1, max)) * 100)}%` }} />
+      </div>
+      {note && <p className="mt-2 text-xs text-gray-400 dark:text-gray-500">{note}</p>}
+    </div>
+  );
+}
+
+function CreditsSettings({
+  showInTopBar,
+  setShowInTopBar,
+  fail,
+}: {
+  showInTopBar: boolean;
+  setShowInTopBar: (v: boolean) => void;
+  fail: (m: string) => void;
+}) {
+  const { data, isLoading } = useCredits();
+  const refresh = useRefreshCredits();
+  const [saving, setSaving] = useState(false);
+  const [history, setHistory] = useState<CreditHistoryItem[] | null>(null);
+  const [summary, setSummary] = useState<CreditHistorySummary | null>(null);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    creditsService
+      .getHistory(page)
+      .then((h) => {
+        if (!live) return;
+        setHistory((prev) => (page === 1 ? h.items : [...(prev || []), ...h.items]));
+        if (h.summary) setSummary(h.summary);
+        setHasMore(h.pagination.page < h.pagination.totalPages);
+      })
+      .catch(() => live && setHistory((prev) => prev || []));
+    return () => {
+      live = false;
+    };
+  }, [page]);
+
+  const save = async (settings: Parameters<typeof creditsService.updateSettings>[0]) => {
+    setSaving(true);
+    try {
+      refresh(await creditsService.updateSettings(settings));
+    } catch (e) {
+      fail(e instanceof Error ? e.message : "Couldn't save your credit settings");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (isLoading || !data) {
+    return <div className="h-64 animate-pulse rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#131313]" />;
+  }
+  const { daily, bank, settings, costs, rewards } = data;
+  const limitId = settings.bankDailyLimit === null ? "none" : String(settings.bankDailyLimit);
+  const costTiles: { label: string; icon: typeof UserIcon; cost: React.ReactNode; note?: string }[] = [
+    { label: "Practice quiz", icon: Brain, cost: costs.practiceQuiz },
+    { label: "Agent mode quiz", icon: Brain, cost: costs.practiceQuizAgent, note: "Self-checked" },
+    { label: "Task plan", icon: ListChecks, cost: costs.studyPlan },
+    { label: "Goal plan", icon: Target, cost: costs.goalPlan },
+    { label: "Hosted quiz questions", icon: FileQuestion, cost: 1, note: `Per ${costs.hostedQuizQuestionsPerCredit} questions` },
+    { label: "Insight refresh", icon: Sparkles, cost: costs.categoryInsight, note: "Automatic updates are free" },
+  ];
+  const lb = rewards.leaderboard;
+  const tiers = Object.values(rewards.badgeByTier);
+  const earnTiles: { label: string; icon: typeof UserIcon; amount: string; note: string }[] = [
+    { label: "Unlocking a badge", icon: Award, amount: `${Math.min(...tiers)}–${Math.max(...tiers)}`, note: "Once per badge, more for rarer tiers" },
+    { label: "Weekly leaderboard", icon: Trophy, amount: `${lb[lb.length - 1]?.credits}–${lb[0]?.credits}`, note: "Top 10 each week, with coins" },
+    { label: "7-day login streak", icon: Flame, amount: String(rewards.loginStreakDay7), note: "On day 7 of the streak" },
+    { label: "Pro membership", icon: Crown, amount: String(data.proMonthlyGrant), note: "Every month" },
+  ];
+  const earnedTotal = summary ? Object.values(summary.earned).reduce((a, b) => a + b, 0) : 0;
+  const earnedSources = summary
+    ? Object.entries(summary.earned)
+        .filter(([, v]) => v > 0)
+        .sort((a, b) => b[1] - a[1])
+    : [];
+
+  return (
+    <>
+      <Card title="AI credits" description="Every AI feature is paid in credits. Today's allowance is used first, then your bank.">
+        <div className="grid gap-3 pt-2 sm:grid-cols-2">
+          <Meter label="Today's allowance" value={daily.remaining} max={daily.allowance} note={`Resets in ${resetsIn(daily.resetsAt)}`} />
+          <Meter
+            label="Bank"
+            value={bank.balance}
+            max={bank.cap}
+            note={
+              settings.useBank && settings.bankDailyLimit !== null
+                ? `${bank.availableToday} usable today`
+                : `Holds up to ${bank.cap}${bank.cap < 200 ? " (200 with Pro)" : ""}`
+            }
+          />
+        </div>
+        <div className="mt-3">
+          <Row title="Use bank credits" description="When today's allowance runs out, keep going on credits from your bank.">
+            <Switch label="Use bank credits" checked={settings.useBank} disabled={saving} onChange={(v) => save({ useBank: v })} />
+          </Row>
+          <Row
+            title="Daily bank limit"
+            description={settings.useBank ? "The most bank credits AI features can use in one day." : "Turn on bank credits to set a limit."}
+          >
+            <div className={settings.useBank ? "" : "pointer-events-none opacity-50"}>
+              <Choice
+                value={limitId}
+                onChange={(v) => save({ bankDailyLimit: v === "none" ? null : Number(v) })}
+                options={BANK_LIMIT_CHOICES.map((c) => ({ id: c === null ? "none" : String(c), label: c === null ? "None" : String(c) }))}
+              />
+            </div>
+          </Row>
+          <Row title="Show in the top bar" description="Your credit balance next to the streak, with today's allowance on hover.">
+            <Switch label="Show credits in the top bar" checked={showInTopBar} onChange={setShowInTopBar} />
+          </Row>
+        </div>
+      </Card>
+
+      <Card title="What things cost" description="Charged when the AI starts, and refunded if it fails.">
+        <ul className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
+          {costTiles.map(({ label, icon: Icon, cost, note }) => (
+            <li
+              key={label}
+              className="flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/60 px-4 py-3.5 dark:border-white/[0.06] dark:bg-white/[0.02]"
+            >
+              <Icon size={17} strokeWidth={1.75} className="shrink-0 text-gray-400 dark:text-gray-500" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm text-gray-700 dark:text-gray-200">{label}</p>
+                {note && <p className="text-xs text-gray-400 dark:text-gray-500">{note}</p>}
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1 text-base font-semibold tabular-nums text-gray-900 dark:text-white">
+                <CreditIcon size={15} />
+                {cost}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+
+      <Card
+        title="Earning credits"
+        description="Credits can't be bought. They arrive in your inbox as rewards to claim."
+        footer={
+          <p className="w-full text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+            Your bank holds up to {bank.cap} credits{bank.cap < 200 ? " (200 with Pro)" : ""}. Credits past that are lost when you
+            claim, and you&apos;re asked first. Leaderboard, streak and Pro rewards expire 5 days after they arrive.
+          </p>
+        }
+      >
+        <ul className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
+          {earnTiles.map(({ label, icon: Icon, amount, note }) => (
+            <li
+              key={label}
+              className="flex items-center gap-3.5 rounded-xl border border-gray-100 bg-gray-50/60 px-4 py-3.5 dark:border-white/[0.06] dark:bg-white/[0.02]"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-gray-600 shadow-sm ring-1 ring-black/[0.04] dark:bg-white/[0.06] dark:text-gray-300 dark:shadow-none dark:ring-0">
+                <Icon size={16} strokeWidth={1.75} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-gray-900 dark:text-white">{label}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">{note}</p>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1 text-base font-semibold tabular-nums text-gray-900 dark:text-white">
+                +{amount}
+                <CreditIcon size={15} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+
+      <Card title="Recent activity" description="Every credit you've earned, spent or lost, and where it came from.">
+        {summary && (history?.length ?? 0) > 0 && (
+          <div className="mb-2 mt-2 rounded-xl border border-gray-100 p-4 dark:border-white/[0.06]">
+            <dl className="grid grid-cols-3 gap-3">
+              {[
+                ["Earned", earnedTotal],
+                ["Spent on AI", summary.spent],
+                ["Lost (bank full)", summary.lost],
+              ].map(([label, value]) => (
+                <div key={label as string} className="min-w-0">
+                  <dt className="truncate text-xs text-gray-500 dark:text-gray-400">{label}</dt>
+                  <dd className="mt-0.5 text-lg font-semibold tabular-nums text-gray-900 dark:text-white">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {earnedSources.length > 0 && (
+              <div className="mt-4 border-t border-gray-100 pt-3.5 dark:border-white/[0.06]">
+                <p className="mb-2.5 text-xs text-gray-500 dark:text-gray-400">Earned from</p>
+                <ul className="space-y-2">
+                  {earnedSources.map(([source, value]) => {
+                    const src = CREDIT_SOURCES[source] ?? CREDIT_SOURCES.reward;
+                    return (
+                      <li key={source} className="flex items-center gap-3 text-sm">
+                        <src.icon size={15} strokeWidth={1.75} className="shrink-0 text-gray-400 dark:text-gray-500" />
+                        <span className="w-40 shrink-0 truncate text-gray-700 dark:text-gray-200 sm:w-48">{src.label}</span>
+                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-white/[0.06]">
+                          <span
+                            className="block h-full rounded-full bg-gray-900 dark:bg-white"
+                            style={{ width: `${(value / Math.max(1, earnedTotal)) * 100}%` }}
+                          />
+                        </span>
+                        <span className="w-10 shrink-0 text-right font-medium tabular-nums text-gray-900 dark:text-white">{value}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+        {history === null ? (
+          <div className="h-24 animate-pulse rounded-lg bg-gray-50 dark:bg-white/[0.03]" />
+        ) : history.length === 0 ? (
+          <p className="py-4 text-sm text-gray-500 dark:text-gray-400">Nothing yet. Credits you spend or earn show up here.</p>
+        ) : (
+          <>
+            <ul className="divide-y divide-gray-100 dark:divide-white/[0.06]">
+              {history.map((h) => (
+                <HistoryRow key={h.id} h={h} />
+              ))}
+            </ul>
+            {hasMore && (
+              <button type="button" onClick={() => setPage((p) => p + 1)} className={`${pageButtonSecondary} mt-3 w-full`}>
+                Show more
+              </button>
+            )}
+          </>
+        )}
+      </Card>
+    </>
+  );
+}
+
 export default function SettingsPage() {
   const { user, isLoggedIn, isLoading: authLoading, setUser, logout } = useAuth();
   const { theme, setTheme } = useTheme();
@@ -216,7 +542,12 @@ export default function SettingsPage() {
   const ok = useCallback((m: string) => showToast(m, "success"), [showToast]);
   const fail = useCallback((m: string) => showToast(m, "error"), [showToast]);
 
+  // Opens on a section named in the address (/settings#credits, from the top bar's credits)
   const [tab, setTab] = useState<Tab>("profile");
+  useEffect(() => {
+    const fromHash = window.location.hash.slice(1) as Tab;
+    if (TABS.some((t) => t.id === fromHash)) setTab(fromHash);
+  }, []);
 
   // Profile
   const [firstName, setFirstName] = useState("");
@@ -1023,6 +1354,14 @@ export default function SettingsPage() {
               </>
             )}
 
+            {tab === "credits" && (
+              <CreditsSettings
+                showInTopBar={prefs.creditsInTopBar}
+                setShowInTopBar={(v) => setPref("creditsInTopBar", v)}
+                fail={fail}
+              />
+            )}
+
             {tab === "privacy" && (
               <>
                 <Card title="Privacy">
@@ -1114,7 +1453,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={deleteAccount}
                 disabled={deleting || deleteText.trim().replace(/^@/, "").toLowerCase() !== user.username.toLowerCase()}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${dangerTint}`}
               >
                 {deleting ? "Deleting..." : "Delete account"}
               </button>

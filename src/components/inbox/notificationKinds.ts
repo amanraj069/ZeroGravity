@@ -22,6 +22,12 @@ export const NOTIFICATION_KINDS: Record<string, NotificationKind> = {
     tile: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
     group: "rewards",
   },
+  credit_reward: {
+    label: "AI credits",
+    icon: Sparkles,
+    tile: "bg-gray-500/10 text-gray-700 dark:text-gray-200",
+    group: "rewards",
+  },
   message: {
     label: "Message",
     icon: MessageSquare,
@@ -51,8 +57,18 @@ export const NOTIFICATION_KINDS: Record<string, NotificationKind> = {
 export const kindOf = (n: Pick<Notification, "type">): NotificationKind =>
   NOTIFICATION_KINDS[n.type] ?? NOTIFICATION_KINDS.system;
 
-/** A notification with unclaimed points counts as a reward whatever its type. */
-export const isReward = (n: Notification) => kindOf(n).group === "rewards" || n.points > 0;
+/** A notification with coins or credits counts as a reward whatever its type. */
+export const isReward = (n: Notification) => kindOf(n).group === "rewards" || n.points > 0 || (n.credits ?? 0) > 0;
+
+/** "3 days left" / "5 hours left", for rewards with a deadline */
+export const expiresLabel = (iso: string, now = Date.now()) => {
+  const ms = new Date(iso).getTime() - now;
+  if (ms <= 0) return "Expired";
+  const hours = Math.ceil(ms / 3_600_000);
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} left`;
+  const days = Math.ceil(hours / 24);
+  return `${days} day${days === 1 ? "" : "s"} left`;
+};
 
 /**
  * Titles from the backend often start with an emoji ("🎉 Weekly Leaderboard 1st Place!"). The

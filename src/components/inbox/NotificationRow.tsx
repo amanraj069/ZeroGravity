@@ -1,10 +1,32 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Clock, Loader2 } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
-import type { Notification } from "@/services/notificationService";
-import { displayTitle, kindOf } from "./notificationKinds";
+import { CreditIcon } from "@/components/credits/CreditIcon";
+import { isExpired, type Notification } from "@/services/notificationService";
+import { displayTitle, expiresLabel, kindOf } from "./notificationKinds";
+
+/** "1,000 [gem] + 30 [credit]": what a reward holds */
+function RewardAmounts({ points, credits, inverted }: { points: number; credits: number; inverted?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-1 tabular-nums">
+      {points > 0 && (
+        <span className="inline-flex items-center">
+          {points.toLocaleString()}
+          <CurrencyIcon size={11} className="shrink-0 !ml-1.5" />
+        </span>
+      )}
+      {points > 0 && credits > 0 && <span className={inverted ? "opacity-60" : "text-gray-400"}>+</span>}
+      {credits > 0 && (
+        <span className="inline-flex items-center gap-1">
+          {credits}
+          <CreditIcon size={13} inverted={inverted} />
+        </span>
+      )}
+    </span>
+  );
+}
 
 interface NotificationRowProps {
   n: Notification;
@@ -24,10 +46,13 @@ interface NotificationRowProps {
 export default function NotificationRow({ n, time, claiming = false, onRead, onClaim, compact = false }: NotificationRowProps) {
   const kind = kindOf(n);
   const Icon = kind.icon;
-  const canClaim = n.points > 0 && !n.isClaimed;
-  const claimed = n.points > 0 && n.isClaimed;
-  const hasAction = canClaim || claimed || !n.isRead;
+  const credits = n.credits ?? 0;
+  const hasReward = n.points > 0 || credits > 0;
+  const expired = hasReward && !n.isClaimed && isExpired(n);
+  const canClaim = hasReward && !n.isClaimed && !expired;
+  const claimed = hasReward && n.isClaimed;
 
+  // The action on the right: claim a reward, or mark a plain notification read
   const action = canClaim ? (
     <button
       type="button"
@@ -41,14 +66,10 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
       }`}
     >
       {claiming && <Loader2 size={13} className="animate-spin" />}
-      Claim {n.points.toLocaleString()}
-      <CurrencyIcon size={12} className="shrink-0" />
+      Claim
+      <RewardAmounts points={n.points} credits={credits} inverted />
     </button>
-  ) : claimed ? (
-    <span className="inline-flex shrink-0 items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
-      <Check size={13} strokeWidth={2.5} /> Claimed {n.points.toLocaleString()}
-    </span>
-  ) : !n.isRead ? (
+  ) : !hasReward && !n.isRead ? (
     <button
       type="button"
       onClick={(e) => {
@@ -61,6 +82,25 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
     >
       Mark as read
     </button>
+  ) : null;
+
+  // The reward's state on the left: its deadline, or that it was claimed or expired
+  const status = canClaim && n.expiresAt ? (
+    <span
+      title={`Claim by ${new Date(n.expiresAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`}
+      className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-gray-400 dark:text-gray-500"
+    >
+      <Clock size={12} />
+      {expiresLabel(n.expiresAt)}
+    </span>
+  ) : claimed ? (
+    <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+      <Check size={13} strokeWidth={2.5} /> Claimed <RewardAmounts points={n.points} credits={credits} />
+    </span>
+  ) : expired ? (
+    <span className="inline-flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500">
+      <Clock size={12} /> Expired
+    </span>
   ) : null;
 
   return (
@@ -109,9 +149,15 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
         >
           {n.message}
         </p>
-        {hasAction && action && (
-          <div className={`mt-2.5 flex justify-end ${compact ? "" : "sm:hidden"}`}>{action}</div>
+        {/* Popover and phones: status and action share one line under the message */}
+        {(status || action) && (
+          <div className={`mt-2.5 flex min-h-7 items-center justify-between gap-3 ${compact ? "" : "sm:hidden"}`}>
+            <div className="min-w-0">{status}</div>
+            {action}
+          </div>
         )}
+        {/* Wider Inbox: the status sits under the message, the action in the right column */}
+        {!compact && status && <div className="mt-2 hidden sm:block">{status}</div>}
       </div>
 
       {/* Wider screens: time on top, action under it, both on the right */}

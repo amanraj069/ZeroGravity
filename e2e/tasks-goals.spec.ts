@@ -137,6 +137,84 @@ test.describe("goals", () => {
     watch.expectClean();
   });
 
+  test("the AI planner drafts a goal with dated milestones, charges 5 credits, and adds it", async ({ page }) => {
+    const watch = watchErrors(page);
+    const api = await mockApp(page);
+    await page.goto("/dashboard/goals?tab=all");
+    await page.getByRole("button", { name: "AI Planner" }).click();
+    const dialog = page.getByRole("dialog", { name: "AI goal planner" });
+    await dialog.getByLabel("What do you want to achieve?").fill("Dynamic programming");
+    await dialog.getByLabel(/Where you're starting from/).fill("Know recursion");
+    await dialog.getByRole("tab", { name: "Quarter" }).click();
+    await dialog.getByRole("tab", { name: "High" }).click();
+    await dialog.getByRole("button", { name: /Plan my goal/ }).click();
+
+    const req = await api.waitForRequest("POST", "/api/goals/ai-plan");
+    expect(req.body).toMatchObject({ goal: "Dynamic programming", context: "Know recursion", category: "quarterly", priority: "high" });
+    // This quarter: from today to the quarter's last day
+    const now = new Date();
+    const quarterEnd = localDate(new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3 + 3, 0));
+    expect(req.body).toMatchObject({ startDate: localDate(now), targetDate: quarterEnd });
+
+    // The draft, for review
+    await expect(dialog.getByRole("heading", { name: "Master dynamic programming" })).toBeVisible();
+    await expect(dialog.getByText("Pass a timed mock test")).toBeVisible();
+    await expect(dialog.getByText("3 milestones")).toBeVisible();
+    // 120 credits before, 5 spent
+    await expect(page.getByRole("button", { name: /AI credits available/ })).toContainText("115");
+
+    await dialog.getByRole("button", { name: "Add goal" }).click();
+    const saved = await api.waitForRequest("POST", "/api/goals");
+    expect(saved.body).toMatchObject({ title: "Master dynamic programming", category: "quarterly", priority: "high", targetDate: quarterEnd });
+    expect((saved.body as { milestones: unknown[] }).milestones).toHaveLength(3);
+    await expect(dialog).toBeHidden();
+    await expect(goalCard(page, "Master dynamic programming")).toBeVisible();
+    watch.expectClean();
+  });
+
+  test("an AI draft can be opened in the goal form and edited before saving", async ({ page }) => {
+    const watch = watchErrors(page);
+    const api = await mockApp(page);
+    await page.goto("/dashboard/goals?tab=all");
+    await page.getByRole("button", { name: "Plan with AI" }).click();
+    const dialog = page.getByRole("dialog", { name: "AI goal planner" });
+    await dialog.getByLabel("What do you want to achieve?").fill("Graphs");
+    await dialog.getByRole("button", { name: "Next month" }).click();
+    await dialog.getByRole("button", { name: /Plan my goal/ }).click();
+    const req = await api.waitForRequest("POST", "/api/goals/ai-plan");
+    const { targetDate } = req.body as { targetDate: string };
+    await dialog.getByRole("button", { name: "Edit", exact: true }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("heading", { name: "Review AI goal" })).toBeVisible();
+    const title = page.getByPlaceholder("Enter goal title");
+    await expect(title).toHaveValue("Master graphs");
+    await title.fill("Master graph algorithms");
+    await page.getByRole("button", { name: "Create Goal" }).click();
+
+    const saved = await api.waitForRequest("POST", "/api/goals");
+    // The drafted dates are kept: the goal's target and its three milestones
+    expect(saved.body).toMatchObject({ title: "Master graph algorithms", category: "monthly", targetDate });
+    expect((saved.body as { milestones: unknown[] }).milestones).toHaveLength(3);
+    // Next month's goal isn't "current": it's listed under All
+    await page.getByRole("tab", { name: "All", exact: true }).click();
+    await expect(goalCard(page, "Master graph algorithms")).toBeVisible();
+    watch.expectClean();
+  });
+
+  test("with too few credits the planner says so instead of planning", async ({ page }) => {
+    const api = await mockApp(page);
+    api.state.credits.spendable = 3;
+    api.state.credits.daily.remaining = 3;
+    api.state.credits.bank.balance = 0;
+    api.state.credits.bank.availableToday = 0;
+    await page.goto("/dashboard/goals?tab=all");
+    await page.getByRole("button", { name: "AI Planner" }).click();
+    const dialog = page.getByRole("dialog", { name: "AI goal planner" });
+    await dialog.getByLabel("What do you want to achieve?").fill("Anything");
+    await expect(dialog.getByRole("button", { name: "Not enough credits" })).toBeDisabled();
+  });
+
   test.describe("in India (UTC+5:30)", () => {
     test.use({ timezoneId: "Asia/Kolkata" });
     test("a monthly goal is due on the last day of the month", async ({ page }) => {

@@ -4,10 +4,14 @@ import { unreadStore } from "@/lib/unreadStore";
 export interface Notification {
   _id: string;
   userId: string;
-  type: "leaderboard_reward" | "message" | "system";
+  type: "leaderboard_reward" | "credit_reward" | "message" | "system";
   title: string;
   message: string;
   points: number;
+  /** AI credits for the bank, added on claim */
+  credits?: number;
+  /** After this the reward can't be claimed; null or missing: never expires */
+  expiresAt?: string | null;
   isRead: boolean;
   isClaimed: boolean;
   metadata?: Record<string, unknown>;
@@ -159,19 +163,36 @@ class NotificationService {
     }
   }
 
-  async claimPoints(notificationId: string): Promise<{
+  /**
+   * Claim a reward's coins and/or AI credits. Throws CreditOverflowError when the credits don't
+   * all fit in the bank (call again with acceptOverflow to take what fits), and
+   * RewardExpiredError when it's past its expiry.
+   */
+  async claimPoints(
+    notificationId: string,
+    { acceptOverflow = false }: { acceptOverflow?: boolean } = {},
+  ): Promise<{
     notification: Notification;
     pointsAdded: number;
-    newTotalPoints: number;
+    creditsAdded: number;
+    creditsLost: number;
+    newTotalPoints?: number;
   }> {
     const response = await apiCallWithAuth(
       API_ENDPOINTS.NOTIFICATIONS.CLAIM(notificationId),
       {
         method: "POST",
+        body: JSON.stringify(acceptOverflow ? { acceptOverflow: true } : {}),
       }
     );
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
+    if (response.status === 409 && data.code === "CREDIT_OVERFLOW") {
+      throw new CreditOverflowError(data.message, data.credits, data.fits, data.lost, data.bank?.cap);
+    }
+    if (response.status === 410) {
+      throw new RewardExpiredError(data.message || "This reward has expired.");
+    }
     if (!response.ok) {
       throw new Error(
         data.message || `Request failed with status ${response.status}`
@@ -190,3 +211,28 @@ class NotificationService {
 }
 
 export const notificationService = new NotificationService();
+
+/** The reward's credits don't all fit in the bank; claiming anyway loses `lost` of them */
+export class CreditOverflowError extends Error {
+  constructor(
+    message: string,
+    public credits: number,
+    public fits: number,
+    public lost: number,
+    public cap: number,
+  ) {
+    super(message);
+    this.name = "CreditOverflowError";
+  }
+}
+
+export class RewardExpiredError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "RewardExpiredError";
+  }
+}
+
+/** True once a reward can no longer be claimed */
+export const isExpired = (n: Pick<Notification, "expiresAt">, now = Date.now()) =>
+  !!n.expiresAt && new Date(n.expiresAt).getTime() <= now;

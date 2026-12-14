@@ -8,8 +8,8 @@ import {
   notificationService,
   Notification,
 } from "@/services/notificationService";
-import { useAuth } from "@/contexts/AuthContext";
-import { showPointsPopup } from "@/components/PointsPopup";
+import { useClaimReward } from "@/hooks/useClaimReward";
+import { announcePopover, topbarPopoverPlacement, useClosesWithOtherPopovers } from "@/lib/topbarPopover";
 import NotificationRow from "@/components/inbox/NotificationRow";
 import { useHasUnreadNotifications } from "@/hooks/useUnreadNotifications";
 
@@ -17,7 +17,6 @@ import { useHasUnreadNotifications } from "@/hooks/useUnreadNotifications";
 const BELL_LIMIT = 10;
 
 export default function NotificationBell() {
-  const { refreshPoints } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   // Unread in the whole inbox, not only among the few shown here
   const [unreadTotal, setUnreadTotal] = useState(0);
@@ -45,6 +44,13 @@ export default function NotificationBell() {
   useEffect(() => {
     fetchNotifications();
   }, [fetchNotifications]);
+
+  // Opening this closes the other top bar popovers (streak, credits), and theirs close this
+  useEffect(() => {
+    if (isOpen) announcePopover("notifications");
+  }, [isOpen]);
+  const closeBell = useCallback(() => setIsOpen(false), []);
+  useClosesWithOtherPopovers("notifications", isOpen, closeBell);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -97,34 +103,18 @@ export default function NotificationBell() {
     }
   };
 
+  const claimReward = useClaimReward();
   const handleClaimPoints = async (notificationId: string) => {
-    try {
-      const notification = notifications.find((n) => n._id === notificationId);
-      const pointsToClaim = notification?.points || 0;
-
-      await notificationService.claimPoints(notificationId);
-
-      // Mark as read when claiming
-      if (!notification?.isRead) {
-        await notificationService.markAsRead(notificationId);
-      }
-
+    const notification = notifications.find((n) => n._id === notificationId);
+    if (!notification) return;
+    const outcome = await claimReward(notification);
+    if (outcome === "claimed") {
       setNotifications((prev) =>
         prev.map((n) => (n._id === notificationId ? { ...n, isClaimed: true, isRead: true } : n))
       );
-
-      // Show points animation
-      if (pointsToClaim > 0) {
-        showPointsPopup(pointsToClaim);
-      }
-
-      await refreshPoints();
-      await fetchNotifications();
       setIsOpen(false);
-    } catch (error) {
-      console.error("Error claiming points:", error);
-      alert("Failed to claim points. Please try again.");
     }
+    if (outcome !== "cancelled") await fetchNotifications();
   };
 
   const handleMarkAllAsRead = async () => {
@@ -164,8 +154,10 @@ export default function NotificationBell() {
               exit={{ opacity: 0, scale: 0.96, y: -4 }}
               transition={{ duration: 0.16, ease: "easeOut" }}
               style={{ transformOrigin: "top right" }}
-              className="absolute right-0 top-full z-50 mt-2 flex max-h-[min(28rem,calc(100dvh-6rem))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#131313]"
+              className={`absolute right-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] ${topbarPopoverPlacement}`}
             >
+              {/* The box clips its scrolling list, so the arrow sits outside it, in this wrapper */}
+              <div className="flex max-h-[min(28rem,calc(100dvh-6rem))] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#131313]">
               <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2 dark:border-white/[0.06]">
                 <h3 className="text-[15px] font-medium text-gray-900 dark:text-white">Notifications</h3>
                 <div className="flex items-center gap-1.5">
@@ -225,6 +217,9 @@ export default function NotificationBell() {
               >
                 View all in Inbox
               </Link>
+              </div>
+              {/* Arrow pointing up at the bell (centred on its 36px button) */}
+              <div aria-hidden className="absolute -top-1.5 right-3 w-3 h-3 rotate-45 bg-white dark:bg-[#131313] border-l border-t border-gray-200 dark:border-white/10 max-sm:hidden" />
             </motion.div>
           )}
         </AnimatePresence>
