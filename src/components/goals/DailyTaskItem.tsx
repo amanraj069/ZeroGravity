@@ -1,5 +1,6 @@
 "use client";
 
+import { chip, chipTone, priorityChip } from "@/lib/ui";
 import React from "react";
 import { CheckCircle, Pencil, Trash2, Calendar } from "lucide-react";
 import { DailyTask } from "@/services/dailyTasksService";
@@ -121,31 +122,17 @@ const DailyTaskItem: React.FC<DailyTaskItemProps> = ({
               </div>
               {/* Desktop priority tag - original position and text */}
               <span
-                className={`hidden md:inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
-                  task.priority === "high"
-                    ? "bg-red-500 dark:bg-red-700 text-white dark:text-red-100 border border-red-600 dark:border-red-600"
-                    : task.priority === "medium"
-                      ? "bg-amber-500 dark:bg-amber-700 text-white dark:text-amber-100 border border-amber-600 dark:border-amber-600"
-                      : "bg-emerald-500 dark:bg-emerald-700 text-white dark:text-emerald-100 border border-emerald-600 dark:border-emerald-600"
-                }`}
+                className={`${chip} hidden md:inline-flex ${priorityChip[task.priority] ?? chipTone.neutral}`}
               >
                 {task.priority.charAt(0).toUpperCase() + task.priority.slice(1)} priority
               </span>
               {!task.isActive && (
-                <div className="text-orange-600 dark:text-orange-400 text-xs bg-orange-100 dark:bg-orange-900/30 px-2 py-0.5">
-                  Inactive
-                </div>
+                <span className={`${chip} ${chipTone.amber}`}>Inactive</span>
               )}
             </div>
             {/* Phone priority tag, at the end of the details row */}
             <span
-              className={`md:hidden shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${
-                task.priority === "high"
-                  ? "bg-red-500 dark:bg-red-700 text-white dark:text-red-100 border border-red-600 dark:border-red-600"
-                  : task.priority === "medium"
-                    ? "bg-amber-500 dark:bg-amber-700 text-white dark:text-amber-100 border border-amber-600 dark:border-amber-600"
-                    : "bg-emerald-500 dark:bg-emerald-700 text-white dark:text-emerald-100 border border-emerald-600 dark:border-emerald-600"
-              }`}
+              className={`${chip} shrink-0 md:hidden ${priorityChip[task.priority] ?? chipTone.neutral}`}
             >
               {task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}
             </span>

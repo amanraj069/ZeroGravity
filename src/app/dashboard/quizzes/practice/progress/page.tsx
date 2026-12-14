@@ -1,14 +1,12 @@
 "use client";
 
+import { useCredits, useRefreshCredits } from "@/hooks/useCredits";
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
-import { PracticeProgressSkeleton } from "@/components/quizzes/PracticeProgressSkeleton";
-import {
-  getPracticeAnalytics,
-  getCategoryInsights,
-} from "@/services/practiceQuizService";
+import { InsightSkeleton, PracticeProgressSkeleton } from "@/components/quizzes/PracticeProgressSkeleton";
+import { getPracticeAnalytics, getCategoryInsights } from "@/services/practiceQuizService";
 import { getPracticeQuizzes } from "@/services/practiceQuizService";
 import {
   LineChart,
@@ -23,41 +21,51 @@ import {
   PieChart,
   Pie,
   Cell,
-  Legend,
 } from "recharts";
-import { RefreshCw, Sparkles, BarChart2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { RefreshCw, Sparkles, BarChart2, Target, Trophy, Layers, Activity } from "lucide-react";
 import EmptyState from "@/components/ui/EmptyState";
 import { BackButton } from "@/components/BackButton";
 import { useNavigateTo } from "@/lib/useNavigateTo";
 import SlidingTabs from "@/components/ui/SlidingTabs";
-import { btnPrimary, pageMain, pageContainer } from "@/lib/ui";
+import AiButton from "@/components/ui/AiButton";
+import { btnIcon, btnPrimary, card, cardPad, field, metaText, pageContainer, pageMain, sectionTitle } from "@/lib/ui";
 
-const getScoreColor = (score: number) => {
-  if (score < 40)
-    return { text: "text-red-600 dark:text-red-400", bg: "bg-red-500" };
-  if (score < 50)
-    return {
-      text: "text-orange-600 dark:text-orange-400",
-      bg: "bg-orange-500",
-    };
-  if (score < 60)
-    return { text: "text-amber-600 dark:text-amber-400", bg: "bg-amber-500" };
-  if (score < 70)
-    return {
-      text: "text-yellow-600 dark:text-yellow-400",
-      bg: "bg-yellow-500",
-    };
-  if (score < 80)
-    return { text: "text-lime-600 dark:text-lime-400", bg: "bg-lime-500" };
-  if (score < 90)
-    return {
-      text: "text-emerald-600 dark:text-emerald-400",
-      bg: "bg-emerald-500",
-    };
-  return {
-    text: "text-green-600 dark:text-green-500",
-    bg: "bg-green-600 dark:bg-green-500",
-  };
+/**
+ * Practice progress for one category at a time (tabs in the title row), as one bento grid laid
+ * out like the earlier page:
+ *
+ *   [ insights: the AI summary and Improve this category | topic mastery              ]
+ *   [ score per trial                        ][ stats: attempts, average accuracy,    ]
+ *   [                                        ][ best attempt, quizzes taken (rows)    ]
+ *   [ attempts by category: donut + list  ][ accuracy over trials                    ]
+ *
+ * Both charts share one quiz filter (shown on each). A row of the category list switches to it.
+ *
+ * Colour carries meaning only: one three-step accuracy scale (red under 40, amber under 70, green),
+ * the same as the quiz page. Charts draw in the text colour, so they follow the theme.
+ */
+
+/** The accuracy scale shared with the quiz page */
+const tone = (pct: number) =>
+  pct >= 70
+    ? { bar: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400" }
+    : pct >= 40
+      ? { bar: "bg-amber-500", text: "text-amber-600 dark:text-amber-400" }
+      : { bar: "bg-red-500", text: "text-red-600 dark:text-red-400" };
+
+const tooltipStyle = {
+  contentStyle: {
+    backgroundColor: "#131313",
+    border: "1px solid rgba(255,255,255,0.1)",
+    borderRadius: "8px",
+    color: "#fff",
+    fontSize: "12px",
+    padding: "8px 10px",
+    boxShadow: "0 10px 30px -10px rgba(0,0,0,0.5)",
+  },
+  itemStyle: { color: "#fff", fontWeight: 500, padding: 0 },
+  labelStyle: { color: "#a3a3a3", marginBottom: "4px", fontSize: "12px" },
 };
 
 export default function PracticeProgressPage() {
@@ -111,7 +119,6 @@ export default function PracticeProgressPage() {
   // Latest click wins: another button or link cancels this spinner (see useNavigateTo)
   const { navigatingTo, navigate: handleNavigate } = useNavigateTo();
 
-
   useEffect(() => {
     const fetchAnalytics = async () => {
       setLoading(true);
@@ -125,11 +132,7 @@ export default function PracticeProgressPage() {
           let activeCategories: string[] = [];
           try {
             const quizzesRes = await getPracticeQuizzes();
-            if (
-              quizzesRes &&
-              quizzesRes.success &&
-              Array.isArray(quizzesRes.data)
-            ) {
+            if (quizzesRes && quizzesRes.success && Array.isArray(quizzesRes.data)) {
               const cats = new Set<string>();
               for (const q of quizzesRes.data) {
                 if (q.isDeleted) continue; // skip deleted quizzes
@@ -142,20 +145,13 @@ export default function PracticeProgressPage() {
               activeCategories = Array.from(cats);
             }
           } catch (err) {
-            console.error(
-              "Failed to fetch practice quizzes for categories:",
-              err,
-            );
+            console.error("Failed to fetch practice quizzes for categories:", err);
           }
 
           // Fallback: if no active categories found, derive from analytics attempts
           if (activeCategories.length === 0) {
             const uniqueCategories = Array.from(
-              new Set(
-                response.data.attempts.map(
-                  (a: { category: string }) => a.category,
-                ),
-              ),
+              new Set(response.data.attempts.map((a: { category: string }) => a.category)),
             );
             activeCategories = uniqueCategories as string[];
           }
@@ -165,19 +161,14 @@ export default function PracticeProgressPage() {
 
           let defaultCategory = selectedCategory;
           if (typeof window !== "undefined") {
-            const urlCategory = new URLSearchParams(window.location.search).get(
-              "category",
-            );
+            const urlCategory = new URLSearchParams(window.location.search).get("category");
             if (urlCategory && updatedCategories.includes(urlCategory)) {
               defaultCategory = urlCategory;
             }
           }
 
           // If defaultCategory is not in categories and current selection isn't valid, pick first available
-          if (
-            !updatedCategories.includes(defaultCategory) &&
-            updatedCategories.length > 0
-          ) {
+          if (!updatedCategories.includes(defaultCategory) && updatedCategories.length > 0) {
             setSelectedCategory(updatedCategories[0] as string);
           } else {
             setSelectedCategory(defaultCategory);
@@ -235,8 +226,17 @@ export default function PracticeProgressPage() {
     }
   }, [selectedCategory, isLoggedIn]);
 
+  // A refresh you ask for costs AI credits (the automatic update is free)
+  const { data: credits } = useCredits();
+  const refreshCredits = useRefreshCredits();
+  const insightCost = credits?.costs.categoryInsight ?? 2;
+
   const handleRefreshInsight = async () => {
     if (selectedCategory === "All") return;
+    if (credits && credits.spendable < insightCost) {
+      showToast(`Refreshing an insight costs ${insightCost} AI credits. They reset at midnight UTC.`, "error");
+      return;
+    }
 
     setInsightLoading(true);
     try {
@@ -245,11 +245,11 @@ export default function PracticeProgressPage() {
         setInsightData(res.data);
         insightCacheRef.current[selectedCategory] = res.data;
         showToast("Insights refreshed successfully!", "success");
+        refreshCredits();
       } else if (res.status === 429) {
         // Rate limit reached
         showToast(
-          res.message ||
-            "AI insights can only be refreshed once every 6 hours. Please try again later.",
+          res.message || "AI insights can only be refreshed once every 6 hours. Please try again later.",
           "error",
         );
       } else {
@@ -269,27 +269,18 @@ export default function PracticeProgressPage() {
 
   const { attempts, categoryStats } = analyticsData;
   const filteredAttempts =
-    selectedCategory === "All"
-      ? attempts
-      : attempts.filter((a) => a.category === selectedCategory);
+    selectedCategory === "All" ? attempts : attempts.filter((a) => a.category === selectedCategory);
 
   // Get unique quizzes for the selected category (use name with topic fallback)
-  const availableQuizzes = Array.from(
-    new Map(
-      filteredAttempts.map((a) => [a.topic, a.quizName || a.topic]),
-    ).entries(),
-  ); // [[topic, displayName], ...]
+  const availableQuizzes = Array.from(new Map(filteredAttempts.map((a) => [a.topic, a.quizName || a.topic])).entries()); // [[topic, displayName], ...]
 
   // Filter by quiz (topic) if one is selected
   const topicFilteredAttempts =
-    selectedTopic === "All"
-      ? filteredAttempts
-      : filteredAttempts.filter((a) => a.topic === selectedTopic);
+    selectedTopic === "All" ? filteredAttempts : filteredAttempts.filter((a) => a.topic === selectedTopic);
 
   // Sort by completedAt ascending (oldest first = Trial 1)
   const sortedAttempts = [...topicFilteredAttempts].sort(
-    (a, b) =>
-      new Date(a.completedAt).getTime() - new Date(b.completedAt).getTime(),
+    (a, b) => new Date(a.completedAt).getTime() - new Date(b.completedAt).getTime(),
   );
 
   const chartData = sortedAttempts.map((attempt, index) => ({
@@ -303,606 +294,464 @@ export default function PracticeProgressPage() {
     quizName: attempt.quizName || attempt.topic,
   }));
 
-  const CHART_COLORS = [
-    "#3B82F6",
-    "#8B5CF6",
-    "#10B981",
-    "#F59E0B",
-    "#EF4444",
-    "#EC4899",
-    "#06B6D4",
+  const categoryStat = categoryStats.find((c) => c.category === selectedCategory);
+  const avgAccuracy = Math.round(categoryStat?.averageAccuracy || 0);
+  const bestAccuracy = filteredAttempts.length ? Math.round(Math.max(...filteredAttempts.map((a) => a.accuracy))) : 0;
+  const quizzesTaken = new Set(filteredAttempts.map((a) => a.topic)).size;
+  const first = sortedAttempts[0];
+  const last = sortedAttempts[sortedAttempts.length - 1];
+  const trend = sortedAttempts.length > 1 ? Math.round(last.accuracy) - Math.round(first.accuracy) : null;
+
+  const improveUrl = () => {
+    const scores = [...(insightData?.topicScores ?? [])];
+    const weak = scores
+      .filter((t) => t.score < 70)
+      .map((t) => t.topic)
+      .join(", ");
+    const prompt = weak
+      ? `I want to strengthen my understanding of ${weak} from the ${selectedCategory} category.`
+      : `I want to achieve complete expert mastery in ${selectedCategory}. Give me advanced challenges, focusing especially on ${
+          scores
+            .sort((a, b) => a.score - b.score)
+            .slice(0, 2)
+            .map((t) => t.topic)
+            .join(" and ") || selectedCategory
+        }.`;
+    return `/dashboard/goals?tab=daily&aiPlanner=true&style=practical&prompt=${encodeURIComponent(prompt)}`;
+  };
+
+  const spinner = <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />;
+
+  // Categories by trials taken; the one being looked at is drawn solid, the rest in fading greys
+  const byAttempts = [...categoryStats].sort((a, b) => b.totalAttempts - a.totalAttempts);
+  const others = byAttempts.filter((c) => c.category !== selectedCategory).map((c) => c.category);
+  const shadeOf = (category: string) =>
+    category === selectedCategory ? 0.9 : [0.34, 0.24, 0.16, 0.11][Math.min(others.indexOf(category), 3)];
+
+  // One quiz filter for both charts, shown in each chart's header (in-card size)
+  const quizFilter = availableQuizzes.length > 1 && (
+    <select
+      value={selectedTopic}
+      onChange={(e) => setSelectedTopic(e.target.value)}
+      aria-label="Quiz"
+      className={`${field} !h-8 !w-auto max-w-[9rem] cursor-pointer truncate pr-8 !text-[13px] sm:max-w-[14rem]`}
+    >
+      <option value="All">All quizzes</option>
+      {availableQuizzes.map(([topicKey, displayName]) => (
+        <option key={topicKey} value={topicKey}>
+          {displayName}
+        </option>
+      ))}
+    </select>
+  );
+
+  const stats = [
+    { icon: Activity, label: "Attempts", value: filteredAttempts.length },
+    {
+      icon: Target,
+      label: "Average accuracy",
+      value: `${avgAccuracy}%`,
+    },
+    { icon: Trophy, label: "Best attempt", value: `${bestAccuracy}%` },
+    { icon: Layers, label: "Quizzes taken", value: quizzesTaken },
   ];
 
   return (
-    <div className="flex-1 flex flex-col bg-transparent text-black dark:text-white overflow-x-hidden">
-      <main className={`${pageMain} ${pageContainer} flex flex-col`}>
-        <div className="mb-4 sm:mb-6 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
-          <div className="flex items-center gap-3">
-            <BackButton />
-            <div className="flex-1 min-w-0">
-              <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white mb-0.5 sm:mb-1">
-                Practice Progress
-              </h1>
+    <div className="flex flex-1 flex-col overflow-x-hidden bg-transparent text-black dark:text-white">
+      <main className={pageMain}>
+        <div className={pageContainer}>
+          <div className="mb-4 flex flex-col justify-between gap-3 sm:mb-6 sm:gap-4 md:flex-row md:items-center">
+            <div className="flex min-w-0 items-center gap-3">
+              <BackButton />
+              <h1 className="truncate text-2xl font-light text-black dark:text-white sm:text-3xl">Practice progress</h1>
             </div>
+            {categories.length > 0 && (
+              <SlidingTabs
+                tabs={categories.map((cat) => ({ id: cat, label: cat }))}
+                active={selectedCategory}
+                onChange={(cat) => {
+                  setSelectedCategory(cat);
+                  setSelectedTopic("All");
+                }}
+                className="custom-scrollbar md:w-auto md:max-w-[60%]"
+              />
+            )}
           </div>
 
-          {categories.length > 0 && (
-            <SlidingTabs
-              tabs={categories.map((cat) => ({ id: cat, label: cat }))}
-              active={selectedCategory}
-              onChange={(cat) => {
-                setSelectedCategory(cat);
-                setSelectedTopic("All");
-              }}
-              className="custom-scrollbar md:w-auto"
+          {attempts.length === 0 ? (
+            <EmptyState
+              icon={BarChart2}
+              title="No progress yet"
+              description="Finish a practice quiz to see your scores and weak topics here."
+              action={
+                <button
+                  onClick={() => handleNavigate("/dashboard/quizzes?type=practice")}
+                  onMouseEnter={() => router.prefetch("/dashboard/quizzes?type=practice")}
+                  className={btnPrimary}
+                >
+                  {navigatingTo === "/dashboard/quizzes?type=practice" ? spinner : "Take a practice quiz"}
+                </button>
+              }
             />
-          )}
-        </div>
-
-        {attempts.length === 0 ? (
-          <EmptyState
-            icon={BarChart2}
-            title="No progress yet"
-            description="Finish a practice quiz to see your scores and weak topics here."
-            action={
-              <button
-                onClick={() => handleNavigate("/dashboard/quizzes?type=practice")}
-                onMouseEnter={() => router.prefetch("/dashboard/quizzes?type=practice")}
-                className={btnPrimary}
-              >
-                {navigatingTo === "/dashboard/quizzes?type=practice" ? (
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                ) : (
-                  "Take a practice quiz"
-                )}
-              </button>
-            }
-          />
-        ) : (
-          <>
-            {/* AI Insights Section */}
-            {selectedCategory !== "All" && (
-              <div className="bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/5 rounded-xl p-4 sm:p-5 mb-3 sm:mb-4 relative overflow-hidden">
-                <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4 relative z-10">
-                  <div className="flex items-center gap-3">
-                    <h3 className="text-base font-medium text-black dark:text-white">
-                      AI Category Insights: {selectedCategory}
-                    </h3>
-                  </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
+              {/* AI insights: the widest tile, so it gets more room than the others (28px, wider gutter) */}
+              <section className={`${card} zg-rise p-5 sm:p-7 lg:col-span-5`}>
+                <div className="mb-5 flex items-center justify-between gap-3 sm:mb-6">
+                  <h2 className={`${sectionTitle} flex min-w-0 items-center gap-2`}>
+                    <Sparkles className="h-4 w-4 shrink-0 text-gray-400" />
+                    <span className="truncate">{selectedCategory} insights</span>
+                  </h2>
                   <button
+                    type="button"
                     onClick={handleRefreshInsight}
                     disabled={insightLoading}
-                    className="hidden sm:flex h-8 w-8 shrink-0 items-center justify-center text-gray-500 hover:text-gray-900 dark:hover:text-white rounded-lg transition-colors disabled:opacity-50"
-                    title="Refresh Insights"
+                    className={`${btnIcon} -my-1 -mr-2`}
+                    title={`Refresh insights (${insightCost} AI credits)`}
+                    aria-label={`Refresh insights for ${insightCost} AI credits`}
                   >
-                    <RefreshCw
-                      size={16}
-                      className={insightLoading ? "animate-spin" : ""}
-                    />
+                    <RefreshCw className={`h-4 w-4 ${insightLoading ? "animate-spin" : ""}`} />
                   </button>
                 </div>
 
                 {insightLoading ? (
-                  <div className="flex flex-col items-center justify-center py-8">
-                    <p className="text-gray-500 dark:text-gray-400 text-sm animate-pulse">
-                      Analyzing your performance in {selectedCategory}...
-                    </p>
-                  </div>
+                  <InsightSkeleton label={`Reading your ${selectedCategory} results`} />
                 ) : insightData ? (
-                  <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-                    <div>
-                      <h4 className="text-sm font-semibold mb-2">
-                        Performance Summary
-                      </h4>
-                      <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-4 sm:mb-5 hidden sm:block">
+                  // Laid out for what the server writes: five topics, and a summary sized to fill the
+                  // space beside them on a laptop. Phones get the short cut of the same summary.
+                  <div className="grid grid-cols-1 gap-7 xl:grid-cols-2 xl:gap-12">
+                    <div className="flex min-w-0 flex-col">
+                      <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-300 sm:hidden">
+                        {insightData.shortGeneralInsight || insightData.generalInsight}
+                      </p>
+                      <p className="hidden text-sm leading-relaxed text-gray-600 dark:text-gray-300 sm:block">
                         {insightData.generalInsight}
                       </p>
-                      <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-4 sm:mb-5 block sm:hidden">
-                        {insightData.generalInsight}
-                      </p>
-                      {/* <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-6 sm:mb-8 block sm:hidden">
-                        {insightData.shortGeneralInsight ||
-                          insightData.generalInsight}
-                      </p> */}
-
-                      <div className="flex items-center gap-2 sm:gap-0 flex-wrap sm:flex-nowrap">
-                        <div className="relative group w-fit mt-1">
-                          <div className="ai-glow" aria-hidden />
-                          <button
-                            onClick={() => {
-                              const weakTopics = insightData?.topicScores
-                                ?.filter(
-                                  (t: { score: number; topic: string }) =>
-                                    t.score < 70,
-                                )
-                                .map((t: { topic: string }) => t.topic)
-                                .join(", ");
-
-                              let promptText = "";
-                              if (weakTopics) {
-                                promptText = `I want to strengthen my understanding of ${weakTopics} from the ${selectedCategory} category.`;
-                              } else {
-                                const lowestTopics = insightData?.topicScores
-                                  ?.sort(
-                                    (
-                                      a: { score: number },
-                                      b: { score: number },
-                                    ) => a.score - b.score,
-                                  )
-                                  .slice(0, 2)
-                                  .map((t: { topic: string }) => t.topic)
-                                  .join(" and ");
-                                promptText = `I want to achieve complete expert mastery in ${selectedCategory}. Give me advanced challenges, focusing especially on ${lowestTopics || "core concepts"}.`;
-                              }
-
-                              const url = `/dashboard/goals?tab=daily&aiPlanner=true&style=practical&prompt=${encodeURIComponent(promptText)}`;
-                              handleNavigate(url);
-                            }}
-                            className="relative text-sm font-medium bg-black dark:bg-white text-white dark:text-black h-9 px-3.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors w-fit border border-gray-900 dark:border-gray-100 disabled:opacity-70"
-                          >
-                            {navigatingTo !== null ? (
-                              <div className="w-4 h-4 border-2 border-white dark:border-black border-t-transparent rounded-full animate-spin"></div>
-                            ) : (
-                              <Sparkles className="w-4 h-4" />
-                            )}
-                            Improve this category
-                          </button>
-                        </div>
-                        <button
-                          onClick={handleRefreshInsight}
-                          disabled={insightLoading}
-                          className="flex sm:hidden h-8 w-8 shrink-0 items-center justify-center text-gray-500 hover:text-gray-900 dark:hover:text-white rounded-lg transition-colors disabled:opacity-50 ml-2"
-                          title="Refresh Insights"
+                      {/* Level with the last bar beside it */}
+                      <div className="mt-5 xl:mt-auto xl:pt-5">
+                        <AiButton
+                          onClick={() => handleNavigate(improveUrl())}
+                          busy={navigatingTo !== null}
+                          wrapperClassName="w-fit"
                         >
-                          <RefreshCw
-                            size={16}
-                            className={insightLoading ? "animate-spin" : ""}
-                          />
-                        </button>
+                          Improve this category
+                        </AiButton>
                       </div>
                     </div>
-
-                    <div>
-                      <h4 className="text-sm font-semibold mb-3">
-                        Topic Mastery
-                      </h4>
-                      <div className="space-y-4">
-                        {insightData.topicScores &&
-                          insightData.topicScores.map((ts, i) => {
-                            const colors = getScoreColor(ts.score);
-                            return (
-                              <div key={i}>
-                                <div className="flex justify-between text-[13px] sm:text-sm mb-1.5">
-                                  <span className="font-medium truncate pr-4 text-gray-700 dark:text-gray-200">
-                                    {ts.topic}
-                                  </span>
-                                  <span className="font-semibold text-gray-700 dark:text-gray-200">
-                                    {ts.score}%
-                                  </span>
-                                </div>
-                                <div className="w-[85%] h-1.5 bg-gray-100 dark:bg-[#1a1a1a]/80 rounded-full overflow-hidden">
-                                  <div
-                                    className={`h-full rounded-full transition-all duration-1000 ${colors.bg}`}
-                                    style={{
-                                      width: `${Math.max(5, ts.score)}%`,
-                                    }}
-                                  />
-                                </div>
+                    <div className="flex min-w-0 flex-col">
+                      <h3 className="mb-3 text-sm font-medium text-gray-900 dark:text-white">Topic mastery</h3>
+                      {insightData.topicScores?.length ? (
+                        <ul className="flex flex-1 flex-col justify-between gap-4">
+                          {insightData.topicScores.map((ts, i) => (
+                            <li key={ts.topic}>
+                              <div className="mb-1.5 flex justify-between gap-4 text-sm">
+                                <span className="truncate text-gray-700 dark:text-gray-200">{ts.topic}</span>
+                                <span className={`shrink-0 font-medium tabular-nums ${tone(ts.score).text}`}>
+                                  {ts.score}%
+                                </span>
                               </div>
-                            );
-                          })}
-                        {(!insightData.topicScores ||
-                          insightData.topicScores.length === 0) && (
-                          <p className="text-sm text-gray-500">
-                            Not enough data to estimate specific topic scores.
-                          </p>
-                        )}
-                      </div>
+                              <div className="h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-white/[0.06]">
+                                <motion.div
+                                  initial={{ scaleX: 0 }}
+                                  animate={{ scaleX: Math.max(4, ts.score) / 100 }}
+                                  transition={{ duration: 0.7, delay: 0.1 + i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                                  className={`h-full origin-left rounded-full ${tone(ts.score).bar}`}
+                                />
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                          Not enough answers yet to score topics on their own.
+                        </p>
+                      )}
                     </div>
                   </div>
                 ) : (
-                  <div className="text-center py-6 text-sm text-gray-500">
-                    Failed to generate insights. Please try again later.
-                  </div>
+                  <p className="py-4 text-sm text-gray-500 dark:text-gray-400">
+                    Couldn&apos;t write insights for {selectedCategory} right now. Try the refresh button in a while.
+                  </p>
                 )}
-              </div>
-            )}
+              </section>
 
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-4">
-              {/* Bar Chart: Accuracy over questions */}
-              <div className="lg:col-span-3 bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/5 rounded-xl p-4 sm:p-5">
-                <div className="flex flex-row items-center justify-between gap-3 mb-4">
-                  <h3 className="text-sm sm:text-base font-medium min-w-0 truncate sm:flex-shrink-0">
-                    Accuracy over Questions
-                  </h3>
+              {/* Score per trial, with the numbers beside it */}
+              <ChartCard
+                title="Score per trial"
+                legend={[
+                  ["bg-emerald-500", "Correct"],
+                  ["bg-gray-300 dark:bg-white/20", "Missed"],
+                ]}
+                action={quizFilter}
+                className="lg:col-span-3"
+                delay={60}
+              >
+                {chartData.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -24 }}>
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        vertical={false}
+                        className="stroke-gray-200 dark:stroke-white/10"
+                      />
+                      <XAxis dataKey="name" stroke="#a3a3a3" fontSize={11} tickLine={false} axisLine={false} />
+                      <YAxis stroke="#a3a3a3" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                      <Tooltip cursor={{ fill: "rgba(127,127,127,0.08)" }} {...tooltipStyle} />
+                      <Bar
+                        dataKey="score"
+                        stackId="a"
+                        fill="#10b981"
+                        name="Correct"
+                        maxBarSize={28}
+                        animationDuration={400}
+                      />
+                      <Bar
+                        dataKey="missed"
+                        stackId="a"
+                        fill="currentColor"
+                        fillOpacity={0.14}
+                        name="Missed"
+                        maxBarSize={28}
+                        radius={[4, 4, 0, 0]}
+                        animationDuration={400}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <NoTrials />
+                )}
+              </ChartCard>
 
-                  {/* Mobile Dropdown */}
-                  {availableQuizzes.length > 0 && (
-                    <select
-                      value={selectedTopic}
-                      onChange={(e) => setSelectedTopic(e.target.value)}
-                      className="block sm:hidden h-8 max-w-[7.5rem] bg-gray-100 dark:bg-[#1a1a1a] text-xs font-medium text-gray-700 dark:text-gray-300 px-2 rounded-lg border border-gray-200 dark:border-white/10 outline-none cursor-pointer focus:ring-2 focus:ring-gray-200 dark:focus:ring-white/10 hover:bg-gray-200 dark:hover:bg-[#2b2b2b] transition-colors flex-shrink-0"
-                    >
-                      <option value="All">All Quizzes</option>
-                      {availableQuizzes.map(([topicKey, displayName]) => (
-                        <option key={topicKey} value={topicKey}>
-                          {displayName}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-
-                  {/* Desktop Controls */}
-                  <div className="hidden sm:block">
-                    {availableQuizzes.length > 3 ? (
-                      <select
-                        value={selectedTopic}
-                        onChange={(e) => setSelectedTopic(e.target.value)}
-                        className="h-8 bg-gray-100 dark:bg-[#1a1a1a] text-[13px] font-medium text-gray-700 dark:text-gray-300 px-3 rounded-lg border border-gray-200 dark:border-white/10 outline-none cursor-pointer focus:ring-2 focus:ring-gray-200 dark:focus:ring-white/10 max-w-[200px]"
-                      >
-                        <option value="All">All Quizzes</option>
-                        {availableQuizzes.map(([topicKey, displayName]) => (
-                          <option key={topicKey} value={topicKey}>
-                            {displayName}
-                          </option>
-                        ))}
-                      </select>
-                    ) : availableQuizzes.length > 1 ? (
-                      <div className="flex gap-1.5 bg-gray-100 dark:bg-[#1a1a1a] p-1 rounded-lg overflow-x-auto custom-scrollbar">
-                        <button
-                          onClick={() => setSelectedTopic("All")}
-                          className={`px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
-                            selectedTopic === "All"
-                              ? "bg-white dark:bg-[#2b2b2b] text-black dark:text-white shadow-[0_2px_4px_rgba(0,0,0,0.04)]"
-                              : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
-                          }`}
-                        >
-                          All Quizzes
-                        </button>
-                        {availableQuizzes.map(([topicKey, displayName]) => (
-                          <button
-                            key={topicKey}
-                            onClick={() => setSelectedTopic(topicKey)}
-                            className={`px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
-                              selectedTopic === topicKey
-                                ? "bg-white dark:bg-[#2b2b2b] text-black dark:text-white shadow-[0_2px_4px_rgba(0,0,0,0.04)]"
-                                : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
-                            }`}
-                          >
-                            {displayName}
-                          </button>
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
+              {/* The numbers as one card of rows (label left, value right), sharing the chart's height */}
+              <div className={`${card} zg-rise flex min-w-0 flex-col lg:col-span-2`} style={{ animationDelay: "90ms" }}>
+                <div className="flex min-h-8 items-center px-4 pt-4 sm:px-5 sm:pt-5">
+                  <h3 className="truncate text-sm font-medium text-gray-900 dark:text-white">{selectedCategory} stats</h3>
                 </div>
-                <div className="h-[250px] w-full">
-                  {chartData.length > 0 ? (
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart
-                        data={chartData}
-                        margin={{ top: 5, right: 20, bottom: 5, left: 0 }}
-                      >
-                        <CartesianGrid
-                          strokeDasharray="3 3"
-                          stroke="#e5e7eb"
-                          vertical={false}
-                          className="dark:stroke-white/10"
-                        />
-                        <XAxis
-                          dataKey="name"
-                          stroke="#888"
-                          fontSize={12}
-                          tickLine={false}
-                          axisLine={false}
-                        />
-                        <YAxis
-                          stroke="#888"
-                          fontSize={12}
-                          tickLine={false}
-                          axisLine={false}
-                        />
-                        <Tooltip
-                          cursor={{ fill: "rgba(255,255,255,0.05)" }}
-                          contentStyle={{
-                            backgroundColor:
-                              "var(--tw-colors-gray-900, #131313)",
-                            borderColor: "rgba(255,255,255,0.1)",
-                            borderRadius: "12px",
-                            color: "#fff",
-                            boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1)",
-                          }}
-                          itemStyle={{ color: "#fff", fontWeight: 500 }}
-                          labelStyle={{
-                            color: "#a1a1aa",
-                            marginBottom: "8px",
-                            fontSize: "13px",
-                          }}
-                        />
-                        <Bar
-                          dataKey="score"
-                          stackId="a"
-                          fill="#3B82F6"
-                          name="Correct"
-                          barSize={32}
-                          animationDuration={300}
-                        />
-                        <Bar
-                          dataKey="missed"
-                          stackId="a"
-                          fill="#EF4444"
-                          name="Incorrect"
-                          barSize={32}
-                          animationDuration={300}
-                        />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-sm text-gray-500">
-                      No attempts in this category yet.
+                <dl className="mt-2 flex flex-1 flex-col divide-y divide-gray-100 pb-1 dark:divide-white/[0.06]">
+                  {stats.map((s) => (
+                    <div key={s.label} className="flex flex-1 items-center justify-between gap-3 px-4 py-3 sm:px-5">
+                      <dt className="flex min-w-0 items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                        <s.icon className="h-4 w-4 shrink-0 text-gray-400" />
+                        <span className="truncate">{s.label}</span>
+                      </dt>
+                      <dd className="shrink-0 text-xl font-semibold tabular-nums leading-tight text-gray-900 dark:text-white">
+                        {s.value}
+                      </dd>
                     </div>
-                  )}
-                </div>
+                  ))}
+                </dl>
               </div>
-              {/* Category Stats Overview */}
-              <div className="lg:col-span-2 bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/5 rounded-xl p-4 sm:p-5 flex flex-col">
-                <h3 className="text-sm sm:text-base font-medium mb-3 sm:mb-4">
-                  {selectedCategory} Stats
-                </h3>
-                <div className="flex-1 grid grid-rows-3 gap-2 sm:gap-3">
-                  <div className="bg-gray-50 dark:bg-[#1a1a1a] rounded-lg px-3 py-2 sm:p-4 flex items-center justify-between border border-gray-100 dark:border-white/5 transition-all hover:bg-gray-100 dark:hover:bg-[#252525]">
-                    <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-medium">
-                      Category Attempts
-                    </p>
-                    <p className="text-lg sm:text-xl font-semibold text-black dark:text-white">
-                      {filteredAttempts.length}
-                    </p>
-                  </div>
-                  <div className="bg-gray-50 dark:bg-[#1a1a1a] rounded-lg px-3 py-2 sm:p-4 flex items-center justify-between border border-gray-100 dark:border-white/5 transition-all hover:bg-gray-100 dark:hover:bg-[#252525]">
-                    <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-medium">
-                      Average Accuracy
-                    </p>
-                    <p className="text-lg sm:text-xl font-semibold text-black dark:text-white">
-                      {Math.round(
-                        categoryStats.find(
-                          (c: { category: string; averageAccuracy: number }) =>
-                            c.category === selectedCategory,
-                        )?.averageAccuracy || 0,
-                      )}
-                      %
-                    </p>
-                  </div>
-                  <div className="bg-gray-50 dark:bg-[#1a1a1a] rounded-lg px-3 py-2 sm:p-4 flex items-center justify-between border border-gray-100 dark:border-white/5 transition-all hover:bg-gray-100 dark:hover:bg-[#252525]">
-                    <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-medium">
-                      Topics Covered
-                    </p>
-                    <p className="text-lg sm:text-xl font-semibold text-black dark:text-white">
-                      {
-                        new Set(
-                          filteredAttempts.map(
-                            (a: { topic: string }) => a.topic,
-                          ),
-                        ).size
-                      }
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-8">
-              {/* Pie Chart: Attempts by Category */}
-              <div className="lg:col-span-2 bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/5 rounded-xl p-4 sm:p-5">
-                <h3 className="text-sm sm:text-base font-medium mb-4">
-                  Attempts by Category
-                </h3>
-                <div className="h-[250px] w-full flex flex-col justify-center">
-                  {categoryStats.length > 0 ? (
+              {/* Attempts by category: a donut of trials per category, and the list that switches */}
+              <div
+                className={`${card} ${cardPad} zg-rise flex min-w-0 flex-col lg:col-span-2`}
+                style={{ animationDelay: "180ms" }}
+              >
+                <h3 className="mb-4 text-sm font-medium text-gray-900 dark:text-white">Attempts by category</h3>
+                {/* Donut beside the list; stacked above it where the tile is narrow (1024-1279px) */}
+                <div className="flex flex-1 items-center gap-4 sm:gap-5 lg:flex-col lg:items-stretch lg:justify-center xl:flex-row xl:items-center">
+                  <div className="relative h-28 w-28 shrink-0 text-gray-900 dark:text-white sm:h-36 sm:w-36 lg:h-28 lg:w-28 lg:self-center xl:h-36 xl:w-36 xl:self-auto">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie
-                          data={categoryStats}
-                          innerRadius="60%"
-                          outerRadius="80%"
-                          paddingAngle={4}
+                          data={byAttempts}
                           dataKey="totalAttempts"
                           nameKey="category"
+                          innerRadius="70%"
+                          outerRadius="100%"
+                          paddingAngle={byAttempts.length > 1 ? 3 : 0}
+                          startAngle={90}
+                          endAngle={-270}
                           stroke="none"
                           animationDuration={500}
                         >
-                          {categoryStats.map((entry, index) => (
-                            <Cell
-                              key={`cell-${index}`}
-                              fill={CHART_COLORS[index % CHART_COLORS.length]}
-                            />
+                          {byAttempts.map((c) => (
+                            <Cell key={c.category} fill="currentColor" fillOpacity={shadeOf(c.category)} />
                           ))}
                         </Pie>
                         <Tooltip
-                          contentStyle={{
-                            backgroundColor:
-                              "var(--tw-colors-gray-900, #131313)",
-                            borderColor: "rgba(255,255,255,0.1)",
-                            borderRadius: "12px",
-                            color: "#fff",
-                            boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1)",
-                          }}
-                          itemStyle={{ color: "#fff", fontWeight: 500 }}
-                          formatter={(
-                            value:
-                              | number
-                              | string
-                              | readonly (string | number)[]
-                              | undefined,
-                          ) => [`${value || 0} Attempts`, "Total"]}
-                        />
-                        <Legend
-                          verticalAlign="bottom"
-                          iconType="circle"
-                          wrapperStyle={{
-                            fontSize: "13px",
-                            paddingTop: "20px",
-                          }}
+                          {...tooltipStyle}
+                          formatter={(value) => [`${value ?? 0} ${value === 1 ? "trial" : "trials"}`, ""]}
+                          separator=""
                         />
                       </PieChart>
                     </ResponsiveContainer>
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-sm text-gray-500">
-                      No category data available.
+                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="text-lg font-semibold tabular-nums leading-none sm:text-xl">{attempts.length}</span>
+                      <span className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">
+                        {attempts.length === 1 ? "trial" : "trials"}
+                      </span>
                     </div>
-                  )}
-                </div>
-              </div>
-              {/* Line Chart: Accuracy Over Trials */}
-              <div className="lg:col-span-3 bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/5 rounded-xl p-4 sm:p-5">
-                <div className="flex flex-row items-center justify-between gap-3 mb-4">
-                  <h3 className="text-sm sm:text-base font-medium min-w-0 truncate sm:flex-shrink-0">
-                    Accuracy Over Trials
-                  </h3>
-
-                  {/* Mobile Dropdown */}
-                  {availableQuizzes.length > 0 && (
-                    <select
-                      value={selectedTopic}
-                      onChange={(e) => setSelectedTopic(e.target.value)}
-                      className="block sm:hidden h-8 max-w-[7.5rem] bg-gray-100 dark:bg-[#1a1a1a] text-xs font-medium text-gray-700 dark:text-gray-300 px-2 rounded-lg border border-gray-200 dark:border-white/10 outline-none cursor-pointer focus:ring-2 focus:ring-gray-200 dark:focus:ring-white/10 hover:bg-gray-200 dark:hover:bg-[#2b2b2b] transition-colors flex-shrink-0"
-                    >
-                      <option value="All">All Quizzes</option>
-                      {availableQuizzes.map(([topicKey, displayName]) => (
-                        <option key={topicKey} value={topicKey}>
-                          {displayName}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-
-                  {/* Desktop Controls */}
-                  <div className="hidden sm:block">
-                    {availableQuizzes.length > 3 ? (
-                      <select
-                        value={selectedTopic}
-                        onChange={(e) => setSelectedTopic(e.target.value)}
-                        className="h-8 bg-gray-100 dark:bg-[#1a1a1a] text-[13px] font-medium text-gray-700 dark:text-gray-300 px-3 rounded-lg border border-gray-200 dark:border-white/10 outline-none cursor-pointer focus:ring-2 focus:ring-gray-200 dark:focus:ring-white/10 max-w-[200px]"
-                      >
-                        <option value="All">All Quizzes</option>
-                        {availableQuizzes.map(([topicKey, displayName]) => (
-                          <option key={topicKey} value={topicKey}>
-                            {displayName}
-                          </option>
-                        ))}
-                      </select>
-                    ) : availableQuizzes.length > 1 ? (
-                      <div className="flex gap-1.5 bg-gray-100 dark:bg-[#1a1a1a] p-1 rounded-lg overflow-x-auto custom-scrollbar">
-                        <button
-                          onClick={() => setSelectedTopic("All")}
-                          className={`px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
-                            selectedTopic === "All"
-                              ? "bg-white dark:bg-[#2b2b2b] text-black dark:text-white shadow-[0_2px_4px_rgba(0,0,0,0.04)]"
-                              : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
-                          }`}
-                        >
-                          All Quizzes
-                        </button>
-                        {availableQuizzes.map(([topicKey, displayName]) => (
-                          <button
-                            key={topicKey}
-                            onClick={() => setSelectedTopic(topicKey)}
-                            className={`px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
-                              selectedTopic === topicKey
-                                ? "bg-white dark:bg-[#2b2b2b] text-black dark:text-white shadow-[0_2px_4px_rgba(0,0,0,0.04)]"
-                                : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
-                            }`}
-                          >
-                            {displayName}
-                          </button>
-                        ))}
-                      </div>
-                    ) : null}
                   </div>
-                </div>
-
-                <div className="h-[250px] w-full">
-                  {chartData.length > 0 ? (
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart
-                        data={chartData}
-                        margin={{ top: 5, right: 20, bottom: 5, left: 0 }}
-                      >
-                        <CartesianGrid
-                          strokeDasharray="3 3"
-                          stroke="#e5e7eb"
-                          vertical={false}
-                          className="dark:stroke-white/10"
-                        />
-                        <XAxis
-                          dataKey="name"
-                          stroke="#888"
-                          fontSize={12}
-                          tickLine={false}
-                          axisLine={false}
-                          tickMargin={12}
-                          padding={{ left: 30, right: 30 }}
-                        />
-                        <YAxis
-                          stroke="#888"
-                          fontSize={12}
-                          tickLine={false}
-                          axisLine={false}
-                          domain={[0, 100]}
-                          tickFormatter={(val) => `${val}%`}
-                          tickMargin={12}
-                        />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor:
-                              "var(--tw-colors-gray-900, #131313)",
-                            borderColor: "rgba(255,255,255,0.1)",
-                            borderRadius: "12px",
-                            color: "#fff",
-                            boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1)",
-                          }}
-                          itemStyle={{ color: "#fff", fontWeight: 500 }}
-                          labelStyle={{
-                            color: "#a1a1aa",
-                            marginBottom: "8px",
-                            fontSize: "13px",
-                          }}
-                          formatter={(
-                            value:
-                              | number
-                              | string
-                              | readonly (string | number)[]
-                              | undefined,
-                          ) => [`${value || 0}%`, "Accuracy"]}
-                          labelFormatter={(label, payload) => {
-                            if (payload && payload.length > 0) {
-                              const data = payload[0].payload;
-                              return `${data.date} • ${data.quizName}`;
-                            }
-                            return label;
-                          }}
-                        />
-                        <Line
-                          type="monotone"
-                          dataKey="accuracy"
-                          stroke="#3B82F6"
-                          strokeWidth={2}
-                          dot={{ r: 4, strokeWidth: 2, fill: "#fff" }}
-                          activeDot={{ r: 5, strokeWidth: 0, fill: "#3B82F6" }}
-                          animationDuration={300}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-sm text-gray-500">
-                      No attempts in this category yet.
-                    </div>
-                  )}
+                  <ul className="min-w-0 flex-1 space-y-0.5 lg:flex-none xl:flex-1">
+                    {byAttempts.map((c) => {
+                      const pct = Math.round(c.averageAccuracy);
+                      const active = c.category === selectedCategory;
+                      const selectable = categories.includes(c.category);
+                      return (
+                        <li key={c.category}>
+                          <button
+                            type="button"
+                            disabled={!selectable || active}
+                            onClick={() => {
+                              setSelectedCategory(c.category);
+                              setSelectedTopic("All");
+                              window.scrollTo({ top: 0, behavior: "smooth" });
+                            }}
+                            title={`${c.category}: ${c.totalAttempts} ${c.totalAttempts === 1 ? "trial" : "trials"}, ${pct}% average`}
+                            className="press-none flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors enabled:hover:bg-gray-50 disabled:cursor-default dark:enabled:hover:bg-white/[0.04]"
+                          >
+                            <span
+                              className="h-2 w-2 shrink-0 rounded-full bg-current text-gray-900 dark:text-white"
+                              style={{ opacity: shadeOf(c.category) }}
+                            />
+                            <span
+                              className={`min-w-0 flex-1 truncate text-sm ${
+                                active ? "font-medium text-gray-900 dark:text-white" : "text-gray-600 dark:text-gray-300"
+                              }`}
+                            >
+                              {c.category}
+                            </span>
+                            {/* Phones keep the name and average only */}
+                            <span className="hidden shrink-0 text-xs text-gray-500 dark:text-gray-400 sm:inline">
+                              {c.totalAttempts} {c.totalAttempts === 1 ? "trial" : "trials"}
+                            </span>
+                            <span className={`w-9 shrink-0 text-right text-xs font-medium tabular-nums ${tone(pct).text}`}>
+                              {pct}%
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
               </div>
+
+              <ChartCard
+                title="Accuracy over trials"
+                action={quizFilter}
+                className="lg:col-span-3"
+                delay={210}
+                footer={
+                  trend !== null && (
+                    <p className={`${metaText} mt-3`}>
+                      Your latest trial is{" "}
+                      <span
+                        className={`font-medium ${
+                          trend > 0
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : trend < 0
+                              ? "text-red-600 dark:text-red-400"
+                              : "text-gray-700 dark:text-gray-300"
+                        }`}
+                      >
+                        {trend > 0 ? `${trend} points above` : trend < 0 ? `${-trend} points below` : "level with"}
+                      </span>{" "}
+                      your first{selectedTopic === "All" ? " across these quizzes" : " on this quiz"}.
+                    </p>
+                  )
+                }
+              >
+                {chartData.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        vertical={false}
+                        className="stroke-gray-200 dark:stroke-white/10"
+                      />
+                      <XAxis
+                        dataKey="name"
+                        stroke="#a3a3a3"
+                        fontSize={11}
+                        tickLine={false}
+                        axisLine={false}
+                        padding={{ left: 16, right: 16 }}
+                      />
+                      <YAxis
+                        stroke="#a3a3a3"
+                        fontSize={11}
+                        tickLine={false}
+                        axisLine={false}
+                        domain={[0, 100]}
+                        tickFormatter={(v) => `${v}%`}
+                      />
+                      <Tooltip
+                        {...tooltipStyle}
+                        formatter={(value) => [`${value ?? 0}%`, "Accuracy"]}
+                        labelFormatter={(label, payload) =>
+                          payload?.[0] ? `${payload[0].payload.date} · ${payload[0].payload.quizName}` : label
+                        }
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="accuracy"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        dot={{ r: 3.5, strokeWidth: 2, fill: "currentColor" }}
+                        activeDot={{ r: 5, strokeWidth: 0, fill: "currentColor" }}
+                        animationDuration={400}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <NoTrials />
+                )}
+              </ChartCard>
             </div>
-          </>
-        )}
+          )}
+        </div>
       </main>
+    </div>
+  );
+}
+
+function ChartCard({
+  title,
+  legend,
+  action,
+  footer,
+  className = "",
+  delay = 0,
+  children,
+}: {
+  title: string;
+  legend?: [string, string][];
+  action?: React.ReactNode;
+  footer?: React.ReactNode;
+  className?: string;
+  delay?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={`${card} ${cardPad} zg-rise min-w-0 ${className}`} style={{ animationDelay: `${delay}ms` }}>
+      <div className="mb-4 flex min-h-8 items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-4">
+          <h3 className="truncate text-sm font-medium text-gray-900 dark:text-white">{title}</h3>
+          {/* Phones and narrow tiles (1024-1279px) drop the legend; the tooltip names each colour */}
+          {legend && (
+            <div className="hidden items-center gap-3 sm:flex lg:hidden xl:flex">
+              {legend.map(([dot, label]) => (
+                <span key={label} className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                  <span className={`h-2 w-2 rounded-full ${dot}`} />
+                  {label}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+        {action}
+      </div>
+      <div className="h-[220px] w-full text-gray-900 dark:text-white sm:h-[240px]">{children}</div>
+      {footer}
+    </div>
+  );
+}
+
+function NoTrials() {
+  return (
+    <div className="flex h-full w-full items-center justify-center text-sm text-gray-500 dark:text-gray-400">
+      No trials in this category yet.
     </div>
   );
 }

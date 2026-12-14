@@ -1,5 +1,8 @@
 "use client";
 
+import { CreditIcon } from "@/components/credits/CreditIcon";
+import { useCredits, useRefreshCredits } from "@/hooks/useCredits";
+import { hostedQuizCost } from "@/services/creditsService";
 import React, { useState, useEffect, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -26,6 +29,7 @@ import {
 import { BackButton } from "@/components/BackButton";
 import { pageContainer } from "@/lib/ui";
 import CreateQuizSkeleton from "@/components/quizzes/CreateQuizSkeleton";
+import Modal from "@/components/ui/Modal";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { motion } from "framer-motion";
 
@@ -75,11 +79,14 @@ function CreateQuizContent() {
   const [selectedAiIndices, setSelectedAiIndices] = useState<Set<number>>(
     new Set(),
   );
-  const [localAiCount, setLocalAiCount] = useState<number>(
-    user?.aiGenerationCount || 0,
+  // Generating costs AI credits: 1 per 5 questions, rounded up
+  const { data: credits } = useCredits();
+  const refreshCredits = useRefreshCredits();
+  const aiCost = hostedQuizCost(
+    parseInt(aiNumQuestions, 10) || 5,
+    credits?.costs.hostedQuizQuestionsPerCredit,
   );
-  // Limit calculation: 100 for basic, 200 for pro. 
-  const limit = user?.subscription === "pro" ? 200 : 100;
+  const cantAffordAi = !!credits && credits.spendable < aiCost;
   const [aiError, setAiError] = useState<string | null>(null);
   const aiPromptRef = useRef<HTMLTextAreaElement>(null);
   const [quizLoadingMsgIdx, setQuizLoadingMsgIdx] = useState(0);
@@ -103,13 +110,6 @@ function CreateQuizContent() {
     }
     return () => clearInterval(interval);
   }, [isGenerating, quizLoadingMessages.length]);
-
-  // Sync local count with user object
-  useEffect(() => {
-    if (user?.aiGenerationCount !== undefined) {
-      setLocalAiCount(user.aiGenerationCount);
-    }
-  }, [user?.aiGenerationCount]);
 
   // Lock body scroll when modal is open
   useEffect(() => {
@@ -143,12 +143,10 @@ function CreateQuizContent() {
         setSelectedAiIndices(
           new Set(response.questions.map((_: unknown, i: number) => i)),
         );
-        if (response.aiGenerationCount !== undefined) {
-          setLocalAiCount(response.aiGenerationCount);
-        }
       } else {
         setAiError(response.message || "Failed to generate questions.");
       }
+      refreshCredits(response.credits);
     } catch (e) {
       console.error(e);
       setAiError("An error occurred while generating questions.");
@@ -549,9 +547,9 @@ function CreateQuizContent() {
                       ? "border-red-500 shake-animation"
                       : title.trim()
                         ? "border-transparent"
-                        : "border-gray-200 dark:border-white/15"
+                        : "border-gray-200 dark:border-white/10"
                       }`}
-                    placeholder="Enter Quiz Title..."
+                    placeholder="Untitled"
                     value={title}
                     onChange={(e) => {
                       setTitle(e.target.value);
@@ -561,11 +559,11 @@ function CreateQuizContent() {
 
                   <div className="flex items-center gap-2 sm:hidden shrink-0">
                     <button
-                      className="h-9 w-9 shrink-0 flex items-center justify-center border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors disabled:opacity-50 rounded-lg"
+                      className="h-9 w-9 shrink-0 flex items-center justify-center border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors disabled:opacity-50 rounded-lg"
                       onClick={saveCurrent}
                       disabled={saving}
-                      aria-label="Save Progress"
-                      title="Save Progress"
+                      aria-label="Save progress"
+                      title="Save progress"
                     >
                       {saving ? (
                         <div className="w-4 h-4 border-2 border-gray-500 dark:border-gray-300 border-t-transparent animate-spin rounded-full" />
@@ -577,8 +575,8 @@ function CreateQuizContent() {
                       className="h-9 w-9 shrink-0 flex items-center justify-center bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 rounded-lg"
                       onClick={onPublish}
                       disabled={publishing || !title || questions.length === 0}
-                      aria-label="Publish & Host"
-                      title="Publish & Host"
+                      aria-label="Publish and host"
+                      title="Publish and host"
                     >
                       {publishing ? (
                         <div className="w-4 h-4 border-2 border-white dark:border-black border-t-transparent animate-spin rounded-full" />
@@ -599,18 +597,18 @@ function CreateQuizContent() {
             </div>
             <div className="hidden sm:flex sm:ml-4 items-center gap-2">
               <button
-                className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap px-3.5 w-full sm:w-auto bg-white dark:bg-[#1a1a1a] border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-sm font-medium rounded-lg"
+                className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap px-3.5 w-full sm:w-auto bg-white dark:bg-[#131313] border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors text-sm font-medium rounded-lg"
                 onClick={saveCurrent}
                 disabled={saving}
               >
-                {saving ? "Saving..." : "Save Progress"}
+                {saving ? "Saving..." : "Save progress"}
               </button>
               <button
                 className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap px-3.5 w-full sm:w-auto bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors text-sm font-medium disabled:opacity-50 rounded-lg"
                 onClick={onPublish}
                 disabled={publishing || !title || questions.length === 0}
               >
-                {publishing ? "Publishing..." : "Publish & Host"}
+                {publishing ? "Publishing..." : "Publish and host"}
               </button>
             </div>
           </div>
@@ -620,10 +618,10 @@ function CreateQuizContent() {
       <main className="flex-1 pb-24 sm:pb-8">
         <div className={`${pageContainer} grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6`}>
           <aside className="hidden md:block order-2 md:order-1 md:col-span-3 lg:col-span-3">
-            <div className="bg-white dark:bg-[#1a1a1a] shadow-sm border border-gray-100 dark:border-white/15 flex flex-col h-auto md:h-[600px] rounded-xl">
-              <div className="p-4 sm:p-5 pb-3 sm:pb-4 border-b border-gray-100 dark:border-white/15 flex-shrink-0">
+            <div className="bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 flex flex-col h-auto md:h-[600px] rounded-xl">
+              <div className="p-4 sm:p-5 pb-3 sm:pb-4 border-b border-gray-100 dark:border-white/10 flex-shrink-0">
                 <span className="text-sm font-medium text-gray-900 dark:text-white">
-                  Question Panel
+                  Questions
                 </span>
               </div>
               <div className="flex-1 overflow-y-auto p-4 sm:p-5 pt-3 sm:pt-4">
@@ -633,11 +631,11 @@ function CreateQuizContent() {
                       key={i}
                       className={`border-2 p-2 text-sm transition-all rounded-lg ${i === currentIndex
                         ? modifiedQuestions.has(i)
-                          ? "bg-black dark:bg-white text-white dark:text-black border-orange-400 dark:border-orange-500 shadow-sm"
-                          : "bg-black dark:bg-white text-white dark:text-black border-black dark:border-white shadow-sm"
+                          ? "bg-black dark:bg-white text-white dark:text-black border-amber-400 dark:border-amber-500/70"
+                          : "bg-black dark:bg-white text-white dark:text-black border-black dark:border-white"
                         : modifiedQuestions.has(i)
-                          ? "bg-white dark:bg-[#252525] border-orange-400 dark:border-orange-500 text-gray-900 dark:text-gray-100 hover:border-orange-500"
-                          : "bg-white dark:bg-[#252525] hover:border-gray-300 dark:hover:border-gray-500 hover:shadow-sm border-gray-200 dark:border-gray-600 text-gray-900 dark:text-gray-100"
+                          ? "bg-white dark:bg-white/[0.03] border-amber-400 dark:border-amber-500/70 text-gray-900 dark:text-gray-100 hover:border-amber-500"
+                          : "bg-white dark:bg-white/[0.03] hover:border-gray-300 dark:hover:border-white/25 border-gray-200 dark:border-white/10 text-gray-900 dark:text-gray-100"
                         }`}
                       onClick={() => setCurrentIndex(i)}
                       title={`Go to question ${i + 1}${modifiedQuestions.has(i) ? " (unsaved changes)" : ""}`}
@@ -648,9 +646,9 @@ function CreateQuizContent() {
                 </div>
               </div>
               {/* Add Question Button at Bottom */}
-              <div className="p-4 border-t border-gray-100 dark:border-white/15 flex-shrink-0 flex flex-col gap-2">
+              <div className="p-4 border-t border-gray-100 dark:border-white/10 flex-shrink-0 flex flex-col gap-2">
                 <button
-                  className="w-full h-9 shrink-0 border border-dashed border-gray-300 dark:border-gray-600 px-3 text-sm bg-white dark:bg-[#1a1a1a] hover:border-gray-400 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-all text-gray-600 dark:text-gray-300 flex items-center justify-center gap-2 rounded-lg"
+                  className="w-full h-9 shrink-0 border border-dashed border-gray-300 dark:border-white/10 px-3 text-sm bg-white dark:bg-[#131313] hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-all text-gray-600 dark:text-gray-300 flex items-center justify-center gap-2 rounded-lg"
                   onClick={addQuestion}
                   disabled={questions.length >= 100}
                   title="Add question"
@@ -668,10 +666,10 @@ function CreateQuizContent() {
                       d="M12 4v16m8-8H4"
                     />
                   </svg>
-                  Add Question
+                  Add question
                 </button>
                 <button
-                  className="w-full h-9 shrink-0 border border-gray-200 dark:border-white/15 px-3 text-sm bg-white dark:bg-[#1a1a1a] text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-all font-medium flex items-center justify-center rounded-lg"
+                  className="w-full h-9 shrink-0 border border-gray-200 dark:border-white/10 px-3 text-sm bg-white dark:bg-[#131313] text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-all font-medium flex items-center justify-center rounded-lg"
                   onClick={() => {
                     setJsonInput(JSON.stringify(questions, null, 2));
                     setShowJsonModal(true);
@@ -685,9 +683,9 @@ function CreateQuizContent() {
           </aside>
 
           <section className="order-1 md:order-2 md:col-span-9 lg:col-span-9">
-            <div className="bg-white dark:bg-[#1a1a1a] shadow-sm border border-gray-100 dark:border-white/15 overflow-hidden h-[calc(100dvh-180px)] md:min-h-[600px] md:h-[580px] flex flex-col rounded-xl relative">
+            <div className="bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 overflow-hidden h-[calc(100dvh-180px)] md:min-h-[600px] md:h-[580px] flex flex-col rounded-xl relative">
               {/* Question Header */}
-              <div className="border-b border-gray-100 dark:border-white/15 bg-gray-50 dark:bg-[#131313] px-3 sm:px-5 py-2.5 sm:py-3">
+              <div className="border-b border-gray-100 dark:border-white/10 bg-gray-50 dark:bg-[#131313] px-3 sm:px-5 py-2.5 sm:py-3">
                 <div className="flex items-center justify-between gap-2 sm:gap-4">
                   <div className="min-w-0">
                     <span className="text-[15px] sm:text-base font-medium text-gray-900 dark:text-white whitespace-nowrap">
@@ -696,14 +694,14 @@ function CreateQuizContent() {
                   </div>
                   <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
                     <label className="flex items-center gap-1 sm:gap-2 text-[11px] sm:text-sm text-gray-700 dark:text-gray-300">
-                      <span className="font-medium whitespace-nowrap tracking-wide">
+                      <span className="font-medium whitespace-nowrap">
                         Time
                       </span>
                       <input
                         type="number"
                         min={5}
                         max={600}
-                        className="h-8 w-12 sm:w-20 border border-gray-300 dark:border-gray-600 bg-white dark:bg-[#252525] text-gray-900 dark:text-white px-1 sm:px-3 text-xs sm:text-sm text-center focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white rounded-lg"
+                        className="h-8 w-12 sm:w-20 border border-gray-300 dark:border-white/10 bg-white dark:bg-white/[0.03] text-gray-900 dark:text-white px-1 sm:px-3 text-xs sm:text-sm text-center outline-none focus:border-gray-400 dark:focus:border-white/25 rounded-lg"
                         value={q?.timeLimitSeconds || 60}
                         onChange={(e) =>
                           updateQuestion(currentIndex, {
@@ -716,14 +714,14 @@ function CreateQuizContent() {
                     </label>
                     <div className="flex items-center gap-1.5 sm:gap-2">
                       <label className="flex items-center gap-1 sm:gap-2 text-[11px] sm:text-sm text-gray-700 dark:text-gray-300">
-                        <span className="font-medium whitespace-nowrap tracking-wide">
+                        <span className="font-medium whitespace-nowrap">
                           Marks
                         </span>
                         <input
                           type="number"
                           min={1}
                           max={1000}
-                          className="h-8 w-11 sm:w-16 border border-gray-300 dark:border-gray-600 bg-white dark:bg-[#252525] text-gray-900 dark:text-white px-1 sm:px-3 text-xs sm:text-sm text-center focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white rounded-lg"
+                          className="h-8 w-11 sm:w-16 border border-gray-300 dark:border-white/10 bg-white dark:bg-white/[0.03] text-gray-900 dark:text-white px-1 sm:px-3 text-xs sm:text-sm text-center outline-none focus:border-gray-400 dark:focus:border-white/25 rounded-lg"
                           value={q?.maxMarks || 100}
                           onChange={(e) =>
                             updateQuestion(currentIndex, {
@@ -763,12 +761,12 @@ function CreateQuizContent() {
               {/* Question Content */}
               <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
                 {/* Sticky Question Text Input */}
-                <div className="p-4 sm:p-5 pb-3 sm:pb-4 flex-shrink-0 bg-white dark:bg-[#1a1a1a]">
+                <div className="p-4 sm:p-5 pb-3 sm:pb-4 flex-shrink-0 bg-white dark:bg-[#131313]">
                   <label className="block text-sm font-medium text-gray-900 dark:text-white mb-1.5">
-                    Question Text
+                    Question
                   </label>
                   <input
-                    className="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-[#252525] text-gray-900 dark:text-white h-10 px-3 text-sm focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black dark:focus:ring-white transition-all placeholder-gray-400 dark:placeholder-gray-500 rounded-lg"
+                    className="w-full border border-gray-300 dark:border-white/10 bg-white dark:bg-white/[0.03] text-gray-900 dark:text-white h-10 px-3 text-sm outline-none focus:border-gray-400 dark:focus:border-white/25 transition-all placeholder-gray-400 dark:placeholder-gray-500 rounded-lg"
                     placeholder="Enter your question here..."
                     value={q?.text || ""}
                     onChange={(e) =>
@@ -778,9 +776,9 @@ function CreateQuizContent() {
                 </div>
 
                 {/* Sticky Answer Options Label */}
-                <div className="px-4 sm:px-5 pb-2 flex-shrink-0 bg-white dark:bg-[#1a1a1a]">
+                <div className="px-4 sm:px-5 pb-2 flex-shrink-0 bg-white dark:bg-[#131313]">
                   <label className="block text-sm font-medium text-gray-900 dark:text-white">
-                    Answer Options
+                    Answer options
                   </label>
                 </div>
 
@@ -790,9 +788,9 @@ function CreateQuizContent() {
                     {(q?.options || []).map((o, oi) => (
                       <div
                         key={o.key}
-                        className={`flex h-10 items-center gap-2 sm:gap-3 px-3 border border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 transition-colors rounded-lg ${o.isCorrect
+                        className={`flex h-10 items-center gap-2 sm:gap-3 px-3 border border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/25 transition-colors rounded-lg ${o.isCorrect
                           ? "bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-700"
-                          : "bg-white dark:bg-[#252525]"
+                          : "bg-white dark:bg-white/[0.03]"
                           }`}
                       >
                         <input
@@ -805,7 +803,7 @@ function CreateQuizContent() {
                         />
                         <input
                           className="min-w-0 flex-1 border-none !bg-transparent focus:outline-none text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
-                          placeholder={`Enter Option ${o.key}`}
+                          placeholder={`Option ${o.key}`}
                           value={o.text}
                           onChange={(e) =>
                             updateOption(currentIndex, oi, e.target.value)
@@ -840,7 +838,7 @@ function CreateQuizContent() {
 
                     {/* Add option button */}
                     <button
-                      className="flex h-10 items-center gap-2 px-3 border border-dashed border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500 transition-colors text-sm text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 w-full rounded-lg"
+                      className="flex h-10 items-center gap-2 px-3 border border-dashed border-gray-300 dark:border-white/10 hover:border-gray-400 dark:hover:border-white/25 transition-colors text-sm text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 w-full rounded-lg"
                       onClick={() => addOption(currentIndex)}
                     >
                       <svg
@@ -862,7 +860,7 @@ function CreateQuizContent() {
                 </div>
 
                 {/* Sticky Action Buttons at Bottom */}
-                <div className="p-4 pb-[76px] md:pb-4 lg:px-5 border-t border-gray-100 dark:border-white/15 flex-shrink-0 bg-white dark:bg-[#1a1a1a]">
+                <div className="p-4 pb-[76px] md:pb-4 lg:px-5 border-t border-gray-100 dark:border-white/10 flex-shrink-0 bg-white dark:bg-[#131313]">
                   <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end sm:gap-2">
                     <div className="relative group col-span-2 sm:col-span-1 min-w-[140px] sm:mr-auto">
                       <div className="ai-glow" aria-hidden />
@@ -876,7 +874,7 @@ function CreateQuizContent() {
                       </button>
                     </div>
                     <button
-                      className="w-full sm:w-auto h-9 px-2.5 sm:px-3.5 whitespace-nowrap bg-white dark:bg-[#1a1a1a] border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-xs sm:text-sm font-medium rounded-lg"
+                      className="w-full sm:w-auto h-9 px-2.5 sm:px-3.5 whitespace-nowrap bg-white dark:bg-[#131313] border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors text-xs sm:text-sm font-medium rounded-lg"
                       onClick={addQuestion}
                       disabled={questions.length >= 100}
                       title="Add question"
@@ -885,11 +883,11 @@ function CreateQuizContent() {
                         Add ({questions.length}/100)
                       </span>
                       <span className="hidden sm:inline">
-                        Add Question ({questions.length}/100)
+                        Add question ({questions.length}/100)
                       </span>
                     </button>
                     <button
-                      className="w-full sm:w-auto h-9 px-2.5 sm:px-3.5 whitespace-nowrap bg-white dark:bg-[#1a1a1a] border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors text-xs sm:text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
+                      className="w-full sm:w-auto h-9 px-2.5 sm:px-3.5 whitespace-nowrap bg-white dark:bg-[#131313] border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors text-xs sm:text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
                       onClick={saveCurrent}
                       disabled={saving || !q?.options?.some((o) => o.isCorrect)}
                       title={
@@ -911,7 +909,7 @@ function CreateQuizContent() {
 
               {/* Mobile Question Panel - Bottom Sheet inside the container */}
               <div
-                className={`block md:hidden absolute bottom-0 left-0 right-0 bg-white/80 dark:bg-[#131313]/80 backdrop-blur-xl border-t border-gray-200 dark:border-white/15 flex flex-col transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] rounded-xl shadow-[0_-12px_40px_rgba(0,0,0,0.1)] dark:shadow-[0_-12px_40px_rgba(0,0,0,0.5)] z-20 ${isQuestionPanelOpen ? 'h-[60%]' : 'h-[60px]'
+                className={`block md:hidden absolute bottom-0 left-0 right-0 bg-white/80 dark:bg-[#131313]/80 backdrop-blur-xl border-t border-gray-200 dark:border-white/10 flex flex-col transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] rounded-xl shadow-[0_-12px_40px_rgba(0,0,0,0.1)] dark:shadow-[0_-12px_40px_rgba(0,0,0,0.5)] z-20 ${isQuestionPanelOpen ? 'h-[60%]' : 'h-[60px]'
                   }`}
               >
                 <div className="p-4 flex flex-col h-full">
@@ -920,7 +918,7 @@ function CreateQuizContent() {
                     className="flex items-center justify-between mb-3 shrink-0 cursor-pointer w-full bg-transparent border-none outline-none"
                   >
                     <span className="text-sm font-medium text-gray-900 dark:text-white">
-                      Question Panel
+                      Questions
                     </span>
                     <div className={`transition-transform duration-500 ${isQuestionPanelOpen ? 'rotate-180' : ''}`}>
                       <ChevronUp className="w-4 h-4 text-gray-400" />
@@ -934,11 +932,11 @@ function CreateQuizContent() {
                           key={i}
                           className={`border-2 p-2 text-sm transition-all rounded-lg ${i === currentIndex
                             ? modifiedQuestions.has(i)
-                              ? "bg-black dark:bg-white text-white dark:text-black border-orange-400 dark:border-orange-500 shadow-sm"
-                              : "bg-black dark:bg-white text-white dark:text-black border-black dark:border-white shadow-sm"
+                              ? "bg-black dark:bg-white text-white dark:text-black border-amber-400 dark:border-amber-500/70"
+                              : "bg-black dark:bg-white text-white dark:text-black border-black dark:border-white"
                             : modifiedQuestions.has(i)
-                              ? "bg-white dark:bg-[#252525] border-orange-400 dark:border-orange-500 text-gray-900 dark:text-gray-100 hover:border-orange-500"
-                              : "bg-white dark:bg-[#252525] hover:border-gray-300 dark:hover:border-gray-500 hover:shadow-sm border-gray-200 dark:border-gray-600 text-gray-900 dark:text-gray-100"
+                              ? "bg-white dark:bg-white/[0.03] border-amber-400 dark:border-amber-500/70 text-gray-900 dark:text-gray-100 hover:border-amber-500"
+                              : "bg-white dark:bg-white/[0.03] hover:border-gray-300 dark:hover:border-white/25 border-gray-200 dark:border-white/10 text-gray-900 dark:text-gray-100"
                             }`}
                           onClick={() => {
                             setCurrentIndex(i);
@@ -953,7 +951,7 @@ function CreateQuizContent() {
 
                     <div className="flex flex-col gap-2 mt-auto pb-4">
                       <button
-                        className="w-full h-9 shrink-0 border border-dashed border-gray-300 dark:border-gray-600 px-3 text-sm bg-white dark:bg-[#252525] hover:border-gray-400 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-600 transition-all text-gray-600 dark:text-gray-300 flex items-center justify-center gap-2 rounded-lg"
+                        className="w-full h-9 shrink-0 border border-dashed border-gray-300 dark:border-white/10 px-3 text-sm bg-white dark:bg-white/[0.03] hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-white/[0.06] transition-all text-gray-600 dark:text-gray-300 flex items-center justify-center gap-2 rounded-lg"
                         onClick={addQuestion}
                         disabled={questions.length >= 100}
                         title="Add question"
@@ -971,10 +969,10 @@ function CreateQuizContent() {
                             d="M12 4v16m8-8H4"
                           />
                         </svg>
-                        Add Question
+                        Add question
                       </button>
                       <button
-                        className="w-full h-9 shrink-0 border border-gray-200 dark:border-white/15 px-3 text-sm bg-gray-50 dark:bg-[#1a1a1a] text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-[#252525] transition-all font-medium flex items-center justify-center rounded-lg"
+                        className="w-full h-9 shrink-0 border border-gray-200 dark:border-white/10 px-3 text-sm bg-gray-50 dark:bg-[#131313] text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-all font-medium flex items-center justify-center rounded-lg"
                         onClick={() => {
                           setJsonInput(JSON.stringify(questions, null, 2));
                           setIsQuestionPanelOpen(false);
@@ -994,41 +992,11 @@ function CreateQuizContent() {
       </main>
 
       {showJsonModal && (
-        <div 
-          className="fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4 overflow-hidden"
-          onClick={() => setShowJsonModal(false)}
-        >
-          <div 
-            className="bg-white dark:bg-[#131313] w-full max-w-4xl p-4 sm:p-5 shadow-xl flex flex-col gap-4 max-h-full rounded-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-medium text-gray-900 dark:text-gray-100">
-                Add questions with JSON
-              </h2>
-              <button
-                onClick={() => setShowJsonModal(false)}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            </div>
-
+        <Modal title="Add questions with JSON" onClose={() => setShowJsonModal(false)} size="max-w-4xl" closeOnBackdrop>
+          <div className="flex flex-col gap-4 p-4 sm:p-5">
             <div className="flex gap-2">
               <button
-                className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap px-3.5 border border-gray-300 dark:border-white/15 text-sm font-medium bg-gray-50 dark:bg-[#1a1a1a] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#252525] transition-colors rounded-lg"
+                className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap px-3.5 border border-gray-300 dark:border-white/10 text-sm font-medium bg-gray-50 dark:bg-[#131313] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors rounded-lg"
                 onClick={() => {
                   const prompt = `Here is the current set of questions in my quiz format. 
 Please generate new questions and add them to this array, maintaining the exact same JSON structure.
@@ -1055,7 +1023,7 @@ Give me the final combined JSON array with the new questions added:`;
             </div>
 
             <textarea
-              className="flex-1 w-full min-h-[400px] p-3 border border-gray-300 dark:border-white/15 bg-transparent text-black dark:text-white font-mono text-sm resize-none focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-gray-500 overflow-auto rounded-lg"
+              className="flex-1 w-full min-h-[400px] p-3 border border-gray-300 dark:border-white/10 bg-transparent text-black dark:text-white font-mono text-sm resize-none focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-gray-500 overflow-auto rounded-lg"
               value={jsonInput}
               onChange={(e) => setJsonInput(e.target.value)}
               placeholder="Paste the array of questions JSON here..."
@@ -1063,7 +1031,7 @@ Give me the final combined JSON array with the new questions added:`;
 
             <div className="flex justify-end gap-2">
               <button
-                className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap px-3.5 text-sm border border-gray-300 dark:border-white/15 font-medium text-black dark:text-white hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors rounded-lg"
+                className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap px-3.5 text-sm border border-gray-300 dark:border-white/10 font-medium text-black dark:text-white hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors rounded-lg"
                 onClick={() => setShowJsonModal(false)}
               >
                 Cancel
@@ -1124,51 +1092,34 @@ Give me the final combined JSON array with the new questions added:`;
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
 
       {showAiModal && (
-        <div 
-          className="fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-40 flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4 overflow-hidden"
-          onClick={() => setShowAiModal(false)}
-        >
-          <div 
-            className="bg-white dark:bg-[#131313] w-full max-w-6xl shadow-xl flex flex-col max-h-full rounded-xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between px-4 py-3 sm:px-5 border-b border-gray-200 dark:border-white/15 flex-shrink-0 gap-2">
-              <h2 className="text-base font-medium text-gray-900 dark:text-gray-100 flex items-center gap-2 whitespace-nowrap">
-                <Sparkles className="w-4 h-4 text-gray-900 dark:text-gray-100 shrink-0" />
-                AI Quiz Generator
-              </h2>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <span className="text-[11px] sm:text-xs font-medium px-2 py-0.5 bg-gray-100 dark:bg-[#1a1a1a] border border-gray-200 dark:border-white/15 text-gray-500 dark:text-gray-400 whitespace-nowrap rounded-md">
-                  {Math.max(0, limit - localAiCount)} Ques left
-                </span>
-                <button
-                  onClick={() => setShowAiModal(false)}
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors -mr-1"
+        <Modal
+          title={
+            <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 shrink-0" />
+                AI quiz generator
+              </span>
+              {credits && (
+                <span
+                  title="AI credits you can use now"
+                  className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-0.5 text-xs font-normal tabular-nums text-gray-500 dark:border-white/10 dark:text-gray-400"
                 >
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M6 18L18 6M6 6l12 12"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
+                  <CreditIcon size={13} />
+                  {credits.spendable}
+                </span>
+              )}
+            </span>
+          }
+          onClose={() => setShowAiModal(false)}
+          size="max-w-6xl"
+          closeOnBackdrop
+        >
             {/* Modal Body */}
-            <div className="flex-1 overflow-hidden flex flex-col p-4 sm:p-5 min-h-0">
+            <div className="p-4 sm:p-5">
               {aiError && (
                 <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 p-3 flex items-start gap-3 mb-4 animate-in fade-in slide-in-from-top-1 duration-200 rounded-lg">
                   <svg
@@ -1216,7 +1167,7 @@ Give me the final combined JSON array with the new questions added:`;
                 <div className="flex flex-col gap-2">
                   <div className="flex justify-between items-center">
                     <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Prompt / Topic
+                      Topic or prompt
                     </label>
                     {generatedQuestions.length > 0 && !isGenerating && (
                       <button
@@ -1241,7 +1192,7 @@ Give me the final combined JSON array with the new questions added:`;
                   {generatedQuestions.length > 0 &&
                     !isGenerating &&
                     aiConfigExpanded && (
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 mb-1 bg-gray-50 dark:bg-[#1a1a1a]/50 border border-gray-200 dark:border-white/15 animate-in fade-in slide-in-from-top-1 duration-200 rounded-lg">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 mb-1 bg-gray-50 dark:bg-white/[0.02] border border-gray-200 dark:border-white/10 animate-in fade-in slide-in-from-top-1 duration-200 rounded-lg">
                         <div className="flex flex-col gap-1.5">
                           <label className="text-xs font-medium text-gray-500 dark:text-gray-400">
                             Questions
@@ -1346,7 +1297,7 @@ Give me the final combined JSON array with the new questions added:`;
 
                   <textarea
                     ref={aiPromptRef}
-                    className="w-full p-3 border border-gray-300 dark:border-white/15 bg-transparent text-black dark:text-white text-sm resize-none focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-gray-500 transition-all duration-300 ease-in-out rounded-lg"
+                    className="w-full p-3 border border-gray-300 dark:border-white/10 bg-transparent text-black dark:text-white text-sm resize-none focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-gray-500 transition-all duration-300 ease-in-out rounded-lg"
                     rows={
                       generatedQuestions.length > 0 || isGenerating
                         ? Math.min(
@@ -1492,15 +1443,21 @@ Give me the final combined JSON array with the new questions added:`;
                           disabled={
                             isGenerating ||
                             !aiPrompt.trim() ||
-                            localAiCount >= limit
+                            cantAffordAi
                           }
                         >
                           <Sparkles className="w-4 h-4" />
-                          {localAiCount >= limit
-                            ? "Out of Credits"
+                          {cantAffordAi
+                            ? "Not enough credits"
                             : isGenerating
                               ? "Generating..."
                               : "Generate"}
+                          {!cantAffordAi && !isGenerating && (
+                            <span className="inline-flex items-center gap-0.5 text-xs tabular-nums opacity-70">
+                              · <CreditIcon size={12} className="ml-0.5" inverted />
+                              {aiCost}
+                            </span>
+                          )}
                         </button>
                       </div>
                     </div>
@@ -1525,15 +1482,15 @@ Give me the final combined JSON array with the new questions added:`;
 
               {/* Generated results area */}
               {generatedQuestions.length > 0 && !isGenerating && (
-                <div className="flex-1 mt-3 flex flex-col min-h-0">
+                <div className="mt-3">
                   <div className="flex items-center justify-between mb-3 flex-shrink-0">
                     <h3 className="text-sm font-medium text-gray-900 dark:text-white">
-                      Generated Questions ({selectedAiIndices.size}/
+                      Generated questions ({selectedAiIndices.size}/
                       {generatedQuestions.length} selected)
                     </h3>
                     <div className="flex items-center gap-2">
                       <button
-                        className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors underline"
+                        className="shrink-0 whitespace-nowrap text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors underline"
                         onClick={() => {
                           if (
                             selectedAiIndices.size === generatedQuestions.length
@@ -1547,20 +1504,20 @@ Give me the final combined JSON array with the new questions added:`;
                         }}
                       >
                         {selectedAiIndices.size === generatedQuestions.length
-                          ? "Deselect All"
-                          : "Select All"}
+                          ? "Deselect all"
+                          : "Select all"}
                       </button>
                     </div>
                   </div>
 
-                  <div className="space-y-3 overflow-y-auto flex-1 min-h-0 scrollbar-hide">
+                  <div className="space-y-3">
                     {generatedQuestions.map((gq, idx) => {
                       return (
                         <div
                           key={idx}
                           className={`border p-3 transition-all cursor-pointer rounded-lg ${selectedAiIndices.has(idx)
                             ? "border-green-300 dark:border-green-700 bg-green-50/50 dark:bg-green-950/20"
-                            : "border-gray-200 dark:border-white/15 bg-gray-50/50 dark:bg-[#1a1a1a]/50 opacity-60"
+                            : "border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/[0.02] opacity-60"
                             }`}
                           onClick={() => {
                             setSelectedAiIndices((prev) => {
@@ -1576,7 +1533,7 @@ Give me the final combined JSON array with the new questions added:`;
                             <div
                               className={`flex-shrink-0 w-5 h-5 border-2 flex items-center justify-center mt-0.5 transition-colors rounded ${selectedAiIndices.has(idx)
                                 ? "bg-green-600 dark:bg-green-700 border-green-600 dark:border-green-700 text-white"
-                                : "border-gray-300 dark:border-gray-600"
+                                : "border-gray-300 dark:border-white/10"
                                 }`}
                             >
                               {selectedAiIndices.has(idx) && (
@@ -1595,7 +1552,7 @@ Give me the final combined JSON array with the new questions added:`;
                                     key={oIdx}
                                     className={`text-xs p-2 border rounded-lg ${opt.isCorrect
                                       ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-800 dark:text-green-300"
-                                      : "bg-white dark:bg-[#252525] border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300"
+                                      : "bg-white dark:bg-white/[0.03] border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-300"
                                       }`}
                                   >
                                     {opt.isCorrect && (
@@ -1617,11 +1574,11 @@ Give me the final combined JSON array with the new questions added:`;
 
             {/* Modal Footer */}
             {generatedQuestions.length > 0 && !isGenerating && (
-              <div className="px-4 py-3 sm:px-5 border-t border-gray-200 dark:border-white/15 flex-shrink-0">
+              <div className="sticky bottom-0 border-t border-gray-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-[#131313] sm:px-5">
                 <div className="flex items-center gap-2">
                   {/* Generate New */}
                   <button
-                    className="flex-1 sm:flex-none h-9 px-3 sm:px-3.5 text-[13px] sm:text-sm border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors font-medium truncate rounded-lg"
+                    className="shrink-0 h-9 px-3 sm:px-3.5 text-[13px] sm:text-sm border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors font-medium truncate rounded-lg"
                     onClick={() => {
                       setGeneratedQuestions([]);
                       setAiPrompt("");
@@ -1630,15 +1587,16 @@ Give me the final combined JSON array with the new questions added:`;
                       setAiConfigExpanded(false);
                     }}
                   >
-                    Generate New
+                    <span className="sm:hidden">New</span>
+                    <span className="hidden sm:inline">Generate new</span>
                   </button>
 
                   {/* Regenerate */}
                   <button
-                    className="flex-shrink-0 w-9 h-9 flex items-center justify-center border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] hover:text-black dark:hover:text-white transition-colors rounded-lg"
-                    title="Regenerate quiz"
+                    className="flex-shrink-0 w-9 h-9 flex items-center justify-center border border-gray-300 dark:border-white/10 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/[0.04] hover:text-black dark:hover:text-white transition-colors rounded-lg"
+                    title={`Regenerate quiz (${aiCost} credit${aiCost === 1 ? "" : "s"})`}
                     onClick={handleGenerateAI}
-                    disabled={isGenerating || localAiCount >= limit}
+                    disabled={isGenerating || cantAffordAi}
                   >
                     <RefreshCw className="w-4 h-4" />
                   </button>
@@ -1649,14 +1607,13 @@ Give me the final combined JSON array with the new questions added:`;
                     onClick={handleAddSelectedQuestions}
                     disabled={selectedAiIndices.size === 0}
                   >
-                    Add {selectedAiIndices.size} Question
+                    Add {selectedAiIndices.size} question
                     {selectedAiIndices.size !== 1 ? "s" : ""}
                   </button>
                 </div>
               </div>
             )}
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   );
@@ -1667,7 +1624,7 @@ export default function CreateQuizPage() {
     <Suspense
       fallback={
         <ZeroGravityLoading
-          title="Loading Quiz Creator"
+          title="Loading quiz creator"
           subtitle="Preparing your quiz..."
           showNavigation={false}
         />

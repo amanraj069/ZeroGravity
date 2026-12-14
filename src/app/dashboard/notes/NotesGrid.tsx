@@ -387,7 +387,7 @@ export default function NotesGrid({
               <EmptyState
                 icon={FileText}
                 title={activeCategory ? "No notes in this category" : "No notes yet"}
-                description="Write down ideas, links and to\u2011dos. Notes save as you type."
+                description={"Write down ideas, links and to\u2011dos. Notes save as you type."}
                 action={
                   <button onClick={onCreateNote} className={btnPrimary}>
                     <Plus className="h-4 w-4" />

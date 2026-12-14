@@ -4,7 +4,7 @@ import PageHeader from "@/components/PageHeader";
 
 export function CoursesListSkeleton() {
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="grid grid-cols-1 items-start gap-3 sm:gap-4 md:grid-cols-2">
       {[...Array(4)].map((_, i) => (
         <div
           key={i}

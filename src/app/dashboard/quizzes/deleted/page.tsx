@@ -22,7 +22,7 @@ import { Brain, Clock, Folder, Trash2, RotateCcw, Search } from "lucide-react";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/PageHeader";
 import SlidingTabs from "@/components/ui/SlidingTabs";
-import { btnSecondary, cardPad, cardTitle, chip, pageContainer, pageMain, searchBox, searchInput, toolbarRow, toolbarTall } from "@/lib/ui";
+import { btnSecondary, cardPad, cardTitle, chip, pageContainerPaged, pageMainPaged, searchBox, searchInput, toolbarRow, toolbarTall } from "@/lib/ui";
 import DeletedQuizzesSkeleton, {
   DeletedQuizCardsSkeleton,
 } from "@/components/quizzes/DeletedQuizzesSkeleton";
@@ -46,8 +46,8 @@ type DeletedQuizCard = {
   isGivenUp?: boolean;
 };
 
-/** Deleted quizzes per page: whole rows in the 3-, 2- and 1-column grids */
-const PAGE_SIZE = 12;
+/** Deleted quizzes per page: two full rows in the 3-column grid, three in the 2-column one */
+const PAGE_SIZE = 6;
 
 function DeletedQuizzesContent() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
@@ -231,8 +231,8 @@ function DeletedQuizzesContent() {
 
   return (
     <div className="flex-1 flex flex-col bg-transparent">
-      <main className={pageMain}>
-        <div className={pageContainer}>
+      <main className={pageMainPaged}>
+        <div className={pageContainerPaged}>
           <PageHeader
             title="Trash"
             backHref={`/dashboard/quizzes?type=${activeTab === "hosted" ? "host" : "practice"}`}
@@ -435,11 +435,11 @@ function DeletedQuizzesContent() {
           )}
           {!loading && quizzes.length > 0 && (
             <Pagination
-              className="mt-6 sm:mt-8"
               page={trash.page}
               totalPages={trash.totalPages}
               onChange={trash.setPage}
               total={trash.total}
+              pageSize={PAGE_SIZE}
               noun={["deleted quiz", "deleted quizzes"]}
               loading={trash.pageLoading}
               anchorRef={listTop}

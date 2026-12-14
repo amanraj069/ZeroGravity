@@ -16,14 +16,16 @@ export default function AppLayout({ children }: AppLayoutProps) {
   const { isLoggedIn, isLoading } = useAuth();
 
   const isNotesPage = pathname.startsWith("/notes") || pathname.startsWith("/dashboard/notes");
-  const isHostedPage = pathname.startsWith("/hosted");
   const isTakeQuizPage = isTakeQuizPath(pathname);
-  const isFullScreenPage = isNotesPage || isHostedPage || isTakeQuizPage;
+  // The live quiz screens draw their own slim bar (LiveQuizFrame) and fill the window
+  const isLiveQuizPage = pathname.startsWith("/hosted") || pathname.startsWith("/joinQuiz");
+  const isFullScreenPage = isNotesPage || isTakeQuizPage;
   const hideNavigation =
     pathname === "/login" ||
     pathname === "/signup" ||
     pathname === "/forgot-password" ||
-    isTakeQuizPage;
+    isTakeQuizPage ||
+    isLiveQuizPage;
 
   const isPrivateApp = isPrivateAppPath(pathname);
   const isPublicApp = isPublicAppPath(pathname);

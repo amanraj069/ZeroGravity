@@ -21,6 +21,7 @@
  *   Cards, dialogs        rounded-xl (12)
  *   Card padding          16 / 20              cardPad
  *   Page frame            max-w-6xl, 16 / 24 side padding     pageMain + pageContainer
+ *                         paged lists: pager at the page's foot  pageMainPaged + pageContainerPaged
  *   Title row to content  16 / 24 below        <PageHeader> (hand-rolled title rows: mb-4 sm:mb-6)
  *
  * Colours stay with each page; these strings are about size and shape. Where a control is a plain
@@ -32,6 +33,12 @@
 
 export const pageMain = "flex-1 py-4 pb-16 sm:py-8 sm:pb-24";
 export const pageContainer = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-4";
+/**
+ * A paged list's frame (Quizzes, its Trash): fills the panel's height so the <Pagination> footer
+ * rests at the foot of the page however few cards a page holds, with a short gap under it.
+ */
+export const pageMainPaged = "flex flex-1 flex-col py-4 pb-6 sm:py-8 sm:pb-8";
+export const pageContainerPaged = `${pageContainer} flex flex-1 flex-col`;
 /** Space between the toolbar row (tabs, search) and the content under it */
 export const toolbarRow = "mb-4 flex flex-col gap-2 sm:mb-6 md:flex-row md:items-center";
 
@@ -104,6 +111,20 @@ export const metaText = "text-xs text-gray-500 dark:text-gray-400";
 
 /** Size and shape of a status pill or tag, without colours */
 export const chip = "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium";
+
+/** Tints for chips that carry a level (priority, difficulty, state): pair with `chip` */
+export const chipTone = {
+  red: "border border-transparent bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+  amber: "border border-transparent bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
+  yellow: "border border-transparent bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
+  green: "border border-transparent bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+  neutral: "border border-gray-200 bg-gray-50 text-gray-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300",
+};
+export const priorityChip: Record<string, string> = { high: chipTone.red, medium: chipTone.amber, low: chipTone.green };
+
+/** The colours of a destructive confirm button (tinted, never solid red); add the size */
+export const dangerTint =
+  "border border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-300 dark:hover:border-red-500/40 dark:hover:bg-red-500/20";
 
 /** Heading and line of an empty state */
 export const emptyTitle = "text-lg font-medium text-gray-900 dark:text-white";

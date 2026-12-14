@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   Note,
   NoteCategory,
@@ -40,11 +40,22 @@ const VIEW_TO_TAB: Record<SidebarView, string> = {
   trash: "trash",
 };
 
+/** The address of the notes list for a view (and category) */
+function listUrl(view: SidebarView, category: string | null) {
+  const params = new URLSearchParams();
+  params.set("tab", VIEW_TO_TAB[view]);
+  if (category) params.set("category", category);
+  return `/dashboard/notes?${params.toString()}`;
+}
+
+const NOTE_PATH = /^\/dashboard\/notes\/([^/]+)$/;
+
 interface NotesAppProps {
   initialDocId?: string;
 }
 
 export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
+  const pathname = usePathname() || "";
   const searchParams = useSearchParams();
   const { showToast, confirmDelete } = useToast();
 
@@ -113,24 +124,25 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
   }, [loadData]);
 
   // ─── URL sync ─────────────────────────────────────────────
-  // Keep the browser URL in sync with the current view state.
-  // When a note is active → /dashboard/notes/{id}
-  // When no note is active → /dashboard/notes?tab=all|favorites|trash[&category=...]
+  // The open note's history entry sits right after the list it was opened from, so the back
+  // button can step back to it (like the browser's Back) instead of adding another entry
+  const openedFromListRef = useRef(false);
+
+  // The address always says what is on screen:
+  //   a note open  → /dashboard/notes/{id}
+  //   the list     → /dashboard/notes?tab=all|favorites|trash[&category=...]
+  // State → URL: when the open note, tab or category changes here, write the address.
   useEffect(() => {
     if (!initializedRef.current) return;
 
     if (activeNoteId) {
       if (window.location.pathname !== `/dashboard/notes/${activeNoteId}`) {
-        const url = `/dashboard/notes/${activeNoteId}`;
-        window.history.pushState(null, "", url);
+        const fromList = window.location.pathname === "/dashboard/notes";
+        window.history.pushState(null, "", `/dashboard/notes/${activeNoteId}`);
+        openedFromListRef.current = fromList;
       }
     } else {
-      const params = new URLSearchParams();
-      params.set("tab", VIEW_TO_TAB[sidebarView]);
-      if (activeCategory) {
-        params.set("category", activeCategory);
-      }
-      const newUrl = `/dashboard/notes?${params.toString()}`;
+      const newUrl = listUrl(sidebarView, activeCategory);
       if (window.location.pathname + window.location.search !== newUrl) {
         // Leaving a note is a new history entry; a tab or category change on the grid (or
         // filling in ?tab= after Back) only rewrites it, so Forward still returns to the note.
@@ -143,55 +155,41 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     }
   }, [activeNoteId, sidebarView, activeCategory]);
 
-  // Synchronize state when browser navigation occurs (back/forward buttons)
+  // URL → state: when the address changes from outside (Back/Forward, the app sidebar's Notes
+  // link, the top bar's Notes crumb), show what it names. Next keeps this page mounted for those,
+  // so without this the old note stayed open under a list address and Notes links went nowhere.
+  // The writes above land here too and find nothing to change.
+  const lastPathRef = useRef(pathname);
   useEffect(() => {
-    const handlePopState = () => {
-      const path = window.location.pathname;
-      const params = new URLSearchParams(window.location.search);
-
-      // Parse activeNoteId
-      const match = path.match(/^\/dashboard\/notes\/([^\/]+)$/);
-      if (match) {
-        const docId = match[1];
-        setActiveNoteId(docId);
-      } else if (path === "/dashboard/notes") {
-        setActiveNoteId(null);
-
-        // Parse tab/sidebarView
-        const tab = params.get("tab");
-        if (tab && TAB_MAP[tab]) {
-          setSidebarView(TAB_MAP[tab]);
-        } else {
-          setSidebarView("notes");
-        }
-
-        // Parse activeCategory
-        const category = params.get("category");
-        setActiveCategory(category || null);
-      }
-    };
-
-    window.addEventListener("popstate", handlePopState);
-    return () => {
-      window.removeEventListener("popstate", handlePopState);
-    };
-  }, []);
-
-  // If user arrives with initialDocId, switch to correct sidebar view
-  // after data loads (e.g. show trash tab if the note is trashed)
-  useEffect(() => {
-    if (!initialDocId || !initializedRef.current) return;
-    const note = allNotes.find((n) => n._id === initialDocId);
-    if (note?.trash) {
-      setSidebarView("trash");
-    } else if (note?.favorite && sidebarView === "favorites") {
-      // keep favorites view
-    }
-    // If the note was permanently deleted / not found, go back to grid
-    if (allNotes.length > 0 && !note) {
+    const pathChanged = lastPathRef.current !== pathname;
+    lastPathRef.current = pathname;
+    const match = pathname.match(NOTE_PATH);
+    if (match) {
+      setActiveNoteId(decodeURIComponent(match[1]));
+    } else if (pathname === "/dashboard/notes") {
       setActiveNoteId(null);
+      const tab = searchParams.get("tab");
+      setSidebarView((tab && TAB_MAP[tab]) || "notes");
+      setActiveCategory(searchParams.get("category") || null);
+    } else {
+      return;
     }
-  }, [allNotes, initialDocId]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (pathChanged) setSidebarOpen(false);
+  }, [pathname, searchParams]);
+
+  // Opening a note by its address: a trashed one opens from Trash (so going back lands there);
+  // one that no longer exists (deleted, or an old link) shows the list instead, replacing the dead
+  // address so Back doesn't keep returning to it
+  useEffect(() => {
+    if (loading || !activeNoteId) return;
+    const note = allNotes.find((n) => n._id === activeNoteId);
+    if (note) {
+      if (note.trash) setSidebarView("trash");
+      return;
+    }
+    window.history.replaceState(null, "", listUrl(sidebarView, activeCategory));
+    setActiveNoteId(null);
+  }, [loading, activeNoteId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ─── Note actions ─────────────────────────────────────────
   const handleCreateNote = useCallback(async () => {
@@ -607,6 +605,24 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     [allNotes],
   );
 
+  // The editor's back button: return to the list the note was opened from
+  const handleBack = useCallback(() => {
+    if (openedFromListRef.current && NOTE_PATH.test(window.location.pathname)) {
+      openedFromListRef.current = false;
+      window.history.back();
+    } else {
+      setActiveNoteId(null);
+    }
+  }, []);
+
+  const backLabel = activeCategory
+    ? `Back to ${activeCategory === "__uncategorised" ? "Uncategorised" : activeCategory}`
+    : sidebarView === "favorites"
+      ? "Back to Favorites"
+      : sidebarView === "trash"
+        ? "Back to Trash"
+        : "Back to all notes";
+
   // ─── Render ───────────────────────────────────────────────
   if (loading && allNotes.length === 0) {
     return <NotesSkeleton isDocumentView={!!initialDocId} />;
@@ -697,6 +713,8 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
             saveFailed={saveFailed}
             onToggleSidebar={() => setSidebarOpen((o) => !o)}
             sidebarOpen={sidebarOpen}
+            onBack={handleBack}
+            backLabel={backLabel}
             categories={categories}
             isTrash={!!activeNote.trash}
             allNotes={allNotes}
