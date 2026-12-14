@@ -39,7 +39,9 @@ function AccountMenu() {
         aria-label="Account"
         // Same 36px height as the Dashboard button so the two line up
         className={`flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-offset-2 ring-offset-white transition-shadow dark:ring-offset-[#0a0a0a] ${
-          open ? "ring-gray-400 dark:ring-white/40" : "ring-gray-200 hover:ring-gray-400 dark:ring-white/15 dark:hover:ring-white/40"
+          open
+            ? "ring-gray-400 dark:ring-white/40"
+            : "ring-gray-200 hover:ring-gray-400 dark:ring-white/15 dark:hover:ring-white/40"
         }`}
       >
         <Avatar size={36} round />

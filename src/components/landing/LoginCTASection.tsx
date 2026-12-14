@@ -1,44 +1,60 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { AnimatedCTA } from "@/components/AnimatedSection";
 import { PlanetHorizon, StarField } from "@/components/space/SpaceScene";
 import { PromoGiftButton, PromoModal, usePromo } from "./PromoModal";
-import { buttonArrow, primaryButton, spaceCard } from "./HeroSection";
+import { buttonArrow, landingContainer, primaryButton, spaceCard } from "./styles";
 
+/**
+ * The space card again, closing the page the way the hero opens it. As it scrolls through the
+ * view the stars drift one way and the planet rises the other, so the card has depth.
+ */
 export default function LoginCTASection() {
   const promo = usePromo();
   const [showPromo, setShowPromo] = useState(false);
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const starsY = useTransform(scrollYProgress, [0, 1], [-40, 40]);
+  const planetY = useTransform(scrollYProgress, [0, 0.6], [70, 0]);
 
   return (
-    <section className="bg-[#f7f7f8] px-3 pb-3 dark:bg-[#0a0a0a]">
-      <AnimatedCTA className={`${spaceCard} px-6 pt-20 pb-44 text-center sm:pt-28 sm:pb-52`}>
-        <StarField count={80} maxTop={70} seed={2} />
+    <section className="px-3 pb-3">
+      <div ref={ref}>
+        <AnimatedCTA className={`${spaceCard} px-6 pt-20 pb-44 text-center sm:pt-28 sm:pb-52`}>
+          <motion.div className="absolute inset-0" style={reduce ? undefined : { y: starsY }}>
+            <StarField count={80} maxTop={70} seed={2} />
+          </motion.div>
 
-        <div className="relative z-10 mx-auto max-w-2xl">
-          <h2 className="text-4xl font-light tracking-tight sm:text-5xl md:text-6xl">Ready to break free?</h2>
-          <p className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-white/60 sm:text-lg">
-            Transcend the ordinary and reach extraordinary goals. ZeroGravity is live and waiting for you.
-          </p>
+          <div className={`${landingContainer} relative z-10 max-w-2xl`}>
+            <h2 className="text-4xl font-light tracking-tight sm:text-5xl md:text-6xl">Ready to break free?</h2>
+            <p className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-white/60 sm:text-lg">
+              Your first streak is one task away. Make an account, plan today and tick something off.
+            </p>
 
-          <div className="mt-10 flex items-center justify-center gap-4">
-            {promo.available && (
-              <PromoGiftButton onClick={() => setShowPromo(true)} className="h-9 w-9 text-white" />
-            )}
-            <Link href="/signup" className={primaryButton}>
-              Start for free
-              <ArrowRight size={16} className={buttonArrow} />
-            </Link>
+            <div className="mt-10 flex items-center justify-center gap-4">
+              {promo.available && <PromoGiftButton onClick={() => setShowPromo(true)} className="h-9 w-9 text-white" />}
+              <Link href="/signup" className={primaryButton}>
+                Start for free
+                <ArrowRight size={16} className={buttonArrow} />
+              </Link>
+            </div>
+            <p className="mt-4 text-xs text-white/40">Free to use. No credit card needed.</p>
           </div>
-          <p className="mt-4 text-xs text-white/40">Free to use. No credit card needed.</p>
-        </div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48" aria-hidden>
-          <PlanetHorizon />
-        </div>
-      </AnimatedCTA>
+          <motion.div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-48"
+            style={reduce ? undefined : { y: planetY }}
+            aria-hidden
+          >
+            <PlanetHorizon />
+          </motion.div>
+        </AnimatedCTA>
+      </div>
 
       <PromoModal
         open={showPromo}

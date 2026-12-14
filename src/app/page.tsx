@@ -1,7 +1,7 @@
 "use client";
 
 import HeroSection from "@/components/landing/HeroSection";
-import HighlightsSection from "@/components/landing/HighlightsSection";
+import PerksStrip from "@/components/landing/PerksStrip";
 import FeaturesSection from "@/components/landing/FeaturesSection";
 import FAQSection from "@/components/landing/FAQSection";
 import LoginCTASection from "@/components/landing/LoginCTASection";
@@ -14,7 +14,7 @@ export default function Home() {
     <div className="bg-[#f7f7f8] dark:bg-[#0a0a0a]">
       <div className="relative">
         <HeroSection />
-        <HighlightsSection />
+        <PerksStrip />
         <FeaturesSection />
         <FAQSection />
         {!isLoading && !isLoggedIn && <LoginCTASection />}

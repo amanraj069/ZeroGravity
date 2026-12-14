@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
+import { Check, ChevronDown, Loader2 } from "lucide-react";
 import { API_ENDPOINTS, apiCallWithAuth } from "@/config/api";
 
 export interface ActivityDay {
   date: string;
   count: number; // tasks completed that day; -1 for cells outside the month or in the future
   pending?: number; // tasks left unfinished that day
+  future?: boolean; // a day of the shown month that hasn't come yet
 }
 
 interface ActivityData {
@@ -33,7 +35,25 @@ interface ActivityGraphProps {
   showPartialDays?: boolean; // Color days with some tasks left unfinished yellow
   onDataLoaded?: (activities: ActivityDay[]) => void;
   isPrivate?: boolean; // When true, show a lock placeholder instead of the heatmap
+  yearPicker?: boolean; // Offer "Current" (last 12 months) and each calendar year since joining
 }
+
+/** The first year the year picker offers: nothing older is kept */
+export const FIRST_ACTIVITY_YEAR = 2025;
+
+/** Calendar years to offer, newest first: from the join year (never before 2025) to this year */
+export const activityYears = (joinedDate?: string, now = new Date()): number[] => {
+  const thisYear = now.getFullYear();
+  const joined = joinedDate ? new Date(joinedDate).getFullYear() : NaN;
+  const from = Math.max(FIRST_ACTIVITY_YEAR, Number.isNaN(joined) ? FIRST_ACTIVITY_YEAR : joined);
+  const years: number[] = [];
+  for (let y = thisYear; y >= from; y--) years.push(y);
+  return years;
+};
+
+/** What the graph shows: null for the last 12 months, or a calendar year */
+type YearChoice = number | null;
+const yearLabel = (y: YearChoice) => (y === null ? "Current" : String(y));
 
 const isPartialDay = (day: ActivityDay) => day.count > 0 && (day.pending ?? 0) > 0;
 
@@ -62,64 +82,87 @@ export default function ActivityGraph({
   showPartialDays = false,
   onDataLoaded,
   isPrivate = false,
+  yearPicker = false,
 }: ActivityGraphProps) {
-  const [activityData, setActivityData] = useState<ActivityData | null>(null);
+  const [view, setView] = useState<{ data: ActivityData; year: YearChoice } | null>(null);
+  const [requestedYear, setRequestedYear] = useState<YearChoice>(null);
   const [loading, setLoading] = useState(true);
   const [hoveredDay, setHoveredDay] = useState<ActivityDay | null>(null);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const onDataLoadedRef = useRef(onDataLoaded);
   onDataLoadedRef.current = onDataLoaded;
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const requestRef = useRef(0);
 
-  const fetchActivityData = useCallback(async () => {
+  const activityData = view?.data ?? null;
+  const shownYear = view?.year ?? null;
+  // A year was picked and is still on its way: keep showing the last one, dimmed
+  const switching = !!view && requestedYear !== shownYear;
+  const years = useMemo(() => (yearPicker ? activityYears(joinedDate) : []), [yearPicker, joinedDate]);
+
+  const load = useCallback(
+    async (year: YearChoice) => {
+      const id = ++requestRef.current;
+      setRequestedYear(year);
+      let loaded = false;
+      try {
+        const params = new URLSearchParams();
+        if (userId) params.set("userId", userId);
+        if (year !== null) params.set("year", String(year));
+        const qs = params.toString();
+        const base = API_ENDPOINTS.DAILY_TASKS.ACTIVITY_GRAPH;
+        const response = await apiCallWithAuth(qs ? `${base}?${qs}` : base);
+        if (response.ok) {
+          const data = await response.json();
+          if (id === requestRef.current && data.success) {
+            setView({ data: data.data, year });
+            loaded = true;
+          }
+        }
+      } catch (err) {
+        console.error("Failed to fetch activity data:", err);
+      } finally {
+        if (id === requestRef.current) {
+          // A failed switch goes back to the year still on screen
+          if (!loaded) setRequestedYear(viewRef.current?.year ?? null);
+          setLoading(false);
+        }
+      }
+    },
+    [userId],
+  );
+
+  useEffect(() => {
     // Don't fetch if the profile is marked private
     if (isPrivate) {
       setLoading(false);
       return;
     }
     setLoading(true);
-    try {
-      const url = userId
-        ? `${
-            API_ENDPOINTS.DAILY_TASKS.ACTIVITY_GRAPH
-          }?userId=${encodeURIComponent(userId)}`
-        : API_ENDPOINTS.DAILY_TASKS.ACTIVITY_GRAPH;
-      const response = await apiCallWithAuth(url);
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success) {
-          setActivityData(data.data);
-        }
-      }
-    } catch (err) {
-      console.error("Failed to fetch activity data:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, [userId, isPrivate]);
-
-  useEffect(() => {
-    fetchActivityData();
-  }, [fetchActivityData]);
+    load(null);
+  }, [load, isPrivate]);
 
   useEffect(() => {
     if (activityData) onDataLoadedRef.current?.(activityData.activities);
   }, [activityData]);
 
-  // Scroll to end when data loads (show latest activity)
+  // Open on the latest activity: the end of the last 12 months or of this year, the start of a past year
   useEffect(() => {
-    if (!loading && activityData && scrollContainerRef.current) {
+    if (!loading && view && scrollContainerRef.current) {
       const scroll = scrollContainerRef.current;
+      const toEnd = view.year === null || view.year >= new Date().getFullYear();
       setTimeout(() => {
         if (!scroll) return;
         const maxScroll = scroll.scrollWidth - scroll.clientWidth;
         scroll.scrollTo({
-          left: Math.max(maxScroll, 0),
+          left: toEnd ? Math.max(maxScroll, 0) : 0,
           behavior: "smooth",
         });
       }, 100);
     }
-  }, [loading, activityData]);
+  }, [loading, view]);
 
   const months = useMemo(() => {
     if (!activityData) return [];
@@ -133,9 +176,12 @@ export default function ActivityGraph({
     const today = new Date();
     const result: MonthData[] = [];
 
-    // Show the last 12 months ending at the current month
+    // A calendar year shows its January to December; otherwise the last 12 months ending this month
     for (let i = 11; i >= 0; i--) {
-      const monthDate = new Date(today.getFullYear(), today.getMonth() - i, 1);
+      const monthDate =
+        shownYear !== null
+          ? new Date(shownYear, 11 - i, 1)
+          : new Date(today.getFullYear(), today.getMonth() - i, 1);
       const monthIndex = monthDate.getMonth();
       const monthYear = monthDate.getFullYear();
 
@@ -180,6 +226,7 @@ export default function ActivityGraph({
             date: dateStr,
             count: !belongsToMonth || isFuture ? -1 : activity?.count ?? 0,
             pending: activity?.pending ?? 0,
+            future: belongsToMonth && isFuture,
           });
 
           currentDate.setDate(currentDate.getDate() + 1);
@@ -192,7 +239,7 @@ export default function ActivityGraph({
     }
 
     return result;
-  }, [activityData]);
+  }, [activityData, shownYear]);
 
   // Format joined date for comparison
   const formattedJoinedDate = useMemo(() => 
@@ -207,6 +254,7 @@ export default function ActivityGraph({
       return "bg-yellow-400 dark:bg-yellow-500";
     }
 
+    if (day.future) return "bg-gray-100 dark:bg-white/[0.04]";
     if (count < 0) return "bg-transparent";
     if (showPartialDays && isPartialDay(day)) return "bg-yellow-400 dark:bg-yellow-500";
     if (count === 0) return "bg-gray-200 dark:bg-white/10";
@@ -221,7 +269,7 @@ export default function ActivityGraph({
     day: ActivityDay,
     event: React.MouseEvent<HTMLDivElement>,
   ) => {
-    // Only allow hover for days that belong to the month (count >= 0)
+    // Only allow hover for days that belong to the month and have come (count >= 0)
     if (day.count < 0) return;
     const rect = event.currentTarget.getBoundingClientRect();
     setHoveredDay(day);
@@ -326,38 +374,48 @@ export default function ActivityGraph({
     );
   }
 
+  const legend = (
+    <div className="flex items-center gap-1 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
+      <span>Less</span>
+      <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-gray-200 dark:bg-white/10"></div>
+      <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-green-200 dark:bg-green-900"></div>
+      <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-green-400 dark:bg-green-700"></div>
+      <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-green-600 dark:bg-green-500"></div>
+      <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-green-800 dark:bg-green-300"></div>
+      <span>More</span>
+      {showPartialDays && (
+        <>
+          <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-yellow-400 dark:bg-yellow-500 ml-2"></div>
+          <span>Partly done</span>
+        </>
+      )}
+    </div>
+  );
+
   return (
     <div
       className={`border border-gray-200 dark:border-white/10 p-3 md:p-4 bg-white dark:bg-[#131313] rounded-xl ${className}`}
     >
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-0 mb-3">
-        <h3 className="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300">
-          {activityData.totalCompletions} contribution
-          {activityData.totalCompletions !== 1 ? "s" : ""} in the last 12 months
+      {/* Header: the count, the legend and the year picker */}
+      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-3">
+        <h3 className="mr-auto text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300">
+          <span className="tabular-nums">{activityData.totalCompletions}</span> contribution
+          {activityData.totalCompletions !== 1 ? "s" : ""}{" "}
+          {shownYear === null ? "in the last 12 months" : `in ${shownYear}`}
         </h3>
-        {/* Legend */}
-        <div className="flex items-center gap-1 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
-          <span>Less</span>
-          <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-gray-200 dark:bg-white/10"></div>
-          <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-green-200 dark:bg-green-900"></div>
-          <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-green-400 dark:bg-green-700"></div>
-          <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-green-600 dark:bg-green-500"></div>
-          <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-green-800 dark:bg-green-300"></div>
-          <span>More</span>
-          {showPartialDays && (
-            <>
-              <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-yellow-400 dark:bg-yellow-500 ml-2"></div>
-              <span>Partly done</span>
-            </>
-          )}
-        </div>
+        {legend}
+        {years.length > 0 && (
+          <div>
+            <YearPicker value={requestedYear} years={years} busy={switching} onChange={load} />
+          </div>
+        )}
       </div>
 
       {/* Graph Container */}
       <div
         ref={scrollContainerRef}
-        className="w-full overflow-x-auto pb-1 sm:pb-2 scrollbar-thin"
+        aria-busy={switching}
+        className={`w-full overflow-x-auto pb-1 sm:pb-2 scrollbar-thin transition-opacity duration-200 ${switching ? "opacity-50" : ""}`}
       >
         <div className="flex min-w-fit w-full">
           {/* Day labels: pinned to the left edge, so they stay readable when the
@@ -451,6 +509,90 @@ export default function ActivityGraph({
               </>
             )}
           </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** "Current ▾" menu: the last 12 months or one calendar year */
+function YearPicker({
+  value,
+  years,
+  busy,
+  onChange,
+}: {
+  value: YearChoice;
+  years: number[];
+  busy: boolean;
+  onChange: (year: YearChoice) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const options: YearChoice[] = [null, ...years];
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Contribution year: ${yearLabel(value)}`}
+        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 bg-white pl-3 pr-2 text-[13px] font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-white/[0.06]"
+      >
+        {busy && <Loader2 className="h-3.5 w-3.5 animate-spin text-gray-400" />}
+        <span className="tabular-nums">{yearLabel(value)}</span>
+        <ChevronDown
+          className={`h-3.5 w-3.5 text-gray-400 transition-transform duration-150 ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label="Contribution year"
+          className="absolute right-0 top-full z-30 mt-1.5 min-w-[136px] overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-xl animate-in fade-in slide-in-from-top-1 duration-150 dark:border-white/10 dark:bg-[#171717]"
+        >
+          {options.map((y) => {
+            const selected = y === value;
+            return (
+              <button
+                key={y ?? "current"}
+                type="button"
+                role="menuitemradio"
+                aria-checked={selected}
+                onClick={() => {
+                  setOpen(false);
+                  if (!selected) onChange(y);
+                }}
+                className={`flex w-full items-center justify-between gap-3 px-3 py-1.5 text-left text-[13px] tabular-nums transition-colors ${
+                  selected
+                    ? "bg-gray-100 font-medium text-gray-900 dark:bg-white/[0.06] dark:text-white"
+                    : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.04] dark:hover:text-white"
+                }`}
+              >
+                {yearLabel(y)}
+                {selected && <Check className="h-3.5 w-3.5 text-green-500" />}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
