@@ -76,3 +76,25 @@ export const expiresLabel = (iso: string, now = Date.now()) => {
  */
 export const displayTitle = (title: string) =>
   title.replace(/^[\p{Extended_Pictographic}\p{Emoji_Modifier}‍️\s]+/u, "") || title;
+
+/**
+ * Messages stay short: the Claim button already shows the reward and the row shows the deadline.
+ * Notifications saved before the backend shortened its wording are tidied the same way here.
+ */
+export const displayMessage = (message: string) => {
+  const ranked = message.match(/You ranked (\d+)(?:st|nd|rd|th)? in this week'?s leaderboard/i);
+  if (ranked) {
+    const rank = Number(ranked[1]);
+    if (rank === 1) return "You topped this week's leaderboard. Nice work!";
+    const suffix = rank % 100 >= 11 && rank % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[rank % 10] ?? "th";
+    return `You finished ${rank}${suffix} on this week's leaderboard. Nice work!`;
+  }
+  if (/^You logged in 7 days in a row/i.test(message)) return "Seven days in a row. Keep it going!";
+  if (/^\d+ AI credits for your bank\. Claim them within/i.test(message)) return "Your monthly AI credits are here.";
+  const tidy = message
+    .replace(/^Congratulations!\s*/i, "")
+    .replace(/\s*(?:Here are|You've received) [^.!]*(?:[.!]|$)/gi, "")
+    .replace(/\s*Claim (?:them|it) within \d+ days?\./gi, "")
+    .trim();
+  return tidy || message;
+};

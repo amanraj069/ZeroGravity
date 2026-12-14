@@ -30,21 +30,21 @@ function AccountMenu() {
     "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/[0.06]";
 
   return (
-    <div ref={ref} className="relative">
+    // ml-1: the ring sits outside the picture, so this keeps the gap to the Dashboard button even
+    <div ref={ref} className="relative ml-1">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Account"
-        // Same 36px height as the Dashboard button so the two line up
-        className={`flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-offset-2 ring-offset-white transition-shadow dark:ring-offset-[#0a0a0a] ${
-          open
-            ? "ring-gray-400 dark:ring-white/40"
-            : "ring-gray-200 hover:ring-gray-400 dark:ring-white/15 dark:hover:ring-white/40"
+        // 30px picture + 2px gap + 1px ring = 36px, the Dashboard button's height
+        // A thin border that follows the theme: black on light, white on dark
+        className={`flex h-[30px] w-[30px] items-center justify-center rounded-full ring-1 ring-offset-2 ring-offset-white transition-opacity dark:ring-offset-[#0a0a0a] ${
+          open ? "ring-black dark:ring-white" : "ring-black/80 hover:ring-black dark:ring-white/80 dark:hover:ring-white"
         }`}
       >
-        <Avatar size={36} round />
+        <Avatar size={30} round />
       </button>
 
       <AnimatePresence>
@@ -100,42 +100,49 @@ function Navbar() {
 
   return (
     <header className="fixed top-0 left-0 right-0 w-full backdrop-blur-md bg-white/80 dark:bg-[#0a0a0a]/80 border-b border-gray-200/70 dark:border-white/[0.06] z-50">
-      <div className="max-w-6xl mx-auto px-4 h-16 flex justify-between items-center">
+      <div className="max-w-6xl mx-auto px-4 h-14 sm:h-16 flex justify-between items-center">
         <Link
           href="/"
           className="text-xl sm:text-2xl font-light text-black dark:text-white hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
         >
           ZeroGravity
         </Link>
-        <div className="flex items-center gap-3 sm:gap-5">
-          <ThemeToggle />
+        <div className="flex items-center">
           {!isLoading &&
             (isLoggedIn ? (
               // Logged in: everything else lives inside the dashboard
-              <>
+              <div className="flex items-center gap-3 sm:gap-4">
+                {/* 24px: reads clearly beside the 36px buttons */}
+                <div className="flex h-9 w-8 items-center justify-center [&_button]:!text-[1.5rem]">
+                  <ThemeToggle />
+                </div>
                 <Link
                   href="/dashboard"
-                  className="bg-black dark:bg-white text-white dark:text-black px-3 sm:px-4 py-2 text-xs sm:text-sm hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors rounded-lg"
+                  className="inline-flex h-9 items-center rounded-lg bg-black px-3 text-[13px] sm:px-4 sm:text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
                 >
                   Dashboard
                 </Link>
                 <AccountMenu />
-              </>
+              </div>
             ) : (
-              <>
+              // Signed out: About as a quiet text link, Log in as the one filled button (sign-up is in the hero)
+              <div className="flex items-center gap-1 sm:gap-1.5">
+                <div className="mr-1 flex h-9 w-8 items-center justify-center [&_button]:!text-[1.5rem]">
+                  <ThemeToggle />
+                </div>
                 <Link
                   href="/about"
-                  className="text-black dark:text-white hover:text-gray-800 dark:hover:text-gray-300 text-xs sm:text-sm border border-gray-300 dark:border-white/15 px-2 sm:px-4 py-2 hover:border-black dark:hover:border-gray-500 transition-colors rounded-lg"
+                  className="hidden h-9 items-center rounded-lg px-3 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white sm:inline-flex"
                 >
                   About
                 </Link>
                 <Link
                   href="/login"
-                  className="bg-black dark:bg-white text-white dark:text-black px-2 sm:px-4 py-2 text-xs sm:text-sm hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors rounded-lg"
+                  className="ml-1 inline-flex h-9 items-center rounded-lg bg-black px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 sm:px-4 sm:text-sm"
                 >
-                  Login
+                  Log in
                 </Link>
-              </>
+              </div>
             ))}
         </div>
       </div>

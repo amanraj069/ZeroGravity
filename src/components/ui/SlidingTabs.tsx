@@ -76,7 +76,7 @@ export default function SlidingTabs<T extends string>({
       ref={listRef}
       role="tablist"
       className={`relative z-0 flex w-full overflow-x-auto border border-gray-200/50 bg-gray-100/80 backdrop-blur-xl dark:border-white/5 dark:bg-[#131313]/80 ${
-        lg ? "rounded-xl p-1.5" : `${size === "md" ? "h-11" : "h-10"} shrink-0 rounded-lg p-1`
+        lg ? "rounded-xl p-1 sm:p-1.5" : `${size === "md" ? "h-10 sm:h-11" : "h-9 sm:h-10"} shrink-0 rounded-lg p-1`
       } ${className}`}
     >
       {pill && (
@@ -100,7 +100,7 @@ export default function SlidingTabs<T extends string>({
             onClick={() => onChange(tab.id)}
             className={`press-none relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors ${
               lg
-                ? "rounded-xl px-5 py-2 text-xs sm:px-8 sm:py-2.5 sm:text-sm"
+                ? "rounded-xl px-5 py-1.5 text-xs sm:px-8 sm:py-2.5 sm:text-sm"
                 : dense
                   ? "rounded-md px-1.5 text-xs sm:px-3 sm:text-sm"
                   : "rounded-md px-3 text-[13px] sm:px-5 sm:text-sm"

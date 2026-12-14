@@ -48,7 +48,7 @@ export default function EmptyState({
         />
       </div>
       {compact ? (
-        <p className="mt-4 text-[15px] font-medium text-gray-900 dark:text-white">{title}</p>
+        <p className="mt-4 text-sm font-medium sm:text-[15px] text-gray-900 dark:text-white">{title}</p>
       ) : (
         <h2 className={`mt-5 ${emptyTitle}`}>{title}</h2>
       )}

@@ -31,8 +31,8 @@ export default function LoginCTASection() {
           </motion.div>
 
           <div className={`${landingContainer} relative z-10 max-w-2xl`}>
-            <h2 className="text-4xl font-light tracking-tight sm:text-5xl md:text-6xl">Ready to break free?</h2>
-            <p className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-white/60 sm:text-lg">
+            <h2 className="text-[30px] font-light tracking-tight sm:text-5xl md:text-6xl">Ready to break free?</h2>
+            <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-white/60 sm:mt-5 sm:text-lg">
               Your first streak is one task away. Make an account, plan today and tick something off.
             </p>
 

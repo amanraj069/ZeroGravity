@@ -10,8 +10,8 @@ export const ctaSecondary =
   "inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-5 text-sm font-medium text-gray-800 transition-colors hover:border-gray-300 hover:bg-gray-50 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:border-white/20 dark:hover:bg-[#1a1a1a]";
 export const buttonArrow = "transition-transform group-hover:translate-x-0.5";
 
-export const sectionHeading = "text-3xl font-light tracking-tight text-gray-900 dark:text-white sm:text-4xl";
-export const sectionLead = "mt-3 max-w-xl text-base leading-relaxed text-gray-600 dark:text-gray-400";
+export const sectionHeading = "text-2xl leading-tight font-light tracking-tight text-gray-900 dark:text-white sm:text-4xl";
+export const sectionLead = "mt-2 max-w-xl text-[13px] leading-relaxed sm:mt-3 sm:text-base text-gray-600 dark:text-gray-400";
 
 /** The dark space card of the old landing; the About page still uses it */
 export const spaceCard = "relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#07080c] text-white";

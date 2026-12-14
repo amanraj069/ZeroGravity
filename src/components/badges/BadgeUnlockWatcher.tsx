@@ -212,7 +212,7 @@ export default function BadgeUnlockWatcher() {
       {moment && current && (
         <motion.div
           key={`${moment.kind}-${current.id}`}
-          className="fixed bottom-0 left-[var(--shell-left)] right-0 top-[72px] z-[120] flex items-center justify-center bg-black/60 px-6 py-4 sm:p-4 backdrop-blur-sm sm:top-[64px]"
+          className="fixed bottom-0 left-[var(--shell-left)] right-0 top-14 z-[120] flex items-center justify-center bg-black/60 px-6 py-4 sm:p-4 backdrop-blur-sm sm:top-[64px]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

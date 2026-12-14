@@ -82,7 +82,7 @@ export default function HeroSection() {
             <div className="flex flex-col items-center">
               <AnimatedHeroElement>
                 {/* Value statement as the headline; the navbar already carries the brand name */}
-                <h1 className="mx-auto max-w-4xl text-5xl font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl">
+                <h1 className="mx-auto max-w-4xl text-[2.5rem] font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl">
                   Break free from
                   <br />
                   the ordinary.
@@ -90,32 +90,32 @@ export default function HeroSection() {
               </AnimatedHeroElement>
 
               <AnimatedHeroElement>
-                <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-white/60 sm:text-lg">
+                <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-white/60 sm:mt-6 sm:text-lg">
                   Plan your day, finish your tasks and keep your streak alive. ZeroGravity brings your goals, quizzes
                   and courses into one place.
                 </p>
               </AnimatedHeroElement>
 
               <AnimatedHeroElement>
-                <div className="mt-10 flex min-h-11 w-full flex-col items-center justify-center gap-3 sm:flex-row">
+                <div className="mt-8 flex min-h-11 w-full flex-row items-center justify-center gap-2.5 sm:mt-10 sm:gap-3">
                   {!isLoading &&
                     (isLoggedIn ? (
                       <>
-                        <Link href="/dashboard" className={`${primaryButton} w-full sm:w-auto`}>
+                        <Link href="/dashboard" className={`${primaryButton} max-sm:px-4`}>
                           Go to dashboard
                           <ArrowRight size={16} className={buttonArrow} />
                         </Link>
-                        <Link href="/profile" className={`${secondaryButton} w-full sm:w-auto`}>
+                        <Link href="/profile" className={`${secondaryButton} max-sm:px-4`}>
                           My profile
                         </Link>
                       </>
                     ) : (
                       <>
-                        <Link href="/signup" className={`${primaryButton} w-full sm:w-auto`}>
+                        <Link href="/signup" className={`${primaryButton} max-sm:px-4`}>
                           Start for free
                           <ArrowRight size={16} className={buttonArrow} />
                         </Link>
-                        <Link href="/login" className={`${secondaryButton} w-full sm:w-auto`}>
+                        <Link href="/login" className={`${secondaryButton} max-sm:px-4`}>
                           Log in
                         </Link>
                       </>
@@ -127,7 +127,7 @@ export default function HeroSection() {
               </AnimatedHeroElement>
 
               <AnimatedHeroElement>
-                <form onSubmit={handleQuizJoin} className="mt-8 flex items-center gap-3 text-sm">
+                <form onSubmit={handleQuizJoin} className="mt-8 flex items-center gap-3 text-[13px] sm:text-sm">
                   <label htmlFor="quiz-code" className="text-white/50">
                     Joining a quiz?
                   </label>
@@ -172,7 +172,7 @@ export default function HeroSection() {
             onClick={() =>
               document.getElementById("features")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" })
             }
-            className="flex flex-col items-center gap-1 text-sm text-white/60 transition-colors hover:text-white"
+            className="flex flex-col items-center gap-1 text-[13px] text-white/60 sm:text-sm transition-colors hover:text-white"
           >
             See how it works
             <motion.span

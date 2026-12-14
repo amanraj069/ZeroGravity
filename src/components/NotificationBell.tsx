@@ -139,7 +139,7 @@ export default function NotificationBell() {
           aria-label="Notifications"
           aria-expanded={isOpen}
         >
-          <Bell className="h-6 w-6 sm:h-5 sm:w-5" />
+          <Bell className="h-5 w-5" />
           {hasNewNotifications && (
             <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-[#fafafa] dark:ring-[#0c0c0c]" aria-label="Unread notifications" />
           )}

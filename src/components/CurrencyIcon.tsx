@@ -21,7 +21,7 @@ export const CurrencyIcon: React.FC<CurrencyIconProps> = ({ className = "", size
       {/* Soft emerald halo behind the gem */}
       <span
         aria-hidden
-        className="absolute rounded-full bg-emerald-300/30 blur-[5px] dark:bg-emerald-400/35 dark:blur-[6px]"
+        className="absolute rounded-full bg-emerald-300/15 blur-[4px] dark:bg-emerald-400/20 dark:blur-[5px]"
         style={{ width: px * 0.9, height: px * 0.9 }}
       />
       <svg
@@ -30,8 +30,8 @@ export const CurrencyIcon: React.FC<CurrencyIconProps> = ({ className = "", size
         viewBox="0 0 24 24"
         aria-hidden
         // Light backgrounds: a crisp small shadow so it doesn't wash out.
-        // Dark backgrounds: a bright tight glow on the edges, then a wider soft one.
-        className="relative [filter:drop-shadow(0_1px_1px_rgba(4,120,87,0.35))_drop-shadow(0_0_3px_rgba(16,185,129,0.35))] dark:[filter:drop-shadow(0_0_1.5px_rgba(167,243,208,0.9))_drop-shadow(0_0_6px_rgba(16,185,129,0.65))]"
+        // Dark backgrounds: a light edge glow, kept subtle so it sits level with the credit icon.
+        className="relative [filter:drop-shadow(0_1px_1px_rgba(4,120,87,0.3))] dark:[filter:drop-shadow(0_0_1px_rgba(167,243,208,0.55))_drop-shadow(0_0_3px_rgba(16,185,129,0.35))]"
       >
         {/* Four outer facets: lit from the top left */}
         <polygon points="12,1.5 1.5,12 12,12" fill="#6ee7b7" />

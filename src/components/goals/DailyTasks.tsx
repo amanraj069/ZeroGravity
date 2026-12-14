@@ -440,7 +440,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
           {!quizDisabledReason && (
             <div className="ai-glow" aria-hidden />
           )}
-          <div className={`relative flex ${labelled ? "h-10" : "h-9"} items-stretch rounded-lg bg-white dark:bg-[#0c0c0c]`}>
+          <div className={`relative flex h-9 items-stretch rounded-lg bg-white dark:bg-[#0c0c0c]`}>
             <button
               onClick={() => {
                 if (!quizDisabledReason) handleGiveQuiz();
@@ -534,7 +534,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
         <div className="ai-glow" aria-hidden />
         <button
           onClick={() => setShowStudyPlanner(true)}
-          className={`relative flex ${labelled ? "h-10 w-auto px-3" : "h-9 w-9 md:w-auto md:px-3"} shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-black text-sm font-medium text-white transition-colors hover:bg-gray-900 dark:bg-white dark:text-black dark:hover:bg-gray-100`}
+          className={`relative flex ${labelled ? "h-9 w-auto px-3" : "h-9 w-9 md:w-auto md:px-3"} shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-black text-sm font-medium text-white transition-colors hover:bg-gray-900 dark:bg-white dark:text-black dark:hover:bg-gray-100`}
           title="AI Study Planner"
           aria-label="AI Planner"
         >
@@ -684,13 +684,13 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
           onChange={(e) => setSelectedDate(e.target.value)}
           onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
           aria-label="Pick a date"
-          className="h-10 min-w-0 flex-1 cursor-pointer rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-900 outline-none transition-colors focus:border-gray-400 dark:border-white/10 dark:bg-[#131313] dark:text-gray-100 dark:[color-scheme:dark] dark:focus:border-white/25 md:w-40 md:flex-none md:shrink-0"
+          className="h-9 min-w-0 flex-1 cursor-pointer rounded-lg border md:h-10 border-gray-200 bg-white px-3 text-sm text-gray-900 outline-none transition-colors focus:border-gray-400 dark:border-white/10 dark:bg-[#131313] dark:text-gray-100 dark:[color-scheme:dark] dark:focus:border-white/25 md:w-40 md:flex-none md:shrink-0"
         />
         {phone && aiActions(true)}
         </div>
         {mounted ? (
           // One bar: ‹ previous week · the 7 days · next week ›
-          <div className="flex h-10 min-w-0 items-center gap-0.5 rounded-lg border border-gray-200/50 bg-gray-100/80 p-1 dark:border-white/5 dark:bg-[#131313]/80 md:flex-1">
+          <div className="flex h-9 min-w-0 items-center gap-0.5 rounded-lg border md:h-10 border-gray-200/50 bg-gray-100/80 p-1 dark:border-white/5 dark:bg-[#131313]/80 md:flex-1">
             <button
               type="button"
               onClick={() => shiftWeek(-1)}
@@ -749,7 +749,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
             </button>
           </div>
         ) : (
-          <div className="h-10 flex-1 rounded-lg border border-gray-200/50 bg-gray-100/80 dark:border-white/5 dark:bg-[#131313]/80" />
+          <div className="h-9 flex-1 rounded-lg border border-gray-200/50 md:h-10 bg-gray-100/80 dark:border-white/5 dark:bg-[#131313]/80" />
         )}
       </div>
 

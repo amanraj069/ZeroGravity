@@ -72,7 +72,7 @@ export default function StreakBrokenPopup({
     missedDays === 1 ? "You missed yesterday" : `You missed the last ${missedDays} days`;
 
   return (
-    <div className="fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4">
+    <div className="fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4">
       {/* Backdrop click closes */}
       <div className="absolute inset-0" onClick={onClose} aria-hidden />
 

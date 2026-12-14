@@ -15,7 +15,7 @@ interface BackButtonProps {
 
 const BackButtonInner: React.FC<BackButtonProps> = ({
   className = "text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors",
-  iconClassName = "w-6 h-6 sm:w-8 sm:h-8",
+  iconClassName = "w-5 h-5 sm:w-8 sm:h-8",
   label = "Go back",
   onClick,
   href,

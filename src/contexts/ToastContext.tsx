@@ -467,8 +467,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
 
       {/* Global Toast Container */}
-      {/* Top-right stack, just under the top bar (72px phone / 64px desktop) */}
-      <div className="pointer-events-none fixed inset-x-3 top-[84px] z-[100] flex flex-col items-end gap-2 sm:left-auto sm:right-6 sm:top-[76px]">
+      {/* Top-right stack, just under the top bar (56px phone / 64px desktop) */}
+      <div className="pointer-events-none fixed inset-x-3 top-[68px] z-[100] flex flex-col items-end gap-2 sm:left-auto sm:right-6 sm:top-[76px]">
         <AnimatePresence>
           {toasts.map((toast) => (
             <ToastItem key={toast.id} toast={toast} onRemove={removeToast} />

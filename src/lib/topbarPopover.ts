@@ -28,4 +28,4 @@ export function useClosesWithOtherPopovers(id: string, open: boolean, close: () 
  * it can never run off the screen whatever icon opened it. Wider screens: under its icon.
  */
 export const topbarPopoverPlacement =
-  "max-sm:fixed max-sm:inset-x-3 max-sm:top-[80px] max-sm:mt-0 max-sm:w-auto";
+  "max-sm:fixed max-sm:inset-x-3 max-sm:top-[62px] max-sm:mt-0 max-sm:w-auto";

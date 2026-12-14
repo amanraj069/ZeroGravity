@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard";
 import { BackButton } from "@/components/BackButton";
-import { sideSubtitle } from "@/components/PageHeader";
 import { hubCard as card, hubCardArrow } from "@/components/studentsHub/styles";
 import { sectionTitle } from "@/lib/ui";
 import {
@@ -156,14 +155,10 @@ export default function StudentsHub() {
           {/* Guests have no dashboard to go back to */}
           {isLoggedIn && <BackButton href="/dashboard" />}
           <div className="min-w-0">
-            <h1 className="truncate text-2xl font-light text-black dark:text-white sm:text-3xl">
+            <h1 className="truncate text-[22px] font-light text-black dark:text-white sm:text-3xl">
               Students Hub
             </h1>
-            <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400 sm:hidden">
-              Free tools and student discounts you can claim.
-            </p>
           </div>
-          <p className={sideSubtitle}>Free tools and student discounts you can claim.</p>
         </div>
 
         <div className="space-y-8 sm:space-y-10">

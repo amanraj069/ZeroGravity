@@ -350,7 +350,7 @@ export default function HostedQuizPage() {
     <div className="mb-4 flex shrink-0 items-center justify-between gap-3 sm:mb-6 sm:gap-4">
       <div className="flex min-w-0 items-center gap-3">
         <BackButton onClick={handleBackToPortal} label="Back to portal" />
-        <h1 className="truncate text-2xl font-light text-black dark:text-white sm:text-3xl">{quiz.title}</h1>
+        <h1 className="truncate text-[22px] font-light text-black dark:text-white sm:text-3xl">{quiz.title}</h1>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <button

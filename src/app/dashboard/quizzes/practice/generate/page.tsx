@@ -320,7 +320,7 @@ function GeneratePracticeQuizContent() {
                     {timed && <span className="text-sm font-medium tabular-nums text-gray-900 dark:text-white">{timePerQuestion}s</span>}
                   </div>
                   {timed ? (
-                    <div className="relative flex h-10 items-center">
+                    <div className="relative flex h-9 items-center sm:h-10">
                       <div className="h-1.5 w-full rounded-full bg-gray-200 dark:bg-white/10" />
                       <div className="absolute left-0 h-1.5 rounded-full bg-gray-900 dark:bg-white" style={{ width: `${timePct}%` }} />
                       <div
@@ -341,7 +341,7 @@ function GeneratePracticeQuizContent() {
                       />
                     </div>
                   ) : (
-                    <p className="flex h-10 items-center gap-2 rounded-lg bg-gray-50 px-3 text-sm text-gray-600 dark:bg-white/[0.04] dark:text-gray-300">
+                    <p className="flex h-9 items-center gap-2 sm:h-10 rounded-lg bg-gray-50 px-3 text-sm text-gray-600 dark:bg-white/[0.04] dark:text-gray-300">
                       <Timer className="h-4 w-4 shrink-0 text-gray-400" />
                       <span className="whitespace-nowrap">
                         Set by the AI

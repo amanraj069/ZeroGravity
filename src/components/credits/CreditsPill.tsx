@@ -79,8 +79,8 @@ export default function CreditsPill() {
         aria-label={`${spendable} AI credits available`}
         className="flex items-center gap-1.5 rounded-lg p-2 transition-colors hover:bg-gray-100 dark:hover:bg-white/[0.04]"
       >
-        <CreditIcon size={20} className="sm:h-[18px] sm:w-[18px]" />
-        <span className="text-base font-bold tabular-nums leading-none text-gray-700 dark:text-gray-200 sm:text-xs">
+        <CreditIcon size={18} />
+        <span className="text-[13px] font-bold tabular-nums leading-none text-gray-700 dark:text-gray-200 sm:text-xs">
           {spendable}
         </span>
       </button>
@@ -116,15 +116,27 @@ export default function CreditsPill() {
               </div>
               <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">Resets in {resetsIn(daily.resetsAt)}</p>
             </div>
-            <div className="flex items-baseline justify-between">
-              <dt className="text-gray-500 dark:text-gray-400">Bank</dt>
-              <dd className="font-medium tabular-nums text-gray-800 dark:text-gray-200">
-                {bank.balance} / {bank.cap}
-              </dd>
+            <div>
+              <div className="flex items-baseline justify-between">
+                <dt className="text-gray-500 dark:text-gray-400">Bank</dt>
+                <dd className="font-medium tabular-nums text-gray-800 dark:text-gray-200">
+                  {bank.balance} / {bank.cap}
+                </dd>
+              </div>
+              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-gray-100 dark:bg-white/[0.06]">
+                <div
+                  className="h-full rounded-full bg-gray-900 dark:bg-white"
+                  style={{ width: `${Math.min(100, (bank.balance / Math.max(1, bank.cap)) * 100)}%` }}
+                />
+              </div>
+              <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
+                {!data.settings.useBank && bank.balance > 0
+                  ? "Bank spending is off"
+                  : bank.balance >= bank.cap
+                    ? "Full: new rewards past the cap are lost"
+                    : "Fills from rewards you claim"}
+              </p>
             </div>
-            {!data.settings.useBank && bank.balance > 0 && (
-              <p className="text-[11px] text-gray-400 dark:text-gray-500">Bank spending is off</p>
-            )}
           </dl>
 
           <Link

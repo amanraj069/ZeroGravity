@@ -60,8 +60,9 @@ function timeLabel(iso: string, now: Date) {
   return d.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
+    ...(typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches
+      ? { hour: "numeric", minute: "2-digit" }
+      : {}),
   });
 }
 
@@ -278,7 +279,7 @@ export default function InboxPage() {
               <button
                 type="button"
                 onClick={markAllRead}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 active:scale-[0.98] dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-[#1a1a1a]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-[13px] font-medium sm:h-9 sm:px-3.5 sm:text-sm text-gray-700 transition-all hover:bg-gray-50 active:scale-[0.98] dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-[#1a1a1a]"
               >
                 <CheckCheck size={15} /> Mark all read
               </button>
@@ -327,6 +328,7 @@ export default function InboxPage() {
         {/* Filters: the same gliding switcher as the Goals page */}
         <SlidingTabs
           layoutId="inbox-filter"
+          dense
           active={filter}
           onChange={changeFilter}
           tabs={FILTERS.map((f) => ({

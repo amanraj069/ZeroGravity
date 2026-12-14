@@ -78,7 +78,7 @@ export default function CategoryPage() {
         <div className="mt-2 flex items-center gap-3 sm:mt-4">
           <BackButton href="/studentsHub" />
           <div>
-            <h1 className="text-2xl font-light text-black dark:text-white sm:text-3xl">
+            <h1 className="text-[22px] font-light text-black dark:text-white sm:text-3xl">
               Category not found
             </h1>
             <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400 sm:mt-1 sm:text-base">
@@ -103,7 +103,7 @@ export default function CategoryPage() {
           <div className="flex min-w-0 items-center gap-3">
             <BackButton href="/studentsHub" />
             <div className="min-w-0">
-              <h1 className="text-2xl font-light leading-tight text-black dark:text-white sm:text-3xl">
+              <h1 className="text-[22px] font-light leading-tight text-black dark:text-white sm:text-3xl">
                 {categoryInfo.title}
               </h1>
               <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400 md:hidden">{offerCount}</p>

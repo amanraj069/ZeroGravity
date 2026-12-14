@@ -138,13 +138,13 @@ export default function StreakIcon() {
           )}
           <StreakFlame
             state={isFireActive ? "active" : isPartiallyActive ? "partial" : "inactive"}
-            className="h-6 w-6 sm:h-5 sm:w-5"
+            className="h-5 w-5"
           />
         </div>
 
         {/* Streak Count */}
         <span
-          className={`text-base font-bold tabular-nums leading-none transition-colors duration-300 sm:text-xs ${isFireActive
+          className={`text-[13px] font-bold tabular-nums leading-none transition-colors duration-300 sm:text-xs ${isFireActive
             ? "text-orange-500 dark:text-orange-400"
             : isPartiallyActive
               ? "text-amber-600 dark:text-amber-500"

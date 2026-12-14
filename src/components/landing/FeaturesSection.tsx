@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
+import SlidingTabs from "@/components/ui/SlidingTabs";
+import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import {
   AnimatePresence,
   motion,
@@ -50,7 +51,7 @@ import { landingContainer, sectionHeading, sectionLead } from "./styles";
  * feature leaves the section. Left alone, it moves on by itself (a thin line under the tab counts
  * down). One preview window stays on screen throughout: a demo cursor clicks the sidebar (or the
  * Quizzes tabs) to change page, and the tab highlight leans a little towards the next tab as the
- * visitor scrolls. Touch screens, phones and short screens: the four simply stack.
+ * visitor scrolls. Touch screens, phones and short screens: a tab bar shows one feature at a time.
  */
 
 type Detail = { icon: LucideIcon; title: string; text: string };
@@ -78,9 +79,21 @@ const FEATURES: Feature[] = [
     title: "Say the goal. Get the plan.",
     body: "Describe what you want to get done, in your own words. The planner breaks it into tasks and longer goals.",
     details: [
-      { icon: Sparkles, title: "Plans from one sentence", text: "Type the goal and get dated tasks back." },
-      { icon: CalendarDays, title: "Fits your week", text: "Spread over the days, at a pace you can keep." },
-      { icon: Flame, title: "Feeds your streak", text: "Finish the day's tasks to keep it going." },
+      {
+        icon: Sparkles,
+        title: "Plans from one sentence",
+        text: "Type the goal and get dated tasks back.",
+      },
+      {
+        icon: CalendarDays,
+        title: "Fits your week",
+        text: "Spread over the days, at a pace you can keep.",
+      },
+      {
+        icon: Flame,
+        title: "Feeds your streak",
+        text: "Finish the day's tasks to keep it going.",
+      },
     ],
     href: "/dashboard/goals?tab=daily",
     cta: "Open the planner",
@@ -95,9 +108,21 @@ const FEATURES: Feature[] = [
     title: "Find the gaps before the interview does.",
     body: "Generate a quiz on any topic and see exactly which answers you missed, and why.",
     details: [
-      { icon: Layers, title: "Four difficulties", text: "Easy to GOD mode, with multi-answer questions." },
-      { icon: RotateCcw, title: "Three trials", text: "Retake it; the answers open when you're done." },
-      { icon: TrendingUp, title: "Progress by category", text: "See which topics are getting better." },
+      {
+        icon: Layers,
+        title: "Four difficulties",
+        text: "Easy to GOD mode, with multi-answer questions.",
+      },
+      {
+        icon: RotateCcw,
+        title: "Three trials",
+        text: "Retake it; the answers open when you're done.",
+      },
+      {
+        icon: TrendingUp,
+        title: "Progress by category",
+        text: "See which topics are getting better.",
+      },
     ],
     href: "/dashboard/quizzes",
     cta: "Try a practice quiz",
@@ -113,9 +138,21 @@ const FEATURES: Feature[] = [
     title: "Run a quiz for the whole room.",
     body: "Host a timed quiz for your team or class. Everyone plays from their own device.",
     details: [
-      { icon: QrCode, title: "Join with a code", text: "Six letters, or a QR code on the big screen." },
-      { icon: Timer, title: "Timed questions", text: "Every question runs on its own clock." },
-      { icon: Trophy, title: "A leaderboard", text: "Scores move as the answers come in." },
+      {
+        icon: QrCode,
+        title: "Join with a code",
+        text: "Six letters, or a QR code on the big screen.",
+      },
+      {
+        icon: Timer,
+        title: "Timed questions",
+        text: "Every question runs on its own clock.",
+      },
+      {
+        icon: Trophy,
+        title: "A leaderboard",
+        text: "Scores move as the answers come in.",
+      },
     ],
     href: "/dashboard/quizzes",
     cta: "Host a quiz",
@@ -131,9 +168,21 @@ const FEATURES: Feature[] = [
     title: "Small days add up.",
     body: "Every finished day grows your streak. Points and badges mark the way.",
     details: [
-      { icon: Flame, title: "A daily streak", text: "Finish the day's tasks to grow it." },
-      { icon: Coins, title: "Points", text: "10 for each task, 15 more for a full day." },
-      { icon: Award, title: "Badges", text: "From bronze to cosmic, for the milestones." },
+      {
+        icon: Flame,
+        title: "A daily streak",
+        text: "Finish the day's tasks to grow it.",
+      },
+      {
+        icon: Coins,
+        title: "Points",
+        text: "10 for each task, 15 more for a full day.",
+      },
+      {
+        icon: Award,
+        title: "Badges",
+        text: "From bronze to cosmic, for the milestones.",
+      },
     ],
     href: "/badges",
     cta: "See the badges",
@@ -214,7 +263,10 @@ function Preview({ f, theme, onToggleTheme }: { f: Feature; theme: PreviewTheme;
 function Pinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTheme: () => void }) {
   const track = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
+  const { scrollYProgress } = useScroll({
+    target: track,
+    offset: ["start start", "end end"],
+  });
   const [active, setActive] = useState(0);
   const [engaged, setEngaged] = useState(false);
   const [restart, setRestart] = useState(0);
@@ -315,7 +367,10 @@ function Pinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTheme: 
       const top = el.getBoundingClientRect().top + window.scrollY;
       const range = el.offsetHeight - window.innerHeight;
       lockUntil.current = performance.now() + 480;
-      window.scrollTo({ top: top + range * (k / (N - 1)), behavior: reduce ? "auto" : "smooth" });
+      window.scrollTo({
+        top: top + range * (k / (N - 1)),
+        behavior: reduce ? "auto" : "smooth",
+      });
     },
     [reduce],
   );
@@ -326,7 +381,14 @@ function Pinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTheme: 
   // the page carry on. Arriving from above or below catches the visitor on the first or last
   // step, so momentum can never carry the page through the section and back.
   useEffect(() => {
-    const gesture = { last: 0, releasing: false, handled: false, dir: 0, start: 0, peak: 0 };
+    const gesture = {
+      last: 0,
+      releasing: false,
+      handled: false,
+      dir: 0,
+      start: 0,
+      peak: 0,
+    };
     const stepFrom = (dir: 1 | -1) => {
       const el = track.current;
       if (!el) return "none" as const;
@@ -455,10 +517,11 @@ function Pinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTheme: 
               ref={listRef}
               role="tablist"
               aria-label="Features"
-              className="relative flex gap-1 rounded-xl border border-gray-200 bg-white p-1 dark:border-white/10 dark:bg-[#131313]"
+              // Looks exactly like SlidingTabs (the platform's switcher); only the pill is driven by the scroll here
+              className="relative z-0 flex h-10 rounded-lg border border-gray-200/50 bg-gray-100/80 p-1 backdrop-blur-xl dark:border-white/5 dark:bg-[#131313]/80"
             >
               <motion.span
-                className="absolute bottom-1 left-0 top-1 rounded-lg bg-gray-100 dark:bg-white/[0.07]"
+                className="absolute bottom-1 left-0 top-1 -z-10 rounded-md border border-gray-200/50 bg-white shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-[#1e1e1e] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)]"
                 style={{ x: pillX, width: pillW }}
                 aria-hidden
               />
@@ -473,14 +536,13 @@ function Pinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTheme: 
                     aria-selected={on}
                     aria-controls="feature-panel"
                     onClick={() => goTo(i)}
-                    className={`press-none relative flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                    className={`press-none relative flex items-center justify-center whitespace-nowrap rounded-md px-5 text-sm font-medium transition-colors ${
                       on
-                        ? "text-gray-900 dark:text-white"
-                        : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                        ? "text-black dark:text-white"
+                        : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
                     }`}
                   >
-                    <ft.icon className="relative h-4 w-4" strokeWidth={1.75} />
-                    <span className="relative whitespace-nowrap">{ft.tab}</span>
+                    <span className="relative">{ft.tab}</span>
                     {on && counting && (
                       <span className="absolute inset-x-3 bottom-0.5 h-[2px] overflow-hidden rounded-full" aria-hidden>
                         <span
@@ -581,55 +643,345 @@ function LazyMock({ f, theme, onToggleTheme }: { f: Feature; theme: PreviewTheme
   );
 }
 
-/** Stacked: phones and short screens */
-function Stacked({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTheme: () => void }) {
+/** Short tab labels for the phone tab bar */
+const SHORT: Record<string, string> = {
+  planner: "Planner",
+  quizzes: "Practice",
+  live: "Live",
+  streaks: "Streaks",
+};
+
+/** The call to action under a feature ("Open the planner") */
+function FeatureLink({ f, className = "" }: { f: Feature; className?: string }) {
   return (
-    <div className={`${landingContainer} pb-20 pt-20 sm:pb-28 sm:pt-28`}>
+    <Link
+      href={f.href}
+      className={`group inline-flex items-center gap-1.5 text-sm font-medium text-gray-900 dark:text-white ${className}`}
+    >
+      {f.cta}
+      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+    </Link>
+  );
+}
+
+/**
+ * Tabbed: phones, tablets and short screens. One feature at a time (like the pinned layout) so
+ * the page stays short: a tab bar, the pitch, the preview, then its link.
+ */
+function Tabbed({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTheme: () => void }) {
+  const [active, setActive] = useState(0);
+  const f = FEATURES[active];
+  return (
+    <div className={`${landingContainer} pb-12 pt-16 sm:py-24`}>
       <AnimatedSection>
         <Header />
       </AnimatedSection>
-      <div className="mt-14 space-y-20 sm:space-y-24">
-        {FEATURES.map((f) => (
-          <AnimatedSection
+
+      <AnimatedSection className="mt-6 sm:mt-10">
+        {/* The platform's own switcher, so the home page matches the app */}
+        <SlidingTabs
+          tabs={FEATURES.map((ft) => ({
+            id: ft.id,
+            label: SHORT[ft.id] ?? ft.tab,
+          }))}
+          active={f.id}
+          onChange={(id) =>
+            setActive(
+              Math.max(
+                0,
+                FEATURES.findIndex((ft) => ft.id === id),
+              ),
+            )
+          }
+          dense
+          className="mx-auto max-w-xl"
+        />
+
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
             key={f.id}
-            className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14"
+            role="tabpanel"
+            aria-label={f.tab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.22, ease }}
+            className="mt-8 grid grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14"
           >
             <div>
-              <p className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
-                <f.icon className="h-4 w-4" strokeWidth={1.75} />
-                {f.tab}
+              <h3 className="text-balance text-xl font-light tracking-tight text-gray-900 dark:text-white sm:text-[1.75rem] sm:leading-tight">
+                {f.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400 sm:mt-3 sm:text-[15px]">
+                {f.body}
               </p>
-              <Copy f={f} />
+              {/* Beside the text on wide screens; below the demo on phones and tablets */}
+              <FeatureLink f={f} className="mt-4 max-lg:hidden" />
             </div>
             <LazyMock f={f} theme={theme} onToggleTheme={onToggleTheme} />
-          </AnimatedSection>
-        ))}
+            <FeatureLink f={f} className="-mt-1 justify-self-start lg:hidden" />
+          </motion.div>
+        </AnimatePresence>
+      </AnimatedSection>
+    </div>
+  );
+}
+
+/** Phone steps: the same distance per feature as Pinned, in small-viewport units so it holds still while the address bar moves */
+const PHONE_STEP_SVH = 65;
+
+/**
+ * The demo on phones: drawn at 90% so its contents suit a phone (it is laid out wider by the
+ * same factor, so it still fills the width), and smaller still when the screen is short.
+ * Takes exactly the height it shows at, so the block around it can be centred.
+ */
+const PHONE_MOCK_SCALE = 0.9;
+function FitMock({ avail, children }: { avail: number; children: ReactNode }) {
+  const inner = useRef<HTMLDivElement>(null);
+  const [natural, setNatural] = useState(0);
+  useEffect(() => {
+    const i = inner.current;
+    if (!i) return;
+    const measure = () => setNatural(i.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(i);
+    return () => ro.disconnect();
+  }, []);
+  const scale = natural && avail > 0 ? Math.min(PHONE_MOCK_SCALE, avail / natural) : PHONE_MOCK_SCALE;
+  return (
+    <div className="relative shrink-0" style={{ height: natural ? natural * scale : undefined }}>
+      <div
+        ref={inner}
+        className="absolute left-0 top-0 origin-top-left"
+        style={{ width: `${100 / scale}%`, transform: `scale(${scale})` }}
+      >
+        {children}
       </div>
     </div>
   );
 }
 
+/**
+ * PhonePinned: phones and tablets tall enough for it. Like Pinned on desktop, the section holds
+ * still under the top bar while scrolling walks through the features one by one; past the last
+ * one the page carries on. A scroll that stops between two features settles on the nearer one,
+ * and the tabs jump.
+ */
+function PhonePinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTheme: () => void }) {
+  const track = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  // 56px: the landing navbar on phones (h-14); the pinned part sits right under it
+  const BAR = 56;
+  const { scrollYProgress } = useScroll({
+    target: track,
+    offset: [`start ${BAR}px`, "end end"],
+  });
+  const [active, setActive] = useState(0);
+  const near = useInView(track, { once: true, margin: "200px 0px" });
+
+  useMotionValueEvent(scrollYProgress, "change", (p) => {
+    const i = Math.min(N - 1, Math.max(0, Math.round(p * (N - 1))));
+    setActive((a) => (a === i ? a : i));
+  });
+
+  const stepTop = useCallback((k: number) => {
+    const el = track.current;
+    if (!el) return null;
+    const top = el.getBoundingClientRect().top + window.scrollY - BAR;
+    const range = el.offsetHeight - (window.innerHeight - BAR);
+    return top + range * (k / (N - 1));
+  }, []);
+  const goTo = useCallback(
+    (k: number) => {
+      const y = stepTop(k);
+      if (y !== null) window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+    },
+    [reduce, stepTop],
+  );
+
+  // When a scroll comes to rest inside the section, settle on the nearest feature
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const settle = () => {
+      const el = track.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const pinnedNow = r.top <= BAR + 1 && r.bottom >= window.innerHeight - 1;
+      if (!pinnedNow) return;
+      // From the page position itself: the progress value may not have caught up with this scroll yet
+      const first = stepTop(0);
+      const last = stepTop(N - 1);
+      if (first === null || last === null || last <= first) return;
+      const k = Math.round(((window.scrollY - first) / (last - first)) * (N - 1));
+      const y = stepTop(Math.min(N - 1, Math.max(0, k)));
+      if (y !== null && Math.abs(window.scrollY - y) > 4) {
+        window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+      }
+    };
+    const hasScrollEnd = "onscrollend" in window;
+    const onScroll = () => {
+      clearTimeout(t);
+      t = setTimeout(settle, 160);
+    };
+    if (hasScrollEnd) window.addEventListener("scrollend", settle);
+    else window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("scrollend", settle);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [reduce, stepTop]);
+
+  // The space left for the demo once the words and the link have theirs
+  const region = useRef<HTMLDivElement>(null);
+  const words = useRef<HTMLDivElement>(null);
+  const link = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [avail, setAvail] = useState(0);
+  // Centring leaves space above the tabs; the track is pulled up by that much so that, before the
+  // section pins, the tabs follow the heading at a normal distance
+  const [slack, setSlack] = useState(0);
+  useEffect(() => {
+    const r = region.current;
+    const t = tabsRef.current;
+    if (!r || !t) return;
+    const measure = () => setSlack(Math.max(0, t.getBoundingClientRect().top - r.getBoundingClientRect().top));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(r);
+    Array.from(r.children).forEach((c) => ro.observe(c));
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => {
+    const r = region.current;
+    if (!r) return;
+    const measure = () => {
+      const used = [tabsRef, words, link].reduce((sum, el) => sum + (el.current?.offsetHeight ?? 0), 0);
+      // 28px under the tabs (mb-7), 20px under the words (mb-5), 16px above the link (mt-4), 16px to spare
+      setAvail(r.clientHeight - used - 28 - 20 - 16 - 16);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(r);
+    return () => ro.disconnect();
+  }, []);
+
+  const f = FEATURES[active];
+  return (
+    <>
+      <div className={`${landingContainer} pt-16`}>
+        <AnimatedSection>
+          <Header />
+        </AnimatedSection>
+      </div>
+      <div
+        ref={track}
+        className="relative"
+        style={{ marginTop: 28 - slack, height: `calc(100svh - ${BAR}px + ${(N - 1) * PHONE_STEP_SVH}svh)` }}
+      >
+        <div className="sticky flex h-[calc(100dvh-3.5rem)] flex-col pb-4 pt-3" style={{ top: BAR }}>
+          <div className={`${landingContainer} flex min-h-0 flex-1 flex-col`}>
+            {/* Tabs, words, demo and link sit together in the middle of the screen */}
+            <div ref={region} className="flex min-h-0 flex-1 flex-col justify-center">
+              <div ref={tabsRef} className="mb-7 shrink-0">
+                <SlidingTabs
+                  tabs={FEATURES.map((ft) => ({ id: ft.id, label: SHORT[ft.id] ?? ft.tab }))}
+                  active={f.id}
+                  onChange={(id) =>
+                    goTo(
+                      Math.max(
+                        0,
+                        FEATURES.findIndex((ft) => ft.id === id),
+                      ),
+                    )
+                  }
+                  dense
+                  className="mx-auto max-w-xl"
+                />
+              </div>
+              {/* A fixed height for the words, so the demo below doesn't jump between features */}
+              <div ref={words} className="relative mb-5 h-[96px] shrink-0">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={f.id}
+                    role="tabpanel"
+                    aria-label={f.tab}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.22, ease }}
+                  >
+                    <h3 className="text-balance text-lg font-light leading-snug tracking-tight text-gray-900 dark:text-white">
+                      {f.title}
+                    </h3>
+                    <p className="mt-1.5 line-clamp-3 text-[13px] leading-relaxed text-gray-600 dark:text-gray-400">
+                      {f.body}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+              <FitMock avail={avail}>
+                {near ? (
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={f.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.22, ease }}
+                    >
+                      <Preview f={f} theme={theme} onToggleTheme={onToggleTheme} />
+                    </motion.div>
+                  </AnimatePresence>
+                ) : (
+                  <div className="h-[422px] rounded-2xl border border-white/10 bg-[#070707]" />
+                )}
+              </FitMock>
+              <div ref={link} className="mt-4 shrink-0">
+                <FeatureLink f={f} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
 export default function FeaturesSection() {
-  // Server and first paint use the stacked layout; wide, tall screens with a mouse or trackpad
+  // Server and first paint use the tabbed layout; wide, tall screens with a mouse or trackpad
   // switch to pinned (the section is well below the fold, so the switch is never seen)
   const [pinned, setPinned] = useState(false);
+  // Phones and tablets tall enough to hold a feature on screen step through them the same way
+  const [phonePinned, setPhonePinned] = useState(false);
   // The previews' own theme, shared by all five; dark until someone switches it
   const [theme, setTheme] = useState<PreviewTheme>("dark");
   const onToggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px) and (min-height: 720px) and (hover: hover) and (pointer: fine)");
-    const update = () => setPinned(mq.matches);
+    const phone = window.matchMedia("(max-width: 1023px) and (min-height: 600px)");
+    const update = () => {
+      setPinned(mq.matches);
+      setPhonePinned(!mq.matches && phone.matches);
+    };
     update();
     mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+    phone.addEventListener("change", update);
+    return () => {
+      mq.removeEventListener("change", update);
+      phone.removeEventListener("change", update);
+    };
   }, []);
 
   return (
-    <section id="features" className={pinned ? "pb-16" : undefined}>
+    <section id="features" className={pinned ? "pb-16" : phonePinned ? "pb-10" : undefined}>
       {pinned ? (
         <Pinned theme={theme} onToggleTheme={onToggleTheme} />
+      ) : phonePinned ? (
+        <PhonePinned theme={theme} onToggleTheme={onToggleTheme} />
       ) : (
-        <Stacked theme={theme} onToggleTheme={onToggleTheme} />
+        <Tabbed theme={theme} onToggleTheme={onToggleTheme} />
       )}
     </section>
   );

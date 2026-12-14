@@ -8,7 +8,7 @@ import { getBorderStyle, getAnimationClass, getTierColor } from "@/services/shop
 import { unreadStore } from "@/lib/unreadStore";
 import { isGuestLockedPath, isShellPath, isGuestAppPath } from "@/components/app-shell/shellRoutes";
 import { isActive, sectionFor, NAV_GROUPS } from "@/components/app-shell/navigation";
-import { displayTitle, isReward, kindOf } from "@/components/inbox/notificationKinds";
+import { displayMessage, displayTitle, isReward, kindOf } from "@/components/inbox/notificationKinds";
 import { claimOverlay, releaseOverlay, overlayBusy } from "@/lib/overlayLock";
 import type { Notification } from "@/services/notificationService";
 
@@ -281,6 +281,21 @@ test.describe("inbox kinds", () => {
     expect(displayTitle("🏆🔥 Streak saved")).toBe("Streak saved");
     expect(displayTitle("No emoji")).toBe("No emoji");
     expect(displayTitle("🎉")).toBe("🎉");
+  });
+
+  test("saved reward messages are cut down to one short line", () => {
+    expect(displayMessage("Congratulations! You ranked 1st in this week's leaderboard. You've received 1000 points!")).toBe(
+      "You topped this week's leaderboard. Nice work!",
+    );
+    expect(
+      displayMessage(
+        "Congratulations! You ranked 12th in this week's leaderboard. You've received 50 points and 5 AI credits! Claim them within 5 days.",
+      ),
+    ).toBe("You finished 12th on this week's leaderboard. Nice work!");
+    expect(displayMessage("100 AI credits for your bank. Claim them within 5 days.")).toBe("Your monthly AI credits are here.");
+    expect(displayMessage("You logged in 7 days in a row. Here are 20 AI credits for your bank.")).toBe("Seven days in a row. Keep it going!");
+    expect(displayMessage("Gold Achiever. Here are 20 AI credits for your bank.")).toBe("Gold Achiever.");
+    expect(displayMessage("Your quiz is ready.")).toBe("Your quiz is ready.");
   });
 
   test("anything with points is a reward; unknown types read as updates", () => {
