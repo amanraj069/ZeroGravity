@@ -848,7 +848,7 @@ export default function PhotoEditor({
   };
 
   return (
-    <div className="zg-dialog-backdrop fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-2 sm:p-4">
+    <div className="zg-dialog-backdrop fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl p-2 sm:p-4">
       <div
         role="dialog"
         aria-modal="true"

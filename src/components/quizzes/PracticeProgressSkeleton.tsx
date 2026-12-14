@@ -13,7 +13,7 @@ export function PracticeProgressSkeleton() {
           <div className="mb-4 flex flex-col justify-between gap-3 sm:mb-6 sm:gap-4 md:flex-row md:items-center">
             <div className="flex items-center gap-3">
               <BackButton href="/dashboard/quizzes" />
-              <h1 className="text-2xl font-light text-black dark:text-white sm:text-3xl">Practice progress</h1>
+              <h1 className="text-[22px] font-light text-black dark:text-white sm:text-3xl">Practice progress</h1>
             </div>
             <div className="skeleton h-10 w-full rounded-lg md:w-56" />
           </div>

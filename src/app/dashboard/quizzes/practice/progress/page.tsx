@@ -363,7 +363,7 @@ export default function PracticeProgressPage() {
           <div className="mb-4 flex flex-col justify-between gap-3 sm:mb-6 sm:gap-4 md:flex-row md:items-center">
             <div className="flex min-w-0 items-center gap-3">
               <BackButton />
-              <h1 className="truncate text-2xl font-light text-black dark:text-white sm:text-3xl">Practice progress</h1>
+              <h1 className="truncate text-[22px] font-light text-black dark:text-white sm:text-3xl">Practice progress</h1>
             </div>
             {categories.length > 0 && (
               <SlidingTabs

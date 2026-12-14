@@ -30,8 +30,8 @@ import { BackButton } from "@/components/BackButton";
 import { pageContainer } from "@/lib/ui";
 import CreateQuizSkeleton from "@/components/quizzes/CreateQuizSkeleton";
 import Modal from "@/components/ui/Modal";
+import SlidingTabs from "@/components/ui/SlidingTabs";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import { motion } from "framer-motion";
 
 const emptyQuestion = (): QuizQuestion => ({
   text: "",
@@ -1197,100 +1197,37 @@ Give me the final combined JSON array with the new questions added:`;
                           <label className="text-xs font-medium text-gray-500 dark:text-gray-400">
                             Questions
                           </label>
-                          <div className="flex h-8 bg-gray-100/80 dark:bg-[#131313]/80 p-0.5 rounded-lg border border-gray-200/50 dark:border-white/5 relative z-0">
-                            {[1, 5, 10, 15].map((num) => {
-                              const isActive = aiNumQuestions === String(num);
-                              return (
-                                <button
-                                  key={num}
-                                  type="button"
-                                  onClick={() => setAiNumQuestions(String(num))}
-                                  disabled={isGenerating}
-                                  className={`flex-1 relative px-1 text-xs font-medium rounded-md transition-colors z-10 ${
-                                    isActive
-                                      ? "text-black dark:text-white"
-                                      : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                                  }`}
-                                >
-                                  {isActive && (
-                                    <motion.div
-                                      layoutId="ai-questions-tab-after"
-                                      className="absolute inset-0 bg-white dark:bg-[#1e1e1e] shadow-[0_2px_8px_rgba(0,0,0,0.05)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-md"
-                                      transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                                      style={{ zIndex: -1 }}
-                                    />
-                                  )}
-                                  {num}
-                                </button>
-                              );
-                            })}
-                          </div>
+                          <SlidingTabs
+                            tabs={[1, 5, 10, 15].map((n) => ({ id: String(n), label: String(n) }))}
+                            active={aiNumQuestions}
+                            onChange={setAiNumQuestions}
+                            dense
+                            className={isGenerating ? "pointer-events-none opacity-60" : ""}
+                          />
                         </div>
                         <div className="flex flex-col gap-1.5">
                           <label className="text-xs font-medium text-gray-500 dark:text-gray-400">
                             Options per Q
                           </label>
-                          <div className="flex h-8 bg-gray-100/80 dark:bg-[#131313]/80 p-0.5 rounded-lg border border-gray-200/50 dark:border-white/5 relative z-0">
-                            {[2, 3, 4, 5, 6].map((num) => {
-                              const isActive = aiNumOptions === String(num);
-                              return (
-                                <button
-                                  key={num}
-                                  type="button"
-                                  onClick={() => setAiNumOptions(String(num))}
-                                  disabled={isGenerating}
-                                  className={`flex-1 relative px-1 text-xs font-medium rounded-md transition-colors z-10 ${
-                                    isActive
-                                      ? "text-black dark:text-white"
-                                      : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                                  }`}
-                                >
-                                  {isActive && (
-                                    <motion.div
-                                      layoutId="ai-options-tab-after"
-                                      className="absolute inset-0 bg-white dark:bg-[#1e1e1e] shadow-[0_2px_8px_rgba(0,0,0,0.05)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-md"
-                                      transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                                      style={{ zIndex: -1 }}
-                                    />
-                                  )}
-                                  {num}
-                                </button>
-                              );
-                            })}
-                          </div>
+                          <SlidingTabs
+                            tabs={[2, 3, 4, 5, 6].map((n) => ({ id: String(n), label: String(n) }))}
+                            active={aiNumOptions}
+                            onChange={setAiNumOptions}
+                            dense
+                            className={isGenerating ? "pointer-events-none opacity-60" : ""}
+                          />
                         </div>
                         <div className="flex flex-col gap-1.5 col-span-1 sm:col-span-1">
                           <label className="text-xs font-medium text-gray-500 dark:text-gray-400">
                             Difficulty
                           </label>
-                          <div className="flex h-8 bg-gray-100/80 dark:bg-[#131313]/80 p-0.5 rounded-lg border border-gray-200/50 dark:border-white/5 relative z-0">
-                            {["Easy", "Medium", "Hard"].map((level) => {
-                              const isActive = aiDifficulty === level;
-                              return (
-                                <button
-                                  key={level}
-                                  type="button"
-                                  onClick={() => setAiDifficulty(level)}
-                                  disabled={isGenerating}
-                                  className={`flex-1 relative px-1 text-xs font-medium rounded-md transition-colors z-10 ${
-                                    isActive
-                                      ? "text-black dark:text-white"
-                                      : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                                  }`}
-                                >
-                                  {isActive && (
-                                    <motion.div
-                                      layoutId="ai-difficulty-tab-after"
-                                      className="absolute inset-0 bg-white dark:bg-[#1e1e1e] shadow-[0_2px_8px_rgba(0,0,0,0.05)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-md"
-                                      transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                                      style={{ zIndex: -1 }}
-                                    />
-                                  )}
-                                  {level.charAt(0)}
-                                </button>
-                              );
-                            })}
-                          </div>
+                          <SlidingTabs
+                            tabs={["Easy", "Medium", "Hard"].map((l) => ({ id: l, label: l.charAt(0) }))}
+                            active={aiDifficulty}
+                            onChange={setAiDifficulty}
+                            dense
+                            className={isGenerating ? "pointer-events-none opacity-60" : ""}
+                          />
                         </div>
                       </div>
                     )}
@@ -1333,34 +1270,13 @@ Give me the final combined JSON array with the new questions added:`;
                         <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                           Questions
                         </label>
-                        <div className="flex h-10 bg-gray-100/80 dark:bg-[#131313]/80 p-1 rounded-lg border border-gray-200/50 dark:border-white/5 relative z-0">
-                          {[1, 5, 10, 15].map((num) => {
-                            const isActive = aiNumQuestions === String(num);
-                            return (
-                              <button
-                                key={num}
-                                type="button"
-                                onClick={() => setAiNumQuestions(String(num))}
-                                disabled={isGenerating}
-                                className={`flex-1 relative px-2 text-[13px] sm:text-sm font-medium rounded-md whitespace-nowrap transition-colors z-10 ${
-                                  isActive
-                                    ? "text-black dark:text-white"
-                                    : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                                }`}
-                              >
-                                {isActive && (
-                                  <motion.div
-                                    layoutId="ai-questions-tab-before"
-                                    className="absolute inset-0 bg-white dark:bg-[#1e1e1e] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-md"
-                                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                                    style={{ zIndex: -1 }}
-                                  />
-                                )}
-                                {num}Q
-                              </button>
-                            );
-                          })}
-                        </div>
+                        <SlidingTabs
+                          tabs={[1, 5, 10, 15].map((n) => ({ id: String(n), label: `${n}Q` }))}
+                          active={aiNumQuestions}
+                          onChange={setAiNumQuestions}
+                          dense
+                          className={isGenerating ? "pointer-events-none opacity-60" : ""}
+                        />
                       </div>
 
                       {/* Options per Question */}
@@ -1368,34 +1284,13 @@ Give me the final combined JSON array with the new questions added:`;
                         <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                           Options per Q
                         </label>
-                        <div className="flex h-10 bg-gray-100/80 dark:bg-[#131313]/80 p-1 rounded-lg border border-gray-200/50 dark:border-white/5 relative z-0">
-                          {[2, 3, 4, 5, 6].map((num) => {
-                            const isActive = aiNumOptions === String(num);
-                            return (
-                              <button
-                                key={num}
-                                type="button"
-                                onClick={() => setAiNumOptions(String(num))}
-                                disabled={isGenerating}
-                                className={`flex-1 relative px-2 text-[13px] sm:text-sm font-medium rounded-md whitespace-nowrap transition-colors z-10 ${
-                                  isActive
-                                    ? "text-black dark:text-white"
-                                    : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                                }`}
-                              >
-                                {isActive && (
-                                  <motion.div
-                                    layoutId="ai-options-tab-before"
-                                    className="absolute inset-0 bg-white dark:bg-[#1e1e1e] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-md"
-                                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                                    style={{ zIndex: -1 }}
-                                  />
-                                )}
-                                {num}
-                              </button>
-                            );
-                          })}
-                        </div>
+                        <SlidingTabs
+                          tabs={[2, 3, 4, 5, 6].map((n) => ({ id: String(n), label: String(n) }))}
+                          active={aiNumOptions}
+                          onChange={setAiNumOptions}
+                          dense
+                          className={isGenerating ? "pointer-events-none opacity-60" : ""}
+                        />
                       </div>
                     </div>
 
@@ -1405,34 +1300,13 @@ Give me the final combined JSON array with the new questions added:`;
                         <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                           Difficulty
                         </label>
-                        <div className="flex h-10 bg-gray-100/80 dark:bg-[#131313]/80 p-1 rounded-lg border border-gray-200/50 dark:border-white/5 relative z-0">
-                          {["Easy", "Medium", "Hard"].map((level) => {
-                            const isActive = aiDifficulty === level;
-                            return (
-                              <button
-                                key={level}
-                                type="button"
-                                onClick={() => setAiDifficulty(level)}
-                                disabled={isGenerating}
-                                className={`flex-1 relative px-2 text-[13px] sm:text-sm font-medium rounded-md whitespace-nowrap transition-colors z-10 ${
-                                  isActive
-                                    ? "text-black dark:text-white"
-                                    : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                                }`}
-                              >
-                                {isActive && (
-                                  <motion.div
-                                    layoutId="ai-difficulty-tab-before"
-                                    className="absolute inset-0 bg-white dark:bg-[#1e1e1e] shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] border border-gray-200/50 dark:border-white/10 rounded-md"
-                                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                                    style={{ zIndex: -1 }}
-                                  />
-                                )}
-                                {level}
-                              </button>
-                            );
-                          })}
-                        </div>
+                        <SlidingTabs
+                          tabs={["Easy", "Medium", "Hard"].map((l) => ({ id: l, label: l }))}
+                          active={aiDifficulty}
+                          onChange={setAiDifficulty}
+                          dense
+                          className={isGenerating ? "pointer-events-none opacity-60" : ""}
+                        />
                       </div>
 
                       {/* Generate Button */}

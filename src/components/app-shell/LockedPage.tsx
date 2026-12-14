@@ -900,7 +900,7 @@ export default function LockedPage({ pathname }: { pathname: string }) {
           </div>
 
           <div className="mt-10 text-center">
-            <h1 className="text-2xl font-light text-black dark:text-white sm:text-3xl">{title}</h1>
+            <h1 className="text-[22px] font-light text-black dark:text-white sm:text-3xl">{title}</h1>
             <p className="mx-auto mt-2 max-w-md text-balance text-sm leading-relaxed text-gray-500 dark:text-gray-400 sm:text-base">
               {blurb}
             </p>

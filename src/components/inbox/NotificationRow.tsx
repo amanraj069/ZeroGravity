@@ -5,7 +5,7 @@ import { Check, Clock, Loader2 } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { CreditIcon } from "@/components/credits/CreditIcon";
 import { isExpired, type Notification } from "@/services/notificationService";
-import { displayTitle, expiresLabel, kindOf } from "./notificationKinds";
+import { displayMessage, displayTitle, expiresLabel, kindOf } from "./notificationKinds";
 
 /** "1,000 [gem] + 30 [credit]": what a reward holds */
 function RewardAmounts({ points, credits, inverted }: { points: number; credits: number; inverted?: boolean }) {
@@ -14,14 +14,14 @@ function RewardAmounts({ points, credits, inverted }: { points: number; credits:
       {points > 0 && (
         <span className="inline-flex items-center">
           {points.toLocaleString()}
-          <CurrencyIcon size={11} className="shrink-0 !ml-1.5" />
+          <CurrencyIcon size={9} className="shrink-0 !ml-1" />
         </span>
       )}
       {points > 0 && credits > 0 && <span className={inverted ? "opacity-60" : "text-gray-400"}>+</span>}
       {credits > 0 && (
         <span className="inline-flex items-center gap-1">
           {credits}
-          <CreditIcon size={13} inverted={inverted} />
+          <CreditIcon size={16} inverted={inverted} />
         </span>
       )}
     </span>
@@ -84,16 +84,19 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
     </button>
   ) : null;
 
-  // The reward's state on the left: its deadline, or that it was claimed or expired
-  const status = canClaim && n.expiresAt ? (
-    <span
-      title={`Claim by ${new Date(n.expiresAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`}
-      className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-gray-400 dark:text-gray-500"
-    >
-      <Clock size={12} />
-      {expiresLabel(n.expiresAt)}
-    </span>
-  ) : claimed ? (
+  // A reward still to claim shows its deadline in brackets after the title
+  const deadline =
+    canClaim && n.expiresAt ? (
+      <span
+        title={`Claim by ${new Date(n.expiresAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`}
+        className="whitespace-nowrap text-xs font-normal text-gray-400 dark:text-gray-500"
+      >
+        {" "}({expiresLabel(n.expiresAt)})
+      </span>
+    ) : null;
+
+  // Where the button would be once there is none: claimed or expired
+  const status = claimed ? (
     <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
       <Check size={13} strokeWidth={2.5} /> Claimed <RewardAmounts points={n.points} credits={credits} />
     </span>
@@ -112,16 +115,16 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
       transition={{ duration: 0.2 }}
       onClick={() => !n.isRead && onRead(n._id)}
       className={`group flex items-center transition-colors hover:bg-gray-50 dark:hover:bg-white/[0.03] ${
-        compact ? "gap-3 px-4 py-3.5" : "gap-3.5 px-4 py-4 sm:px-5"
+        compact ? "gap-3 px-4 py-3.5" : "gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-5 sm:py-4"
       } ${n.isRead ? "" : "cursor-pointer"}`}
     >
       {/* Kind icon; the red dot sits on its corner while unread */}
       <span
         className={`relative flex shrink-0 items-center justify-center self-start rounded-lg ${kind.tile} ${
-          compact ? "h-8 w-8" : "h-9 w-9 sm:self-center"
+          compact ? "h-8 w-8" : "h-8 w-8 sm:h-9 sm:w-9 sm:self-center"
         }`}
       >
-        <Icon size={compact ? 15 : 17} strokeWidth={1.75} />
+        <Icon size={compact ? 15 : 17} strokeWidth={1.75} className={compact ? "" : "max-sm:h-[15px] max-sm:w-[15px]"} />
         {!n.isRead && (
           <span
             className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#131313]"
@@ -133,38 +136,45 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-3">
           <p
-            className={`min-w-0 text-sm ${
+            className={`min-w-0 text-[13px] sm:text-sm ${
               n.isRead ? "text-gray-600 dark:text-gray-400" : "font-medium text-gray-900 dark:text-white"
             }`}
           >
             {displayTitle(n.title)}
+            {deadline}
           </p>
           {/* Phone (and the popover): time stays beside the title */}
           <span className={`shrink-0 text-xs text-gray-400 dark:text-gray-500 ${compact ? "" : "sm:hidden"}`}>{time}</span>
         </div>
         <p
-          className={`mt-0.5 leading-relaxed text-gray-500 dark:text-gray-400 ${
-            compact ? "line-clamp-2 text-xs" : "text-sm"
+          className={`mt-0.5 leading-snug text-gray-500 dark:text-gray-400 sm:leading-relaxed ${
+            compact ? "line-clamp-2 text-xs" : "text-[13px] sm:text-sm"
           }`}
         >
-          {n.message}
+          {displayMessage(n.message)}
         </p>
         {/* Popover and phones: status and action share one line under the message */}
         {(status || action) && (
-          <div className={`mt-2.5 flex min-h-7 items-center justify-between gap-3 ${compact ? "" : "sm:hidden"}`}>
+          <div
+            className={`flex items-center gap-3 ${action ? "mt-2 min-h-7 justify-between" : "mt-1 justify-end"} ${
+              compact ? "" : "sm:hidden"
+            }`}
+          >
+            {/* With no button (claimed, expired), the status takes the button's place on the right */}
             <div className="min-w-0">{status}</div>
             {action}
           </div>
         )}
-        {/* Wider Inbox: the status sits under the message, the action in the right column */}
-        {!compact && status && <div className="mt-2 hidden sm:block">{status}</div>}
-      </div>
+              </div>
 
       {/* Wider screens: time on top, action under it, both on the right */}
       {!compact && (
         <div className="hidden shrink-0 flex-col items-end gap-2 self-stretch sm:flex">
           <span className="text-xs text-gray-400 dark:text-gray-500">{time}</span>
-          <div className="flex flex-1 items-center">{action}</div>
+          {/* The button; with no button (claimed, expired), the status in its place */}
+          <div className="flex flex-1 flex-col items-end justify-center gap-1.5">
+            {action ?? status}
+          </div>
         </div>
       )}
     </motion.li>

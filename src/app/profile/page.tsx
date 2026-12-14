@@ -580,7 +580,7 @@ export default function Profile() {
       {/* Border Picker Modal — locks body scroll, closes on backdrop click */}
       {showBorderPicker && (
         <div
-          className="zg-dialog-backdrop fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4"
+          className="zg-dialog-backdrop fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4"
           onClick={() => setShowBorderPicker(false)}
         >
           <div
@@ -671,7 +671,7 @@ export default function Profile() {
       {/* Badge Picker Modal */}
       {editingBadgeSlot !== null && badgeData && (
         <div
-          className="zg-dialog-backdrop fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4"
+          className="zg-dialog-backdrop fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4"
           onClick={() => setEditingBadgeSlot(null)}
         >
           <div

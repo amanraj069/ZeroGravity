@@ -1,7 +1,7 @@
 "use client";
 
 import { CreditIcon } from "@/components/credits/CreditIcon";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useHoldOverlay } from "@/lib/overlayLock";
 import { X, Check, Loader2 } from "lucide-react";
@@ -39,6 +39,15 @@ export default function LoginStreakBonus({
   useHoldOverlay("login-bonus");
   const [isClaiming, setIsClaiming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Phones: the days are a swipeable strip that opens with today in the middle
+  const stripRef = useRef<HTMLDivElement>(null);
+  const todayIndex = (streakInfo?.currentDay ?? 1) - 1;
+  useEffect(() => {
+    const strip = stripRef.current;
+    const card = strip?.querySelector<HTMLElement>(`[data-day="${todayIndex}"]`);
+    if (!strip || !card || strip.scrollWidth <= strip.clientWidth) return;
+    strip.scrollLeft = card.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2;
+  }, [todayIndex]);
 
   // Don't show if no streak info or already claimed
   if (!streakInfo || streakInfo.currentDay === 0 || streakInfo.claimed) {
@@ -101,7 +110,7 @@ export default function LoginStreakBonus({
   return (
     // The dim + blur fade in first, then the card glides up into place
     <motion.div
-      className="fixed top-[72px] sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 px-6 py-4 sm:p-4"
+      className="fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 z-50 flex h-[calc(100dvh-3.5rem)] items-center justify-center bg-black/60 px-4 py-4 sm:h-[calc(100dvh-64px)] sm:p-4"
       initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
       animate={{ opacity: 1, backdropFilter: "blur(8px)" }}
       exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
@@ -115,10 +124,12 @@ export default function LoginStreakBonus({
         role="dialog"
         aria-modal="true"
         aria-labelledby="streak-bonus-title"
-        className="relative w-full max-w-3xl max-h-full overflow-y-auto rounded-xl border border-gray-300 bg-white shadow-2xl dark:border-white/[0.16] dark:bg-[#0c0c0c]"
+        className="relative flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-gray-300 bg-white shadow-2xl dark:border-white/[0.16] dark:bg-[#0c0c0c]"
       >
+        {/* Header and days scroll if the screen is short; the claim bar below never does */}
+        <div className="min-h-0 flex-1 overflow-y-auto">
         {/* Header: the same night sky and planet as the home page */}
-        <div className="relative overflow-hidden bg-[#07080c] px-6 pt-8 pb-20 text-white md:px-8">
+        <div className="relative overflow-hidden bg-[#07080c] px-5 pt-6 pb-14 text-white sm:px-6 sm:pt-8 sm:pb-20 md:px-8">
           <StarField count={45} maxTop={75} seed={4} />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24" aria-hidden>
             <PlanetHorizon />
@@ -126,24 +137,28 @@ export default function LoginStreakBonus({
 
           <button
             onClick={onClose}
-            className="absolute right-4 top-4 z-10 text-white/50 transition-colors hover:text-white"
+            className="absolute right-3.5 top-3.5 z-10 text-white/50 sm:right-4 sm:top-4 transition-colors hover:text-white"
             aria-label="Close"
           >
             <X size={20} />
           </button>
 
           <div className="relative z-10">
-            <p className="text-sm text-white/50">Daily login bonus</p>
-            <h2 id="streak-bonus-title" className="mt-1 text-3xl font-light tracking-tight md:text-4xl">
+            <p className="text-[13px] text-white/50 sm:text-sm">Daily login bonus</p>
+            <h2 id="streak-bonus-title" className="mt-1 text-[26px] font-light tracking-tight sm:text-3xl md:text-4xl">
               {streakInfo.completed ? "7-day streak complete 🎉" : `Day ${streakInfo.currentDay} of 7`}
             </h2>
-            <p className="mt-2 text-sm text-white/60">{getWelcomeMessage()}</p>
+            <p className="mt-1.5 text-[13px] text-white/60 sm:mt-2 sm:text-sm">{getWelcomeMessage()}</p>
           </div>
         </div>
 
-        <div className="p-6 md:p-8">
-          {/* 7 days: rows on mobile, a strip on desktop */}
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-7 md:gap-3">
+        <div className="py-5 sm:p-6 md:p-8">
+          {/* 7 days: a swipeable strip on phones (spacers let day 1 and 7 sit in the middle), a grid on desktop */}
+          <div
+            ref={stripRef}
+            className="flex snap-x snap-mandatory gap-2 overflow-x-auto [scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)] sm:grid sm:snap-none sm:grid-cols-4 md:grid-cols-7 md:gap-3 [&::-webkit-scrollbar]:hidden"
+          >
+            <div aria-hidden className="w-[calc(50%-48px)] shrink-0 sm:hidden" />
             {STREAK_POINTS_BY_DAY.map((points, index) => {
               const dayNumber = index + 1;
               const isPastDay = dayNumber < streakInfo.currentDay;
@@ -152,13 +167,14 @@ export default function LoginStreakBonus({
               return (
                 <motion.div
                   key={dayNumber}
+                  data-day={index}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, delay: 0.1 + index * 0.04 }}
                   whileHover={isToday ? { y: -2 } : undefined}
                   whileTap={isToday ? { scale: 0.97 } : undefined}
                   onClick={isToday ? handleClaim : undefined}
-                  className={`flex min-w-0 items-center justify-between rounded-xl border px-4 py-3 transition-colors md:min-h-[140px] md:flex-col md:items-stretch md:justify-between md:px-3 md:py-4 ${
+                  className={`flex h-[104px] w-[88px] shrink-0 snap-center flex-col justify-between rounded-xl border px-3 py-3 transition-colors sm:h-auto sm:w-auto sm:min-w-0 sm:flex-row sm:items-center sm:px-4 md:min-h-[140px] md:flex-col md:items-stretch md:px-3 md:py-4 ${
                     isToday
                       ? "cursor-pointer border-gray-900 bg-gray-900 text-white shadow-lg dark:border-white dark:bg-white dark:text-gray-900"
                       : isPastDay
@@ -180,7 +196,7 @@ export default function LoginStreakBonus({
                   </div>
 
                   <span
-                    className={`whitespace-nowrap text-2xl font-semibold tabular-nums tracking-tight md:text-[22px] lg:text-2xl ${
+                    className={`whitespace-nowrap text-[22px] font-semibold tabular-nums tracking-tight sm:text-2xl md:text-[22px] lg:text-2xl ${
                       isToday
                         ? ""
                         : isPastDay
@@ -204,24 +220,29 @@ export default function LoginStreakBonus({
                 </motion.div>
               );
             })}
+            <div aria-hidden className="w-[calc(50%-48px)] shrink-0 sm:hidden" />
           </div>
 
           {/* Error Message */}
           {error && (
-            <div className="mt-5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400">
+            <div className="mx-5 mt-4 rounded-lg border border-red-200 sm:mx-0 sm:mt-5 bg-red-50 px-3.5 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400">
               {error}
             </div>
           )}
 
-          {/* Today's reward, progress to 1,000, and the claim button */}
-          <div className="mt-6 flex flex-col gap-5 border-t border-gray-200 pt-6 dark:border-white/10 md:flex-row md:items-center md:justify-between">
+        </div>
+        </div>
+
+        {/* Today's reward, progress to 1,000, and the claim button: always on screen */}
+        <div className="shrink-0 border-t border-gray-200 px-5 py-4 dark:border-white/10 sm:px-6 sm:py-5 md:px-8 md:py-6">
+          <div className="flex flex-col gap-3.5 sm:gap-5 md:flex-row md:items-center md:justify-between">
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-4 md:justify-start">
                 <div>
                   <p className="text-xs text-gray-500 dark:text-gray-400">{isCurrentDay ? "Available now" : "Next reward"}</p>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-2xl font-semibold tabular-nums text-gray-900 dark:text-white">
+                  <p className="mt-0.5 flex items-center gap-1.5 text-xl font-semibold sm:text-2xl tabular-nums text-gray-900 dark:text-white">
                     +{pointsToAward.toLocaleString()}
-                    <CurrencyIcon size={14} className="shrink-0 !ml-1" />
+                    <CurrencyIcon size={11} className="shrink-0 !ml-1" />
                     {streakInfo.currentDay === 7 && (
                       <span className="ml-2 inline-flex items-center gap-1 text-base font-medium text-gray-600 dark:text-gray-300">
                         + {DAY7_CREDITS}
@@ -238,7 +259,7 @@ export default function LoginStreakBonus({
                   {TOTAL_POINTS.toLocaleString()} this week
                 </p>
               </div>
-              <div className="mt-3 h-1.5 max-w-sm overflow-hidden rounded-full bg-gray-100 dark:bg-white/10">
+              <div className="mt-2.5 h-1.5 md:max-w-sm sm:mt-3 overflow-hidden rounded-full bg-gray-100 dark:bg-white/10">
                 <motion.div
                   className="h-full rounded-full bg-emerald-500"
                   initial={{ width: 0 }}
@@ -261,7 +282,7 @@ export default function LoginStreakBonus({
               ) : (
                 <>
                   Claim {pointsToAward.toLocaleString()}
-                  <CurrencyIcon size={14} className="shrink-0" />
+                  <CurrencyIcon size={9} className="shrink-0" />
                 </>
               )}
             </button>

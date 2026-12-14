@@ -72,7 +72,7 @@ function NavLink({
         onClick={onNavigate}
         title={collapsed ? `${item.label} (sign in to open)` : undefined}
         aria-current={active ? "page" : undefined}
-        className={`pressable press-soft group flex items-center gap-3 rounded-lg transition-colors ${roomy ? "h-11 text-[15px] sm:h-10" : "h-9 text-sm"} ${
+        className={`pressable press-soft group flex items-center gap-3 rounded-lg transition-colors ${roomy ? "h-10 text-sm" : "h-9 text-sm"} ${
           collapsed ? "justify-center px-0" : "px-2.5"
         } ${
           active
@@ -82,7 +82,7 @@ function NavLink({
       >
         <span className="relative shrink-0">
           <Icon
-            size={roomy ? 20 : 18}
+            size={18}
             strokeWidth={active ? 2 : 1.75}
             className={active ? "text-gray-900 dark:text-white" : "text-gray-400/80 dark:text-gray-600"}
           />
@@ -106,7 +106,7 @@ function NavLink({
       title={collapsed ? item.label : undefined}
       aria-current={active ? "page" : undefined}
       // Current section: contrast, not colour (a soft filled pill, full-strength text and icon)
-      className={`pressable press-soft group flex items-center gap-3 rounded-lg transition-colors ${roomy ? "h-11 text-[15px] sm:h-10" : "h-9 text-sm"} ${
+      className={`pressable press-soft group flex items-center gap-3 rounded-lg transition-colors ${roomy ? "h-10 text-sm" : "h-9 text-sm"} ${
         collapsed ? "justify-center px-0" : "px-2.5"
       } ${
         active
@@ -116,7 +116,7 @@ function NavLink({
     >
       <span className="relative shrink-0">
         <Icon
-          size={roomy ? 20 : 18}
+          size={18}
           strokeWidth={active ? 2 : 1.75}
           className={`transition-colors ${
             active
@@ -349,7 +349,7 @@ function SidebarContent({
   return (
     <div className="flex h-full flex-col">
       {/* Logo row: same height as the top bar */}
-      <div className={`flex shrink-0 items-center ${roomy ? "h-[72px] sm:h-16" : "h-16"} ${collapsed ? "justify-center px-0" : "px-4"}`}>
+      <div className={`flex shrink-0 items-center ${roomy ? "h-14 sm:h-16" : "h-16"} ${collapsed ? "justify-center px-0" : "px-4"}`}>
         <Link
           href="/"
           onClick={onNavigate}
@@ -427,7 +427,7 @@ export function MobileNavDrawer({ open, onClose, pathname }: { open: boolean; on
               type="button"
               onClick={onClose}
               aria-label="Close menu"
-              className="absolute right-3 top-[18px] rounded-lg p-2 text-gray-500 hover:bg-gray-200/60 hover:text-gray-900 dark:hover:bg-white/[0.06] dark:hover:text-white sm:top-3"
+              className="absolute right-3 top-2.5 rounded-lg p-2 text-gray-500 hover:bg-gray-200/60 hover:text-gray-900 dark:hover:bg-white/[0.06] dark:hover:text-white sm:top-3"
             >
               <X size={20} />
             </button>
@@ -535,10 +535,10 @@ export default function AppShell({ children, fullScreen = false }: { children: R
             fullScreen ? "min-h-0 overflow-hidden lg:border-b-0" : "lg:mb-2 lg:rounded-b-2xl"
           }`}
         >
-        {/* Top bar: 72px on phones (bigger touch targets), 64px on tablets, 56px + 8px gap on desktop, so overlays start at the same line */}
+        {/* Top bar: 56px on phones, 64px on tablets, 56px + 8px gap on desktop, so overlays start at the same line */}
         <header
           data-app-chrome
-          className={`z-40 flex h-[72px] shrink-0 items-center gap-3 border-b border-gray-200 bg-[#f7f7f8]/80 px-4 backdrop-blur-md dark:border-white/[0.06] dark:bg-[#0c0c0c]/80 sm:h-16 sm:px-6 lg:h-14 lg:rounded-t-2xl ${
+          className={`z-40 flex h-14 shrink-0 items-center gap-2.5 border-b border-gray-200 bg-[#f7f7f8]/80 px-4 backdrop-blur-md dark:border-white/[0.06] dark:bg-[#0c0c0c]/80 sm:h-16 sm:gap-3 sm:px-6 lg:h-14 lg:rounded-t-2xl ${
             // Full-screen pages (Notes) don't scroll the window, so the bar sits in place there
             fullScreen ? "relative" : "sticky top-0 lg:top-2"
           }`}
@@ -549,7 +549,7 @@ export default function AppShell({ children, fullScreen = false }: { children: R
             aria-label="Open menu"
             className="-ml-1.5 rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/[0.06] dark:hover:text-white lg:hidden"
           >
-            <Menu className="h-6 w-6" />
+            <Menu className="h-5 w-5" />
           </button>
           <button
             type="button"
@@ -564,7 +564,7 @@ export default function AppShell({ children, fullScreen = false }: { children: R
           {section && (
             <>
               <span className="h-4 w-px bg-gray-200 dark:bg-white/10" aria-hidden />
-              <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[15px] sm:text-sm">
+              <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
                 {/* Phones: just the page name, there's no room for the trail */}
                 {!onDashboard && !guest && (
                   <span className="hidden items-center gap-1.5 sm:flex">
@@ -594,7 +594,7 @@ export default function AppShell({ children, fullScreen = false }: { children: R
             </>
           )}
 
-          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <div className="ml-auto flex items-center gap-0.5 sm:gap-2">
             {guest ? (
               <>
                 <ThemeToggle />

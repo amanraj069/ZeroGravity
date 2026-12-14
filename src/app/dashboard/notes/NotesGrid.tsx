@@ -290,7 +290,7 @@ export default function NotesGrid({
 
             <div className="flex flex-1 items-center gap-2">
               {/* Search */}
-              <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-[#131313] dark:focus-within:border-white/25">
+              <label className="flex h-9 min-w-0 sm:h-10 flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-[#131313] dark:focus-within:border-white/25">
                 <Search size={15} className="shrink-0 text-gray-400" />
                 <input
                   type="text"
@@ -307,7 +307,7 @@ export default function NotesGrid({
                   <button
                     type="button"
                     onClick={() => setShowCategoryMenu((o) => !o)}
-                    className={`flex h-10 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors ${
+                    className={`flex h-9 items-center gap-1.5 rounded-lg border px-3 sm:h-10 text-sm transition-colors ${
                       activeCategory
                         ? "border-gray-300 bg-gray-100 text-gray-900 dark:border-white/20 dark:bg-white/[0.08] dark:text-white"
                         : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-white/10 dark:bg-[#131313] dark:text-gray-300 dark:hover:bg-[#1a1a1a]"

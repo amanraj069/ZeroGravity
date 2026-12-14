@@ -252,7 +252,7 @@ function QuizzesContent() {
               />
               <button
                 onClick={() => handleNavigate(trashPath)}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-gray-200/50 bg-gray-100/80 transition-colors hover:border-red-200 hover:bg-red-50 dark:border-white/5 dark:bg-[#131313]/80 dark:hover:border-red-900/50 dark:hover:bg-red-900/20 sm:hidden"
+                className="flex h-10 w-10 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-lg border border-gray-200/50 bg-gray-100/80 transition-colors hover:border-red-200 hover:bg-red-50 dark:border-white/5 dark:bg-[#131313]/80 dark:hover:border-red-900/50 dark:hover:bg-red-900/20 sm:hidden"
                 aria-label="View deleted quizzes"
                 title="View deleted quizzes"
               >

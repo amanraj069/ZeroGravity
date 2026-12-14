@@ -861,7 +861,7 @@ function JoinQuizContent() {
       {/* Title row: the quiz, its length, and Leave */}
       <div className="mb-4 flex shrink-0 items-center justify-between gap-3 sm:mb-6">
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-light text-black dark:text-white sm:text-3xl">
+          <h1 className="truncate text-[22px] font-light text-black dark:text-white sm:text-3xl">
             {quizTitle || "Live quiz"}
           </h1>
           {totalQuestions > 0 && (

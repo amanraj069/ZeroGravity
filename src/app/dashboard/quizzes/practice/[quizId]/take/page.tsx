@@ -581,7 +581,7 @@ function QuestionView({
             <X className="h-5 w-5" />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-medium leading-snug text-gray-900 dark:text-white">
+            <p className="truncate text-sm sm:text-[15px] font-medium leading-snug text-gray-900 dark:text-white">
               {quiz.name || quiz.topic}
             </p>
             <p className="text-xs tabular-nums text-gray-500 dark:text-gray-400">

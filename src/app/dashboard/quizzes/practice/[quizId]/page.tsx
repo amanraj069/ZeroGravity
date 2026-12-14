@@ -221,7 +221,7 @@ export default function PracticeQuizPage() {
               <div className="flex min-w-0 items-center gap-3">
                 <BackButton href="/dashboard/quizzes" />
                 <div className="min-w-0">
-                  <h1 className="truncate text-2xl font-light text-black dark:text-white sm:text-3xl">
+                  <h1 className="truncate text-[22px] font-light text-black dark:text-white sm:text-3xl">
                     {quiz.name || quiz.topic}
                   </h1>
                   <p className="mt-0.5 truncate text-sm text-gray-600 dark:text-gray-400 sm:hidden">
@@ -374,7 +374,7 @@ function QuizBento({
             label: "Trials left",
             // Giving up ends the quiz, so the trials it had left no longer count
             value: quiz.isGivenUp ? (
-              <p className="flex items-center gap-1.5 text-[15px] font-medium leading-7 text-gray-500 dark:text-gray-400 sm:leading-8">
+              <p className="flex items-center gap-1.5 text-sm sm:text-[15px] font-medium leading-7 text-gray-500 dark:text-gray-400 sm:leading-8">
                 <Lock className="h-3.5 w-3.5" /> Given up
               </p>
             ) : (
@@ -408,7 +408,7 @@ function QuizBento({
             } ${i === 2 ? "sm:border-l" : ""}`}
           >
             <TileLabel icon={d.icon}>{d.label}</TileLabel>
-            <div className="mt-1.5 flex min-h-[22px] min-w-0 items-center text-[15px] font-medium text-gray-900 dark:text-white">
+            <div className="mt-1.5 flex min-h-[22px] min-w-0 items-center text-sm sm:text-[15px] font-medium text-gray-900 dark:text-white">
               {d.value}
             </div>
           </div>
@@ -445,7 +445,7 @@ function TrialResult({
           </span>
         </div>
         <div className="min-w-0">
-          <p className="text-[15px] font-medium text-gray-900 dark:text-white">No trials yet</p>
+          <p className="text-sm sm:text-[15px] font-medium text-gray-900 dark:text-white">No trials yet</p>
           <p className="mt-1 max-w-sm text-sm leading-relaxed text-gray-500 dark:text-gray-400">
             {givenUp
               ? "You gave up before taking it. The answers are open below."
@@ -513,7 +513,7 @@ function TrialResult({
       </div>
 
       <div className="min-w-0">
-        <p className="text-[15px] font-medium text-gray-900 dark:text-white">Trial {attempt.trialNumber}</p>
+        <p className="text-sm sm:text-[15px] font-medium text-gray-900 dark:text-white">Trial {attempt.trialNumber}</p>
         <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
           {formatDate(attempt.completedAt)}
           {attempt.pointsEarned > 0 && ` · +${attempt.pointsEarned} points`}
@@ -629,7 +629,7 @@ function LockedAnswers({ trialsLeft, busy, onUnlock }: { trialsLeft: number; bus
         <PadlockArt />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[15px] font-medium text-gray-900 dark:text-white sm:text-base">Answers are locked</p>
+        <p className="text-sm sm:text-[15px] font-medium text-gray-900 dark:text-white sm:text-base">Answers are locked</p>
         <p className="mt-1 max-w-xl text-sm leading-relaxed text-gray-500 dark:text-gray-400">{text}</p>
       </div>
       <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
@@ -846,7 +846,7 @@ function QuestionReview({
             )}
             <span className="ml-auto sm:hidden">{chevron}</span>
           </span>
-          <span className="block text-[15px] font-medium leading-snug text-gray-900 dark:text-white">
+          <span className="block text-sm sm:text-[15px] font-medium leading-snug text-gray-900 dark:text-white">
             {question.text}
           </span>
         </span>

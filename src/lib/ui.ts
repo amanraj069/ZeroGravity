@@ -4,22 +4,22 @@
  *
  * The scale (CSS pixels):
  *
- *   Page title            24 / 30 light        <PageHeader>
+ *   Page title            22 / 30 light        <PageHeader>
  *   Section heading       16 medium            sectionTitle
  *   Card title            15 / 16 medium       cardTitle     (dense grid tiles: 14, tileTitle)
  *   Body text             14                   bodyText      (dense grid tiles: 12)
  *   Meta, captions        12                   metaText      (never below 11)
  *   Chips, status pills   11-12, 20-22 high    chip
  *
- *   Header buttons        36 high, 14 text     btnPrimary / btnSecondary / btnDanger / btnGhost
+ *   Header buttons        32 / 36 high, 13 / 14 text     btnPrimary / btnSecondary / btnDanger / btnGhost
  *   Buttons inside cards  32 high, 13 text     btnSm
  *   Icon buttons          32 square, 16 icon   btnIcon
- *   Toolbar controls      40 high, 14 text     field, <SlidingTabs>   (tabs, search, selects, dates)
- *                         44 on Quizzes         toolbarTall, <SlidingTabs size="md">
+ *   Toolbar controls      36 / 40 high, 14 text     field, <SlidingTabs>   (tabs, search, selects, dates)
+ *                         40 / 44 on Quizzes         toolbarTall, <SlidingTabs size="md">
  *
  *   Controls              rounded-lg (8)
  *   Cards, dialogs        rounded-xl (12)
- *   Card padding          16 / 20              cardPad
+ *   Card padding          14 / 20              cardPad
  *   Page frame            max-w-6xl, 16 / 24 side padding     pageMain + pageContainer
  *                         paged lists: pager at the page's foot  pageMainPaged + pageContainerPaged
  *   Title row to content  16 / 24 below        <PageHeader> (hand-rolled title rows: mb-4 sm:mb-6)
@@ -43,13 +43,13 @@ export const pageContainerPaged = `${pageContainer} flex flex-1 flex-col`;
 export const toolbarRow = "mb-4 flex flex-col gap-2 sm:mb-6 md:flex-row md:items-center";
 
 /** Quizzes and its Trash run their toolbar row one step taller: add to searchBox / square buttons there */
-export const toolbarTall = "!h-11";
+export const toolbarTall = "!h-10 sm:!h-11";
 
 // ─── Buttons ─────────────────────────────────────────────────────────────────
 
 /** Size and shape of a header or form button, without colours */
 export const btnSize =
-  "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-[13px] font-medium sm:h-9 sm:px-3.5 sm:text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
 export const btnPrimary = `${btnSize} bg-gray-900 text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200`;
 
@@ -78,13 +78,13 @@ export const iconSize = "h-4 w-4";
 // ─── Fields ──────────────────────────────────────────────────────────────────
 
 /** Size and shape of a text field, select or date input, without colours */
-export const fieldSize = "h-10 rounded-lg px-3 text-sm";
+export const fieldSize = "h-9 rounded-lg px-3 text-sm sm:h-10";
 
 export const field = `${fieldSize} w-full border border-gray-200 bg-white text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-gray-400 dark:border-white/10 dark:bg-[#131313] dark:text-white dark:focus:border-white/25`;
 
 /** The search box of a toolbar: a label wrapping a 15px icon and a bare input */
 export const searchBox =
-  "flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-[#131313] dark:focus-within:border-white/25";
+  "flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg sm:h-10 border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-[#131313] dark:focus-within:border-white/25";
 export const searchInput =
   "min-w-0 flex-1 !bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-white";
 
@@ -97,16 +97,16 @@ export const fieldLabel = "mb-1.5 block text-sm font-medium text-gray-700 dark:t
 // ─── Cards and text ──────────────────────────────────────────────────────────
 
 export const card = "rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#131313]";
-export const cardPad = "p-4 sm:p-5";
+export const cardPad = "p-3.5 sm:p-5";
 /** Quiet hover for a card that can be clicked: border and a 2px lift, nothing else */
 export const cardHover =
   "transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-gray-400 dark:hover:border-white/25";
 
-export const sectionTitle = "text-base font-medium text-gray-900 dark:text-white";
-export const cardTitle = "text-[15px] font-medium leading-snug text-gray-900 dark:text-white sm:text-base";
+export const sectionTitle = "text-[15px] sm:text-base font-medium text-gray-900 dark:text-white";
+export const cardTitle = "text-sm font-medium leading-snug text-gray-900 dark:text-white sm:text-base";
 /** Title of a small tile in a dense grid (four or more across) */
 export const tileTitle = "text-sm font-medium leading-tight text-gray-900 dark:text-white";
-export const bodyText = "text-sm leading-relaxed text-gray-600 dark:text-gray-400";
+export const bodyText = "text-[13px] sm:text-sm leading-relaxed text-gray-600 dark:text-gray-400";
 export const metaText = "text-xs text-gray-500 dark:text-gray-400";
 
 /** Size and shape of a status pill or tag, without colours */
@@ -127,5 +127,5 @@ export const dangerTint =
   "border border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-300 dark:hover:border-red-500/40 dark:hover:bg-red-500/20";
 
 /** Heading and line of an empty state */
-export const emptyTitle = "text-lg font-medium text-gray-900 dark:text-white";
+export const emptyTitle = "text-base sm:text-lg font-medium text-gray-900 dark:text-white";
 export const emptyText = "text-sm leading-relaxed text-gray-500 dark:text-gray-400";
