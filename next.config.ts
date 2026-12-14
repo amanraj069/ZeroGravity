@@ -71,7 +71,7 @@ const nextConfig: NextConfig = {
           {
             key: "Permissions-Policy",
             value:
-              "camera=(), microphone=(), geolocation=(), interest-cohort=(), payment=(), usb=()",
+              "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
           },
           // Force HTTPS in production (1 year, include subdomains, preload-ready)
           ...(process.env.NODE_ENV === "production"

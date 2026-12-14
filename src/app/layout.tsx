@@ -4,6 +4,7 @@ import "./globals.css";
 import Providers from "@/components/Providers";
 import AppLayout from "@/components/AppLayout";
 import ScrollRestoration from "@/components/ScrollRestoration";
+import ChunkErrorRecovery from "@/components/ChunkErrorRecovery";
 import { SITE_NAME, SITE_URL } from "@/config/site";
 
 const geistSans = Geist({
@@ -133,6 +134,7 @@ export default function RootLayout({
         />
         <Providers googleClientId={googleClientId}>
           <ScrollRestoration />
+          <ChunkErrorRecovery />
           <AppLayout>{children}</AppLayout>
         </Providers>
       </body>
