@@ -13,12 +13,21 @@ import {
   joinQuizHostRoom,
   joinQuizRoom,
 } from "@/services/socketClient";
+import NextImage from "next/image";
+import QRCode from "qrcode";
 import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/contexts/ToastContext";
 import { Quiz, QuizParticipant } from "@/types/quiz";
+import { Check, CheckCircle2, Clock, Eye, FileQuestion, LayoutDashboard, ListOrdered, Play } from "lucide-react";
+import EmptyState from "@/components/ui/EmptyState";
+import { BackButton } from "@/components/BackButton";
+import LiveQuizFrame from "@/components/quizzes/LiveQuizFrame";
+import { btnPrimary, btnSecondary, btnSize, card, cardTitle, chip, chipTone, dangerTint, metaText } from "@/lib/ui";
 
 export default function HostedQuizPage() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
+  const { showToast } = useToast();
   const params = useParams();
   const router = useRouter();
   const quizId = String(params?.quizId || "");
@@ -177,6 +186,24 @@ export default function HostedQuizPage() {
 
   const questions = useMemo(() => quiz?.questions || [], [quiz]);
 
+  // The lobby shows the join link as a QR code, so people can scan it off a shared screen
+  const joinCode = quiz?.joinCode || "";
+  const [joinQr, setJoinQr] = useState<{ host: string; image: string } | null>(null);
+  useEffect(() => {
+    if (!joinCode) return;
+    let alive = true;
+    QRCode.toDataURL(`${window.location.origin}/joinQuiz?code=${joinCode}`, {
+      width: 320,
+      margin: 1,
+      color: { dark: "#000000", light: "#FFFFFF" },
+    })
+      .then((image) => alive && setJoinQr({ host: window.location.host, image }))
+      .catch(() => alive && setJoinQr({ host: window.location.host, image: "" }));
+    return () => {
+      alive = false;
+    };
+  }, [joinCode]);
+
   if (authLoading) {
     return (
       <ZeroGravityLoading
@@ -203,7 +230,7 @@ export default function HostedQuizPage() {
   const handleStopQuestion = async () => {
     const r = await endQuestion(quizId);
     if (!r?.success) {
-      alert("Failed to end question");
+      showToast("Couldn't end the question. Try again.", "error");
     } else {
       setCurrentQuestionTimeLeft(0);
       setIsQuestionActive(false);
@@ -222,7 +249,7 @@ export default function HostedQuizPage() {
 
     const r = await pushQuestion(quizId, nextIndex);
     if (!r?.success) {
-      alert("Failed to push question");
+      showToast("Couldn't send the next question. Try again.", "error");
     }
   };
 
@@ -236,458 +263,374 @@ export default function HostedQuizPage() {
     router.push(`/dashboard/quizzes/host/${quizId}`);
   };
 
+  const frame = (content: React.ReactNode) => <LiveQuizFrame fit>{content}</LiveQuizFrame>;
+
+  const stateCard = (node: React.ReactNode) => (
+    <div className={`${card} zg-rise flex flex-1 flex-col items-center justify-center px-4 py-10`}>{node}</div>
+  );
+
   if (!quiz) {
-    return (
-      <div className="flex-1 flex flex-col bg-transparent">
-        <main className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <h1 className="text-2xl font-light text-gray-900 dark:text-white mb-4">
-              Quiz not found
-            </h1>
-            <button
-              onClick={handleBackToPortal}
-              className="px-6 py-3 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors font-light"
-            >
-              Back to Quiz Portal
+    return frame(
+      stateCard(
+        <EmptyState
+          icon={FileQuestion}
+          title="Quiz not found"
+          description="It may have been deleted, or the link is wrong."
+          action={
+            <button type="button" onClick={handleBackToPortal} className={btnPrimary}>
+              Back to portal
             </button>
-          </div>
-        </main>
-      </div>
+          }
+        />,
+      ),
     );
   }
 
-  return (
-    <div className="flex-1 flex flex-col bg-transparent">
-      <main className="flex-1 flex flex-col items-center px-3 sm:px-4 py-4 sm:py-10 w-full">
-        <div className="w-full max-w-6xl space-y-3 sm:space-y-6 flex flex-col flex-1">
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 lg:gap-6 flex-shrink-0 mb-2 sm:mb-0">
-            <div className="flex-1 sm:flex-none w-full sm:w-auto">
-              <div className="flex items-center justify-between sm:justify-start gap-4 w-full sm:w-auto mb-1 sm:mb-0 border-b sm:border-b-0 border-gray-100 dark:border-white/10 pb-2 sm:pb-0">
-                <div className="flex items-center gap-2 sm:gap-3">
-                  <button
-                    onClick={handleBackToPortal}
-                    className="inline-flex items-center text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 text-sm transition-colors flex-shrink-0"
-                  >
-                    <svg
-                      className="w-4 h-4 sm:w-5 sm:h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M15 19l-7-7 7-7"
-                      />
-                    </svg>
-                  </button>
-                  <h1 className="text-xl sm:text-2xl md:text-3xl font-light text-black dark:text-white tracking-tight truncate pr-0 sm:pr-2">
-                    {quiz.title}
-                  </h1>
-                </div>
+  const totalVotes = Object.values(voteCounts).reduce((sum, c) => sum + (c as number), 0);
+  const people = `${participants.length} ${participants.length === 1 ? "person" : "people"}`;
+  // On phones the buttons keep to icons so the title keeps its room
+  const iconOnPhone = "max-sm:w-9 max-sm:px-0";
 
-                {/* Statistics - Stacked on Mobile, Inline on Desktop */}
-                <div className="flex flex-col sm:flex-row items-end sm:items-center text-[10px] sm:text-xs text-gray-400 dark:text-gray-500 font-bold uppercase tracking-tighter shrink-0 pt-0.5 sm:pt-0 sm:border-l sm:border-gray-200 dark:sm:border-white/15 sm:pl-4 gap-1 sm:gap-5">
-                  <div className="flex items-baseline gap-1.5 leading-none">
-                    <span className="text-gray-900 dark:text-white text-xs sm:text-sm">
-                      {participants.length}
-                    </span>
-                    <span className="opacity-60 text-[8px] sm:text-[9px]">
-                      participants
-                    </span>
-                  </div>
-                  <div className="flex items-baseline gap-1.5 leading-none px-0 sm:px-0 sm:border-l sm:border-gray-100 dark:sm:border-white/10 sm:pl-5">
-                    <span className="text-gray-900 dark:text-white text-xs sm:text-sm">
-                      Q{currentIndex + 1}
-                    </span>
-                    <span className="opacity-60 text-[8px] sm:text-[9px]">
-                      of {questions.length}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+  // A player as their avatar, or their initial when they picked none
+  const face = (p: QuizParticipant, size: string) =>
+    p.participantAvatar ? (
+      <span className={`block shrink-0 overflow-hidden rounded-full ${size}`}>
+        <NextImage
+          src={`/quiz/avatars/${p.participantAvatar}`}
+          alt=""
+          width={64}
+          height={64}
+          className="h-full w-full scale-110 object-cover"
+        />
+      </span>
+    ) : (
+      <span
+        className={`flex shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-600 dark:bg-white/[0.06] dark:text-gray-300 ${size}`}
+      >
+        {p.participantName?.charAt(0)?.toUpperCase() || "?"}
+      </span>
+    );
 
-            {/* Top Right Controls */}
-            <div className="flex flex-row items-center justify-between sm:justify-end gap-2 sm:gap-3 w-full sm:w-auto mt-2 sm:mt-0 pt-2 sm:pt-0">
-              <button
-                onClick={() => setIsPresentationMode(!isPresentationMode)}
-                className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-widest rounded-lg border transition-all duration-300 select-none flex-1 sm:flex-none ${
-                  isPresentationMode
-                    ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/30 shadow-sm"
-                    : "bg-white dark:bg-[#171717] text-gray-500 dark:text-gray-400 border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500"
+  // Numbers beside the main card: one card of rows, label left and value right
+  const rows = (items: Array<[string, React.ReactNode]>) => (
+    <div className={`${card} zg-rise divide-y divide-gray-100 dark:divide-white/[0.06]`} style={{ animationDelay: "60ms" }}>
+      {items.map(([label, value]) => (
+        <div key={label} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
+          <span className="text-sm text-gray-600 dark:text-gray-400">{label}</span>
+          <span className="text-sm font-medium tabular-nums text-gray-900 dark:text-white">{value}</span>
+        </div>
+      ))}
+    </div>
+  );
+
+  // Everyone who has joined; it takes the rest of the side column and scrolls inside
+  const room = (
+    <div className={`${card} zg-rise flex min-h-0 flex-col p-4 sm:p-5 lg:min-h-[8.5rem] lg:flex-1`} style={{ animationDelay: "120ms" }}>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className={cardTitle}>In the room</h3>
+        <span className={`${metaText} tabular-nums`}>{participants.length}</span>
+      </div>
+      {participants.length > 0 ? (
+        <ul className="mt-3 grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-x-3 gap-y-2.5 overflow-y-auto">
+          {participants.map((p) => (
+            <li key={p.quizUserId} className="flex min-w-0 items-center gap-2">
+              {face(p, "h-7 w-7")}
+              <span className="truncate text-sm text-gray-700 dark:text-gray-300">{p.participantName}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={`${metaText} mt-2`}>No one has joined yet.</p>
+      )}
+    </div>
+  );
+
+  // Title row: back and the quiz; presentation switch, portal and leaderboard on the right
+  const titleRow = (
+    <div className="mb-4 flex shrink-0 items-center justify-between gap-3 sm:mb-6 sm:gap-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <BackButton onClick={handleBackToPortal} label="Back to portal" />
+        <h1 className="truncate text-2xl font-light text-black dark:text-white sm:text-3xl">{quiz.title}</h1>
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setIsPresentationMode(!isPresentationMode)}
+          aria-pressed={isPresentationMode}
+          title="Presentation: hide the votes on a shared screen"
+          className={`${btnSecondary} max-sm:px-2.5`}
+        >
+          <span
+            className={`relative h-4 w-7 shrink-0 rounded-full transition-colors duration-200 ${
+              isPresentationMode ? "bg-emerald-500" : "bg-gray-200 dark:bg-white/15"
+            }`}
+            aria-hidden="true"
+          >
+            <span
+              className={`absolute left-0.5 top-0.5 h-3 w-3 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                isPresentationMode ? "translate-x-3" : ""
+              }`}
+            />
+          </span>
+          <span className="hidden sm:inline">Presentation</span>
+        </button>
+        <button type="button" onClick={handleBackToPortal} className={`${btnSecondary} ${iconOnPhone}`} title="Portal">
+          <LayoutDashboard className="h-4 w-4" />
+          <span className="hidden sm:inline">Portal</span>
+        </button>
+        <button type="button" onClick={handleViewLeaderboard} className={`${btnSecondary} ${iconOnPhone}`} title="Leaderboard">
+          <ListOrdered className="h-4 w-4" />
+          <span className="hidden sm:inline">Leaderboard</span>
+        </button>
+      </div>
+    </div>
+  );
+
+  // The two-column bento every live state shares: the main card, and a side column from 1024px
+  const bento = (main: React.ReactNode, side: React.ReactNode) => (
+    <div className="grid flex-1 grid-cols-1 gap-3 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[minmax(0,1fr)] lg:gap-4">
+      {main}
+      <div className="flex min-h-0 flex-col gap-3 lg:gap-4 lg:overflow-y-auto">{side}</div>
+    </div>
+  );
+
+  const inLobby = currentIndex === -1 && isActive && quizStatus !== "ended";
+
+  // The lobby: the join code large enough to read off a projector, and a QR code beside it
+  const lobby = bento(
+    <div className={`${card} zg-rise flex flex-col items-center justify-center gap-8 px-6 py-10 text-center sm:px-10 lg:flex-row lg:gap-14 lg:text-left`}>
+      {joinQr?.image && (
+        // A data URL made on this page: next/image has nothing to optimise
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={joinQr.image}
+          alt="QR code that opens the join page"
+          className="h-44 w-44 shrink-0 rounded-xl border border-gray-200 bg-white p-2 dark:border-white/10 sm:h-56 sm:w-56"
+        />
+      )}
+      <div className="min-w-0">
+        <p className="text-sm text-gray-600 dark:text-gray-400 sm:text-base">
+          Go to <span className="font-medium text-gray-900 dark:text-white">{joinQr?.host || "this site"}/joinQuiz</span> and enter
+        </p>
+        <p className="mt-3 font-mono text-5xl font-light tracking-[0.2em] text-gray-900 dark:text-white sm:text-7xl">
+          {joinCode || "------"}
+        </p>
+        <p className={`${metaText} mt-4 sm:text-sm`}>Or scan the code with a phone camera.</p>
+      </div>
+    </div>,
+    <>
+      <div className={`${card} zg-rise p-4 sm:p-5`}>
+        <h3 className={cardTitle}>Ready when you are</h3>
+        <p className={`${metaText} mt-1 leading-relaxed`}>
+          {participants.length > 0
+            ? `${people} waiting. They all see the first question the moment you send it.`
+            : "Share the code. Players appear in the room as they join."}
+        </p>
+        <button type="button" onClick={handlePushNext} className={`${btnPrimary} mt-4 w-full`}>
+          <Play className="h-4 w-4" />
+          Send first question
+        </button>
+      </div>
+      {rows([
+        ["Participants", participants.length],
+        ["Questions", questions.length],
+      ])}
+      {room}
+    </>,
+  );
+
+  let live: React.ReactNode = null;
+  if (currentQuestion) {
+    const limit = currentQuestionTimeLimit || currentQuestion.timeLimitSeconds || 0;
+    const left = Math.max(0, Math.min(1, limit > 0 ? currentQuestionTimeLeft / limit : 0));
+    const urgent = isQuestionActive && currentQuestionTimeLeft <= 10;
+    const soon = isQuestionActive && currentQuestionTimeLeft <= 30;
+    const ring = urgent ? "text-red-500" : soon ? "text-amber-500" : "text-gray-900 dark:text-white";
+    const R = 44;
+    const C = 2 * Math.PI * R;
+    const hasNext = currentIndex + 1 < questions.length;
+
+    live = bento(
+      /* The open question, then every option as a bar that fills with its share of the votes */
+      <div className={`${card} zg-rise flex min-h-0 flex-col overflow-hidden`}>
+        <div className="shrink-0 border-b border-gray-100 p-4 dark:border-white/[0.06] sm:p-6">
+          <p className={`${metaText} tabular-nums sm:text-sm`}>
+            Question {currentIndex + 1} of {questions.length}
+          </p>
+          <h2 className="mt-1.5 text-lg font-normal leading-snug text-gray-900 dark:text-white sm:text-xl lg:text-2xl">
+            {currentQuestion.text}
+          </h2>
+        </div>
+        <ul className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto p-4 sm:gap-3 sm:p-6">
+          {currentQuestion.options.map((option) => {
+            const count = voteCounts[option.key] || 0;
+            const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+            const correct = showCorrectAnswer && option.isCorrect;
+            return (
+              <li
+                key={option.key}
+                className={`relative flex min-h-14 flex-1 overflow-hidden rounded-xl border transition-colors duration-300 lg:max-h-32 ${
+                  correct ? "border-green-300 dark:border-green-500/40" : "border-gray-200 dark:border-white/10"
                 }`}
               >
-                {/* Inline Toggle Track */}
-                <div
-                  className={`relative w-6 h-3.5 sm:w-7 sm:h-4 rounded-full transition-colors border flex-shrink-0 duration-300 ${
-                    isPresentationMode
-                      ? "bg-emerald-500 border-emerald-600 dark:border-emerald-500"
-                      : "bg-gray-200 dark:bg-[#212121] border-gray-300 dark:border-gray-600"
-                  }`}
-                >
-                  {/* Inline Toggle Thumb */}
-                  <div
-                    className={`absolute top-[1px] left-[1px] w-2.5 h-2.5 sm:w-3 sm:h-3 bg-white transition-transform duration-300 rounded-full shadow-sm ${
-                      isPresentationMode
-                        ? "translate-x-2.5 sm:translate-x-3"
-                        : "translate-x-0"
+                {!isPresentationMode && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-y-0 left-0 transition-[width,background-color] duration-700 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] ${
+                      correct ? "bg-green-100 dark:bg-green-500/15" : "bg-gray-100 dark:bg-white/[0.07]"
                     }`}
+                    style={{ width: `${pct}%` }}
                   />
+                )}
+                <div className="relative flex w-full items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-4">
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-sm font-semibold transition-colors duration-300 sm:h-9 sm:w-9 ${
+                      correct
+                        ? "border-green-500 bg-green-500 text-white"
+                        : "border-gray-200 bg-white text-gray-700 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200"
+                    }`}
+                  >
+                    {option.key}
+                  </span>
+                  <span
+                    className={`min-w-0 flex-1 text-[15px] leading-snug sm:text-base lg:text-lg ${
+                      correct ? "font-medium text-green-800 dark:text-green-300" : "text-gray-800 dark:text-gray-200"
+                    }`}
+                  >
+                    {option.text}
+                  </span>
+                  {correct && <Check className="h-5 w-5 shrink-0 text-green-600 dark:text-green-400" aria-label="Correct answer" />}
+                  {!isPresentationMode && (
+                    <span className="w-12 shrink-0 text-right sm:w-14">
+                      <span className="block text-lg font-semibold tabular-nums text-gray-900 dark:text-white sm:text-xl">{count}</span>
+                      <span className={`${metaText} block tabular-nums`}>{pct}%</span>
+                    </span>
+                  )}
                 </div>
-                <span className="pt-0.5">Presentation</span>
-              </button>
-              <button
-                onClick={handleBackToPortal}
-                className="px-3 sm:px-5 py-2 text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-widest bg-white dark:bg-[#171717] border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 text-gray-500 dark:text-gray-400 transition-colors whitespace-nowrap text-center rounded-lg flex-1 sm:flex-none"
-              >
-                Portal
-              </button>
-              <button
-                onClick={handleViewLeaderboard}
-                className="px-3 sm:px-5 py-2 text-[9px] sm:text-[10px] md:text-xs font-bold uppercase tracking-widest bg-white dark:bg-[#171717] border border-gray-200 dark:border-white/15 hover:border-gray-400 dark:hover:border-gray-500 text-gray-500 dark:text-gray-400 transition-colors whitespace-nowrap text-center rounded-lg flex-1 sm:flex-none"
-              >
-                Leaderboard
-              </button>
-            </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>,
+      <>
+        {/* The countdown and what to do next */}
+        <div className={`${card} zg-rise flex flex-col p-4 sm:p-5`}>
+          <div className="flex items-center justify-between gap-3">
+            <h3 className={cardTitle}>Time left</h3>
+            <span className={`${chip} ${isQuestionActive ? chipTone.green : chipTone.neutral}`}>
+              {isQuestionActive ? "Live" : "Answers closed"}
+            </span>
           </div>
-
-          {currentIndex === -1 && isActive && quizStatus !== "ended" ? (
-            <div className="text-center py-8 sm:py-12 flex-1 flex flex-col items-center justify-center border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#171717]/30 min-h-[65dvh] sm:min-h-[75dvh] rounded-xl">
-              <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 sm:mb-6 bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center rounded-xl">
-                <svg
-                  className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-600 dark:text-yellow-400"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-light text-gray-900 dark:text-white mb-2 sm:mb-3">
-                Quiz Active - Ready to Start
-              </h2>
-              <p className="text-gray-600 dark:text-gray-400 text-sm mb-6 sm:mb-8 max-w-md mx-auto px-4">
-                {participants.length} participant
-                {participants.length !== 1 ? "s" : ""} waiting.
-              </p>
-              <button
-                onClick={handlePushNext}
-                className="px-6 sm:px-8 py-3 sm:py-4 bg-black dark:bg-white text-white dark:text-black font-medium hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors rounded-lg"
+          <div className="relative mx-auto my-4 h-32 w-32 sm:h-36 sm:w-36">
+            <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
+              <circle cx="50" cy="50" r={R} fill="none" strokeWidth="5" className="stroke-gray-100 dark:stroke-white/[0.07]" />
+              {left > 0 && (
+                <circle
+                  cx="50"
+                  cy="50"
+                  r={R}
+                  fill="none"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  stroke="currentColor"
+                  strokeDasharray={C}
+                  strokeDashoffset={C * (1 - left)}
+                  className={`${ring} transition-[stroke-dashoffset] duration-1000 ease-linear`}
+                />
+              )}
+            </svg>
+            <span className="absolute inset-0 flex flex-col items-center justify-center" aria-label="Time left">
+              <span
+                className={`text-3xl font-light tabular-nums ${
+                  urgent ? "text-red-600 dark:text-red-400" : "text-gray-900 dark:text-white"
+                }`}
               >
-                Push First Question
+                {formatTime(currentQuestionTimeLeft)}
+              </span>
+              <span className={metaText}>{isQuestionActive ? `of ${formatTime(limit)}` : "Time's up"}</span>
+            </span>
+          </div>
+          <div className="grid gap-2">
+            {isQuestionActive ? (
+              <button type="button" onClick={handleStopQuestion} className={`${btnSize} ${dangerTint} w-full`}>
+                Stop answers
               </button>
-            </div>
-          ) : currentQuestion ? (
-            /* Question Box */
-            <div className="border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#171717]/30 overflow-hidden shadow-sm rounded-xl min-h-[65dvh] sm:min-h-[75dvh] flex-1 flex flex-col">
-              {/* Question Header with Timer and Actions */}
-              <div className="p-4 sm:p-6 border-b border-gray-200 dark:border-white/15 bg-white dark:bg-[#171717]/50">
-                <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-                  <div className="flex-1 min-w-0 pr-0 lg:pr-4">
-                    <h2 className="text-[14px] sm:text-lg lg:text-2xl font-normal text-gray-900 dark:text-white leading-relaxed">
-                      {currentQuestion.text}
-                    </h2>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 sm:gap-3 w-full lg:w-auto pt-1 lg:pt-0">
-                    {/* Timer */}
-                    <div
-                      className={`h-8 sm:h-11 px-2.5 sm:px-5 font-mono text-[13px] sm:text-lg font-bold flex items-center justify-center flex-1 lg:flex-none lg:min-w-[100px] border rounded-lg ${
-                        currentQuestionTimeLeft <= 10
-                          ? "bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-red-200 dark:border-red-800/30 font-bold"
-                          : currentQuestionTimeLeft <= 30
-                            ? "bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/30"
-                            : "bg-gray-100 dark:bg-[#171717]/80 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-white/15"
-                      }`}
-                    >
-                      {formatTime(currentQuestionTimeLeft)}
-                    </div>
-                    {/* Status Badge */}
-                    <div
-                      className={`h-8 sm:h-11 px-2.5 sm:px-4 text-[10px] sm:text-sm font-semibold flex items-center justify-center flex-1 lg:flex-none border rounded-lg ${
-                        isQuestionActive
-                          ? "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800/30"
-                          : "bg-gray-100 dark:bg-[#171717]/80 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-white/15"
-                      }`}
-                    >
-                      <span
-                        className={`mr-1.5 h-1.5 w-1.5 rounded-full ${isQuestionActive ? "bg-green-500 animate-pulse" : "bg-gray-400"}`}
-                      ></span>
-                      <span className="uppercase tracking-widest">
-                        {isQuestionActive ? "Live" : "Ended"}
-                      </span>
-                    </div>
-
-                    <div className="w-px h-6 bg-gray-200 dark:bg-[#212121] hidden lg:block mx-0.5"></div>
-
-                    {/* Action Buttons Group - Ensures Next takes full width when Correct is hidden with refined sizing */}
-                    <div className="flex items-center gap-1.5 sm:gap-3 flex-[1.8] lg:flex-none lg:w-[220px]">
-                      {/* Show Correct Answer Button - Only when question ended */}
-                      {!isQuestionActive && !showCorrectAnswer && (
-                        <button
-                          onClick={() => setShowCorrectAnswer(true)}
-                          className="h-8 sm:h-11 px-3 sm:px-5 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] sm:text-xs font-bold transition-all shadow-sm flex items-center justify-center uppercase tracking-widest flex-1 rounded-lg"
-                        >
-                          Correct
-                        </button>
-                      )}
-
-                      {/* Question Flow Actions */}
-                      {isQuestionActive ? (
-                        <button
-                          onClick={handleStopQuestion}
-                          className="h-8 sm:h-11 px-3 sm:px-6 bg-red-600 hover:bg-red-700 text-white text-[10px] sm:text-xs font-bold transition-all shadow-sm flex items-center justify-center uppercase tracking-widest flex-1 rounded-lg"
-                        >
-                          Stop
-                        </button>
-                      ) : currentIndex + 1 < questions.length ? (
-                        <button
-                          onClick={handlePushNext}
-                          className="h-8 sm:h-11 px-3 sm:px-6 bg-black dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-200 text-white dark:text-black text-[10px] sm:text-xs font-bold transition-all shadow-sm flex items-center justify-center uppercase tracking-widest flex-1 rounded-lg"
-                        >
-                          Next
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => {
-                            setCurrentIndex(-1);
-                            setQuizStatus("ended");
-                          }}
-                          className="h-8 sm:h-11 px-3 sm:px-6 bg-black dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-200 text-white dark:text-black text-[10px] sm:text-xs font-bold transition-all shadow-sm flex items-center justify-center uppercase tracking-widest flex-1 rounded-lg"
-                        >
-                          Finish
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Vertical Histogram Options */}
-              <div className="p-3.5 sm:p-6 lg:p-10 overflow-hidden flex-1 flex flex-col min-h-0">
-                <div className="flex items-end justify-center gap-1.5 sm:gap-6 md:gap-14 w-full flex-1 min-h-0">
-                  {currentQuestion.options.map((option) => {
-                    const total = Object.values(voteCounts).reduce(
-                      (sum, c) => sum + (c as number),
-                      0,
-                    );
-                    const count = voteCounts[option.key] || 0;
-                    const percentage =
-                      total > 0 ? Math.round((count / total) * 100) : 0;
-                    const barHeight = total > 0 ? Math.max(8, percentage) : 4;
-                    const isCorrect = option.isCorrect;
-                    const shouldHighlight = showCorrectAnswer && isCorrect;
-
-                    const displayCount = isPresentationMode ? "?" : count;
-                    const displayPercentage = isPresentationMode
-                      ? "?"
-                      : `${percentage}%`;
-                    const displayBarHeight = isPresentationMode
-                      ? total > 0
-                        ? 100
-                        : 4
-                      : barHeight;
-
-                    return (
-                      <div
-                        key={option.key}
-                        className="flex flex-col items-center flex-1 max-w-[140px] h-full"
-                      >
-                        {/* Vote count */}
-                        <div
-                          className={`text-lg sm:text-3xl font-bold mb-1 sm:mb-4 tracking-tighter shrink-0 ${
-                            isPresentationMode
-                              ? "text-gray-400 dark:text-gray-600 opacity-50"
-                              : shouldHighlight
-                                ? "text-emerald-600 dark:text-emerald-400 scale-110 transition-transform"
-                                : "text-gray-900 dark:text-white"
-                          }`}
-                        >
-                          {displayCount}
-                        </div>
-
-                        {/* Bar Container */}
-                        <div className="w-full h-[35dvh] sm:h-auto sm:flex-1 flex items-end justify-center bg-gray-100/50 dark:bg-[#171717]/50 overflow-hidden mb-1 relative border border-gray-200 dark:border-white/15 border-b-none rounded-t-lg">
-                          <div
-                            className={`w-full transition-all [transition-duration:800ms] [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] rounded-t-lg ${
-                              isPresentationMode
-                                ? "bg-gray-300 dark:bg-gray-600"
-                                : shouldHighlight
-                                  ? "bg-emerald-500 dark:bg-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.3)]"
-                                  : "bg-blue-500 dark:bg-blue-500"
-                            } ${isPresentationMode ? "opacity-30" : ""}`}
-                            style={{ height: `${displayBarHeight}%` }}
-                          />
-                        </div>
-
-                        {/* Option Label */}
-                        <div
-                          className={`mt-1.5 sm:mt-4 w-full text-center transition-colors duration-300 ${
-                            shouldHighlight
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-gray-700 dark:text-gray-300"
-                          }`}
-                        >
-                          <div
-                            className={`w-7 h-7 sm:w-12 sm:h-12 mx-auto mb-1 sm:mb-3 flex items-center justify-center text-[10px] sm:text-lg font-bold shadow-sm transition-colors duration-300 rounded-lg ${
-                              shouldHighlight
-                                ? "bg-emerald-500 text-white border-2 border-emerald-500"
-                                : "bg-white dark:bg-[#171717] text-gray-900 dark:text-white border-2 border-gray-200 dark:border-white/15"
-                            }`}
-                          >
-                            {option.key}
-                          </div>
-                          <div className="text-[8.5px] sm:text-base font-medium px-0 sm:px-2 break-words leading-tight">
-                            {option.text}
-                          </div>
-                          {total > 0 && (
-                            <div
-                              className={`text-[8px] sm:text-sm mt-0.5 sm:mt-2 font-bold ${
-                                isPresentationMode
-                                  ? "text-gray-400 dark:text-gray-600 opacity-50"
-                                  : shouldHighlight
-                                    ? "text-emerald-600 dark:text-emerald-400"
-                                    : "text-gray-500 dark:text-gray-400"
-                              }`}
-                            >
-                              {displayPercentage}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Response Stats */}
-                <div className="mt-3.5 sm:mt-6 pt-2.5 sm:pt-4 border-t border-gray-200 dark:border-white/15 flex items-center justify-center gap-6 sm:gap-12 text-[10px] sm:text-sm text-gray-500 dark:text-gray-400 font-medium tracking-widest uppercase shrink-0">
-                  <div className="flex items-center gap-2">
-                    <div className="h-1.5 w-1.5 rounded-full bg-blue-500"></div>
-                    <span className="text-gray-900 dark:text-white text-xs sm:text-base font-bold">
-                      {Object.values(voteCounts).reduce(
-                        (sum, c) => sum + (c as number),
-                        0,
-                      )}
-                    </span>
-                    <span className="opacity-70">responses</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="h-1.5 w-1.5 rounded-full bg-emerald-500"></div>
-                    <span className="text-gray-900 dark:text-white text-xs sm:text-base font-bold">
-                      {participants.length}
-                    </span>
-                    <span className="opacity-70">participants</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : quizStatus === "ended" ? (
-            /* Quiz Ended */
-            <div className="text-center py-8 sm:py-12 flex-1 flex flex-col items-center justify-center border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#171717]/30 min-h-[65dvh] sm:min-h-[75dvh] rounded-xl">
-              <div className="w-16 h-16 sm:w-24 sm:h-24 mx-auto mb-6 sm:mb-8 flex items-center justify-center">
-                <svg
-                  className="w-12 h-12 sm:w-20 sm:h-20 text-black dark:text-white"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </div>
-              <h2 className="text-lg sm:text-2xl font-light text-gray-900 dark:text-white mb-2 sm:mb-3">
-                Quiz Completed
-              </h2>
-              <p className="text-gray-600 dark:text-gray-400 text-xs sm:text-sm mb-6 sm:mb-8 max-w-md mx-auto px-4">
-                All questions have been answered. View the final results and
-                leaderboard.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-4 justify-center w-full max-w-[240px] sm:max-w-none mx-auto">
-                <button
-                  onClick={handleViewLeaderboard}
-                  className="w-full sm:w-auto px-4 py-2 sm:px-6 sm:py-3 bg-black dark:bg-white text-white dark:text-black text-xs sm:text-sm font-semibold hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors rounded-lg"
-                >
-                  View Leaderboard
-                </button>
-                <button
-                  onClick={handleBackToPortal}
-                  className="w-full sm:w-auto px-4 py-2 sm:px-6 sm:py-3 bg-white dark:bg-[#171717] border border-gray-200 dark:border-white/15 text-gray-900 dark:text-white text-xs sm:text-sm font-semibold hover:border-gray-400 dark:hover:border-gray-500 transition-colors rounded-lg"
-                >
-                  Back to Portal
-                </button>
-              </div>
-            </div>
-          ) : !isActive ? (
-            /* Quiz Not Started Yet */
-            <div className="text-center py-8 sm:py-12 flex-1 flex flex-col items-center justify-center border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#171717]/30 min-h-[65dvh] sm:min-h-[75dvh] rounded-xl">
-              <div className="w-16 h-16 sm:w-24 sm:h-24 mx-auto mb-6 sm:mb-8 flex items-center justify-center">
-                <svg
-                  className="w-12 h-12 sm:w-20 sm:h-20 text-black dark:text-white"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </div>
-              <h2 className="text-lg sm:text-xl font-light text-gray-900 dark:text-white mb-2 sm:mb-3">
-                Quiz Not Started
-              </h2>
-              <p className="text-gray-600 dark:text-gray-400 text-xs sm:text-sm mb-4 sm:mb-6 px-4">
-                Go back to the portal to start the quiz and begin pushing
-                questions.
-              </p>
-              <button
-                onClick={handleBackToPortal}
-                className="px-6 py-3 bg-black dark:bg-white text-white dark:text-black font-medium hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors rounded-lg"
-              >
-                Back to Portal
-              </button>
-            </div>
-          ) : (
-            /* Quiz Active - Waiting for First Question */
-            <div className="text-center py-8 sm:py-12 flex-1 flex flex-col items-center justify-center border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-[#171717]/30 min-h-[65dvh] sm:min-h-[75dvh] rounded-xl">
-              <div className="w-16 h-16 sm:w-24 sm:h-24 mx-auto mb-6 sm:mb-8 flex items-center justify-center">
-                <svg
-                  className="w-12 h-12 sm:w-20 sm:h-20 text-black dark:text-white"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </div>
-              <h2 className="text-lg sm:text-xl font-light text-gray-900 dark:text-white mb-2 sm:mb-3">
-                Quiz Active - Ready to Start
-              </h2>
-              <p className="text-gray-600 dark:text-gray-400 text-xs sm:text-sm mb-4 sm:mb-6 px-4">
-                {participants.length} participant
-                {participants.length !== 1 ? "s" : ""} waiting. Push the first
-                question to begin.
-              </p>
-              <button
-                onClick={handlePushNext}
-                className="px-6 py-3 bg-black dark:bg-white text-white dark:text-black font-medium hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors"
-              >
-                Push First Question
-              </button>
-            </div>
-          )}
+            ) : (
+              <>
+                {!showCorrectAnswer && (
+                  <button type="button" onClick={() => setShowCorrectAnswer(true)} className={`${btnSecondary} w-full`}>
+                    <Eye className="h-4 w-4" />
+                    Show answer
+                  </button>
+                )}
+                {hasNext ? (
+                  <button type="button" onClick={handlePushNext} className={`${btnPrimary} w-full`}>
+                    Next question
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCurrentIndex(-1);
+                      setQuizStatus("ended");
+                    }}
+                    className={`${btnPrimary} w-full`}
+                  >
+                    Finish
+                  </button>
+                )}
+              </>
+            )}
+          </div>
         </div>
-      </main>
-    </div>
+        {rows([
+          ["Answered", participants.length > 0 ? `${totalVotes} of ${participants.length}` : totalVotes],
+          [isQuestionActive ? "Still answering" : "Didn't answer", Math.max(0, participants.length - totalVotes)],
+          ["Questions left", Math.max(0, questions.length - currentIndex - 1)],
+        ])}
+        {room}
+      </>,
+    );
+  }
+
+  return frame(
+    <>
+      {titleRow}
+      {inLobby
+        ? lobby
+        : live ??
+          (quizStatus === "ended"
+            ? stateCard(
+                <EmptyState
+                  icon={CheckCircle2}
+                  title="Quiz complete"
+                  description="Every question is done. See the final standings on the leaderboard."
+                  action={
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <button type="button" onClick={handleViewLeaderboard} className={btnPrimary}>
+                        View leaderboard
+                      </button>
+                      <button type="button" onClick={handleBackToPortal} className={btnSecondary}>
+                        Back to portal
+                      </button>
+                    </div>
+                  }
+                />,
+              )
+            : !isActive
+              ? stateCard(
+                  <EmptyState
+                    icon={Clock}
+                    title="Quiz not started"
+                    description="Start the quiz from the portal, then run it from here."
+                    action={
+                      <button type="button" onClick={handleBackToPortal} className={btnPrimary}>
+                        Back to portal
+                      </button>
+                    }
+                  />,
+                )
+              : lobby)}
+    </>,
   );
 }

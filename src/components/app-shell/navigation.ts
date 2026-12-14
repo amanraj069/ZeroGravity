@@ -68,11 +68,18 @@ export function isActive(item: NavItem, pathname: string) {
   );
 }
 
-/** The section the current page belongs to, for the top bar. */
-export function sectionFor(pathname: string): { label: string; icon?: LucideIcon } | null {
+/**
+ * The section the current page belongs to, for the top bar. `href` is set when the page sits
+ * inside a sidebar section rather than on its main page (a note, a quiz, a semester), so the
+ * section's name can link back up to it.
+ */
+export function sectionFor(pathname: string): { label: string; icon?: LucideIcon; href?: string } | null {
   for (const group of NAV_GROUPS) {
     const item = group.items.find((i) => isActive(i, pathname));
-    if (item) return { label: item.label, icon: item.icon };
+    if (item) {
+      const deeper = pathname !== item.href.split("?")[0];
+      return { label: item.label, icon: item.icon, href: deeper ? item.href : undefined };
+    }
   }
   const extra = Object.keys(EXTRA_TITLES).find((p) => pathname === p || pathname.startsWith(`${p}/`));
   return extra ? EXTRA_TITLES[extra] : null;

@@ -22,7 +22,7 @@ const SIGNED_IN: Array<[string, string | RegExp]> = [
   ["/dashboard/quizzes/deleted", "Trash"],
   ["/dashboard/quizzes/practice/progress", "Practice Progress"],
   ["/dashboard/quizzes/practice/generate", "Generate AI Quiz"],
-  ["/dashboard/quizzes/practice/pq1", "Quiz Details"],
+  ["/dashboard/quizzes/practice/pq1", "Graph algorithms"],
   ["/dashboard/academia", "Academia"],
   ["/dashboard/academia/s1", "Semester 1"],
   ["/leaderboard", "Leaderboard"],

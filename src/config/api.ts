@@ -49,6 +49,8 @@ export const API_ENDPOINTS = {
   GOALS: {
     LIST: `${API_BASE_URL}/api/goals`,
     CREATE: `${API_BASE_URL}/api/goals`,
+    /** Draft a goal with dated milestones using AI (costs credits, saves nothing) */
+    AI_PLAN: `${API_BASE_URL}/api/goals/ai-plan`,
     UPDATE: (id: string) => `${API_BASE_URL}/api/goals/${id}`,
     DELETE: (id: string) => `${API_BASE_URL}/api/goals/${id}`,
     GET: (id: string) => `${API_BASE_URL}/api/goals/${id}`,
@@ -174,7 +176,12 @@ export const API_ENDPOINTS = {
   STUDY_PLANNER: {
     GENERATE: `${API_BASE_URL}/api/study-planner/generate`,
     BULK_CREATE: `${API_BASE_URL}/api/study-planner/bulk-create`,
-    QUOTA: `${API_BASE_URL}/api/study-planner/quota`,
+  },
+  // AI credits
+  CREDITS: {
+    GET: `${API_BASE_URL}/api/credits`,
+    HISTORY: `${API_BASE_URL}/api/credits/history`,
+    SETTINGS: `${API_BASE_URL}/api/credits/settings`,
   },
   // Notes endpoints
   NOTES: {

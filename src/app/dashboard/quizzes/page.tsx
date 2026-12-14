@@ -15,15 +15,15 @@ import EmptyState from "@/components/ui/EmptyState";
 import { motion, AnimatePresence } from "framer-motion";
 import PageHeader from "@/components/PageHeader";
 import SlidingTabs from "@/components/ui/SlidingTabs";
-import { btnSize, btnSecondary, btnPrimary, btnIconDanger, cardPad, cardTitle, chip, emptyText, emptyTitle, metaText, pageContainer, pageMain, searchBox, searchInput, toolbarRow, toolbarTall } from "@/lib/ui";
+import { btnSize, btnSecondary, btnPrimary, btnIconDanger, cardPad, cardTitle, chip, emptyText, emptyTitle, metaText, pageContainerPaged, pageMainPaged, searchBox, searchInput, toolbarRow, toolbarTall } from "@/lib/ui";
 import QuizzesSkeleton, {
   QuizCardsSkeleton,
 } from "@/components/quizzes/QuizzesSkeleton";
 import PracticeQuizzesTab from "./PracticeQuizzesTab";
 import { useNavigateTo } from "@/lib/useNavigateTo";
 
-/** Hosted quizzes per page: with the "New quiz" tile, 12 cards fill whole rows in every grid */
-const PAGE_SIZE = 11;
+/** Hosted quizzes per page: with the "New quiz" tile, 6 cards fill whole rows in every grid */
+const PAGE_SIZE = 5;
 
 function QuizzesContent() {
   const router = useRouter();
@@ -178,8 +178,8 @@ function QuizzesContent() {
 
   return (
     <div className="flex-1 flex flex-col bg-transparent">
-      <main className={pageMain}>
-        <div className={pageContainer}>
+      <main className={pageMainPaged}>
+        <div className={pageContainerPaged}>
           <PageHeader
             title="My Quizzes"
             actions={
@@ -534,11 +534,11 @@ function QuizzesContent() {
           )}
           {!loading && quizzes.length > 0 && (
             <Pagination
-              className="mt-6 sm:mt-8"
               page={hosted.page}
               totalPages={hosted.totalPages}
               onChange={hosted.setPage}
               total={hosted.total}
+              pageSize={PAGE_SIZE}
               noun={["hosted quiz", "hosted quizzes"]}
               loading={hosted.pageLoading}
               anchorRef={hostedTop}

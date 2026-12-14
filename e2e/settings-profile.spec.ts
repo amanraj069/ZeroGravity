@@ -135,11 +135,47 @@ test("your profile shows your name, username, points and streak", async ({ page 
   await expect(page.getByRole("heading", { level: 2, name: "Asha Rao" })).toBeVisible();
   await expect(page.getByText("@asha.dev").first()).toBeVisible();
   await expect(page.getByText("1,200").first()).toBeVisible();
-  // Current streak 4, best 9 (from /daily-tasks/streak/info)
-  const stat = (label: string) =>
-    page.getByText(label, { exact: true }).locator("xpath=ancestor::div[contains(@class,'rounded-xl')][1]");
-  await expect(stat("Current Streak")).toHaveText(/Current Streak\s*4/);
-  await expect(stat("Highest Streak")).toHaveText(/Highest Streak\s*9/);
+  // Current streak 4, best 9 (from /daily-tasks/streak/info), each a label over its number
+  const stat = (label: string) => page.locator("dt", { hasText: label }).locator("xpath=following-sibling::dd[1]");
+  await expect(stat("Current streak")).toHaveText("4days");
+  await expect(stat("Highest streak")).toHaveText("9days");
+  // The account details sit in the same card: a PRO mark by the name, then role, email and join date
+  const card = page.getByRole("region", { name: "Profile" });
+  await expect(card.getByTitle("Pro member")).toHaveText("PRO");
+  await expect(card.getByTitle("Role").first()).toHaveText("student");
+  await expect(card.getByTitle("Email").first()).toHaveText("asha@example.com");
+  await expect(card.getByText(/^Joined \w+ \d+, \d{4}$/).first()).toBeVisible();
+  // Below the graph: the locked badges closest to done, and the collection so far (2 of 4 unlocked)
+  const next = page.getByRole("region", { name: "Next badges" });
+  await expect(next.getByRole("listitem").first()).toContainText("Centurion60 / 100");
+  await expect(page.getByRole("region", { name: "Badge collection" })).toContainText("2of 4 unlocked");
+  watch.expectClean();
+});
+
+test("the contribution graph shows the last 12 months or any year since 2025", async ({ page }) => {
+  const watch = watchErrors(page);
+  const api = await mockApp(page, { state: (s) => void (s.user.createdAt = "2024-06-01T00:00:00.000Z") });
+  await page.goto("/profile");
+  await expect(page.getByText("2 contributions in the last 12 months")).toBeVisible();
+
+  const picker = page.getByRole("button", { name: /^Contribution year/ });
+  await expect(picker).toHaveText("Current");
+  await picker.click();
+  // Joined in 2024, but years start at 2025; newest first, up to this year
+  const thisYear = new Date().getFullYear();
+  const years = Array.from({ length: thisYear - 2025 + 1 }, (_, i) => String(thisYear - i));
+  await expect(page.getByRole("menuitemradio")).toHaveText(["Current", ...years]);
+  await expect(page.getByRole("menuitemradio", { name: "Current" })).toHaveAttribute("aria-checked", "true");
+
+  await page.getByRole("menuitemradio", { name: "2025" }).click();
+  await expect(page.getByText("1 contribution in 2025")).toBeVisible();
+  await expect(picker).toHaveText("2025");
+  expect((await api.waitForRequest("GET", "/api/daily-tasks/activity/graph")).search.get("year")).toBe("2025");
+
+  // Back to the rolling year
+  await picker.click();
+  await page.getByRole("menuitemradio", { name: "Current" }).click();
+  await expect(page.getByText("2 contributions in the last 12 months")).toBeVisible();
   watch.expectClean();
 });
 

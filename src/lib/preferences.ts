@@ -20,6 +20,8 @@ export interface Preferences {
   notesSort: "recent" | "oldest" | "title";
   quizDifficulty: "easy" | "medium" | "hard" | "god";
   quizQuestions: 5 | 10 | 15;
+  /** Show the AI credits balance in the top bar */
+  creditsInTopBar: boolean;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -32,6 +34,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   notesSort: "recent",
   quizDifficulty: "medium",
   quizQuestions: 5,
+  creditsInTopBar: true,
 };
 
 export const START_PAGE_PATH: Record<Preferences["startPage"], string> = {

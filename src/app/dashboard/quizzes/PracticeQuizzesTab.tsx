@@ -12,10 +12,10 @@ import { QuizCardsSkeleton } from "@/components/quizzes/QuizzesSkeleton";
 import { useNavigateTo } from "@/lib/useNavigateTo";
 
 /**
- * Practice quizzes per page. With the "Generate" tile in front that is 12 cards: full rows in
- * the 3-column, 2-column and 1-column grids alike.
+ * Practice quizzes per page. With the "Generate" tile in front that is 6 cards: two full rows in
+ * the 3-column grid, three in the 2-column one, so a page reads at a glance.
  */
-const PAGE_SIZE = 11;
+const PAGE_SIZE = 5;
 
 export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string }) {
   const [deletingQuizId, setDeletingQuizId] = useState<string | null>(null);
@@ -78,7 +78,8 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
   if (loading) return <QuizCardsSkeleton type="practice" />;
 
   return (
-    <div ref={listTop} className="w-full scroll-mt-24">
+    // Fills the rest of the page, so the pager can rest at its foot
+    <div ref={listTop} className="flex w-full flex-1 flex-col scroll-mt-24">
       {/* The list could not be loaded */}
       {list.error && (
         <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">
@@ -234,11 +235,11 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
       )}
       {quizzes.length > 0 && (
         <Pagination
-          className="mt-6 sm:mt-8"
           page={list.page}
           totalPages={list.totalPages}
           onChange={list.setPage}
           total={list.total}
+          pageSize={PAGE_SIZE}
           noun={["practice quiz", "practice quizzes"]}
           loading={list.pageLoading}
           anchorRef={listTop}

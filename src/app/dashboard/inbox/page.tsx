@@ -9,7 +9,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard";
 import PageHeader from "@/components/PageHeader";
-import { showPointsPopup } from "@/components/PointsPopup";
+import { useClaimReward } from "@/hooks/useClaimReward";
 import { StarField } from "@/components/space/SpaceScene";
 import { notificationService, type InboxFilter, type Notification } from "@/services/notificationService";
 import { isReward } from "@/components/inbox/notificationKinds";
@@ -33,7 +33,7 @@ const FILTERS: { id: Filter; label: string; test: (n: Notification) => boolean }
 const EMPTY_COPY: Record<Filter, { title: string; body: string }> = {
   all: { title: "Nothing here yet", body: "Rewards, updates and reminders will show up here." },
   unread: { title: "You're all caught up", body: "No unread notifications." },
-  rewards: { title: "No rewards yet", body: "Leaderboard rewards you can claim will appear here." },
+  rewards: { title: "No rewards yet", body: "Coins and AI credits from the leaderboard, badges and streaks appear here to claim." },
   updates: { title: "No updates", body: "Messages and updates from ZeroGravity will appear here." },
 };
 
@@ -67,7 +67,7 @@ function timeLabel(iso: string, now: Date) {
 
 // ── page ────────────────────────────────────────────────────────────────────
 export default function InboxPage() {
-  const { isLoggedIn, isLoading: authLoading, refreshPoints } = useAuth();
+  const { isLoggedIn, isLoading: authLoading } = useAuth();
   const router = useRouter();
   // The pages loaded so far for the open tab, newest first
   const [items, setItems] = useState<Notification[]>([]);
@@ -223,19 +223,17 @@ export default function InboxPage() {
     }
   };
 
+  const claimReward = useClaimReward();
   const claim = async (id: string) => {
-    if (claiming) return;
+    const n = items.find((x) => x._id === id);
+    if (claiming || !n) return;
     setClaiming(id);
     try {
-      const res = await notificationService.claimPoints(id);
+      const outcome = await claimReward(n);
       // Claiming also marks it read, on the server and here
-      applyRead(id, { isClaimed: true });
-      showPointsPopup(res.pointsAdded);
-      await refreshPoints();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't claim those points.");
-      // It may have been claimed in another tab: show what the server has
-      load(filter, { keepError: true });
+      if (outcome === "claimed") applyRead(id, { isClaimed: true });
+      // Expired, or claimed in another tab: show what the server has
+      else if (outcome !== "cancelled") load(filter);
     } finally {
       setClaiming(null);
     }

@@ -118,6 +118,8 @@ export const notification = (id: string, title: string, extra: Json = {}) => ({
   title,
   message: `${title}: details`,
   points: 0,
+  credits: 0,
+  expiresAt: null as string | null,
   isRead: false,
   isClaimed: false,
   createdAt: iso(new Date(Date.now() - 5 * 60_000)),
@@ -236,6 +238,14 @@ export function defaultState() {
       notEligibleCount: 1,
     },
     visitors: [] as Json[],
+    // AI credits (shape of GET /api/credits). The mock user is Pro: 100 a day, bank up to 200.
+    credits: {
+      daily: { allowance: 100, used: 20, remaining: 80, resetsAt: iso(new Date(Date.now() + 5 * 3_600_000)) },
+      bank: { balance: 40, cap: 200, spentToday: 0, availableToday: 40 },
+      spendable: 120,
+      settings: { useBank: true, bankDailyLimit: null as number | null },
+    },
+    creditHistory: [] as Json[],
     powerups: {
       timeTravelTickets: { owned: 0, max: 7, price: 500, monthlyPurchased: 0, monthlyLimit: 5 },
       futureVoyagers: { owned: 0, max: 7, price: 400, monthlyPurchased: 0, monthlyLimit: 5, daysAhead: 7 },
@@ -391,6 +401,11 @@ export async function mockApp(page: Page, opts: MockOptions = {}) {
         });
       }
       if (p === "/api/daily-tasks/activity/graph") {
+        // ?year=YYYY: that calendar year (one completion on Mar 3); otherwise two completions yesterday
+        const year = url.searchParams.get("year");
+        if (year) {
+          return ok(route, { activities: [{ date: `${year}-03-03`, count: 1 }], totalCompletions: 1, maxCount: 1, startDate: `${year}-01-01`, endDate: `${year}-12-31` });
+        }
         const end = new Date();
         const start = daysFromNow(-120);
         return ok(route, { activities: [{ date: localDate(daysFromNow(-1)), count: 2 }], totalCompletions: 2, maxCount: 2, startDate: localDate(start), endDate: localDate(end) });
@@ -425,10 +440,56 @@ export async function mockApp(page: Page, opts: MockOptions = {}) {
       const nClaim = p.match(/^\/api\/notifications\/([^/]+)\/claim$/);
       if (nClaim && m === "POST") {
         const n = state.notifications.find((x) => x._id === nClaim[1])!;
+        if (n.expiresAt && new Date(n.expiresAt) <= new Date()) {
+          return json(route, { success: false, code: "REWARD_EXPIRED", message: "This reward has expired." }, 410);
+        }
+        // Like the server: credits past the bank's cap need the user's OK, then the excess is lost
+        const bank = state.credits.bank;
+        const room = Math.max(0, bank.cap - bank.balance);
+        if (n.credits > room && body?.acceptOverflow !== true) {
+          return json(route, {
+            success: false, code: "CREDIT_OVERFLOW", message: "Overflow",
+            credits: n.credits, fits: room, lost: n.credits - room, bank: { balance: bank.balance, cap: bank.cap },
+          }, 409);
+        }
+        const creditsAdded = Math.min(n.credits, room);
+        bank.balance += creditsAdded;
+        bank.availableToday += creditsAdded;
+        state.credits.spendable += creditsAdded;
         n.isClaimed = true;
         n.isRead = true;
         state.user.points += n.points;
-        return ok(route, { notification: n, pointsAdded: n.points, newTotalPoints: state.user.points });
+        return ok(route, {
+          notification: n, pointsAdded: n.points, creditsAdded, creditsLost: n.credits - creditsAdded,
+          newTotalPoints: state.user.points,
+        });
+      }
+
+      // ── AI credits ──
+      if (p === "/api/credits" && m === "GET") {
+        return ok(route, {
+          ...state.credits,
+          costs: { chatMessage: 1, practiceQuiz: 5, practiceQuizAgent: 10, studyPlan: 8, goalPlan: 5, categoryInsight: 2, hostedQuizQuestionsPerCredit: 5 },
+          allowances: { basic: 30, pro: 100 },
+          proMonthlyGrant: 100,
+          rewards: {
+            loginStreakDay7: 20,
+            leaderboard: [30, 25, 20, 15, 12, 10, 8, 6, 5, 4].map((credits, i) => ({ coins: [1000, 500, 250, 200, 175, 150, 125, 100, 75, 50][i], credits })),
+            badgeByTier: { bronze: 2, silver: 5, gold: 10, diamond: 20, cosmic: 40 },
+          },
+        });
+      }
+      if (p === "/api/credits/history" && m === "GET") {
+        return ok(route, { items: state.creditHistory, pagination: { page: 1, limit: 20, total: state.creditHistory.length, totalPages: 1 } });
+      }
+      if (p === "/api/credits/settings" && m === "PUT") {
+        const st = state.credits.settings;
+        if (body && "useBank" in body) st.useBank = Boolean(body.useBank);
+        if (body && "bankDailyLimit" in body) st.bankDailyLimit = body.bankDailyLimit as number | null;
+        const bank = state.credits.bank;
+        bank.availableToday = !st.useBank ? 0 : st.bankDailyLimit === null ? bank.balance : Math.min(bank.balance, st.bankDailyLimit - bank.spentToday);
+        state.credits.spendable = state.credits.daily.remaining + bank.availableToday;
+        return ok(route, state.credits);
       }
 
       // ── academia ──
@@ -501,6 +562,42 @@ export async function mockApp(page: Page, opts: MockOptions = {}) {
 
       // ── goals ──
       if (p === "/api/goals" && m === "GET") return ok(route, goalsResponse());
+      // The AI goal planner: 5 credits, a goal with milestones spread up to the target date
+      if (p === "/api/goals/ai-plan" && m === "POST") {
+        const b = body as Json;
+        const c = state.credits;
+        if (c.spendable < 5) {
+          return route.fulfill({
+            status: 402, contentType: "application/json",
+            body: JSON.stringify({ success: false, code: "INSUFFICIENT_CREDITS", message: "Not enough AI credits: this needs 5.", credits: c }),
+          });
+        }
+        const fromDaily = Math.min(5, c.daily.remaining);
+        c.daily.used += fromDaily;
+        c.daily.remaining -= fromDaily;
+        c.bank.balance -= 5 - fromDaily;
+        c.bank.availableToday -= 5 - fromDaily;
+        c.spendable -= 5;
+        const start = new Date(`${b.startDate}T00:00:00`).getTime();
+        const end = new Date(`${b.targetDate}T00:00:00`).getTime();
+        const at = (f: number) => localDate(new Date(start + Math.round(((end - start) / 86_400_000) * f) * 86_400_000));
+        return json(route, {
+          success: true,
+          goal: {
+            title: `Master ${String(b.goal).toLowerCase()}`,
+            description: "Steady practice with a clear finish line.",
+            category: b.category,
+            priority: b.priority,
+            targetDate: b.targetDate,
+            milestones: [
+              { title: "Learn the core patterns", description: "Notes for each one", targetDate: at(1 / 3) },
+              { title: "Solve 20 practice problems", targetDate: at(2 / 3) },
+              { title: "Pass a timed mock test", targetDate: at(1) },
+            ],
+          },
+          credits: c,
+        });
+      }
       if (p === "/api/goals" && m === "POST") {
         const b = body as Json;
         const g = goal(id("g"), String(b.title), {
@@ -558,7 +655,6 @@ export async function mockApp(page: Page, opts: MockOptions = {}) {
         if (q) state.deletedPracticeQuizzes.push(q);
         return json(route, { success: true, message: "Quiz moved to trash" });
       }
-      if (p === "/api/practice-quizzes/quota") return json(route, { success: true, quota: { used: 1, limit: 5, remaining: 4 } });
       const practiceById = p.match(/^\/api\/practice-quizzes\/([^/]+)$/);
       if (practiceById && m === "GET") {
         const q = state.practiceQuizzes.find((x) => x.quizId === practiceById[1]);

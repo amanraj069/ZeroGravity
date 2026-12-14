@@ -516,6 +516,105 @@ textarea::placeholder {
     transform: translateY(10px) scale(0.96);
   }
 }
+/* Enamel props around a lone card (components/quizzes/QuizArt): each settles in once, one after
+   another (inline animation-delay), then stays still. Hovering one lifts it a few pixels and tips
+   it slightly. --r is the piece's resting tilt. Transform and opacity only. */
+.zg-prop {
+  transform: rotate(var(--r, 0deg));
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: zg-prop-in 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes zg-prop-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(calc(var(--r, 0deg) - 8deg)) scale(0.88);
+  }
+}
+@media (hover: hover) {
+  .zg-prop:hover {
+    transform: translateY(-3px) rotate(calc(var(--r, 0deg) - 1.5deg));
+  }
+}
+/* Landing feature previews (components/landing/FeatureMocks): a small copy of the app with its
+   own light/dark switch, separate from the site's theme, so colours come from these variables
+   (the platform's own shell, panel and card colours). Dark unless the preview is switched. */
+.zg-pv {
+  --pv-shell: #070707;
+  --pv-panel: #0c0c0c;
+  --pv-card: #131313;
+  --pv-hover: #1a1a1a;
+  --pv-pill: #1a1a1a;
+  --pv-line: rgba(255, 255, 255, 0.1);
+  --pv-soft: rgba(255, 255, 255, 0.06);
+  --pv-fill: rgba(255, 255, 255, 0.06);
+  --pv-text: #ffffff;
+  --pv-text-2: #d4d4d4;
+  --pv-muted: #a3a3a3;
+  --pv-faint: #737373;
+  --pv-ink: #ffffff;
+  --pv-on-ink: #0c0c0c;
+  --pv-red-bg: rgba(127, 29, 29, 0.3);
+  --pv-red: #f87171;
+  --pv-amber-bg: rgba(120, 53, 15, 0.3);
+  --pv-amber: #fbbf24;
+  --pv-green-bg: rgba(20, 83, 45, 0.3);
+  --pv-green: #4ade80;
+  color-scheme: dark;
+}
+.zg-pv[data-theme="light"] {
+  --pv-shell: #ededf0;
+  --pv-panel: #f7f7f8;
+  --pv-card: #ffffff;
+  --pv-hover: #f9fafb;
+  --pv-pill: #ffffff;
+  --pv-line: #e5e7eb;
+  --pv-soft: #ececef;
+  --pv-fill: #f3f4f6;
+  --pv-text: #111827;
+  --pv-text-2: #374151;
+  --pv-muted: #6b7280;
+  --pv-faint: #9ca3af;
+  --pv-ink: #111827;
+  --pv-on-ink: #ffffff;
+  --pv-red-bg: #fee2e2;
+  --pv-red: #b91c1c;
+  --pv-amber-bg: #fef3c7;
+  --pv-amber: #b45309;
+  --pv-green-bg: #dcfce7;
+  --pv-green: #15803d;
+  color-scheme: light;
+}
+/* Only while switching, so it never fights the transitions inside */
+.zg-pv-switching,
+.zg-pv-switching :not(.theme-toggle):not(.theme-toggle *) {
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    color 0.4s ease !important;
+}
+/* Landing perks strip (components/landing/PerksStrip): two copies of the row slide by half
+   their width, so the loop has no seam. Transform only. */
+.zg-marquee {
+  animation: zg-marquee 50s linear infinite;
+}
+@keyframes zg-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* Landing feature tabs (components/landing/FeaturesSection): the line under the active tab
+   fills over the step's duration; when it ends the next tab opens. Paused by the component. */
+.zg-tab-progress {
+  animation: zg-tab-progress linear forwards;
+}
+@keyframes zg-tab-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
 html.low-end .zg-dialog-backdrop {
   animation: none;
   -webkit-backdrop-filter: none !important;
@@ -525,8 +624,11 @@ html.low-end .zg-dialog-backdrop {
   .zg-dialog-backdrop,
   .zg-dialog,
   .zg-dialog-icon,
-  .zg-rise {
+  .zg-rise,
+  .zg-prop,
+  .zg-marquee {
     animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -1829,6 +1931,9 @@ html.dark input[type="date"] {
 }
 
 /* Tooltip entrance animation */
+/* Top bar popovers (streak, AI credits) fading in. The slide uses `translate`, not `transform`,
+   so it never overrides a popover's own positioning (the streak's is centred with a transform,
+   the credits one is right-aligned): otherwise each would jump sideways while it animates. */
 .streak-tooltip-enter {
   animation: streak-tooltip-fade-in 0.15s ease-out;
 }
@@ -1836,12 +1941,12 @@ html.dark input[type="date"] {
 @keyframes streak-tooltip-fade-in {
   from {
     opacity: 0;
-    transform: translateX(-50%) translateY(-4px);
+    translate: 0 -4px;
   }
 
   to {
     opacity: 1;
-    transform: translateX(-50%) translateY(0);
+    translate: 0 0;
   }
 }
 

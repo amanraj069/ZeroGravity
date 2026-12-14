@@ -1,3 +1,4 @@
+import type { CreditBalance } from "@/services/creditsService";
 import { apiCallWithAuth, API_ENDPOINTS, idempotencyHeaders } from "@/config/api";
 
 export interface DailyTask {
@@ -68,12 +69,6 @@ export interface StudyPlanTask {
 // What is sent to the server when plan tasks are saved
 export type StudyPlanTaskInput = Omit<StudyPlanTask, "selected">;
 
-export interface StudyPlanQuota {
-  used: number;
-  limit: number;
-  remaining: number;
-}
-
 export interface GenerateStudyPlanResponse {
   success: boolean;
   plan?: StudyPlanTask[];
@@ -87,7 +82,10 @@ export interface GenerateStudyPlanResponse {
   endDate?: string;
   hoursPerDay?: number;
   studyStyle?: string;
-  quota?: StudyPlanQuota;
+  /** The AI credits balance after this request */
+  credits?: CreditBalance;
+  /** "INSUFFICIENT_CREDITS" when the user couldn't pay */
+  code?: string;
   message?: string;
   fallbackOccurred?: boolean;
   modelUsed?: string;
@@ -329,11 +327,12 @@ class DailyTasksService {
     const data = await response.json();
 
     if (!response.ok) {
-      // Return the error with quota info for the UI to display
+      // Return the error with the credit balance for the UI to display
       return {
         success: false,
         message: data.message || `Request failed with status ${response.status}`,
-        quota: data.quota,
+        code: data.code,
+        credits: data.credits,
       };
     }
 
@@ -367,26 +366,6 @@ class DailyTasksService {
     }
 
     return data;
-  }
-
-  // Get study plan generation quota
-  async getStudyPlanQuota(): Promise<StudyPlanQuota> {
-    const response = await apiCallWithAuth(
-      API_ENDPOINTS.STUDY_PLANNER.QUOTA
-    );
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.message || `Request failed with status ${response.status}`
-      );
-    }
-
-    if (!data.success) {
-      throw new Error(data.message || "Request was not successful");
-    }
-
-    return data.quota;
   }
 
   // Helper method to format time for display

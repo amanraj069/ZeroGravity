@@ -422,11 +422,15 @@ Assignment: 8/10
             }
           />
         ) : (
-          <div className="space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-1 items-start gap-3 sm:gap-4 md:grid-cols-2">
+            {/* Two courses a row from md up, like the semester list; a course being edited takes the
+                full row for its form. items-start: opening one course doesn't stretch its neighbour. */}
             {semester.courses.map((course) => (
               <div
                 key={course.courseId}
-                className="group/card border border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010] hover:border-gray-300 dark:hover:border-white/20 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] shadow-sm transition-all duration-300 rounded-xl p-4 sm:p-5"
+                className={`group/card border border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010] hover:border-gray-300 dark:hover:border-white/20 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] shadow-sm transition-all duration-300 rounded-xl p-4 sm:p-5 ${
+                  editingCourse === course.courseId ? "md:col-span-2" : ""
+                }`}
               >
                 {editingCourse === course.courseId ? (
                   /* Edit Mode */
@@ -692,6 +696,26 @@ Assignment: 8/10
                 )}
               </div>
             ))}
+
+            {/* Add course: the same dashed card as Add semester on the Academia page, last in the
+                grid; hidden while the add form is open */}
+            {!showAddCoursePrompt && (
+              <button
+                type="button"
+                onClick={handleAddCourseClick}
+                disabled={addingCourse}
+                className="group/add flex min-h-[104px] items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-white p-4 shadow-sm transition-all duration-300 press-soft hover:-translate-y-0.5 hover:border-gray-400 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-[#101010]/40 dark:hover:border-white/25 dark:hover:bg-[#1a1a1a] sm:min-h-[112px] sm:p-5"
+              >
+                <span className="flex flex-col items-center gap-2">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-gray-50 transition-colors group-hover/add:border-gray-400 dark:border-white/15 dark:bg-[#1a1a1a] dark:group-hover/add:border-white/30">
+                    <Plus className="h-5 w-5 text-gray-400 transition-colors group-hover/add:text-black dark:text-gray-500 dark:group-hover/add:text-white" />
+                  </span>
+                  <span className="text-sm font-medium text-gray-400 transition-colors group-hover/add:text-black dark:text-gray-500 dark:group-hover/add:text-white">
+                    Add course
+                  </span>
+                </span>
+              </button>
+            )}
           </div>
         )}
       </div>

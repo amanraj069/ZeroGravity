@@ -59,8 +59,8 @@ test("opening a practice quiz shows its details", async ({ page }) => {
   await page.goto("/dashboard/quizzes?type=practice");
   await page.getByRole("heading", { name: "SQL joins" }).click();
   await expect(page).toHaveURL(/\/dashboard\/quizzes\/practice\/pq2$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Quiz Details" })).toBeVisible();
-  await expect(page.getByText("SQL joins").first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "SQL joins" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Answers" })).toBeVisible();
 });
 
 test("deleting a practice quiz asks first; Cancel keeps it, Delete removes it", async ({ page }) => {
@@ -152,48 +152,54 @@ test("practice quizzes come a page at a time, with page numbers that survive goi
   const watch = watchErrors(page);
   const api = await mockApp(page, {
     state: (s) => {
-      // 25 quizzes, 11 a page: pages of 11, 11 and 3
-      for (let i = 1; i <= 25; i++) s.practiceQuizzes.push(practiceQuiz(`pq${i}`, `Practice set ${i}`));
+      // 13 quizzes, 5 a page (6 cards with the Generate tile): pages of 5, 5 and 3
+      for (let i = 1; i <= 13; i++) s.practiceQuizzes.push(practiceQuiz(`pq${i}`, `Practice set ${i}`));
     },
   });
   await page.goto("/dashboard/quizzes?type=practice");
   const pager = page.getByRole("navigation", { name: "Pagination" });
   await expect(page.getByRole("heading", { name: "Practice set 1", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /^Practice set \d+$/ })).toHaveCount(11);
-  await expect(pager).toContainText("25 practice quizzes");
+  await expect(page.getByRole("heading", { name: /^Practice set \d+$/ })).toHaveCount(5);
+  await expect(pager).toContainText("1–5 of 13 practice quizzes");
   await expect(pager.getByRole("button", { name: "Previous page" })).toBeDisabled();
 
   await pager.getByRole("button", { name: "Page 3" }).click();
   await expect(page).toHaveURL(/type=practice&page=3|page=3&type=practice/);
   await expect(page.getByRole("heading", { name: /^Practice set \d+$/ })).toHaveCount(3);
-  await expect(page.getByRole("heading", { name: "Practice set 25", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Practice set 13", exact: true })).toBeVisible();
+  await expect(pager).toContainText("11–13 of 13 practice quizzes");
   await expect(pager.getByRole("button", { name: "Page 3" })).toHaveAttribute("aria-current", "page");
   await expect(pager.getByRole("button", { name: "Next page" })).toBeDisabled();
   // Only one page is ever asked for at a time, never the whole list
-  expect(api.sent("GET", "/api/practice-quizzes").every((r) => r.search.get("limit") === "11")).toBe(true);
+  expect(api.sent("GET", "/api/practice-quizzes").every((r) => r.search.get("limit") === "5")).toBe(true);
+
+  // A short last page keeps the pager at the page's foot, not straight under the cards
+  const vh = page.viewportSize()!.height;
+  const pagerBox = (await pager.boundingBox())!;
+  expect(pagerBox.y + pagerBox.height).toBeGreaterThan(vh - 120);
 
   // Open a quiz and come back: still on page 3
-  await page.getByRole("heading", { name: "Practice set 23", exact: true }).click();
-  await expect(page).toHaveURL(/\/practice\/pq23$/);
+  await page.getByRole("heading", { name: "Practice set 12", exact: true }).click();
+  await expect(page).toHaveURL(/\/practice\/pq12$/);
   await page.goBack();
-  await expect(page.getByRole("heading", { name: "Practice set 25", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Practice set 13", exact: true })).toBeVisible();
 
   await pager.getByRole("button", { name: "Previous page" }).click();
-  await expect(page.getByRole("heading", { name: "Practice set 12", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Practice set 6", exact: true })).toBeVisible();
   watch.expectClean();
 });
 
 test("deleting the only quiz on the last page steps back a page", async ({ page }) => {
   await mockApp(page, {
     state: (s) => {
-      for (let i = 1; i <= 12; i++) s.practiceQuizzes.push(practiceQuiz(`pq${i}`, `Practice set ${i}`));
+      for (let i = 1; i <= 6; i++) s.practiceQuizzes.push(practiceQuiz(`pq${i}`, `Practice set ${i}`));
     },
   });
   await page.goto("/dashboard/quizzes?type=practice&page=2");
   await expect(page.getByRole("heading", { name: /^Practice set \d+$/ })).toHaveCount(1);
-  await quizCard(page, "Practice set 12").getByTitle("Delete practice quiz").click();
+  await quizCard(page, "Practice set 6").getByTitle("Delete practice quiz").click();
   await confirmDialog(page, "Delete practice quiz?").getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByRole("heading", { name: /^Practice set \d+$/ })).toHaveCount(11);
+  await expect(page.getByRole("heading", { name: /^Practice set \d+$/ })).toHaveCount(5);
   // Everything fits on one page again: no page numbers
   await expect(page.getByRole("navigation", { name: "Pagination" })).toHaveCount(0);
 });

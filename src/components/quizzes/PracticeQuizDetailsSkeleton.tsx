@@ -2,101 +2,101 @@
 
 import React from "react";
 import { BackButton } from "@/components/BackButton";
-import { pageMain, pageContainer } from "@/lib/ui";
+import { card, cardPad, pageContainer, pageMain } from "@/lib/ui";
 
+/** The practice quiz page while it loads: title row, the overview bento, answers */
 export function PracticeQuizDetailsSkeleton() {
   return (
-    <div className="bg-transparent flex-1 flex flex-col overflow-hidden">
+    <div className="flex flex-1 flex-col overflow-hidden bg-transparent">
       <main className={pageMain}>
         <div className={pageContainer}>
-          {/* Header Skeleton */}
-          <div className="mb-4 sm:mb-6 flex flex-col md:flex-row md:items-start justify-between gap-3 sm:gap-4">
-            <div className="w-full">
-              <div className="flex items-start sm:items-center gap-3">
-                <div className="mt-1 sm:mt-0">
-                  <BackButton href="/dashboard/quizzes" />
+          <div className="mb-4 sm:mb-6">
+            <div className="flex items-center justify-between gap-3 sm:gap-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <BackButton href="/dashboard/quizzes" />
+                <div>
+                  <div className="skeleton h-7 w-48 rounded sm:h-9 sm:w-64" />
+                  <div className="skeleton mt-1.5 h-4 w-32 rounded sm:hidden" />
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white mb-0">
-                        Quiz Details
-                      </h1>
-                      <div className="h-5 sm:h-6 w-32 sm:w-48 mt-0.5 sm:mt-1 rounded skeleton" />
-                    </div>
-                    
-                    <div className="md:hidden flex flex-col items-end gap-1.5 mt-1">
-                      <div className="h-[22px] w-16 rounded-md skeleton" />
-                      <div className="flex items-center gap-1 mt-1">
-                        <div className="h-[22px] w-14 rounded-md skeleton" />
-                        <div className="h-[22px] w-14 rounded-md skeleton" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              </div>
+              <div className="hidden items-center gap-2 sm:flex">
+                <div className="skeleton h-4 w-36 rounded" />
+                <div className="skeleton h-9 w-40 rounded-lg" />
+                <div className="skeleton h-9 w-24 rounded-lg" />
               </div>
             </div>
-            
-            {/* Buttons Skeleton */}
-            <div className="flex flex-row sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto sm:ml-[2.75rem] md:ml-0">
-              <div className="hidden md:flex items-center">
-                <div className="h-[22px] w-16 rounded-md skeleton" />
-              </div>
-              <div className="flex-1 sm:flex-none h-9 w-full sm:w-32 rounded-lg skeleton" />
-              <div className="flex-1 sm:flex-none h-9 w-full sm:w-32 rounded-lg skeleton" />
+            <div className="mt-3 flex gap-2 sm:hidden">
+              <div className="skeleton h-9 flex-1 rounded-lg" />
+              <div className="skeleton h-9 flex-1 rounded-lg" />
             </div>
           </div>
 
-          {/* Stats Cards Skeleton */}
-          <div className="bg-white dark:bg-[#151515] rounded-xl shadow-sm border border-gray-100 dark:border-white/10 flex flex-col mb-6 sm:mb-8">
-            <div className="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-4 gap-y-4 gap-x-4 sm:gap-5 sm:divide-x divide-gray-100 dark:divide-white/10">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className={`flex flex-col gap-1 ${i === 1 ? 'sm:pr-5' : i === 2 ? 'sm:px-5' : i === 3 ? 'pt-4 sm:pt-0 border-t sm:border-t-0 border-gray-100 dark:border-white/10 sm:px-5' : 'pt-4 sm:pt-0 border-t sm:border-t-0 border-gray-100 dark:border-white/10 sm:pl-5'}`}>
-                  <div className="flex items-center gap-2 mb-1">
-                    <div className="w-4 h-4 rounded skeleton" />
-                    <div className="h-3 w-16 rounded skeleton" />
+          {/* The overview bento: trial result, trial picker, the two numbers as rows, the details strip */}
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <div
+              className={`${card} col-span-2 grid grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-5 gap-y-4 p-4 sm:gap-x-6 sm:p-5`}
+            >
+              <div className="skeleton h-24 w-24 rounded-full sm:h-32 sm:w-32" />
+              <div className="min-w-0">
+                <div className="skeleton h-4 w-16 rounded" />
+                <div className="skeleton mt-2 h-3 w-36 rounded" />
+                <div className="mt-3 hidden grid-cols-3 gap-2 sm:grid">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="skeleton h-[54px] rounded-lg" />
+                  ))}
+                </div>
+              </div>
+              <div className="col-span-2 grid grid-cols-3 gap-2 sm:hidden">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="skeleton h-[54px] rounded-lg" />
+                ))}
+              </div>
+            </div>
+            <div className={`${card} ${cardPad} flex flex-col`}>
+              <div className="skeleton h-3.5 w-14 rounded" />
+              <div className="flex flex-1 gap-2 pt-3">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
+                    <div className="h-[14px]" />
+                    <div className="skeleton min-h-10 w-full flex-1 rounded-md" />
+                    <div className="skeleton h-3 w-5 rounded" />
                   </div>
-                  <div className="h-7 sm:h-8 w-12 sm:w-16 rounded skeleton" />
+                ))}
+              </div>
+            </div>
+            <div className={`${card} flex flex-col divide-y divide-gray-100 dark:divide-white/[0.06]`}>
+              {[0, 1].map((i) => (
+                <div
+                  key={i}
+                  className="flex flex-1 flex-col justify-center gap-1.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5"
+                >
+                  <div className="skeleton h-3.5 w-20 rounded" />
+                  <div className="skeleton h-7 w-14 rounded" />
                 </div>
               ))}
             </div>
-
-            {/* Bottom Details Footer Strip Skeleton */}
-            <div className="hidden md:flex px-4 sm:px-5 py-3 border-t border-gray-100 dark:border-white/10 bg-gray-50/50 dark:bg-[#131313]/50 rounded-b-xl flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-6">
-              <div className="flex items-center gap-3">
-                <div className="h-3 w-20 rounded skeleton" />
-                <div className="flex items-center gap-2">
-                  <div className="h-[22px] w-16 rounded-md skeleton" />
-                  <div className="h-[22px] w-16 rounded-md skeleton" />
+            <div className={`${card} col-span-2 grid grid-cols-2 overflow-hidden sm:grid-cols-4 xl:col-span-4`}>
+              {[0, 1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className={`${cardPad} border-gray-100 dark:border-white/[0.06] ${i % 2 === 1 ? "border-l" : ""} ${
+                    i >= 2 ? "border-t sm:border-t-0" : ""
+                  } ${i === 2 ? "sm:border-l" : ""}`}
+                >
+                  <div className="skeleton h-3.5 w-20 rounded" />
+                  <div className="skeleton mt-2 h-[22px] w-16 rounded" />
                 </div>
-              </div>
+              ))}
             </div>
           </div>
 
-          {/* Attempt History Skeleton */}
-          <div>
-            <h2 className="text-base font-medium text-black dark:text-white mb-3">
-              Attempt <span className="text-gray-300 dark:text-gray-700">History</span>
-            </h2>
-            <div className="bg-white dark:bg-[#151515] rounded-xl shadow-sm border border-gray-100 dark:border-white/10 overflow-hidden">
-              <div className="divide-y divide-gray-100 dark:divide-white/10">
-                {[1, 2].map((i) => (
-                  <div key={i} className="px-4 py-3 sm:px-5 sm:py-4 flex flex-row items-center justify-between gap-4">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <div className="h-4 w-20 rounded skeleton" />
-                        <div className="h-1 w-1 rounded-full skeleton" />
-                        <div className="h-4 w-16 rounded skeleton" />
-                      </div>
-                      <div className="h-5 sm:h-6 w-20 sm:w-24 rounded skeleton" />
-                    </div>
-                    
-                    <div className="flex flex-col items-end sm:items-start">
-                      <div className="h-4 w-12 sm:w-16 rounded mb-1.5 skeleton" />
-                      <div className="h-5 sm:h-6 w-12 sm:w-16 rounded skeleton" />
-                    </div>
-                  </div>
-                ))}
+          <div className="mt-6 sm:mt-8">
+            <div className="skeleton mb-3 h-5 w-24 rounded" />
+            <div className={`${card} flex items-center gap-5 p-5`}>
+              <div className="skeleton h-16 w-14 rounded-xl" />
+              <div className="flex-1 space-y-2">
+                <div className="skeleton h-4 w-40 rounded" />
+                <div className="skeleton h-3 w-full max-w-md rounded" />
               </div>
             </div>
           </div>

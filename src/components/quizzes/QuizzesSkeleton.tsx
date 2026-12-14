@@ -38,7 +38,8 @@ export function QuizCardsSkeleton({ type = "hosted" }: { type?: "hosted" | "prac
         <div className="h-4 w-24 rounded skeleton" />
       </div>
 
-      {[1, 2, 3].map((i) => (
+      {/* The quizzes of one page */}
+      {[1, 2, 3, 4, 5].map((i) => (
         <div
           key={i}
           className={`${cardPad} flex flex-col rounded-xl border border-gray-100 bg-white shadow-sm dark:border-white/10 dark:bg-[#151515]`}

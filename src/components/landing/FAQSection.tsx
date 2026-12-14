@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { AnimatedSection } from "@/components/AnimatedSection";
+import { landingContainer, sectionHeading } from "./styles";
 
 const faqs = [
   {
@@ -28,7 +29,7 @@ const faqs = [
     id: "free",
     question: "Is ZeroGravity free to use?",
     answer:
-      "Yes! ZeroGravity is completely free during our launch period. All core features - AI quizzes, daily planner, academic management, and achievement tracking - are available to every registered user at no cost. We're focused on building the best student productivity platform.",
+      "Yes. Everything you see here is free: AI quizzes, the daily planner, courses and grades, streaks and badges. Pro adds extras on top, and you never need a card to start.",
   },
 ];
 
@@ -36,14 +37,12 @@ export default function FAQSection() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   return (
-    <section className="border-t border-gray-200 bg-white py-20 dark:border-white/10 dark:bg-[#0a0a0a] sm:py-28">
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 sm:px-8 lg:grid-cols-[1fr_2fr] lg:gap-16">
+    <section id="faq" className="scroll-mt-24 pb-20 sm:pb-28">
+      <div className={`${landingContainer} grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16`}>
         <AnimatedSection>
-          <h2 className="text-3xl font-light tracking-tight text-gray-900 dark:text-white sm:text-4xl">
-            Frequently asked questions
-          </h2>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-gray-500 dark:text-gray-400 sm:text-base">
-            Everything you need to know about ZeroGravity.
+          <h2 className={sectionHeading}>Questions</h2>
+          <p className="mt-3 max-w-xs text-base leading-relaxed text-gray-600 dark:text-gray-400">
+            Anything else? Write to us from the contact page.
           </p>
         </AnimatedSection>
 
@@ -55,12 +54,14 @@ export default function FAQSection() {
                 <button
                   onClick={() => setExpandedId(isExpanded ? null : faq.id)}
                   aria-expanded={isExpanded}
-                  className="flex w-full items-center justify-between gap-6 py-5 text-left"
+                  className="press-none group flex w-full items-center justify-between gap-6 py-5 text-left"
                 >
-                  <span className="text-sm font-medium text-gray-900 dark:text-white sm:text-base">{faq.question}</span>
+                  <span className="text-[15px] font-medium text-gray-900 dark:text-white sm:text-base">
+                    {faq.question}
+                  </span>
                   <Plus
                     size={18}
-                    className={`shrink-0 text-gray-400 transition-transform duration-300 ${isExpanded ? "rotate-45" : ""}`}
+                    className={`shrink-0 text-gray-400 transition-[transform,color] duration-300 group-hover:text-gray-700 dark:group-hover:text-gray-200 ${isExpanded ? "rotate-45" : ""}`}
                   />
                 </button>
                 {/* Smooth height animation via grid rows */}
@@ -70,7 +71,7 @@ export default function FAQSection() {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <p className="pb-5 pr-10 text-sm leading-relaxed text-gray-500 dark:text-gray-400 sm:text-base">
+                    <p className="pb-5 pr-10 text-sm leading-relaxed text-gray-600 dark:text-gray-400 sm:text-[15px]">
                       {faq.answer}
                     </p>
                   </div>

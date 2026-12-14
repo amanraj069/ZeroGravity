@@ -43,12 +43,6 @@ export interface PracticeAttempt {
   completedAt: string;
 }
 
-export interface QuotaData {
-  used: number;
-  limit: number;
-  remaining: number;
-}
-
 export const generatePracticeQuiz = async (
   topic: string,
   categories: string[],
@@ -140,13 +134,6 @@ export const getPracticeAttemptInsights = async (
 ) => {
   const response = await apiCallWithAuth(
     `${API_BASE_URL}/api/practice-quizzes/${quizId}/attempts/${attemptId}`,
-  );
-  return response.json();
-};
-
-export const getPracticeQuizQuota = async () => {
-  const response = await apiCallWithAuth(
-    `${API_BASE_URL}/api/practice-quizzes/quota`,
   );
   return response.json();
 };

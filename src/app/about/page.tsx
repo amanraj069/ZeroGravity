@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { AnimatedSection } from "@/components/AnimatedSection";
 import { StarField } from "@/components/space/SpaceScene";
-import { buttonArrow, primaryButton, spaceCard } from "@/components/landing/HeroSection";
+import { buttonArrow, primaryButton, spaceCard } from "@/components/landing/styles";
 import SectionHeader from "@/components/landing/SectionHeader";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -31,12 +31,14 @@ const facts = [
 const product: { title: string; description: string; icon: LucideIcon }[] = [
   {
     title: "Tasks & goals",
-    description: "Plan your day, set long-term goals and keep your streak alive, with an AI planner that sequences the work for you.",
+    description:
+      "Plan your day, set long-term goals and keep your streak alive, with an AI planner that sequences the work for you.",
     icon: Target,
   },
   {
     title: "Quizzes",
-    description: "Generate practice quizzes with AI, or host live ones for friends and classmates, and see where you stand.",
+    description:
+      "Generate practice quizzes with AI, or host live ones for friends and classmates, and see where you stand.",
     icon: BrainCircuit,
   },
   {
@@ -46,7 +48,8 @@ const product: { title: string; description: string; icon: LucideIcon }[] = [
   },
   {
     title: "Academia",
-    description: "Keep your semesters, grades and attendance in one encrypted place, with your CGPA worked out for you.",
+    description:
+      "Keep your semesters, grades and attendance in one encrypted place, with your CGPA worked out for you.",
     icon: GraduationCap,
   },
   {
@@ -161,8 +164,8 @@ export default function AboutPage() {
               A calmer way to plan, study and grow.
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/60 sm:text-lg">
-              ZeroGravity brings your goals, daily tasks, quizzes, notes and courses into one minimal workspace, so
-              you spend less time managing your work and more time doing it.
+              ZeroGravity brings your goals, daily tasks, quizzes, notes and courses into one minimal workspace, so you
+              spend less time managing your work and more time doing it.
             </p>
 
             <dl className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08] sm:mt-16 sm:grid-cols-4">
@@ -177,23 +180,35 @@ export default function AboutPage() {
         </div>
       </div>
 
-      {/* Story */}
+      {/* Story, beside the illustration of people lifting a bowl of stars together */}
       <section className={section}>
-        <AnimatedSection className="grid gap-6 md:grid-cols-[1fr_1.4fr] md:gap-16">
-          <h2 className="text-3xl font-light tracking-tight text-gray-900 dark:text-white sm:text-4xl">
-            Why we built it
-          </h2>
-          <div className="space-y-4 text-base leading-relaxed text-gray-600 dark:text-gray-400">
-            <p>
-              Most productivity tools add complexity instead of removing it. You end up with one app for tasks,
-              another for notes, a spreadsheet for grades and nothing that tells you whether you&apos;re actually
-              making progress.
-            </p>
-            <p>
-              ZeroGravity started as a student project at IIIT Sri City to fix that: one place for everything a
-              student juggles, designed to stay out of the way. Goal tracking, quizzes and progress you can see,
-              with just enough competition to keep you coming back.
-            </p>
+        <AnimatedSection className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-14">
+          <div>
+            <h2 className="text-3xl font-light tracking-tight text-gray-900 dark:text-white sm:text-4xl">
+              Why we built it
+            </h2>
+            <div className="mt-6 space-y-4 text-base leading-relaxed text-gray-600 dark:text-gray-400">
+              <p>
+                Most productivity tools add complexity instead of removing it. You end up with one app for tasks,
+                another for notes, a spreadsheet for grades and nothing that tells you whether you&apos;re actually
+                making progress.
+              </p>
+              <p>
+                ZeroGravity started as a student project at IIIT Sri City to fix that: one place for everything a
+                student juggles, designed to stay out of the way. Goal tracking, quizzes and progress you can see, with
+                just enough competition to keep you coming back.
+              </p>
+            </div>
+          </div>
+          <div className="overflow-hidden rounded-2xl border border-gray-200 shadow-[0_30px_60px_-40px_rgba(0,0,0,0.45)] dark:border-white/10">
+            <Image
+              src="/landing/zerogravity-goal.webp"
+              alt="Two people lift a glowing bowl of stars together under a burst of light"
+              width={1504}
+              height={1128}
+              sizes="(min-width: 768px) 560px, 100vw"
+              className="h-auto w-full"
+            />
           </div>
         </AnimatedSection>
       </section>
@@ -250,10 +265,9 @@ export default function AboutPage() {
             </h3>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{founder.role}</p>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-gray-600 dark:text-gray-400">
-              Third-year B.Tech CSE student at IIIT Sri City. After working with complex task management systems,
-              Aman saw that most tools add complexity rather than reduce it, and set out to build one that combines
-              real depth with a minimal design: robust goal tracking, competitive elements and detailed progress
-              monitoring.
+              Third-year B.Tech CSE student at IIIT Sri City. After working with complex task management systems, Aman
+              saw that most tools add complexity rather than reduce it, and set out to build one that combines real
+              depth with a minimal design: robust goal tracking, competitive elements and detailed progress monitoring.
             </p>
             <div className="mt-8 flex flex-wrap gap-2 md:mt-auto md:pt-8">
               {founder.links.map((l) => (

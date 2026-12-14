@@ -3,24 +3,21 @@
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/contexts/ToastContext";
 import { API_ENDPOINTS, apiCallWithAuth } from "@/config/api";
 import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import { DashboardLayout } from "@/components/dashboard";
 import { InteractiveLink } from "@/components/InteractiveLink";
-import Image from "next/image";
 import ProfileSkeleton from "./ProfileSkeleton";
 import {
-  Flame,
-  Pencil,
   Camera,
   ShoppingBag,
   Palette,
-  Share2,
   Eye,
-  Plus,
   X,
   Settings,
   Loader2,
+  Check,
 } from "lucide-react";
 import ActivityGraph from "@/components/ActivityGraph";
 import EmptyState from "@/components/ui/EmptyState";
@@ -28,14 +25,10 @@ import {
   getUserBorders,
   equipBorder,
   Border,
-  getBorderStyle,
-  getAnimationClass,
 } from "@/services/shopService";
 import { BorderPreview } from "@/components/borders";
 import PhotoEditor from "@/components/PhotoEditor";
-import { chip } from "@/lib/ui";
 import BadgeArt, { compareRarity } from "@/components/badges/BadgeArt";
-import { ShowcaseBadge } from "@/components/badges/BadgeSparkles";
 import {
   fetchBadgeProgress,
   getDefaultSelectedBadges,
@@ -48,7 +41,13 @@ import {
   BadgeData,
 } from "@/services/badgeService";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
-import AvatarPlaceholder from "@/components/AvatarPlaceholder";
+import {
+  ProfileHero,
+  BadgeShowcase,
+  NextBadges,
+  BadgeCollection,
+  useAvatarSize,
+} from "@/components/profile/ProfileCards";
 
 interface StreakInfo {
   currentStreak: number;
@@ -58,6 +57,7 @@ interface StreakInfo {
 }
 
 export default function Profile() {
+  const { showToast } = useToast();
   const {
     user,
     isLoggedIn,
@@ -83,22 +83,7 @@ export default function Profile() {
   const [displayBadgeId, setDisplayBadgeId] = useState<string | null>(null);
   const [showDisplayBadgePicker, setShowDisplayBadgePicker] = useState(false);
   const displayBadgePickerRef = useRef<HTMLDivElement>(null);
-  const [avatarSize, setAvatarSize] = useState(128);
-
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 768) {
-        setAvatarSize(96); // mobile: w-24
-      } else if (window.innerWidth < 1024) {
-        setAvatarSize(144); // tablet: md:w-36
-      } else {
-        setAvatarSize(208); // desktop: lg:w-52
-      }
-    };
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  const avatarSize = useAvatarSize();
 
   // Lock background scroll when border picker is open
   useEffect(() => {
@@ -185,13 +170,13 @@ export default function Profile() {
 
     // Validate file type
     if (!file.type.startsWith("image/")) {
-      alert("Please select an image file");
+      showToast("Pick an image file.", "error");
       return;
     }
 
     // Validate file size (5MB)
     if (file.size > 5 * 1024 * 1024) {
-      alert("File size must be less than 5MB");
+      showToast("That image is over 5 MB. Pick a smaller one.", "error");
       return;
     }
 
@@ -265,11 +250,11 @@ export default function Profile() {
         }
       } else {
         const error = await response.json();
-        alert(error.message || "Failed to upload profile picture");
+        showToast(error.message || "Couldn't upload your picture.", "error");
       }
     } catch (err) {
       console.error("Error uploading profile picture:", err);
-      alert("Failed to upload profile picture");
+      showToast("Couldn't upload your picture.", "error");
     } finally {
       setUploading(false);
       setSelectedImageFile(null);
@@ -342,7 +327,7 @@ export default function Profile() {
         setTimeout(() => setCopied(false), 2000);
       } catch (fallbackErr) {
         console.error("Fallback copy failed:", fallbackErr);
-        alert(`Profile link: ${profileUrl}`);
+        showToast(`Couldn't copy. Your link: ${profileUrl}`, "info");
       }
       document.body.removeChild(textArea);
     }
@@ -366,18 +351,14 @@ export default function Profile() {
     );
   }
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  };
 
-
-  const activeCount = streakInfo?.totalActiveTasks ?? 0;
-  const doneToday = streakInfo?.completedToday ?? 0;
+  // The badge shown under the name: the one picked, else the most prestigious unlocked
+  const shownBadge = badgeData
+    ? (displayBadgeId
+        ? badgeData.badges.find((b) => b.id === displayBadgeId && b.unlocked)
+        : null) || getHighestBadge(badgeData.badges)
+    : null;
+  const shownBadgeVisual = shownBadge ? BADGE_VISUALS[shownBadge.id] : undefined;
 
   return (
     <DashboardLayout>
@@ -452,432 +433,137 @@ export default function Profile() {
           </div>
         </div>
 
-        {/* Top Sections: 60% / 40% Split */}
-        <div className="flex flex-col lg:flex-row gap-3 md:gap-4 mb-4">
-          {/* Left Section (60%) */}
-          <div className="w-full lg:w-[60%] border border-gray-200 dark:border-white/10 p-4 sm:p-5 bg-white dark:bg-[#131313] relative flex flex-col justify-center rounded-xl">
-            {/* Share Share Icon - Top Right Displayed on all Screens */}
-            <button
-              onClick={handleShareProfile}
-              className="absolute top-4 right-4 sm:top-5 sm:right-5 w-8 h-8 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white border border-gray-300 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors rounded-lg z-10 group p-0"
-              title="Share profile link"
-            >
-              <Share2 className="w-4 h-4 m-0" />
-              {copied && (
-                <span className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-black dark:bg-white text-white dark:text-black text-[11px] px-2 py-1 rounded whitespace-nowrap z-20">
-                  Copied!
-                </span>
-              )}
-            </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleImageChange}
+          className="hidden"
+        />
 
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 md:gap-4 w-full h-full relative">
-              <div className="flex flex-row items-center gap-4 md:gap-6 lg:gap-8 w-full">
-                {/* Profile Picture */}
-                <div className="relative group flex-shrink-0">
-                  <div
-                    className={`w-24 h-24 md:w-36 md:h-36 lg:w-52 lg:h-52 overflow-hidden bg-transparent flex items-center justify-center shrink-0 rounded-xl ${getAnimationClass(
-                      user.equippedBorder || "",
-                    )}`}
-                    style={getBorderStyle(user.equippedBorder || "default", avatarSize)}
-                  >
-                    <div className="relative z-20 w-full h-full flex items-center justify-center overflow-hidden rounded-lg bg-gray-200 dark:bg-white/10">
-                      {user.profilePicture ? (
-                        <Image
-                          src={user.profilePicture}
-                          alt={`${user.firstName} ${user.lastName}`}
-                          width={208}
-                          height={208}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <AvatarPlaceholder />
-                      )}
-                      {/* Change photo: a small tile set into the corner, like the card's share button */}
-                      <button
-                        onClick={handleImageClick}
-                        disabled={uploading}
-                        className="absolute bottom-1 right-1 z-30 flex h-6 w-6 items-center justify-center rounded-md border border-white/20 bg-black/60 text-white transition-colors hover:bg-black/80 disabled:cursor-wait md:bottom-2 md:right-2 md:h-8 md:w-8 md:rounded-lg"
-                        title="Change profile picture"
-                        aria-label="Change profile picture"
-                      >
-                        {uploading ? (
-                          <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent md:h-3.5 md:w-3.5" />
-                        ) : (
-                          <Camera className="h-3 w-3 md:h-4 md:w-4" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageChange}
-                    className="hidden"
-                  />
-                </div>
-
-                {/* Name and Username */}
-                <div className="flex-1 min-w-0 pr-10 text-left flex flex-col justify-center h-full">
-                  <div className="flex flex-col gap-2.5 items-start">
-                    <h2 className="max-w-full text-lg md:text-xl lg:text-2xl font-bold text-black dark:text-white truncate">
-                      {user.firstName} {user.lastName}
-                    </h2>
-                    {badgeData &&
-                      (() => {
-                        const displayBadge = displayBadgeId
-                          ? badgeData.badges.find(
-                            (b) => b.id === displayBadgeId && b.unlocked,
-                          )
-                          : null;
-                        const badge =
-                          displayBadge || getHighestBadge(badgeData.badges);
-                        if (!badge) return null;
-                        const v = BADGE_VISUALS[badge.id];
-                        if (!v) return null; // badge id the app no longer knows about
-                        return (
-                          <div
-                            className="flex relative"
-                            ref={displayBadgePickerRef}
-                          >
-                            <button
-                              onClick={() =>
-                                setShowDisplayBadgePicker(
-                                  !showDisplayBadgePicker,
-                                )
-                              }
-                              className={`inline-flex flex-shrink-0 items-center gap-2 px-3 py-1 bg-gradient-to-r ${v.bgLight} ${v.bgDark} rounded-full whitespace-nowrap group/title transition-all hover:ring-1 hover:ring-gray-400/30 dark:hover:ring-white/20`}
-                              title="Click to change display badge"
-                            >
-                              <BadgeArt badgeId={badge.id} className="h-4 w-4 shrink-0" />
-                              <span
-                                className={`text-xs font-semibold ${v.textColor}`}
-                              >
-                                {badge.name}
-                              </span>
-                              <svg
-                                className={`w-2.5 h-2.5 ${v.textColor} opacity-50 group-hover/title:opacity-100 transition-all ${showDisplayBadgePicker ? "rotate-180" : ""}`}
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2.5}
-                                  d="M19 9l-7 7-7-7"
-                                />
-                              </svg>
-                            </button>
-
-                            {/* Display Badge Picker Dropdown */}
-                            {showDisplayBadgePicker && (
-                              <div className="absolute top-full left-0 mt-1.5 z-50 bg-white dark:bg-[#171717] border border-gray-200 dark:border-white/10 rounded-lg shadow-xl min-w-[200px] max-w-[260px] overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
-                                <div className="px-3 py-2 border-b border-gray-100 dark:border-white/10">
-                                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                                    Display Badge
-                                  </p>
-                                </div>
-                                <div className="max-h-[240px] overflow-y-auto py-1">
-                                  {badgeData.badges
-                                    .filter((b) => b.unlocked)
-                                    .sort((a, b) => {
-                                      const aV = BADGE_VISUALS[a.id];
-                                      const bV = BADGE_VISUALS[b.id];
-                                      return (
-                                        (aV?.prestigeRank ?? 99) -
-                                        (bV?.prestigeRank ?? 99)
-                                      );
-                                    })
-                                    .map((b) => {
-                                      const isSelected =
-                                        (displayBadgeId || badge.id) === b.id;
-                                      return (
-                                        <button
-                                          key={b.id}
-                                          onClick={() => {
-                                            setDisplayBadgeId(b.id);
-                                            saveDisplayBadge(user.userId, b.id);
-                                            setShowDisplayBadgePicker(false);
-                                          }}
-                                          className={`w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors ${isSelected
-                                            ? "bg-gray-100 dark:bg-[#131313]"
-                                            : "hover:bg-gray-50 dark:hover:bg-white/[0.04]"
-                                            }`}
-                                        >
-                                          <BadgeArt badgeId={b.id} className="h-5 w-5 shrink-0" />
-                                          <span
-                                            className={`text-xs font-medium ${isSelected ? "text-black dark:text-white" : "text-gray-600 dark:text-gray-400"} truncate`}
-                                          >
-                                            {b.name}
-                                          </span>
-                                          {isSelected && (
-                                            <svg
-                                              className="w-3.5 h-3.5 text-green-500 ml-auto flex-shrink-0"
-                                              fill="currentColor"
-                                              viewBox="0 0 20 20"
-                                            >
-                                              <path
-                                                fillRule="evenodd"
-                                                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                                clipRule="evenodd"
-                                              />
-                                            </svg>
-                                          )}
-                                        </button>
-                                      );
-                                    })}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })()}
-                  </div>
-                  <p className="mt-2 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-                    @{user.username}
-                  </p>
-
-                  {/* Task counts below username, one quiet line (hidden on mobile) */}
-                  <div className="mt-5 hidden items-center gap-3 text-sm text-gray-500 dark:text-gray-400 sm:flex">
-                    <span>
-                      {streakLoading ? (
-                        <span className="inline-block h-4 w-4 rounded align-middle skeleton" />
-                      ) : (
-                        <span className="font-semibold tabular-nums text-gray-900 dark:text-white">{activeCount}</span>
-                      )} active {activeCount === 1 ? "task" : "tasks"}
-                    </span>
-                    <span className="h-3.5 w-px bg-gray-200 dark:bg-white/10" aria-hidden />
-                    <span>
-                      {streakLoading ? (
-                        <span className="inline-block h-4 w-4 rounded align-middle skeleton" />
-                      ) : (
-                        <span className="font-semibold tabular-nums text-gray-900 dark:text-white">{doneToday}</span>
-                      )} done today
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Section (40%) */}
-          <div className="w-full lg:w-[40%] flex flex-col gap-3 md:gap-4 justify-between">
-            {/* Badges Strip (matching badges page visual style) */}
-            <div className="flex-1 relative border border-gray-200 dark:border-white/10 p-3 sm:p-4 bg-white dark:bg-white/[0.03] overflow-hidden hover:border-gray-400 dark:hover:border-white/20 transition-all group flex flex-col justify-center rounded-xl">
-              <div className="flex items-center justify-between mb-2 w-full">
-                <div className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                  Badges
-                </div>
-                <InteractiveLink
-                  href="/badges"
-                  className="text-xs text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 transition-colors z-20"
+        {/* Profile card (who you are, your account, your numbers) + badge showcase */}
+        <div className="grid grid-cols-1 gap-3 md:gap-4 lg:grid-cols-5">
+          <div className="flex lg:col-span-3 [&>section]:flex-1">
+            <ProfileHero
+              user={user}
+              avatarSize={avatarSize}
+              glowBadgeId={shownBadge?.id}
+              stats={{
+                currentStreak: streakInfo?.currentStreak ?? 0,
+                longestStreak: streakInfo?.longestStreak ?? 0,
+              }}
+              statsLoading={streakLoading}
+              onShare={handleShareProfile}
+              copied={copied}
+              // Change photo: a small tile set into the photo's corner
+              avatarAction={
+                <button
+                  onClick={handleImageClick}
+                  disabled={uploading}
+                  className="absolute bottom-1 right-1 z-30 flex h-6 w-6 items-center justify-center rounded-md border border-white/20 bg-black/60 text-white transition-colors hover:bg-black/80 disabled:cursor-wait md:bottom-2 md:right-2 md:h-8 md:w-8 md:rounded-lg"
+                  title="Change profile picture"
+                  aria-label="Change profile picture"
                 >
-                  View all →
-                </InteractiveLink>
-              </div>
-              {badgeData ? (
-                <div className="flex items-stretch gap-2 h-full">
-                  {[0, 1, 2].map((slot) => {
-                    const badgeId = selectedBadgeIds[slot];
-                    const badge = badgeId
-                      ? badgeData.badges.find((b) => b.id === badgeId)
-                      : null;
-                    return (
-                      <div
-                        key={slot}
-                        onClick={() => setEditingBadgeSlot(slot)}
-                        className={`group/badge flex-1 min-w-0 flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-2 sm:p-3 md:p-4 border transition-all bg-white dark:bg-[#131313] shadow-sm rounded-xl relative cursor-pointer min-h-[90px] sm:min-h-[110px] md:min-h-[120px]
-                          ${badge ? "border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/15 hover:bg-gray-50 dark:hover:bg-[#0e0e0e]" : "border-dashed border-gray-300 dark:border-white/10 hover:border-gray-400 dark:hover:border-white/20 hover:bg-gray-50 dark:hover:bg-[#0e0e0e]"}`}
-                        title={
-                          badge
-                            ? `${badge.name}\n${badge.description}`
-                            : "Empty slot"
-                        }
+                  {uploading ? (
+                    <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent md:h-3.5 md:w-3.5" />
+                  ) : (
+                    <Camera className="h-3 w-3 md:h-4 md:w-4" />
+                  )}
+                </button>
+              }
+              title={
+                shownBadge && shownBadgeVisual ? (
+                  <div className="relative flex" ref={displayBadgePickerRef}>
+                    <button
+                      onClick={() => setShowDisplayBadgePicker(!showDisplayBadgePicker)}
+                      className={`group/title inline-flex flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r px-3 py-1 transition-all hover:ring-1 hover:ring-gray-400/30 dark:hover:ring-white/20 ${shownBadgeVisual.bgLight} ${shownBadgeVisual.bgDark}`}
+                      title="Change the title you show"
+                      aria-haspopup="menu"
+                      aria-expanded={showDisplayBadgePicker}
+                    >
+                      <BadgeArt badgeId={shownBadge.id} className="h-4 w-4 shrink-0" />
+                      <span className={`text-xs font-semibold ${shownBadgeVisual.textColor}`}>
+                        {shownBadge.name}
+                      </span>
+                      <svg
+                        className={`h-2.5 w-2.5 ${shownBadgeVisual.textColor} opacity-50 transition-all group-hover/title:opacity-100 ${showDisplayBadgePicker ? "rotate-180" : ""}`}
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
                       >
-                        {badge ? (
-                          <>
-                            <button
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                setEditingBadgeSlot(slot);
-                              }}
-                              className="absolute -top-px -right-px w-6 h-6 sm:w-7 sm:h-7 rounded-bl-xl rounded-tr-xl transition-all z-20 flex items-center justify-center bg-black/40 dark:bg-white/10 text-white opacity-40 group-hover/badge:opacity-100 hover:bg-black/70 dark:hover:bg-white/20 backdrop-blur-sm"
-                              aria-label="Edit badge"
-                            >
-                              <Pencil className="w-3 h-3" />
-                            </button>
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
 
-                            <ShowcaseBadge badgeId={badge.id} className="h-12 w-12 sm:h-14 sm:w-14 md:h-16 md:w-16" />
-                            <div className="text-center w-full overflow-hidden">
-                              <div className="text-[11px] sm:text-xs font-medium text-gray-900 dark:text-white truncate">
-                                {badge.name}
-                              </div>
-                            </div>
-                          </>
-                        ) : (
-                          <div className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 opacity-60 group-hover/badge:opacity-100 transition-opacity w-full h-full">
-                            <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-lg bg-gray-50 dark:bg-[#0a0a0a]/50 group-hover/badge:bg-gray-100 dark:group-hover/badge:bg-[#0a0a0a] flex items-center justify-center border border-gray-200 dark:border-white/10 transition-colors shrink-0">
-                              <Plus className="w-5 h-5 text-gray-400 dark:text-gray-500 group-hover/badge:text-gray-600 dark:group-hover/badge:text-gray-300 transition-colors" />
-                            </div>
-                            <div className="text-center w-full overflow-hidden">
-                              <div className="text-[11px] sm:text-xs font-medium text-gray-400 dark:text-gray-500 group-hover/badge:text-gray-600 dark:group-hover/badge:text-gray-400 transition-colors">
-                                Empty Slot
-                              </div>
-                            </div>
-                          </div>
-                        )}
+                    {/* Display Badge Picker Dropdown */}
+                    {showDisplayBadgePicker && badgeData && (
+                      <div className="absolute left-0 top-full z-50 mt-1.5 min-w-[200px] max-w-[260px] overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl animate-in fade-in slide-in-from-top-1 duration-150 dark:border-white/10 dark:bg-[#171717]">
+                        <div className="border-b border-gray-100 px-3 py-2 dark:border-white/10">
+                          <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Display Badge</p>
+                        </div>
+                        <div className="max-h-[240px] overflow-y-auto py-1">
+                          {badgeData.badges
+                            .filter((b) => b.unlocked)
+                            .sort(
+                              (a, b) =>
+                                (BADGE_VISUALS[a.id]?.prestigeRank ?? 99) - (BADGE_VISUALS[b.id]?.prestigeRank ?? 99),
+                            )
+                            .map((b) => {
+                              const isSelected = shownBadge.id === b.id;
+                              return (
+                                <button
+                                  key={b.id}
+                                  onClick={() => {
+                                    setDisplayBadgeId(b.id);
+                                    saveDisplayBadge(user.userId, b.id);
+                                    setShowDisplayBadgePicker(false);
+                                  }}
+                                  className={`flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors ${
+                                    isSelected ? "bg-gray-100 dark:bg-[#131313]" : "hover:bg-gray-50 dark:hover:bg-white/[0.04]"
+                                  }`}
+                                >
+                                  <BadgeArt badgeId={b.id} className="h-5 w-5 shrink-0" />
+                                  <span
+                                    className={`truncate text-xs font-medium ${isSelected ? "text-black dark:text-white" : "text-gray-600 dark:text-gray-400"}`}
+                                  >
+                                    {b.name}
+                                  </span>
+                                  {isSelected && <Check className="ml-auto h-3.5 w-3.5 flex-shrink-0 text-green-500" />}
+                                </button>
+                              );
+                            })}
+                        </div>
                       </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="flex items-stretch gap-2 h-full">
-                  {[0, 1, 2].map((slot) => (
-                    <div
-                      key={slot}
-                      className="flex-1 min-h-[90px] sm:min-h-[110px] md:min-h-[120px] border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.03] rounded-xl animate-pulse"
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Streak Grid 2 Columns */}
-            <div className="grid grid-cols-2 gap-3 h-auto">
-              {/* Current Streak */}
-              <div className="relative flex flex-col justify-center overflow-hidden rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-white/10 dark:bg-[#131313] dark:shadow-none sm:p-4">
-                <div className="relative z-10 flex items-center justify-between w-full">
-                  <div className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                    <span className="md:hidden">Current<br />Streak</span>
-                    <span className="hidden md:inline">Current Streak</span>
+                    )}
                   </div>
-                  {streakLoading ? (
-                    <div className="h-6 w-12 rounded skeleton" />
-                  ) : (
-                    <div className="flex items-center gap-1">
-                      <div className="text-xl md:text-2xl font-semibold tabular-nums text-gray-900 dark:text-white">
-                        {streakInfo?.currentStreak ?? 0}
-                      </div>
-                      <div className="relative flex items-center justify-center">
-                        <Flame className="w-5 h-5 md:w-6 md:h-6 text-orange-500" fill="url(#orangeFireProfile)" strokeWidth={1.5} />
-                        <svg width="0" height="0" className="absolute">
-                          <defs>
-                            <linearGradient id="orangeFireProfile" x1="0%" y1="100%" x2="0%" y2="0%">
-                              <stop offset="0%" stopColor="#f97316" />
-                              <stop offset="50%" stopColor="#ef4444" />
-                              <stop offset="100%" stopColor="#fbbf24" />
-                            </linearGradient>
-                          </defs>
-                        </svg>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Highest Streak */}
-              <div className="relative flex flex-col justify-center overflow-hidden rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-white/10 dark:bg-[#131313] dark:shadow-none sm:p-4">
-                <div className="relative z-10 flex items-center justify-between w-full">
-                  <div className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                    <span className="md:hidden">Highest<br />Streak</span>
-                    <span className="hidden md:inline">Highest Streak</span>
-                  </div>
-                  {streakLoading ? (
-                    <div className="h-6 w-12 rounded skeleton" />
-                  ) : (
-                    <div className="flex items-center gap-1">
-                      <div className="text-xl md:text-2xl font-semibold tabular-nums text-gray-900 dark:text-white">
-                        {streakInfo?.longestStreak ?? 0}
-                      </div>
-                      <div className="relative flex items-center justify-center">
-                        <Flame className="w-5 h-5 md:w-6 md:h-6 text-purple-500" fill="url(#purpleFireProfile)" strokeWidth={1.5} />
-                        <svg width="0" height="0" className="absolute">
-                          <defs>
-                            <linearGradient id="purpleFireProfile" x1="0%" y1="100%" x2="0%" y2="0%">
-                              <stop offset="0%" stopColor="#9333ea" />
-                              <stop offset="50%" stopColor="#d946ef" />
-                              <stop offset="100%" stopColor="#ec4899" />
-                            </linearGradient>
-                          </defs>
-                        </svg>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+                ) : null
+              }
+            />
+          </div>
+          <div className="flex lg:col-span-2 [&>section]:flex-1">
+            <BadgeShowcase
+              loading={!badgeData}
+              viewAllHref="/badges"
+              onEdit={setEditingBadgeSlot}
+              slots={[0, 1, 2].map((slot) => {
+                const id = selectedBadgeIds[slot];
+                const b = id ? badgeData?.badges.find((x) => x.id === id) : undefined;
+                return b ? { id: b.id, name: b.name, description: b.description } : null;
+              })}
+            />
           </div>
         </div>
 
         {/* Activity Graph */}
-        <ActivityGraph joinedDate={user.createdAt} />
+        <ActivityGraph joinedDate={user.createdAt} yearPicker />
 
-        {/* Profile Details Card */}
-        <div className="border border-gray-200 dark:border-white/10 p-4 sm:p-5 bg-white dark:bg-[#131313] rounded-xl">
-          <div className="space-y-4">
-            {/* Email */}
-            <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
-                Email
-              </label>
-              <div className="text-sm text-black dark:text-white break-all">
-                {user.email}
-              </div>
-            </div>
-
-            {/* Role & Subscription Row */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
-                  Role
-                </label>
-                <div className="text-sm text-black dark:text-white capitalize">
-                  {user.role}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
-                  Subscription
-                </label>
-                <span
-                  className={`${chip} capitalize ${user.subscription === "pro"
-                    ? "bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-400 border border-amber-200 dark:border-amber-900/40 shadow-[0_0_8px_rgba(245,158,11,0.1)]"
-                    : "bg-gray-100 dark:bg-white/10 text-gray-800 dark:text-gray-300"
-                    }`}
-                >
-                  {user.subscription}
-                </span>
-              </div>
-            </div>
-
-            {/* Member Since & Status Row */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
-                  Member Since
-                </label>
-                <div className="text-sm text-black dark:text-white">
-                  {formatDate(user.createdAt)}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
-                  Account Status
-                </label>
-                <span
-                  className={`${chip} ${user.isActive
-                    ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400"
-                    : "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400"
-                    }`}
-                >
-                  {user.isActive ? "Active" : "Inactive"}
-                </span>
-              </div>
-            </div>
+        {/* What's next: the closest badges, and how much of the collection is yours */}
+        <div className="grid grid-cols-1 gap-3 md:gap-4 lg:grid-cols-5">
+          <div className="flex lg:col-span-3 [&>section]:flex-1">
+            <NextBadges badges={badgeData?.badges} loading={!badgeData} />
+          </div>
+          <div className="flex lg:col-span-2 [&>section]:flex-1">
+            <BadgeCollection badges={badgeData?.badges} loading={!badgeData} />
           </div>
         </div>
       </div>

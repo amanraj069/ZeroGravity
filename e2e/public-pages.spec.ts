@@ -229,7 +229,7 @@ test.describe("contact and join a quiz", () => {
     const api = await mockApp(page, { signedIn: false });
     api.override("/api/quizzes/join", () => ({ status: 404, body: { success: false, message: "Quiz not found" } }));
     await page.goto("/joinQuiz");
-    const launch = page.getByRole("button", { name: "Launch Into Quiz" });
+    const launch = page.getByRole("button", { name: "Join quiz", exact: true });
     await expect(launch).toBeDisabled();
     await page.getByPlaceholder("Enter 6-letter code").fill("abc12");
     await page.getByPlaceholder("Enter your name").fill("Asha");
@@ -242,11 +242,8 @@ test.describe("contact and join a quiz", () => {
     expect(api.sent("POST", "/api/quizzes/join")).toEqual([]);
 
     await page.getByRole("button", { name: "Avatar Avatar1", exact: true }).click();
-    const alertShown = page.waitForEvent("dialog");
     await launch.click();
-    const dialog = await alertShown;
-    expect(dialog.message()).toBe("Quiz not found");
-    await dialog.dismiss();
+    await expect(page.getByRole("alert").filter({ hasText: "Quiz not found" })).toBeVisible();
     const req = await api.waitForRequest("POST", "/api/quizzes/join");
     expect(req.body).toMatchObject({ joinCode: "ABC123", name: "Asha", avatar: "Avatar1.png" });
   });

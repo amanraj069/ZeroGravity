@@ -30,6 +30,7 @@ import {
   Trash2,
   PanelLeftClose,
   PanelLeft,
+  ChevronLeft,
   Loader2,
   Check,
   Bold,
@@ -143,6 +144,10 @@ interface NoteEditorProps {
   saveFailed?: boolean;
   onToggleSidebar: () => void;
   sidebarOpen: boolean;
+  /** Back to the list the note was opened from */
+  onBack: () => void;
+  /** Says where back goes, e.g. "Back to Favorites" */
+  backLabel: string;
   categories: NoteCategory[];
   isTrash: boolean;
   allNotes: Note[];
@@ -158,6 +163,8 @@ export default function NoteEditor({
   saveFailed = false,
   onToggleSidebar,
   sidebarOpen,
+  onBack,
+  backLabel,
   categories,
   isTrash,
   allNotes,
@@ -807,17 +814,30 @@ export default function NoteEditor({
       {/* Top toolbar */}
       <div className="flex items-center justify-between px-3 min-h-[42px] border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0a0a0a] flex-shrink-0">
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
-          <button
-            onClick={onToggleSidebar}
-            className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-white rounded transition-colors flex-shrink-0"
-            title={sidebarOpen ? "Close notes panel" : "Browse notes and categories"}
-          >
-            {sidebarOpen ? (
-              <PanelLeftClose size={16} />
-            ) : (
-              <PanelLeft size={16} />
-            )}
-          </button>
+          {/* Back to the list, then the notes panel: a tight pair, apart from the title */}
+          <div className="flex items-center flex-shrink-0">
+            <button
+              type="button"
+              onClick={onBack}
+              className="group p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/[0.06] dark:hover:text-white rounded-md transition-colors"
+              title={backLabel}
+              aria-label={backLabel}
+            >
+              <ChevronLeft
+                size={16}
+                className="transition-transform duration-150 group-hover:-translate-x-px group-active:-translate-x-0.5"
+              />
+            </button>
+            <button
+              type="button"
+              onClick={onToggleSidebar}
+              className="p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/[0.06] dark:hover:text-white rounded-md transition-colors"
+              title={sidebarOpen ? "Close notes panel" : "Browse notes and categories"}
+              aria-label={sidebarOpen ? "Close notes panel" : "Browse notes and categories"}
+            >
+              {sidebarOpen ? <PanelLeftClose size={16} /> : <PanelLeft size={16} />}
+            </button>
+          </div>
 
           <div className="flex-1 min-w-0 relative">
             <input

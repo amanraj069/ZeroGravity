@@ -13,19 +13,21 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Sparkles,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import AddGoalForm from "./AddGoalForm";
+import GoalPlannerModal from "./GoalPlannerModal";
 import DailyTasks from "./DailyTasks";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePreferences } from "@/lib/preferences";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useToast } from "@/contexts/ToastContext";
 import { useGoals, useToggleGoalCompletion, useToggleMilestoneCompletion, useDeleteGoal, useCreateGoal, useUpdateGoal } from "@/hooks/useGoals";
-import { Goal, CreateGoalData, UpdateGoalData } from "@/services/goalsService";
+import { Goal, CreateGoalData, GoalDraft, UpdateGoalData } from "@/services/goalsService";
 import GoalsSkeleton from "./GoalsSkeleton";
 import SlidingTabs from "@/components/ui/SlidingTabs";
-import { btnPrimary, emptyTitle } from "@/lib/ui";
+import { btnPrimary, emptyTitle, chip, chipTone, priorityChip } from "@/lib/ui";
 
 type FilterType =
   | "current"
@@ -90,7 +92,7 @@ const Goals: React.FC = () => {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
   const { theme } = useTheme();
   const searchParams = useSearchParams();
-  const { showErrorToast, confirmDelete } = useToast();
+  const { showToast, showErrorToast, confirmDelete } = useToast();
 
   // Get tab from URL params; without one, open the side chosen in Settings
   const { tasksDefaultView } = usePreferences();
@@ -105,6 +107,9 @@ const Goals: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<FilterType>("current");
   const [showAddGoal, setShowAddGoal] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
+  // The AI goal planner, and a goal it drafted that's open in the form for editing
+  const [showGoalPlanner, setShowGoalPlanner] = useState(false);
+  const [goalDraft, setGoalDraft] = useState<GoalDraft | null>(null);
   const [expandedGoals, setExpandedGoals] = useState<Set<string>>(new Set());
   const [mounted, setMounted] = useState(false);
 
@@ -250,15 +255,46 @@ const Goals: React.FC = () => {
   const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null);
   const renderHeaderActions = (actions: React.ReactNode) => (actionsSlot ? createPortal(actions, actionsSlot) : null);
 
+  // The period the Goals filter names, if any: new goals and AI plans start on it
+  const filterCategory =
+    activeFilter === "weekly" || activeFilter === "monthly" || activeFilter === "quarterly" || activeFilter === "yearly"
+      ? activeFilter
+      : undefined;
+
+  const openGoalPlanner = () => {
+    setShowAddGoal(false);
+    setEditingGoal(null);
+    setGoalDraft(null);
+    setShowGoalPlanner(true);
+  };
+
   const addGoalButton = (
+    <>
+    {/* AI Planner, in the same look as the one on Daily Tasks */}
+    <div className="relative group">
+      <div className="ai-glow" aria-hidden />
+      <button
+        onClick={openGoalPlanner}
+        className="relative flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-black text-sm font-medium text-white transition-colors hover:bg-gray-900 dark:bg-white dark:text-black dark:hover:bg-gray-100 md:w-auto md:px-3"
+        title="Plan a goal with AI"
+        aria-label="AI Planner"
+      >
+        <Sparkles className="h-4 w-4" />
+        <span className="hidden md:inline">AI Planner</span>
+      </button>
+    </div>
     <button
-      onClick={() => setShowAddGoal(true)}
+      onClick={() => {
+        setGoalDraft(null);
+        setShowAddGoal(true);
+      }}
       className="flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-[#1a1a1a] dark:hover:text-white md:w-auto md:px-3"
       aria-label="Add Goal"
     >
       <Plus size={14} />
       <span className="hidden md:inline">Add Goal</span>
     </button>
+    </>
   );
 
   const renderContent = () => {
@@ -314,17 +350,12 @@ const Goals: React.FC = () => {
         {(showAddGoal || editingGoal) && (
           <AddGoalForm
             editingGoal={editingGoal}
-            initialCategory={
-              activeFilter === "weekly" ||
-                activeFilter === "monthly" ||
-                activeFilter === "quarterly" ||
-                activeFilter === "yearly"
-                ? activeFilter
-                : undefined
-            }
+            draft={editingGoal ? null : goalDraft}
+            initialCategory={filterCategory}
             onAddGoal={async (goalData) => {
               await handleAddGoal(goalData);
               setShowAddGoal(false);
+              setGoalDraft(null);
             }}
             onUpdateGoal={async (id, updateData) => {
               await handleUpdateGoal(id, updateData);
@@ -333,6 +364,7 @@ const Goals: React.FC = () => {
             onCancel={() => {
               setShowAddGoal(false);
               setEditingGoal(null);
+              setGoalDraft(null);
             }}
           />
         )}
@@ -374,12 +406,24 @@ const Goals: React.FC = () => {
                   : "No goals created yet"}
               </h3>
               {!showAddGoal && (
-                <button
-                  onClick={() => setShowAddGoal(true)}
-                  className={btnPrimary}
-                >
-                  Create Goal
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    onClick={() => {
+                      setGoalDraft(null);
+                      setShowAddGoal(true);
+                    }}
+                    className={btnPrimary}
+                  >
+                    Create Goal
+                  </button>
+                  <button
+                    onClick={openGoalPlanner}
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:text-gray-200 dark:hover:bg-white/[0.05]"
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    Plan with AI
+                  </button>
+                </div>
               )}
             </div>
           ) : (
@@ -496,16 +540,11 @@ const Goals: React.FC = () => {
                         </span>
 
                         <div className="flex items-center gap-1.5">
-                          <span className="rounded-full text-xs text-gray-500 dark:text-gray-400 capitalize bg-gray-100 dark:bg-[#252525] px-2 py-0.5 border border-gray-200 dark:border-gray-600">
+                          <span className={`${chip} capitalize ${chipTone.neutral}`}>
                             {goal.category}
                           </span>
                           <span
-                            className={`rounded-full text-xs px-2 py-0.5 font-medium ${goal.priority === "high"
-                              ? "bg-red-500 dark:bg-red-700 text-white dark:text-red-100 border border-red-600 dark:border-red-600"
-                              : goal.priority === "medium"
-                                ? "bg-amber-500 dark:bg-amber-700 text-white dark:text-amber-100 border border-amber-600 dark:border-amber-600"
-                                : "bg-emerald-500 dark:bg-emerald-700 text-white dark:text-emerald-100 border border-emerald-600 dark:border-emerald-600"
-                              }`}
+                            className={`${chip} capitalize ${priorityChip[goal.priority] ?? chipTone.neutral}`}
                           >
                             {goal.priority}
                           </span>
@@ -635,6 +674,24 @@ const Goals: React.FC = () => {
 
         {/* Dynamic Content */}
         {renderContent()}
+
+        <GoalPlannerModal
+          isOpen={showGoalPlanner}
+          onClose={() => setShowGoalPlanner(false)}
+          initialCategory={filterCategory}
+          onAdd={async (draft) => {
+            await createGoalMutation.mutateAsync(draft);
+            showToast("Goal added", "success");
+          }}
+          onEdit={(draft) => {
+            // Opens in the form above the list, with every field editable before it's saved
+            setGoalDraft(draft);
+            setEditingGoal(null);
+            setShowAddGoal(true);
+            setShowGoalPlanner(false);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
       </div>
     </div>
   );

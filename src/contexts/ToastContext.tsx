@@ -1,5 +1,6 @@
 "use client";
 
+import { dangerTint } from "@/lib/ui";
 import React, {
   createContext,
   useContext,
@@ -269,7 +270,7 @@ function DialogModal({
             ref={cancelRef}
             type="button"
             onClick={() => close(false)}
-            className="inline-flex h-9 items-center justify-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#1a1a1a] dark:text-gray-300 dark:hover:border-white/20 dark:hover:bg-[#202020] dark:hover:text-white"
+            className="inline-flex h-9 items-center justify-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#1a1a1a] dark:text-gray-300 dark:hover:border-white/20 dark:hover:bg-[#202020] dark:hover:text-white"
           >
             {dialog.cancelLabel || "Cancel"}
           </button>
@@ -277,9 +278,9 @@ function DialogModal({
             ref={confirmRef}
             type="button"
             onClick={() => close(true)}
-            className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-medium shadow-sm ${
+            className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-medium shadow-sm transition-colors ${
               isDanger
-                ? "bg-red-600 text-white hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-500"
+                ? `${dangerTint} shadow-none`
                 : "bg-gray-900 text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
             }`}
           >
@@ -298,24 +299,23 @@ function AlertModal({
   alert: AlertState;
   onClose: () => void;
 }) {
+  // Same tile, title and footer strip as the confirm dialog above, so the two read as one family
   const iconMap = {
     error: {
-      icon: <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />,
-      bg: "bg-red-100 dark:bg-red-900/40",
+      icon: <AlertCircle className="h-[18px] w-[18px]" strokeWidth={2} />,
+      tile: "bg-red-50 text-red-600 ring-red-100 dark:bg-red-500/10 dark:text-red-400 dark:ring-red-500/20",
     },
     success: {
-      icon: (
-        <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-      ),
-      bg: "bg-emerald-100 dark:bg-emerald-900/40",
+      icon: <CheckCircle className="h-[18px] w-[18px]" strokeWidth={2} />,
+      tile: "bg-emerald-50 text-emerald-600 ring-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20",
     },
     info: {
-      icon: <Info className="w-5 h-5 text-gray-700 dark:text-gray-300" />,
-      bg: "bg-gray-100 dark:bg-white/[0.06]",
+      icon: <Info className="h-[18px] w-[18px]" strokeWidth={2} />,
+      tile: "bg-gray-100 text-gray-700 ring-gray-200/70 dark:bg-white/[0.06] dark:text-gray-300 dark:ring-white/10",
     },
   };
   const variant = alert.variant || "info";
-  const { icon, bg } = iconMap[variant];
+  const { icon, tile } = iconMap[variant];
 
   return (
     <motion.div
@@ -324,45 +324,41 @@ function AlertModal({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.15 }}
-      className="fixed inset-0 left-[var(--shell-left)] z-[200] flex items-center justify-center px-6 sm:px-4"
-      style={{
-        backdropFilter: "blur(4px)",
-        backgroundColor: "rgba(0,0,0,0.4)",
-      }}
+      className="fixed inset-0 left-[var(--shell-left)] z-[200] flex items-center justify-center bg-black/50 px-6 pb-4 pt-[88px] backdrop-blur-sm sm:px-4 sm:pt-[80px]"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 12 }}
+        role="alertdialog"
+        aria-modal="true"
+        initial={{ opacity: 0, scale: 0.92, y: 18 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 12 }}
-        transition={{ type: "spring", stiffness: 420, damping: 30 }}
-        className="bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 shadow-2xl rounded-xl w-full max-w-sm overflow-hidden"
+        exit={{ opacity: 0, scale: 0.97, y: 8 }}
+        transition={{ type: "spring", stiffness: 420, damping: 28 }}
+        className="w-full max-w-sm overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#131313]"
       >
-        <div className="px-6 pt-6 pb-4">
-          <div className="flex items-start gap-3">
-            <div
-              className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${bg}`}
-            >
+        <div className="px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
+          <div className="flex items-start gap-3.5">
+            <div className={`zg-dialog-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${tile}`}>
               {icon}
             </div>
-            <div className="flex-1 min-w-0 pt-0.5">
+            <div className="min-w-0 flex-1 pt-0.5">
               {alert.title && (
-                <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-1">
-                  {alert.title}
-                </h2>
+                <h2 className="text-[15px] font-medium leading-snug text-gray-900 dark:text-white">{alert.title}</h2>
               )}
-              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+              <p className={`text-sm leading-relaxed text-gray-500 dark:text-gray-400 ${alert.title ? "mt-1.5" : "pt-2"}`}>
                 {alert.message}
               </p>
             </div>
           </div>
         </div>
-        <div className="px-6 pb-5 flex justify-end">
+        <div className="flex justify-end border-t border-gray-100 bg-gray-50/70 px-5 py-3 dark:border-white/[0.06] dark:bg-white/[0.02] sm:px-6">
           <button
+            type="button"
+            autoFocus
             onClick={onClose}
-            className="px-5 py-2 text-sm font-medium bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-100 rounded-lg transition-colors"
+            className="inline-flex h-9 items-center justify-center rounded-lg bg-gray-900 px-5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
           >
             OK
           </button>

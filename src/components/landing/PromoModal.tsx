@@ -104,8 +104,8 @@ export function PromoModal({ open, onClose, count, claiming, onClaim, lifetime =
             </h2>
             <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
               We&apos;re giving {lifetime ? "lifetime " : ""}Pro subscriptions to the next{" "}
-              <span className="font-medium text-gray-900 dark:text-white">{count} people</span> who sign up. Pro
-              unlocks the AI study planner, quizzes, achievement badges and personalisation
+              <span className="font-medium text-gray-900 dark:text-white">{count} people</span> who sign up. Pro unlocks
+              the AI study planner, quizzes, achievement badges and personalisation
               {lifetime ? ", free forever." : ", at no cost."}
             </p>
             <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
