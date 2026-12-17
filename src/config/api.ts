@@ -216,6 +216,14 @@ export const apiCall = async (url: string, options: RequestInit = {}) => {
   // Extract headers separately to ensure they're properly merged
   const { headers: optionHeaders, ...restOptions } = options;
 
+  // The API is on another domain, so its session cookie is third-party and many
+  // browsers don't send it. Always send the saved token as well; the server uses
+  // whichever of the two is valid.
+  let storedToken: string | null = null;
+  try {
+    storedToken = typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
+  } catch {}
+
   const defaultOptions: RequestInit = {
     credentials: "include", // This is crucial for sending cookies cross-origin
     mode: "cors", // Explicitly set CORS mode
@@ -224,6 +232,7 @@ export const apiCall = async (url: string, options: RequestInit = {}) => {
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
+      ...(storedToken ? { Authorization: `Bearer ${storedToken}` } : {}),
       ...(optionHeaders as Record<string, string>),
     },
   };
@@ -268,38 +277,15 @@ export const apiCall = async (url: string, options: RequestInit = {}) => {
   }
 };
 
-// Helper function for making API calls with token in header as fallback
-export const apiCallWithAuth = async (
-  url: string,
-  options: RequestInit = {},
-) => {
-  // First try with cookies
-  let response = await apiCall(url, options);
-
-  // If we get 401 and we have a token in localStorage, try with Authorization header
-  if (response.status === 401) {
-    const token = localStorage.getItem("authToken");
-    if (token) {
-      if (process.env.NODE_ENV === "development") {
-        console.log("Retrying with Authorization header...");
-      }
-      const authOptions = {
-        ...options,
-        headers: {
-          ...options.headers,
-          Authorization: `Bearer ${token}`,
-        },
-      };
-      response = await apiCall(url, authOptions);
-    }
-  }
-
-  return response;
-};
+// Kept for the many callers that use it: apiCall now sends the cookie and the
+// saved token together, so no 401 retry is needed. (The old retry never ran for
+// /session-status, which answers 200 "not logged in" and signed users out.)
+export const apiCallWithAuth = (url: string, options: RequestInit = {}) =>
+  apiCall(url, options);
 
 // Header for a mutation that must take effect at most once. Retries of the same
-// call (e.g. the 401 retry above) reuse the key, so the backend replays the first
-// response instead of running the action again.
+// call reuse the key, so the backend replays the first response instead of
+// running the action again.
 export const idempotencyHeaders = (): Record<string, string> => ({
   "Idempotency-Key":
     typeof crypto !== "undefined" && "randomUUID" in crypto
