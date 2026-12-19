@@ -361,6 +361,10 @@ export default function CodeBlockComponent({
 
   const [isFocused, setIsFocused] = useState(false);
 
+  const activeLangColor = isDarkMode ? "#58a6ff" : "#2563eb";
+  const inactiveLangColor = isDarkMode ? "#b0b0b0" : "#4b5563";
+  const activeLangBackground = isDarkMode ? "rgba(88, 166, 255, 0.1)" : "rgba(37, 99, 235, 0.05)";
+
   return (
     <NodeViewWrapper className="code-block-wrapper">
       <div 
@@ -419,12 +423,8 @@ export default function CodeBlockComponent({
                       language === lang.id ? "active" : ""
                     }`}
                     style={{
-                      color: language === lang.id 
-                        ? (isDarkMode ? "#58a6ff" : "#2563eb") 
-                        : (isDarkMode ? "#b0b0b0" : "#4b5563"),
-                      background: language === lang.id 
-                        ? (isDarkMode ? "rgba(88, 166, 255, 0.1)" : "rgba(37, 99, 235, 0.05)")
-                        : "transparent",
+                      color: language === lang.id ? activeLangColor : inactiveLangColor,
+                      background: language === lang.id ? activeLangBackground : "transparent",
                     }}
                   >
                     {lang.label}
