@@ -118,11 +118,13 @@ export default function SessionDetailPage() {
         minute: "2-digit",
       })
     : "";
-  const durationStr = session.duration
-    ? session.duration < 60
-      ? `${session.duration}s`
-      : `${Math.floor(session.duration / 60)}m ${session.duration % 60}s`
-    : "—";
+  let durationStr = "—";
+  if (session.duration) {
+    durationStr =
+      session.duration < 60
+        ? `${session.duration}s`
+        : `${Math.floor(session.duration / 60)}m ${session.duration % 60}s`;
+  }
   const when = endedDate ? `${formattedDate}, ${formattedTime}` : "";
 
   // Each player as a row of the shared results list, in the server's order (best first)
@@ -130,7 +132,8 @@ export default function SessionDetailPage() {
     const total = session.totalQuestions || 1;
     const marks: ResultMark[] = Array.from({ length: total }, (_, i) => {
       const answer = entry.responses?.find((a) => a.questionId === session.questions[i]?.questionId);
-      return answer ? (answer.isCorrect ? "right" : "wrong") : "none";
+      if (!answer) return "none";
+      return answer.isCorrect ? "right" : "wrong";
     });
     const answers = session.questions.map((q) => {
       const a = entry.responses?.find((x) => x.questionId === q.questionId);
