@@ -325,32 +325,36 @@ export default function TakePracticeQuizPage() {
     );
   }
 
+  const activeView = isFinished ? (
+    <ResultView
+      total={quiz.questions.length}
+      answered={quiz.questions.filter((q) => userAnswers[q.questionId]).length}
+      score={score}
+      pointsEarned={pointsEarned}
+      endedEarly={tabSwitchWarnings >= MAX_WARNINGS}
+      onInsights={() => router.push(`/dashboard/quizzes/practice/${quizId}`)}
+      onDetails={() => router.push("/dashboard/quizzes")}
+    />
+  ) : (
+    <QuestionView
+      quiz={quiz}
+      index={currentQuestionIndex}
+      userAnswers={userAnswers}
+      timeLeft={timeLeft}
+      warnings={tabSwitchWarnings}
+      isSubmitting={isSubmitting}
+      onSelect={handleSelectOption}
+      onNext={handleNext}
+      onExit={handleExit}
+    />
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       {!hasStarted && !isFinished ? (
         <StartView quiz={quiz} attemptsUsed={attemptsUsed} onStart={handleStartQuiz} onBack={handleExit} />
-      ) : isFinished ? (
-        <ResultView
-          total={quiz.questions.length}
-          answered={quiz.questions.filter((q) => userAnswers[q.questionId]).length}
-          score={score}
-          pointsEarned={pointsEarned}
-          endedEarly={tabSwitchWarnings >= MAX_WARNINGS}
-          onInsights={() => router.push(`/dashboard/quizzes/practice/${quizId}`)}
-          onDetails={() => router.push("/dashboard/quizzes")}
-        />
       ) : (
-        <QuestionView
-          quiz={quiz}
-          index={currentQuestionIndex}
-          userAnswers={userAnswers}
-          timeLeft={timeLeft}
-          warnings={tabSwitchWarnings}
-          isSubmitting={isSubmitting}
-          onSelect={handleSelectOption}
-          onNext={handleNext}
-          onExit={handleExit}
-        />
+        activeView
       )}
     </MotionConfig>
   );
@@ -565,6 +569,17 @@ function QuestionView({
   const isMultiSelect = quiz.difficulty === "god" && !!question.isMultiSelect;
   const selected = new Set(answer.split(",").filter(Boolean));
   const keyRange = `${question.options[0]?.key ?? "A"}–${question.options[question.options.length - 1]?.key ?? "D"}`;
+  const nextContent = isLast ? (
+    <>
+      <Check className="h-4 w-4" />
+      Finish quiz
+    </>
+  ) : (
+    <>
+      Next question
+      <ArrowRight className="h-4 w-4 transition-transform duration-200" />
+    </>
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -700,16 +715,8 @@ function QuestionView({
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 Submitting
               </>
-            ) : isLast ? (
-              <>
-                <Check className="h-4 w-4" />
-                Finish quiz
-              </>
             ) : (
-              <>
-                Next question
-                <ArrowRight className="h-4 w-4 transition-transform duration-200" />
-              </>
+              nextContent
             )}
           </button>
         </div>
@@ -881,7 +888,8 @@ function TimerRing({ timeLeft, total, paused }: { timeLeft: number; total: numbe
       });
   }, [shown, low, paused, reduceMotion, controls]);
 
-  const tone = low ? "text-red-500" : warn ? "text-amber-500" : "text-gray-900 dark:text-white";
+  const calmTone = warn ? "text-amber-500" : "text-gray-900 dark:text-white";
+  const tone = low ? "text-red-500" : calmTone;
 
   return (
     <motion.div
@@ -985,16 +993,24 @@ function ResultView({
   const shownPct = useCountUp(pct, 900, 350);
   const shownPoints = useCountUp(pointsEarned, 900, 450);
 
-  const tone = pct >= 70 ? "text-emerald-500" : pct >= 40 ? "text-amber-500" : "text-red-500";
-  const [headline, line] = endedEarly
-    ? ["Quiz ended early", "You left the tab three times, so it was submitted with the answers you had."]
-    : pct === 100
-      ? ["Perfect score", "Every answer right. Nicely done."]
-      : pct >= 80
-        ? ["Great work", "You know this topic well."]
-        : pct >= 50
-          ? ["Good effort", "Your results show which questions to revisit."]
-          : ["Keep practising", "Your results show where to focus on the next try."];
+  let tone = "text-red-500";
+  if (pct >= 70) tone = "text-emerald-500";
+  else if (pct >= 40) tone = "text-amber-500";
+  let headline = "Keep practising";
+  let line = "Your results show where to focus on the next try.";
+  if (endedEarly) {
+    headline = "Quiz ended early";
+    line = "You left the tab three times, so it was submitted with the answers you had.";
+  } else if (pct === 100) {
+    headline = "Perfect score";
+    line = "Every answer right. Nicely done.";
+  } else if (pct >= 80) {
+    headline = "Great work";
+    line = "You know this topic well.";
+  } else if (pct >= 50) {
+    headline = "Good effort";
+    line = "Your results show which questions to revisit.";
+  }
 
   const r = 52;
   const stats = [
