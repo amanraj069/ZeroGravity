@@ -14,6 +14,16 @@ interface DocumentOutlineProps {
   scrollToHeading: (pos: number) => void;
 }
 
+const headingBadgeClass = (level: number): string => {
+  if (level === 1) {
+    return "text-blue-600 bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400";
+  }
+  if (level === 2) {
+    return "text-purple-600 bg-purple-100 dark:bg-purple-900/30 dark:text-purple-400";
+  }
+  return "text-green-600 bg-green-100 dark:bg-green-900/30 dark:text-green-400";
+};
+
 export const DocumentOutline: React.FC<DocumentOutlineProps> = ({
   showOutline,
   headings,
@@ -48,13 +58,7 @@ export const DocumentOutline: React.FC<DocumentOutlineProps> = ({
             >
               <span className="flex items-center gap-1.5">
                 <span
-                  className={`text-[11px] font-bold flex-shrink-0 px-1 py-0.5 rounded ${
-                    h.level === 1
-                      ? "text-blue-600 bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400"
-                      : h.level === 2
-                        ? "text-purple-600 bg-purple-100 dark:bg-purple-900/30 dark:text-purple-400"
-                        : "text-green-600 bg-green-100 dark:bg-green-900/30 dark:text-green-400"
-                  }`}
+                  className={`text-[11px] font-bold flex-shrink-0 px-1 py-0.5 rounded ${headingBadgeClass(h.level)}`}
                 >
                   H{h.level}
                 </span>
