@@ -47,12 +47,11 @@ import { btnIcon, btnPrimary, card, cardPad, field, metaText, pageContainer, pag
  */
 
 /** The accuracy scale shared with the quiz page */
-const tone = (pct: number) =>
-  pct >= 70
-    ? { bar: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400" }
-    : pct >= 40
-      ? { bar: "bg-amber-500", text: "text-amber-600 dark:text-amber-400" }
-      : { bar: "bg-red-500", text: "text-red-600 dark:text-red-400" };
+const tone = (pct: number) => {
+  if (pct >= 70) return { bar: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400" };
+  if (pct >= 40) return { bar: "bg-amber-500", text: "text-amber-600 dark:text-amber-400" };
+  return { bar: "bg-red-500", text: "text-red-600 dark:text-red-400" };
+};
 
 const tooltipStyle = {
   contentStyle: {
@@ -301,6 +300,15 @@ export default function PracticeProgressPage() {
   const first = sortedAttempts[0];
   const last = sortedAttempts[sortedAttempts.length - 1];
   const trend = sortedAttempts.length > 1 ? Math.round(last.accuracy) - Math.round(first.accuracy) : null;
+  let trendClass = "text-gray-700 dark:text-gray-300";
+  let trendText = "level with";
+  if (trend !== null && trend > 0) {
+    trendClass = "text-emerald-600 dark:text-emerald-400";
+    trendText = `${trend} points above`;
+  } else if (trend !== null && trend < 0) {
+    trendClass = "text-red-600 dark:text-red-400";
+    trendText = `${-trend} points below`;
+  }
 
   const improveUrl = () => {
     const scores = [...(insightData?.topicScores ?? [])];
@@ -414,9 +422,8 @@ export default function PracticeProgressPage() {
                   </button>
                 </div>
 
-                {insightLoading ? (
-                  <InsightSkeleton label={`Reading your ${selectedCategory} results`} />
-                ) : insightData ? (
+                {insightLoading && <InsightSkeleton label={`Reading your ${selectedCategory} results`} />}
+                {!insightLoading && insightData && (
                   // Laid out for what the server writes: five topics, and a summary sized to fill the
                   // space beside them on a laptop. Phones get the short cut of the same summary.
                   <div className="grid grid-cols-1 gap-7 xl:grid-cols-2 xl:gap-12">
@@ -468,7 +475,8 @@ export default function PracticeProgressPage() {
                       )}
                     </div>
                   </div>
-                ) : (
+                )}
+                {!insightLoading && !insightData && (
                   <p className="py-4 text-sm text-gray-500 dark:text-gray-400">
                     Couldn&apos;t write insights for {selectedCategory} right now. Try the refresh button in a while.
                   </p>
@@ -637,15 +645,9 @@ export default function PracticeProgressPage() {
                     <p className={`${metaText} mt-3`}>
                       Your latest trial is{" "}
                       <span
-                        className={`font-medium ${
-                          trend > 0
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : trend < 0
-                              ? "text-red-600 dark:text-red-400"
-                              : "text-gray-700 dark:text-gray-300"
-                        }`}
+                        className={`font-medium ${trendClass}`}
                       >
-                        {trend > 0 ? `${trend} points above` : trend < 0 ? `${-trend} points below` : "level with"}
+                        {trendText}
                       </span>{" "}
                       your first{selectedTopic === "All" ? " across these quizzes" : " on this quiz"}.
                     </p>
