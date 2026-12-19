@@ -65,6 +65,16 @@ export default function HostQuizPage() {
   const questions = useMemo(() => quiz?.questions || [], [quiz]);
   const activeJoinCode = isHosted ? generatedJoinCode : "";
 
+  let statusChipClass = chipTone.neutral;
+  let statusLabel = "Not hosted";
+  if (isActive) {
+    statusChipClass = chipTone.green;
+    statusLabel = "Live";
+  } else if (isHosted) {
+    statusChipClass = chipTone.amber;
+    statusLabel = "Waiting to start";
+  }
+
   // Function to generate consistent colors for avatars
   const getAvatarColor = (name: string) => {
     const colors = [
@@ -688,10 +698,10 @@ export default function HostQuizPage() {
                     <div className="flex flex-row items-center gap-2">
                       <span
                         className={`inline-flex h-8 items-center rounded-lg px-3 text-xs font-medium ${
-                          isActive ? chipTone.green : isHosted ? chipTone.amber : chipTone.neutral
+                          statusChipClass
                         }`}
                       >
-                        {isActive ? "Live" : isHosted ? "Waiting to start" : "Not hosted"}
+                        {statusLabel}
                       </span>
                       <span className="inline-flex h-8 min-w-0 items-center rounded-lg border border-gray-200 px-3 text-xs text-gray-600 dark:border-white/10 dark:text-gray-400">
                         {participants.length} participant
@@ -808,11 +818,12 @@ export default function HostQuizPage() {
                                         minute: "2-digit",
                                       })
                                     : "";
-                                  const durationStr = session.duration
-                                    ? session.duration < 60
+                                  let durationStr = "—";
+                                  if (session.duration) {
+                                    durationStr = session.duration < 60
                                       ? `${session.duration}s`
-                                      : `${Math.floor(session.duration / 60)}m ${session.duration % 60}s`
-                                    : "—";
+                                      : `${Math.floor(session.duration / 60)}m ${session.duration % 60}s`;
+                                  }
 
                                   return (
                                     <button

@@ -43,6 +43,17 @@ const emptyQuestion = (): QuizQuestion => ({
   maxMarks: 100,
 });
 
+function getQuestionButtonClass(isCurrent: boolean, isModified: boolean): string {
+  if (isCurrent) {
+    return isModified
+      ? "bg-black dark:bg-white text-white dark:text-black border-amber-400 dark:border-amber-500/70"
+      : "bg-black dark:bg-white text-white dark:text-black border-black dark:border-white";
+  }
+  return isModified
+    ? "bg-white dark:bg-white/[0.03] border-amber-400 dark:border-amber-500/70 text-gray-900 dark:text-gray-100 hover:border-amber-500"
+    : "bg-white dark:bg-white/[0.03] hover:border-gray-300 dark:hover:border-white/25 border-gray-200 dark:border-white/10 text-gray-900 dark:text-gray-100";
+}
+
 function CreateQuizContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -87,6 +98,18 @@ function CreateQuizContent() {
     credits?.costs.hostedQuizQuestionsPerCredit,
   );
   const cantAffordAi = !!credits && credits.spendable < aiCost;
+  let generateLabel = "Generate";
+  if (cantAffordAi) {
+    generateLabel = "Not enough credits";
+  } else if (isGenerating) {
+    generateLabel = "Generating...";
+  }
+  let titleBorderClass = "border-gray-200 dark:border-white/10";
+  if (titleError) {
+    titleBorderClass = "border-red-500 shake-animation";
+  } else if (title.trim()) {
+    titleBorderClass = "border-transparent";
+  }
   const [aiError, setAiError] = useState<string | null>(null);
   const aiPromptRef = useRef<HTMLTextAreaElement>(null);
   const [quizLoadingMsgIdx, setQuizLoadingMsgIdx] = useState(0);
@@ -543,12 +566,7 @@ function CreateQuizContent() {
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
-                    className={`min-w-0 text-2xl sm:text-3xl font-light text-black dark:text-white !bg-transparent outline-none w-full placeholder-gray-300 dark:placeholder-gray-400 border-b-2 pb-1 transition-colors duration-300 ${titleError
-                      ? "border-red-500 shake-animation"
-                      : title.trim()
-                        ? "border-transparent"
-                        : "border-gray-200 dark:border-white/10"
-                      }`}
+                    className={`min-w-0 text-2xl sm:text-3xl font-light text-black dark:text-white !bg-transparent outline-none w-full placeholder-gray-300 dark:placeholder-gray-400 border-b-2 pb-1 transition-colors duration-300 ${titleBorderClass}`}
                     placeholder="Untitled"
                     value={title}
                     onChange={(e) => {
@@ -629,13 +647,7 @@ function CreateQuizContent() {
                   {questions.map((_, i) => (
                     <button
                       key={i}
-                      className={`border-2 p-2 text-sm transition-all rounded-lg ${i === currentIndex
-                        ? modifiedQuestions.has(i)
-                          ? "bg-black dark:bg-white text-white dark:text-black border-amber-400 dark:border-amber-500/70"
-                          : "bg-black dark:bg-white text-white dark:text-black border-black dark:border-white"
-                        : modifiedQuestions.has(i)
-                          ? "bg-white dark:bg-white/[0.03] border-amber-400 dark:border-amber-500/70 text-gray-900 dark:text-gray-100 hover:border-amber-500"
-                          : "bg-white dark:bg-white/[0.03] hover:border-gray-300 dark:hover:border-white/25 border-gray-200 dark:border-white/10 text-gray-900 dark:text-gray-100"
+                      className={`border-2 p-2 text-sm transition-all rounded-lg ${getQuestionButtonClass(i === currentIndex, modifiedQuestions.has(i))
                         }`}
                       onClick={() => setCurrentIndex(i)}
                       title={`Go to question ${i + 1}${modifiedQuestions.has(i) ? " (unsaved changes)" : ""}`}
@@ -930,13 +942,7 @@ function CreateQuizContent() {
                       {questions.map((_, i) => (
                         <button
                           key={i}
-                          className={`border-2 p-2 text-sm transition-all rounded-lg ${i === currentIndex
-                            ? modifiedQuestions.has(i)
-                              ? "bg-black dark:bg-white text-white dark:text-black border-amber-400 dark:border-amber-500/70"
-                              : "bg-black dark:bg-white text-white dark:text-black border-black dark:border-white"
-                            : modifiedQuestions.has(i)
-                              ? "bg-white dark:bg-white/[0.03] border-amber-400 dark:border-amber-500/70 text-gray-900 dark:text-gray-100 hover:border-amber-500"
-                              : "bg-white dark:bg-white/[0.03] hover:border-gray-300 dark:hover:border-white/25 border-gray-200 dark:border-white/10 text-gray-900 dark:text-gray-100"
+                          className={`border-2 p-2 text-sm transition-all rounded-lg ${getQuestionButtonClass(i === currentIndex, modifiedQuestions.has(i))
                             }`}
                           onClick={() => {
                             setCurrentIndex(i);
@@ -1321,11 +1327,7 @@ Give me the final combined JSON array with the new questions added:`;
                           }
                         >
                           <Sparkles className="w-4 h-4" />
-                          {cantAffordAi
-                            ? "Not enough credits"
-                            : isGenerating
-                              ? "Generating..."
-                              : "Generate"}
+                          {generateLabel}
                           {!cantAffordAi && !isGenerating && (
                             <span className="inline-flex items-center gap-0.5 text-xs tabular-nums opacity-70">
                               · <CreditIcon size={12} className="ml-0.5" inverted />

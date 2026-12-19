@@ -435,11 +435,12 @@ function QuizzesContent() {
                     whileHover={{ y: -2 }}
                     onClick={() => handleQuizClick(quiz)}
                     onMouseEnter={() => {
-                      const path = quiz.status === "active"
-                        ? `/hosted/${quiz.quizId}`
-                        : quiz.status === "published"
-                        ? `/dashboard/quizzes/host/${quiz.quizId}`
-                        : `/dashboard/quizzes/create?quizId=${quiz.quizId}&edit=true`;
+                      let path = `/dashboard/quizzes/create?quizId=${quiz.quizId}&edit=true`;
+                      if (quiz.status === "active") {
+                        path = `/hosted/${quiz.quizId}`;
+                      } else if (quiz.status === "published") {
+                        path = `/dashboard/quizzes/host/${quiz.quizId}`;
+                      }
                       router.prefetch(path);
                     }}
                     className={`${cardPad} relative flex flex-col h-full bg-white dark:bg-[#151515] shadow-sm transition-all duration-300 ease-out cursor-pointer border border-gray-100 dark:border-white/10 hover:shadow-xl dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.8)] hover:border-gray-200 dark:hover:border-white/15 group rounded-xl`}
@@ -448,11 +449,12 @@ function QuizzesContent() {
                     {/* Loading overlay */}
                     {navigatingTo !== null && (
                       (() => {
-                        const path = quiz.status === "active"
-                          ? `/hosted/${quiz.quizId}`
-                          : quiz.status === "published"
-                          ? `/dashboard/quizzes/host/${quiz.quizId}${quiz.joinCode ? `?code=${quiz.joinCode}` : ""}`
-                          : `/dashboard/quizzes/create?quizId=${quiz.quizId}&edit=true`;
+                        let path = `/dashboard/quizzes/create?quizId=${quiz.quizId}&edit=true`;
+                        if (quiz.status === "active") {
+                          path = `/hosted/${quiz.quizId}`;
+                        } else if (quiz.status === "published") {
+                          path = `/dashboard/quizzes/host/${quiz.quizId}${quiz.joinCode ? `?code=${quiz.joinCode}` : ""}`;
+                        }
                         return navigatingTo === path ? (
                           <div className="absolute inset-0 bg-white/50 dark:bg-[#151515]/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-10 transition-all">
                             <div className="h-5 w-5 animate-spin rounded-full border-2 border-black border-t-transparent dark:border-white" />
