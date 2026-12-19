@@ -444,12 +444,13 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     async (id: string) => {
       const name = categoriesRef.current.find((c) => c._id === id)?.name;
       const inIt = allNotesRef.current.filter((n) => !n.trash && name && n.category === name).length;
+      const staying = inIt === 1 ? "note stays" : `${inIt} notes stay`;
       const confirmed = await confirmDelete({
         what: "category",
         name,
         detail:
           inIt > 0
-            ? `Its ${inIt === 1 ? "note stays" : `${inIt} notes stay`}, without a category.`
+            ? `Its ${staying}, without a category.`
             : undefined,
       });
       if (!confirmed) return;
@@ -615,13 +616,14 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     }
   }, []);
 
-  const backLabel = activeCategory
-    ? `Back to ${activeCategory === "__uncategorised" ? "Uncategorised" : activeCategory}`
-    : sidebarView === "favorites"
-      ? "Back to Favorites"
-      : sidebarView === "trash"
-        ? "Back to Trash"
-        : "Back to all notes";
+  let backLabel = "Back to all notes";
+  if (activeCategory) {
+    backLabel = `Back to ${activeCategory === "__uncategorised" ? "Uncategorised" : activeCategory}`;
+  } else if (sidebarView === "favorites") {
+    backLabel = "Back to Favorites";
+  } else if (sidebarView === "trash") {
+    backLabel = "Back to Trash";
+  }
 
   // ─── Render ───────────────────────────────────────────────
   if (loading && allNotes.length === 0) {

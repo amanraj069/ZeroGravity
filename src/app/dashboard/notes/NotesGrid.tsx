@@ -56,6 +56,12 @@ function formatDate(date: string) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
+function sortOptionLabel(opt: SortOption) {
+  if (opt === "recent") return "Recent";
+  if (opt === "title") return "Title A-Z";
+  return "Oldest first";
+}
+
 function getPreview(content: string) {
   return content
     .replace(/<[^>]*>/g, " ")
@@ -118,23 +124,23 @@ export default function NotesGrid({
   const categoryLabel =
     activeCategory === "__uncategorised" ? "Uncategorised" : activeCategory || "All categories";
 
-  const viewTitle =
-    view === "trash"
-      ? "Trash"
-      : view === "favorites"
-        ? "Favorites"
-        : activeCategory && activeCategory !== "__uncategorised"
-          ? activeCategory
-          : activeCategory === "__uncategorised"
-            ? "Uncategorised"
-            : "All Notes";
+  let viewTitle = "All Notes";
+  if (view === "trash") {
+    viewTitle = "Trash";
+  } else if (view === "favorites") {
+    viewTitle = "Favorites";
+  } else if (activeCategory && activeCategory !== "__uncategorised") {
+    viewTitle = activeCategory;
+  } else if (activeCategory === "__uncategorised") {
+    viewTitle = "Uncategorised";
+  }
 
-  const sortLabel =
-    sortBy === "recent"
-      ? "Recent"
-      : sortBy === "title"
-        ? "Title A-Z"
-        : "Oldest";
+  let sortLabel = "Oldest";
+  if (sortBy === "recent") {
+    sortLabel = "Recent";
+  } else if (sortBy === "title") {
+    sortLabel = "Title A-Z";
+  }
 
   // Filter notes based on current view
   const filteredNotes = useMemo(() => {
@@ -187,6 +193,47 @@ export default function NotesGrid({
     });
   }, [allNotes, view, activeCategory, sortBy, searchQuery]);
 
+  let emptyState: React.ReactNode;
+  if (searchQuery.trim()) {
+    emptyState = (
+      <EmptyState
+        icon={Search}
+        title="No notes found"
+        description={`Nothing matches “${searchQuery.trim()}”. Try a different search.`}
+      />
+    );
+  } else if (isTrash) {
+    emptyState = (
+      <EmptyState
+        icon={Trash2}
+        title="Trash is empty"
+        description="Notes you delete show up here. You can restore them or delete them for good."
+      />
+    );
+  } else if (view === "favorites") {
+    emptyState = (
+      <EmptyState
+        icon={Star}
+        title="No favorite notes"
+        description="Star a note to keep it here."
+      />
+    );
+  } else {
+    emptyState = (
+      <EmptyState
+        icon={FileText}
+        title={activeCategory ? "No notes in this category" : "No notes yet"}
+        description={"Write down ideas, links and to\u2011dos. Notes save as you type."}
+        action={
+          <button onClick={onCreateNote} className={btnPrimary}>
+            <Plus className="h-4 w-4" />
+            New note
+          </button>
+        }
+      />
+    );
+  }
+
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-y-auto bg-transparent">
       {/* Same column as every other app page (see DashboardLayout) */}
@@ -238,11 +285,7 @@ export default function NotesGrid({
                                   : "text-gray-600 dark:text-gray-400"
                               }`}
                             >
-                              {opt === "recent"
-                                ? "Recent"
-                                : opt === "title"
-                                  ? "Title A-Z"
-                                  : "Oldest first"}
+                              {sortOptionLabel(opt)}
                             </button>
                           ),
                         )}
@@ -365,37 +408,7 @@ export default function NotesGrid({
           className={`flex-1 pt-4 sm:pt-6 ${filteredNotes.length === 0 ? "flex items-center justify-center" : ""}`}
         >
           {filteredNotes.length === 0 ? (
-            searchQuery.trim() ? (
-              <EmptyState
-                icon={Search}
-                title="No notes found"
-                description={`Nothing matches “${searchQuery.trim()}”. Try a different search.`}
-              />
-            ) : isTrash ? (
-              <EmptyState
-                icon={Trash2}
-                title="Trash is empty"
-                description="Notes you delete show up here. You can restore them or delete them for good."
-              />
-            ) : view === "favorites" ? (
-              <EmptyState
-                icon={Star}
-                title="No favorite notes"
-                description="Star a note to keep it here."
-              />
-            ) : (
-              <EmptyState
-                icon={FileText}
-                title={activeCategory ? "No notes in this category" : "No notes yet"}
-                description={"Write down ideas, links and to\u2011dos. Notes save as you type."}
-                action={
-                  <button onClick={onCreateNote} className={btnPrimary}>
-                    <Plus className="h-4 w-4" />
-                    New note
-                  </button>
-                }
-              />
-            )
+            emptyState
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
               {/* New note card (not in trash) */}
