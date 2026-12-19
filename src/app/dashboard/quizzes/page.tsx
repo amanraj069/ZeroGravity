@@ -25,6 +25,12 @@ import { useNavigateTo } from "@/lib/useNavigateTo";
 /** Hosted quizzes per page: with the "New quiz" tile, 6 cards fill whole rows in every grid */
 const PAGE_SIZE = 5;
 
+function getQuizPath(quiz: Quiz, hostSuffix = ""): string {
+  if (quiz.status === "active") return `/hosted/${quiz.quizId}`;
+  if (quiz.status === "published") return `/dashboard/quizzes/host/${quiz.quizId}${hostSuffix}`;
+  return `/dashboard/quizzes/create?quizId=${quiz.quizId}&edit=true`;
+}
+
 function QuizzesContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -435,11 +441,7 @@ function QuizzesContent() {
                     whileHover={{ y: -2 }}
                     onClick={() => handleQuizClick(quiz)}
                     onMouseEnter={() => {
-                      const path = quiz.status === "active"
-                        ? `/hosted/${quiz.quizId}`
-                        : quiz.status === "published"
-                        ? `/dashboard/quizzes/host/${quiz.quizId}`
-                        : `/dashboard/quizzes/create?quizId=${quiz.quizId}&edit=true`;
+                      const path = getQuizPath(quiz);
                       router.prefetch(path);
                     }}
                     className={`${cardPad} relative flex flex-col h-full bg-white dark:bg-[#151515] shadow-sm transition-all duration-300 ease-out cursor-pointer border border-gray-100 dark:border-white/10 hover:shadow-xl dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.8)] hover:border-gray-200 dark:hover:border-white/15 group rounded-xl`}
@@ -448,11 +450,7 @@ function QuizzesContent() {
                     {/* Loading overlay */}
                     {navigatingTo !== null && (
                       (() => {
-                        const path = quiz.status === "active"
-                          ? `/hosted/${quiz.quizId}`
-                          : quiz.status === "published"
-                          ? `/dashboard/quizzes/host/${quiz.quizId}${quiz.joinCode ? `?code=${quiz.joinCode}` : ""}`
-                          : `/dashboard/quizzes/create?quizId=${quiz.quizId}&edit=true`;
+                        const path = getQuizPath(quiz, quiz.joinCode ? `?code=${quiz.joinCode}` : "");
                         return navigatingTo === path ? (
                           <div className="absolute inset-0 bg-white/50 dark:bg-[#151515]/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-10 transition-all">
                             <div className="h-5 w-5 animate-spin rounded-full border-2 border-black border-t-transparent dark:border-white" />

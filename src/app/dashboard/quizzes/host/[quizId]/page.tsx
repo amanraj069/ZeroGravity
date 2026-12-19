@@ -35,6 +35,12 @@ import { BackButton } from "@/components/BackButton";
 import { pageContainer, chipTone, dangerTint, btnPrimary, btnSecondary, btnSm, btnSmSize } from "@/lib/ui";
 import Modal, { useModalClose } from "@/components/ui/Modal";
 
+function getHostStatusChip(isActive: boolean, isHosted: boolean) {
+  if (isActive) return { tone: chipTone.green, label: "Live" };
+  if (isHosted) return { tone: chipTone.amber, label: "Waiting to start" };
+  return { tone: chipTone.neutral, label: "Not hosted" };
+}
+
 export default function HostQuizPage() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
   const { showToast, showDialog } = useToast();
@@ -688,10 +694,10 @@ export default function HostQuizPage() {
                     <div className="flex flex-row items-center gap-2">
                       <span
                         className={`inline-flex h-8 items-center rounded-lg px-3 text-xs font-medium ${
-                          isActive ? chipTone.green : isHosted ? chipTone.amber : chipTone.neutral
+                          getHostStatusChip(isActive, isHosted).tone
                         }`}
                       >
-                        {isActive ? "Live" : isHosted ? "Waiting to start" : "Not hosted"}
+                        {getHostStatusChip(isActive, isHosted).label}
                       </span>
                       <span className="inline-flex h-8 min-w-0 items-center rounded-lg border border-gray-200 px-3 text-xs text-gray-600 dark:border-white/10 dark:text-gray-400">
                         {participants.length} participant
@@ -808,11 +814,12 @@ export default function HostQuizPage() {
                                         minute: "2-digit",
                                       })
                                     : "";
-                                  const durationStr = session.duration
-                                    ? session.duration < 60
+                                  let durationStr = "—";
+                                  if (session.duration) {
+                                    durationStr = session.duration < 60
                                       ? `${session.duration}s`
-                                      : `${Math.floor(session.duration / 60)}m ${session.duration % 60}s`
-                                    : "—";
+                                      : `${Math.floor(session.duration / 60)}m ${session.duration % 60}s`;
+                                  }
 
                                   return (
                                     <button
