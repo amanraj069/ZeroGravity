@@ -161,12 +161,13 @@ export default function AcademiaPage() {
   const handleDeleteSemester = async (semesterId: string) => {
     const target = semesters.find((s) => s.semesterId === semesterId);
     const courses = target?.courses?.length ?? 0;
+    const coursesText = courses === 1 ? "course is" : `${courses} courses are`;
     const confirmed = await confirmDelete({
       what: "semester",
       name: target?.name,
       detail:
         courses > 0
-          ? `Its ${courses === 1 ? "course is" : `${courses} courses are`} deleted with it, and your CGPA is worked out again without them.`
+          ? `Its ${coursesText} deleted with it, and your CGPA is worked out again without them.`
           : undefined,
     });
     if (!confirmed) return;

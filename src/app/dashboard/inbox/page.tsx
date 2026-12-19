@@ -266,14 +266,23 @@ export default function InboxPage() {
   // Never fewer than what is on screen (a notification can arrive between two requests)
   const total = Math.max(counts?.[filter] ?? 0, items.length);
 
+  let subtitle: string;
+  if (loading && !counts) subtitle = "Loading…";
+  else if (unread > 0) subtitle = `${unread.toLocaleString()} unread`;
+  else subtitle = "You're all caught up";
+
+  // Exactly one of these is shown in the list area
+  const showSkeleton = Boolean(loading || (items.length === 0 && (loadingMore || (nextCursor && !moreError))));
+  const showError = !showSkeleton && Boolean(error && items.length === 0);
+  const showEmpty = !showSkeleton && !showError && groups.length === 0 && !moreError;
+  const showList = !showSkeleton && !showError && !showEmpty;
+
   return (
     <DashboardLayout>
       <div className="mt-2 w-full sm:mt-4">
         <PageHeader
           title="Inbox"
-          subtitle={
-            loading && !counts ? "Loading…" : unread > 0 ? `${unread.toLocaleString()} unread` : "You're all caught up"
-          }
+          subtitle={subtitle}
           actions={
             unread > 0 && (
               <button
@@ -345,7 +354,7 @@ export default function InboxPage() {
 
         {/* List */}
         <div className="mt-4">
-          {loading || (items.length === 0 && (loadingMore || (nextCursor && !moreError))) ? (
+          {showSkeleton && (
             <div className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white dark:divide-white/[0.06] dark:border-white/[0.07] dark:bg-[#131313]">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="flex gap-3.5 px-5 py-4">
@@ -357,7 +366,8 @@ export default function InboxPage() {
                 </div>
               ))}
             </div>
-          ) : error && items.length === 0 ? (
+          )}
+          {showError && (
             <div className="flex flex-col items-center justify-center rounded-xl border border-gray-200 bg-white px-6 py-16 text-center dark:border-white/[0.07] dark:bg-[#131313]">
               <AlertCircle className="h-7 w-7 text-red-500 dark:text-red-400" />
               <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>
@@ -372,9 +382,11 @@ export default function InboxPage() {
                 Try again
               </button>
             </div>
-          ) : groups.length === 0 && !moreError ? (
+          )}
+          {showEmpty && (
             <EmptyState icon={InboxIcon} title={EMPTY_COPY[filter].title} description={EMPTY_COPY[filter].body} />
-          ) : (
+          )}
+          {showList && (
             <div className="space-y-6">
               {error && (
                 <p className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400">
