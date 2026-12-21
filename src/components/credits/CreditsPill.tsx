@@ -69,6 +69,9 @@ export default function CreditsPill() {
     if (open && Date.now() - hoverOpenedAt.current < 600) return;
     setOpen((v) => !v);
   };
+  let bankHint = "Fills from rewards you claim";
+  if (!data.settings.useBank && bank.balance > 0) bankHint = "Bank spending is off";
+  else if (bank.balance >= bank.cap) bankHint = "Full: new rewards past the cap are lost";
 
   return (
     <div className="relative" ref={ref} onPointerEnter={show} onPointerLeave={hide}>
@@ -130,11 +133,7 @@ export default function CreditsPill() {
                 />
               </div>
               <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
-                {!data.settings.useBank && bank.balance > 0
-                  ? "Bank spending is off"
-                  : bank.balance >= bank.cap
-                    ? "Full: new rewards past the cap are lost"
-                    : "Fills from rewards you claim"}
+                {bankHint}
               </p>
             </div>
           </dl>
