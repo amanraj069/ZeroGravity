@@ -247,9 +247,15 @@ const sourceOf = (h: CreditHistoryItem) =>
 /** One line of history: what it was, where it came from, and the amount */
 function HistoryRow({ h }: { h: CreditHistoryItem }) {
   const src = sourceOf(h);
-  const Icon = h.type === "overflow" ? AlertTriangle : h.type === "refund" ? RotateCcw : src.icon;
-  const title =
-    h.type === "overflow" ? "Lost to a full bank" : h.type === "refund" ? `Refund · ${src.label}` : src.label;
+  let Icon = src.icon;
+  let title = src.label;
+  if (h.type === "overflow") {
+    Icon = AlertTriangle;
+    title = "Lost to a full bank";
+  } else if (h.type === "refund") {
+    Icon = RotateCcw;
+    title = `Refund · ${src.label}`;
+  }
   // Reasons often start with the label ("Task plan: OS revision", "Badge: …"): keep what's after it
   const firstWord = src.label.split(/[\s,]/)[0].toLowerCase();
   const prefix = h.reason?.match(/^([^:]{1,40}):\s+/);
@@ -376,6 +382,7 @@ function CreditsSettings({
         .filter(([, v]) => v > 0)
         .sort((a, b) => b[1] - a[1])
     : [];
+  const proNote = bank.cap < 200 ? " (200 with Pro)" : "";
 
   return (
     <>
@@ -389,7 +396,7 @@ function CreditsSettings({
             note={
               settings.useBank && settings.bankDailyLimit !== null
                 ? `${bank.availableToday} usable today`
-                : `Holds up to ${bank.cap}${bank.cap < 200 ? " (200 with Pro)" : ""}`
+                : `Holds up to ${bank.cap}${proNote}`
             }
           />
         </div>
@@ -508,11 +515,13 @@ function CreditsSettings({
             )}
           </div>
         )}
-        {history === null ? (
+        {history === null && (
           <div className="h-24 animate-pulse rounded-lg bg-gray-50 dark:bg-white/[0.03]" />
-        ) : history.length === 0 ? (
+        )}
+        {history !== null && history.length === 0 && (
           <p className="py-4 text-sm text-gray-500 dark:text-gray-400">Nothing yet. Credits you spend or earn show up here.</p>
-        ) : (
+        )}
+        {history !== null && history.length > 0 && (
           <>
             <ul className="divide-y divide-gray-100 dark:divide-white/[0.06]">
               {history.map((h) => (
@@ -885,14 +894,12 @@ export default function SettingsPage() {
 
   const togglePrivacy = async (field: "isProfilePublic" | "hideProfileVisits", value: boolean) => {
     setSavingPrivacy(field === "isProfilePublic" ? "public" : "visits");
-    const message =
-      field === "isProfilePublic"
-        ? value
-          ? "Your profile is public"
-          : "Your profile is private"
-        : value
-          ? "You'll visit profiles privately"
-          : "Your visits will show up again";
+    let message: string;
+    if (field === "isProfilePublic") {
+      message = value ? "Your profile is public" : "Your profile is private";
+    } else {
+      message = value ? "You'll visit profiles privately" : "Your visits will show up again";
+    }
     await updateProfile({ [field]: value }, message);
     setSavingPrivacy("");
   };
@@ -920,7 +927,9 @@ export default function SettingsPage() {
     }
   };
 
-  const badgeChoice: "auto" | "full" | "lite" = badgeAuto ? "auto" : badgeLite ? "lite" : "full";
+  let badgeChoice: "auto" | "full" | "lite" = "full";
+  if (badgeAuto) badgeChoice = "auto";
+  else if (badgeLite) badgeChoice = "lite";
   const chooseBadges = (c: "auto" | "full" | "lite") => {
     setBadgeLite(c === "auto" ? null : c === "lite");
     setBadgeAuto(c === "auto");
@@ -1082,15 +1091,13 @@ export default function SettingsPage() {
                       )}
                     </div>
                     <p className={`mt-1.5 text-xs ${changes >= 2 || usernameLocked ? "text-red-500 dark:text-red-400" : "text-gray-500 dark:text-gray-400"}`}>
-                      {changes >= 2 ? (
-                        "You've used both username changes."
-                      ) : usernameLocked ? (
+                      {changes >= 2 && "You've used both username changes."}
+                      {changes < 2 && usernameLocked && (
                         <span className="inline-flex items-center gap-1">
                           You need {(usernameCost - (user.points || 0)).toLocaleString()} more <CurrencyIcon size={11} /> to change it.
                         </span>
-                      ) : (
-                        `You can change your username twice (${changes} of 2 used).`
                       )}
+                      {changes < 2 && !usernameLocked && `You can change your username twice (${changes} of 2 used).`}
                     </p>
                   </div>
 
