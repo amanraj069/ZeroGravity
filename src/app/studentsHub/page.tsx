@@ -143,6 +143,12 @@ const enamelTile = `${tileSize} ${enamel} text-zinc-100`;
 const arrowOut = `${hubCardArrow} !transition-all duration-200 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5`;
 const arrowIn = `${hubCardArrow} !transition-all duration-200 motion-safe:group-hover:translate-x-0.5`;
 
+// A logo that fills the tile covers it; other logos sit small in the middle
+const logoClass = (pack: { fill?: boolean; mono?: boolean }) => {
+  if (pack.fill) return "h-full w-full object-cover";
+  return `h-6 w-6 object-contain sm:h-[26px] sm:w-[26px] ${pack.mono ? "dark:invert dark:mix-blend-screen" : ""}`;
+};
+
 export default function StudentsHub() {
   // Open to everyone: a shared link shows the hub inside the app, other sections locked
   const { isLoggedIn } = useAuth();
@@ -179,11 +185,7 @@ export default function StudentsHub() {
                   <img
                     src={pack.logo}
                     alt=""
-                    className={
-                      pack.fill
-                        ? "h-full w-full object-cover"
-                        : `h-6 w-6 object-contain sm:h-[26px] sm:w-[26px] ${pack.mono ? "dark:invert dark:mix-blend-screen" : ""}`
-                    }
+                    className={logoClass(pack)}
                   />
                 </div>
                 <div className="min-w-0 flex-1">
