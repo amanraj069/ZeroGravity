@@ -40,7 +40,12 @@ export default function CreditsPill() {
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
-  useEffect(() => () => void (closeTimer.current && clearTimeout(closeTimer.current)), []);
+  useEffect(
+    () => () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    },
+    [],
+  );
   useEffect(() => {
     if (open) announcePopover("credits");
   }, [open]);
