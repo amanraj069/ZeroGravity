@@ -93,7 +93,8 @@ export default function CategoryPage() {
   const total = categoryInfo.benefits.length;
   const shown = filteredBenefits.length;
   const query = searchQuery.trim();
-  const offerCount = query ? `${shown} of ${total} offers` : `${total} student offer${total === 1 ? "" : "s"}`;
+  const plural = total === 1 ? "" : "s";
+  const offerCount = query ? `${shown} of ${total} offers` : `${total} student offer${plural}`;
 
   return (
     <DashboardLayout>
