@@ -159,6 +159,13 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
     }
   };
 
+  let submitLabel = "Add Task";
+  if (isSubmitting) {
+    submitLabel = "Saving...";
+  } else if (editingTask) {
+    submitLabel = "Update Task";
+  }
+
   return (
     <div
       className="bg-white dark:bg-[#1a1a1a] p-4 sm:p-5 shadow-sm border border-gray-200 dark:border-white/15 rounded-xl mt-4"
@@ -368,11 +375,7 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
             className="h-9 px-3.5 text-sm font-medium bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 rounded-lg"
             disabled={isSubmitting}
           >
-            {isSubmitting
-              ? "Saving..."
-              : editingTask
-              ? "Update Task"
-              : "Add Task"}
+            {submitLabel}
           </button>
         </div>
       </form>
