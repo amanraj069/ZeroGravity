@@ -205,7 +205,7 @@ function LoginForm() {
       <p className="mt-8 text-center text-sm text-gray-500 dark:text-gray-400">
         Don&apos;t have an account?{" "}
         <Link
-          href={`/signup${searchParams?.toString() ? `?${searchParams.toString()}` : ""}`}
+          href={searchParams?.toString() ? `/signup?${searchParams.toString()}` : "/signup"}
           className="font-medium text-gray-900 dark:text-white hover:underline underline-offset-4"
         >
           Sign up

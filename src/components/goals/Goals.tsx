@@ -229,10 +229,11 @@ const Goals: React.FC = () => {
 
   const handleDeleteGoal = async (goal: Goal) => {
     const milestones = goal.milestones?.length ?? 0;
+    const milestonePhrase = milestones === 1 ? "milestone goes" : `${milestones} milestones go`;
     const confirmed = await confirmDelete({
       what: "goal",
       name: goal.title,
-      detail: milestones > 0 ? `Its ${milestones === 1 ? "milestone goes" : `${milestones} milestones go`} with it.` : undefined,
+      detail: milestones > 0 ? `Its ${milestonePhrase} with it.` : undefined,
     });
     if (!confirmed) return;
     await deleteGoalMutation.mutateAsync(goal._id);
