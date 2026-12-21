@@ -81,7 +81,7 @@ export default function ResizableImageComponent({
 
     const handleMouseMove = (moveEvent: MouseEvent) => {
       const deltaX = moveEvent.clientX - startX;
-      let newWidth = startWidth;
+      let newWidth: number;
 
       if (direction === "se" || direction === "ne") {
         newWidth = startWidth + deltaX;
