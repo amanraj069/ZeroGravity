@@ -50,17 +50,34 @@ export interface ResultRow {
 }
 
 /** The accuracy scale the practice pages use: green from 70%, amber from 40%, red below */
-const toneOf = (pct: number) =>
-  pct >= 70
-    ? { text: "text-emerald-600 dark:text-emerald-400", stroke: "text-emerald-500" }
-    : pct >= 40
-      ? { text: "text-amber-600 dark:text-amber-400", stroke: "text-amber-500" }
-      : { text: "text-red-600 dark:text-red-400", stroke: "text-red-500" };
+const toneOf = (pct: number) => {
+  if (pct >= 70) return { text: "text-emerald-600 dark:text-emerald-400", stroke: "text-emerald-500" };
+  if (pct >= 40) return { text: "text-amber-600 dark:text-amber-400", stroke: "text-amber-500" };
+  return { text: "text-red-600 dark:text-red-400", stroke: "text-red-500" };
+};
 
 const MARK_BG: Record<ResultMark, string> = {
   right: "bg-emerald-500",
   wrong: "bg-red-400 dark:bg-red-500/80",
   none: "bg-gray-200 dark:bg-white/10",
+};
+
+const MARK_CHIP: Record<ResultMark, string> = {
+  right: chipTone.green,
+  wrong: chipTone.red,
+  none: chipTone.neutral,
+};
+
+const MARK_TEXT: Record<ResultMark, string> = {
+  right: "text-emerald-600 dark:text-emerald-400",
+  wrong: "text-red-600 dark:text-red-400",
+  none: "",
+};
+
+const MARK_LABEL: Record<ResultMark, string> = {
+  right: "Correct",
+  wrong: "Wrong",
+  none: "Skipped",
 };
 
 function TileLabel({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
@@ -373,7 +390,8 @@ function AnswerReport({ row, questions, onClose }: { row: ResultRow; questions: 
       <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
         {questions.map((q, idx) => {
           const answer = row.answers[idx] ?? null;
-          const state: ResultMark = !answer ? "none" : answer.isCorrect ? "right" : "wrong";
+          let state: ResultMark = "none";
+          if (answer) state = answer.isCorrect ? "right" : "wrong";
           return (
             <div
               key={q.questionId || idx}
@@ -381,9 +399,7 @@ function AnswerReport({ row, questions, onClose }: { row: ResultRow; questions: 
             >
               <div className="flex items-start gap-2.5">
                 <span
-                  className={`${chip} shrink-0 tabular-nums ${
-                    state === "right" ? chipTone.green : state === "wrong" ? chipTone.red : chipTone.neutral
-                  }`}
+                  className={`${chip} shrink-0 tabular-nums ${MARK_CHIP[state]}`}
                 >
                   {idx + 1}
                 </span>
@@ -394,13 +410,14 @@ function AnswerReport({ row, questions, onClose }: { row: ResultRow; questions: 
                 {q.options.map((opt) => {
                   const picked = answer?.key === opt.key;
                   const missedRight = !!opt.isCorrect && !!answer && !answer.isCorrect;
-                  const tone = picked
-                    ? answer!.isCorrect
+                  let tone = "border-transparent text-gray-500 dark:text-gray-400";
+                  if (picked) {
+                    tone = answer!.isCorrect
                       ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300"
-                      : "border-red-200 bg-red-50 text-red-700 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-300"
-                    : missedRight
-                      ? "border-emerald-200/70 text-emerald-700 dark:border-emerald-500/20 dark:text-emerald-400"
-                      : "border-transparent text-gray-500 dark:text-gray-400";
+                      : "border-red-200 bg-red-50 text-red-700 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-300";
+                  } else if (missedRight) {
+                    tone = "border-emerald-200/70 text-emerald-700 dark:border-emerald-500/20 dark:text-emerald-400";
+                  }
                   return (
                     <li
                       key={opt.key}
@@ -419,16 +436,8 @@ function AnswerReport({ row, questions, onClose }: { row: ResultRow; questions: 
               </ul>
 
               <p className={`${metaText} mt-2.5 flex items-center gap-3 pl-0.5`}>
-                <span
-                  className={
-                    state === "right"
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : state === "wrong"
-                        ? "text-red-600 dark:text-red-400"
-                        : ""
-                  }
-                >
-                  {state === "right" ? "Correct" : state === "wrong" ? "Wrong" : "Skipped"}
+                <span className={MARK_TEXT[state]}>
+                  {MARK_LABEL[state]}
                 </span>
                 {answer?.seconds ? (
                   <span className="inline-flex items-center gap-1 tabular-nums">
