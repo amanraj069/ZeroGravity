@@ -233,7 +233,8 @@ export default function TakePracticeQuizPage() {
           const updated = current.includes(optionKey)
             ? current.filter((k) => k !== optionKey)
             : [...current, optionKey];
-          return { ...prev, [questionId]: updated.sort().join(",") };
+          updated.sort();
+          return { ...prev, [questionId]: updated.join(",") };
         });
       } else {
         setUserAnswers((prev) => ({ ...prev, [questionId]: optionKey }));

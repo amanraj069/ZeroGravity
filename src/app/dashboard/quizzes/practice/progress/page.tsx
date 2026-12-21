@@ -308,11 +308,12 @@ export default function PracticeProgressPage() {
       .filter((t) => t.score < 70)
       .map((t) => t.topic)
       .join(", ");
+    const byScore = [...scores];
+    byScore.sort((a, b) => a.score - b.score);
     const prompt = weak
       ? `I want to strengthen my understanding of ${weak} from the ${selectedCategory} category.`
       : `I want to achieve complete expert mastery in ${selectedCategory}. Give me advanced challenges, focusing especially on ${
-          scores
-            .sort((a, b) => a.score - b.score)
+          byScore
             .slice(0, 2)
             .map((t) => t.topic)
             .join(" and ") || selectedCategory
