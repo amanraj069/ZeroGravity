@@ -114,23 +114,33 @@ export default function ResizableImageComponent({
 
   const isCentered = alignment === "center";
 
+  let alignmentClass: string;
+  let marginLeft: string;
+  let marginRight: string;
+  if (isCentered) {
+    alignmentClass = "block my-6 clear-both";
+    marginLeft = "auto";
+    marginRight = "auto";
+  } else {
+    alignmentClass =
+      alignment === "right"
+        ? "inline-block align-top float-right ml-4 mr-2 my-2 clear-none"
+        : "inline-block align-top float-left mr-4 ml-2 my-2 clear-none";
+    marginLeft = alignment === "right" ? "1rem" : "0.5rem";
+    marginRight = alignment === "left" ? "1rem" : "0.5rem";
+  }
+
   return (
     <NodeViewWrapper
       as="div"
-      className={`relative ${resizing ? "select-none" : ""} ${
-        isCentered
-          ? "block my-6 clear-both"
-          : alignment === "right"
-          ? "inline-block align-top float-right ml-4 mr-2 my-2 clear-none"
-          : "inline-block align-top float-left mr-4 ml-2 my-2 clear-none"
-      }`}
+      className={`relative ${resizing ? "select-none" : ""} ${alignmentClass}`}
       style={{
         display: isCentered ? "block" : "inline-block",
         float: isCentered ? "none" : alignment,
         clear: isCentered ? "both" : "none",
         width: width || "100%",
-        marginLeft: isCentered ? "auto" : alignment === "right" ? "1rem" : "0.5rem",
-        marginRight: isCentered ? "auto" : alignment === "left" ? "1rem" : "0.5rem",
+        marginLeft,
+        marginRight,
       }}
     >
       <div
