@@ -288,7 +288,7 @@ export function ResultsList({
         {rows.map((r, idx) => {
           const open = openId === r.id;
           const skipped = Math.max(0, r.marks.length - r.correct - r.incorrect);
-          const counts = `${r.correct} right · ${r.incorrect} wrong${skipped ? ` · ${skipped} skipped` : ""}`;
+          const counts = `${r.correct} right · ${r.incorrect} wrong${skipped ? " · " + skipped + " skipped" : ""}`;
           return (
             <li
               key={r.id}
