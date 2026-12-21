@@ -206,6 +206,8 @@ export default function BadgeUnlockWatcher() {
   const tint = (a: number) => `rgba(${rgb},${a})`;
   const tier = current ? badgeRarity(current.id) : "silver";
   const pct = current ? Math.round(current.progress * 100) : 0;
+  const categoryLabel =
+    current?.category === "start" ? "Getting started" : <span className="capitalize">{current?.category}</span>;
 
   return (
     <AnimatePresence>
@@ -320,13 +322,7 @@ export default function BadgeUnlockWatcher() {
             >
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 {isReveal ? "Badge revealed" : `${TIER_LABEL[tier]} badge`} ·{" "}
-                {isReveal ? (
-                  TIER_LABEL[tier]
-                ) : current.category === "start" ? (
-                  "Getting started"
-                ) : (
-                  <span className="capitalize">{current.category}</span>
-                )}
+                {isReveal ? TIER_LABEL[tier] : categoryLabel}
               </p>
               <h2 id="badge-moment-title" className="mt-1.5 text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
                 {isReveal ? current.name : `You earned ${current.name}`}
@@ -355,7 +351,7 @@ export default function BadgeUnlockWatcher() {
               )}
             </motion.div>
 
-            {isReveal ? (
+            {isReveal && (
               <motion.div
                 className="relative mt-6 flex gap-2"
                 initial={{ opacity: 0 }}
@@ -376,7 +372,8 @@ export default function BadgeUnlockWatcher() {
                   Keep going
                 </button>
               </motion.div>
-            ) : !picking ? (
+            )}
+            {!isReveal && !picking && (
               <div className="relative mt-6 flex gap-2">
                 <Link
                   href="/badges"
@@ -392,7 +389,8 @@ export default function BadgeUnlockWatcher() {
                   {alreadyEquipped ? "Done" : "Show on profile"}
                 </button>
               </div>
-            ) : (
+            )}
+            {!isReveal && picking && (
               <div className="relative mt-5">
                 <BadgeSlotPicker badgeId={current.id} allBadges={allBadges} onPlaced={() => setTimeout(dismiss, 1100)} />
               </div>

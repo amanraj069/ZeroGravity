@@ -21,6 +21,12 @@ const sizeClasses = {
   lg: "w-48 h-48",
 };
 
+function getSizeInPx(size: "sm" | "md" | "lg"): number {
+  if (size === "sm") return 112;
+  if (size === "md") return 144;
+  return 192;
+}
+
 /**
  * Reusable component for displaying a border preview
  * Handles all border styling, animations, and fallback avatar display
@@ -35,7 +41,7 @@ export default function BorderPreview({
 }: BorderPreviewProps) {
   // Calculate size in pixels for star scaling
   // Calculate initial size in pixels for star scaling
-  const initialSizeInPx = size === "sm" ? 112 : size === "md" ? 144 : 192;
+  const initialSizeInPx = getSizeInPx(size);
   const [currentSizeInPx, setCurrentSizeInPx] = useState(initialSizeInPx);
 
   useEffect(() => {
@@ -72,8 +78,8 @@ export default function BorderPreview({
           <Image
             src={profilePicture}
             alt={`${firstName} ${lastName}`}
-            width={size === "sm" ? 112 : size === "md" ? 144 : 192}
-            height={size === "sm" ? 112 : size === "md" ? 144 : 192}
+            width={getSizeInPx(size)}
+            height={getSizeInPx(size)}
             className="w-full h-full object-cover"
           />
         ) : (
