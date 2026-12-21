@@ -47,12 +47,25 @@ import { btnIcon, btnPrimary, card, cardPad, field, metaText, pageContainer, pag
  */
 
 /** The accuracy scale shared with the quiz page */
-const tone = (pct: number) =>
-  pct >= 70
-    ? { bar: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400" }
-    : pct >= 40
-      ? { bar: "bg-amber-500", text: "text-amber-600 dark:text-amber-400" }
-      : { bar: "bg-red-500", text: "text-red-600 dark:text-red-400" };
+const tone = (pct: number) => {
+  if (pct >= 70) return { bar: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400" };
+  if (pct >= 40) return { bar: "bg-amber-500", text: "text-amber-600 dark:text-amber-400" };
+  return { bar: "bg-red-500", text: "text-red-600 dark:text-red-400" };
+};
+
+/** Colour of the latest trial against the first: up, down or level */
+const trendText = (trend: number) => {
+  if (trend > 0) return "text-emerald-600 dark:text-emerald-400";
+  if (trend < 0) return "text-red-600 dark:text-red-400";
+  return "text-gray-700 dark:text-gray-300";
+};
+
+/** How the latest trial compares with the first, in words */
+const trendLabel = (trend: number) => {
+  if (trend > 0) return `${trend} points above`;
+  if (trend < 0) return `${-trend} points below`;
+  return "level with";
+};
 
 const tooltipStyle = {
   contentStyle: {
@@ -414,9 +427,8 @@ export default function PracticeProgressPage() {
                   </button>
                 </div>
 
-                {insightLoading ? (
-                  <InsightSkeleton label={`Reading your ${selectedCategory} results`} />
-                ) : insightData ? (
+                {insightLoading && <InsightSkeleton label={`Reading your ${selectedCategory} results`} />}
+                {!insightLoading && (insightData ? (
                   // Laid out for what the server writes: five topics, and a summary sized to fill the
                   // space beside them on a laptop. Phones get the short cut of the same summary.
                   <div className="grid grid-cols-1 gap-7 xl:grid-cols-2 xl:gap-12">
@@ -472,7 +484,7 @@ export default function PracticeProgressPage() {
                   <p className="py-4 text-sm text-gray-500 dark:text-gray-400">
                     Couldn&apos;t write insights for {selectedCategory} right now. Try the refresh button in a while.
                   </p>
-                )}
+                ))}
               </section>
 
               {/* Score per trial, with the numbers beside it */}
@@ -637,15 +649,9 @@ export default function PracticeProgressPage() {
                     <p className={`${metaText} mt-3`}>
                       Your latest trial is{" "}
                       <span
-                        className={`font-medium ${
-                          trend > 0
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : trend < 0
-                              ? "text-red-600 dark:text-red-400"
-                              : "text-gray-700 dark:text-gray-300"
-                        }`}
+                        className={`font-medium ${trendText(trend)}`}
                       >
-                        {trend > 0 ? `${trend} points above` : trend < 0 ? `${-trend} points below` : "level with"}
+                        {trendLabel(trend)}
                       </span>{" "}
                       your first{selectedTopic === "All" ? " across these quizzes" : " on this quiz"}.
                     </p>
