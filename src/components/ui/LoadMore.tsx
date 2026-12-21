@@ -33,6 +33,13 @@ export default function LoadMore({
   const showCount = shown > 0 && (hasMore || total > pageSize);
   if (!showButton && !showCount) return null;
 
+  let buttonLabel = "Load more";
+  if (loading) {
+    buttonLabel = "Loading…";
+  } else if (error) {
+    buttonLabel = "Try again";
+  }
+
   return (
     <div className={`flex flex-col items-center gap-2 ${className}`}>
       {error && (
@@ -53,7 +60,7 @@ export default function LoadMore({
               className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
             />
           )}
-          {loading ? "Loading…" : error ? "Try again" : "Load more"}
+          {buttonLabel}
         </button>
       )}
       {showCount && (

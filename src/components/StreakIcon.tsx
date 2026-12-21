@@ -107,6 +107,26 @@ export default function StreakIcon() {
   const isFireActive = allCompletedToday && hasActiveTasks;
   const isPartiallyActive = someCompletedToday && !allCompletedToday && hasActiveTasks;
 
+  let flameState: "active" | "partial" | "inactive" = "inactive";
+  let countColorClass = "text-gray-500 dark:text-gray-400";
+  let headerFlameColorClass = "text-gray-400";
+  if (isFireActive) {
+    flameState = "active";
+    countColorClass = "text-orange-500 dark:text-orange-400";
+    headerFlameColorClass = "text-orange-500";
+  } else if (isPartiallyActive) {
+    flameState = "partial";
+    countColorClass = "text-amber-600 dark:text-amber-500";
+    headerFlameColorClass = "text-amber-500";
+  }
+
+  let todayColorClass = "text-gray-400 dark:text-gray-500";
+  if (allCompletedToday) {
+    todayColorClass = "text-green-600 dark:text-green-400";
+  } else if (hasActiveTasks) {
+    todayColorClass = "text-gray-700 dark:text-gray-300";
+  }
+
   const handleMouseEnter = () => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     setShowTooltip(true);
@@ -137,19 +157,14 @@ export default function StreakIcon() {
             <div className="absolute inset-0 streak-glow rounded-full" />
           )}
           <StreakFlame
-            state={isFireActive ? "active" : isPartiallyActive ? "partial" : "inactive"}
+            state={flameState}
             className="h-5 w-5"
           />
         </div>
 
         {/* Streak Count */}
         <span
-          className={`text-[13px] font-bold tabular-nums leading-none transition-colors duration-300 sm:text-xs ${isFireActive
-            ? "text-orange-500 dark:text-orange-400"
-            : isPartiallyActive
-              ? "text-amber-600 dark:text-amber-500"
-              : "text-gray-500 dark:text-gray-400"
-            }`}
+          className={`text-[13px] font-bold tabular-nums leading-none transition-colors duration-300 sm:text-xs ${countColorClass}`}
         >
           {currentStreak}
         </span>
@@ -169,12 +184,7 @@ export default function StreakIcon() {
             {/* Streak Header */}
             <div className="flex items-center gap-2 mb-2.5">
               <Flame
-                className={`w-4 h-4 ${isFireActive
-                  ? "text-orange-500"
-                  : isPartiallyActive
-                    ? "text-amber-500"
-                    : "text-gray-400"
-                  }`}
+                className={`w-4 h-4 ${headerFlameColorClass}`}
                 fill={isFireActive ? "currentColor" : "none"}
               />
               <span className="text-sm font-semibold text-black dark:text-white">
@@ -187,12 +197,7 @@ export default function StreakIcon() {
               <div className="flex justify-between items-center">
                 <span className="text-gray-500 dark:text-gray-400">Today</span>
                 <span
-                  className={`font-medium ${allCompletedToday
-                    ? "text-green-600 dark:text-green-400"
-                    : hasActiveTasks
-                      ? "text-gray-700 dark:text-gray-300"
-                      : "text-gray-400 dark:text-gray-500"
-                    }`}
+                  className={`font-medium ${todayColorClass}`}
                 >
                   {hasActiveTasks
                     ? `${analytics.completedToday}/${analytics.totalActiveTasks} tasks`
