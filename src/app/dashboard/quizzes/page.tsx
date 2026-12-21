@@ -114,7 +114,7 @@ function QuizzesContent() {
     if (quiz.status === "active") {
       path = `/hosted/${quiz.quizId}`;
     } else if (quiz.status === "published") {
-      path = `/dashboard/quizzes/host/${quiz.quizId}${quiz.joinCode ? `?code=${quiz.joinCode}` : ""}`;
+      path = `/dashboard/quizzes/host/${quiz.quizId}${quiz.joinCode ? "?code=" + quiz.joinCode : ""}`;
     } else {
       path = `/dashboard/quizzes/create?quizId=${quiz.quizId}&edit=true`;
     }
@@ -451,7 +451,7 @@ function QuizzesContent() {
                         const path = quiz.status === "active"
                           ? `/hosted/${quiz.quizId}`
                           : quiz.status === "published"
-                          ? `/dashboard/quizzes/host/${quiz.quizId}${quiz.joinCode ? `?code=${quiz.joinCode}` : ""}`
+                          ? `/dashboard/quizzes/host/${quiz.quizId}${quiz.joinCode ? "?code=" + quiz.joinCode : ""}`
                           : `/dashboard/quizzes/create?quizId=${quiz.quizId}&edit=true`;
                         return navigatingTo === path ? (
                           <div className="absolute inset-0 bg-white/50 dark:bg-[#151515]/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-10 transition-all">
