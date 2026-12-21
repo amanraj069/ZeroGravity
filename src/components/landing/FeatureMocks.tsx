@@ -1028,14 +1028,27 @@ export function QuizMock() {
   const skipped = answers.filter((a) => a === null).length;
   const wrong = answers.length - correct - skipped;
   const pct = total ? Math.round((correct / total) * 100) : 0;
-  const toneRing = pct >= 70 ? "stroke-emerald-500" : pct >= 40 ? "stroke-amber-500" : "stroke-red-500";
-  const verdict = pct >= 70 ? "Nicely done" : pct >= 40 ? "Getting there" : "Worth another go";
+  let toneRing = "stroke-red-500";
+  let verdict = "Worth another go";
+  if (pct >= 70) {
+    toneRing = "stroke-emerald-500";
+    verdict = "Nicely done";
+  } else if (pct >= 40) {
+    toneRing = "stroke-amber-500";
+    verdict = "Getting there";
+  }
+  // The progress bar under the timer: answered, skipped, current, still to come
+  const barTone = (i: number) => {
+    if (i < step) return answers[i] === null ? "bg-[var(--pv-faint)]" : "bg-[var(--pv-text)]";
+    if (i === step) return "bg-[var(--pv-faint)]/60";
+    return "bg-[var(--pv-fill)]";
+  };
   const R = 32;
   const C = 2 * Math.PI * R;
 
   return (
     <AnimatePresence mode="wait" initial={false}>
-      {!open ? (
+      {!open && (
         <motion.div key="list" {...slide} className="flex h-full flex-col">
           <div className="flex items-center justify-between">
             <p className={`text-[12px] ${muted}`}>4 quizzes</p>
@@ -1058,7 +1071,8 @@ export function QuizMock() {
             ))}
           </ul>
         </motion.div>
-      ) : finished ? (
+      )}
+      {open && finished && (
         <motion.div key={`score-${open}`} {...slide} className="flex h-full flex-col">
           <div className="flex items-center gap-2.5">
             <BackButton onClick={() => setOpen(null)} />
@@ -1120,7 +1134,8 @@ export function QuizMock() {
             </div>
           </div>
         </motion.div>
-      ) : (
+      )}
+      {open && !finished && (
         <motion.div key={`take-${open}`} {...slide} className="flex h-full flex-col">
           <div className="flex items-center gap-2.5">
             <BackButton onClick={() => setOpen(null)} />
@@ -1157,15 +1172,7 @@ export function QuizMock() {
             {questions.map((_, i) => (
               <span
                 key={i}
-                className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
-                  i < step
-                    ? answers[i] === null
-                      ? "bg-[var(--pv-faint)]"
-                      : "bg-[var(--pv-text)]"
-                    : i === step
-                      ? "bg-[var(--pv-faint)]/60"
-                      : "bg-[var(--pv-fill)]"
-                }`}
+                className={`h-1 flex-1 rounded-full transition-colors duration-300 ${barTone(i)}`}
               />
             ))}
           </div>
@@ -1533,7 +1540,11 @@ const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 const heat = (w: number, d: number) => {
   const v = (Math.sin(w * 12.9898 + d * 78.233) * 43758.5453) % 1;
   const x = Math.abs(v) * 0.6 + (w / 30) * 0.5;
-  return x < 0.35 ? 0 : x < 0.55 ? 1 : x < 0.75 ? 2 : x < 0.9 ? 3 : 4;
+  if (x < 0.35) return 0;
+  if (x < 0.55) return 1;
+  if (x < 0.75) return 2;
+  if (x < 0.9) return 3;
+  return 4;
 };
 const HEAT = ["bg-[var(--pv-fill)]", "bg-emerald-500/25", "bg-emerald-500/45", "bg-emerald-500/70", "bg-emerald-500"];
 
@@ -1677,7 +1688,8 @@ export function StreaksMock() {
           {Array.from({ length: weeks }, (_, w) =>
             Array.from({ length: 7 }, (_, d) => {
               const last = w === weeks - 1 && d === 6;
-              const lvl = last ? (today ? 4 : 0) : heat(w, d);
+              const todayLvl = today ? 4 : 0;
+              const lvl = last ? todayLvl : heat(w, d);
               return (
                 <span
                   key={`${w}-${d}`}

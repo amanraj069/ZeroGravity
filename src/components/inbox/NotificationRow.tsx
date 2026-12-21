@@ -53,7 +53,7 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
   const claimed = hasReward && n.isClaimed;
 
   // The action on the right: claim a reward, or mark a plain notification read
-  const action = canClaim ? (
+  const claimButton = canClaim ? (
     <button
       type="button"
       onClick={(e) => {
@@ -69,7 +69,8 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
       Claim
       <RewardAmounts points={n.points} credits={credits} inverted />
     </button>
-  ) : !hasReward && !n.isRead ? (
+  ) : null;
+  const markReadButton = !hasReward && !n.isRead ? (
     <button
       type="button"
       onClick={(e) => {
@@ -83,6 +84,7 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
       Mark as read
     </button>
   ) : null;
+  const action = claimButton ?? markReadButton;
 
   // A reward still to claim shows its deadline in brackets after the title
   const deadline =
@@ -96,15 +98,17 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
     ) : null;
 
   // Where the button would be once there is none: claimed or expired
-  const status = claimed ? (
+  const claimedStatus = claimed ? (
     <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
       <Check size={13} strokeWidth={2.5} /> Claimed <RewardAmounts points={n.points} credits={credits} />
     </span>
-  ) : expired ? (
+  ) : null;
+  const expiredStatus = expired ? (
     <span className="inline-flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500">
       <Clock size={12} /> Expired
     </span>
   ) : null;
+  const status = claimedStatus ?? expiredStatus;
 
   return (
     <motion.li
