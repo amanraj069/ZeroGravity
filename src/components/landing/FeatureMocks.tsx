@@ -627,7 +627,7 @@ export function PlannerMock() {
                   </motion.span>
                 )}
                 <Tick on={done[i]} />
-                <span className={`min-w-0 flex-1 truncate transition-colors ${done[i] ? `${faint} line-through` : tx}`}>
+                <span className={`min-w-0 flex-1 truncate transition-colors ${done[i] ? faint + " line-through" : tx}`}>
                   {t.title}
                 </span>
                 <span className={`hidden sm:inline-flex ${t.c}`}>{t.p}</span>
