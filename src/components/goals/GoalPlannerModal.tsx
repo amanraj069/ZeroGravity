@@ -115,6 +115,10 @@ export default function GoalPlannerModal({ isOpen, onClose, initialCategory, onA
   const cost = credits?.costs.goalPlan ?? 5;
   const cantAfford = !!(credits && credits.spendable < cost);
   const busy = generating || saving;
+  let generateLabel = "Plan my goal";
+  if (cantAfford) generateLabel = "Not enough credits";
+  else if (generating) generateLabel = "Planning…";
+  else if (draft) generateLabel = "Plan again";
 
   // Fade in and out; start each opening on the tab's period
   useEffect(() => {
@@ -376,7 +380,7 @@ export default function GoalPlannerModal({ isOpen, onClose, initialCategory, onA
                 disabled={busy || goal.trim().length < 3 || cantAfford}
               >
                 {generating ? spinner : <Sparkles className="h-4 w-4" />}
-                {cantAfford ? "Not enough credits" : generating ? "Planning…" : draft ? "Plan again" : "Plan my goal"}
+                {generateLabel}
                 {!cantAfford && !generating && (
                   <span className="ml-0.5 inline-flex items-center gap-0.5 text-xs font-medium tabular-nums opacity-70">
                     · <CreditIcon size={12} className="ml-0.5" inverted />
