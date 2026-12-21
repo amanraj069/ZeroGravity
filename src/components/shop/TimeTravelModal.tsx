@@ -49,9 +49,22 @@ export default function TimeTravelModal({ ticketsOwned, using, result, onClose, 
 
   const atLimit = selected.length >= ticketsOwned;
 
+  let title = "Choose days to fix";
+  if (result) {
+    title = result.count > 1 ? "Tickets used" : "Ticket used";
+  }
+
+  const ticketPlural = selected.length !== 1 ? "s" : "";
+  let useButtonLabel = `Use ${selected.length} Ticket${ticketPlural}`;
+  if (using) {
+    useButtonLabel = "Using...";
+  } else if (selected.length === 0) {
+    useButtonLabel = "Select a day";
+  }
+
   return (
     <Modal
-      title={result ? (result.count > 1 ? "Tickets used" : "Ticket used") : "Choose days to fix"}
+      title={title}
       onClose={onClose}
       size="max-w-3xl"
       busy={using}
@@ -94,11 +107,7 @@ export default function TimeTravelModal({ ticketsOwned, using, result, onClose, 
             className={`${modalButtonPrimary} w-full`}
           >
             <Ticket size={16} />
-            {using
-              ? "Using..."
-              : selected.length === 0
-                ? "Select a day"
-                : `Use ${selected.length} Ticket${selected.length !== 1 ? "s" : ""}`}
+            {useButtonLabel}
           </button>
         </div>
       </PowerUpUseBody>
