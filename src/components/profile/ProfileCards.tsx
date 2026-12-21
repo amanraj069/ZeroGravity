@@ -25,7 +25,11 @@ import { chip, chipTone } from "@/lib/ui";
 export function useAvatarSize() {
   const [size, setSize] = useState(128);
   useEffect(() => {
-    const onResize = () => setSize(window.innerWidth < 768 ? 96 : window.innerWidth < 1024 ? 160 : 208);
+    const onResize = () => {
+      if (window.innerWidth < 768) setSize(96);
+      else if (window.innerWidth < 1024) setSize(160);
+      else setSize(208);
+    };
     onResize();
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -403,13 +407,14 @@ export function NextBadges({ badges, loading }: { badges?: BadgeProgress[]; load
         </InteractiveLink>
       </div>
 
-      {loading ? (
+      {loading && (
         <div className="flex flex-1 flex-col gap-2">
           {[0, 1, 2].map((i) => (
             <div key={i} className="h-[60px] rounded-lg skeleton" />
           ))}
         </div>
-      ) : next.length === 0 ? (
+      )}
+      {!loading && next.length === 0 && (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
           {secretLeft > 0 ? (
             <>
@@ -427,7 +432,8 @@ export function NextBadges({ badges, loading }: { badges?: BadgeProgress[]; load
             </>
           )}
         </div>
-      ) : (
+      )}
+      {!loading && next.length > 0 && (
         <ul className="flex flex-1 flex-col justify-between gap-2">
           {next.map((b) => {
             const pct = Math.round(Math.min(Math.max(b.progress, 0), 1) * 100);
