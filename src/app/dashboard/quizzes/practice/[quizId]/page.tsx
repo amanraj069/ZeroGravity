@@ -193,6 +193,7 @@ export default function PracticeQuizPage() {
       Category insights
     </AiButton>
   );
+  const takeIcon = attempts.length > 0 ? <RotateCcw className="h-4 w-4" /> : <Play className="h-4 w-4" />;
   const takeButton = canTake && (
     <button
       type="button"
@@ -200,13 +201,7 @@ export default function PracticeQuizPage() {
       onMouseEnter={() => router.prefetch(takeUrl)}
       className={`${btnSecondary} flex-1 sm:flex-none`}
     >
-      {navigatingTo === takeUrl ? (
-        spinner
-      ) : attempts.length > 0 ? (
-        <RotateCcw className="h-4 w-4" />
-      ) : (
-        <Play className="h-4 w-4" />
-      )}
+      {navigatingTo === takeUrl ? spinner : takeIcon}
       {attempts.length > 0 ? "Retake" : "Take quiz"}
     </button>
   );
@@ -271,12 +266,11 @@ export default function PracticeQuizPage() {
 
 const accuracyOf = (a: PracticeAttempt) => (a.totalQuestions > 0 ? Math.round((a.score / a.totalQuestions) * 100) : 0);
 /** The accuracy scale used for rings and bars: green from 70%, amber from 40%, red below */
-const toneOf = (pct: number) =>
-  pct >= 70
-    ? { text: "text-emerald-500", bar: "bg-emerald-500" }
-    : pct >= 40
-      ? { text: "text-amber-500", bar: "bg-amber-500" }
-      : { text: "text-red-500", bar: "bg-red-500" };
+const toneOf = (pct: number) => {
+  if (pct >= 70) return { text: "text-emerald-500", bar: "bg-emerald-500" };
+  if (pct >= 40) return { text: "text-amber-500", bar: "bg-amber-500" };
+  return { text: "text-red-500", bar: "bg-red-500" };
+};
 
 const statValue = "text-xl font-semibold tabular-nums leading-tight text-gray-900 dark:text-white sm:text-2xl";
 const ofText = "ml-1 text-sm font-normal text-gray-400 dark:text-gray-500";
@@ -616,9 +610,10 @@ function TrialPicker({
 // ─── Answers ─────────────────────────────────────────────────────────────────
 
 function LockedAnswers({ trialsLeft, busy, onUnlock }: { trialsLeft: number; busy: boolean; onUnlock: () => void }) {
+  const trialWord = trialsLeft === 1 ? "trial" : "trials";
   const text =
     trialsLeft > 0
-      ? `You have ${trialsLeft} ${trialsLeft === 1 ? "trial" : "trials"} left. The answers and their explanations open when you give up, which ends the quiz.`
+      ? `You have ${trialsLeft} ${trialWord} left. The answers and their explanations open when you give up, which ends the quiz.`
       : "You've used every trial. Unlock the answers to see how each question works.";
   return (
     <div
@@ -864,16 +859,16 @@ function QuestionReview({
               {question.options.map((opt) => {
                 const isRight = right.has(opt.key);
                 const isMine = mine.has(opt.key);
-                const tone = isRight
-                  ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200"
-                  : isMine
-                    ? "border-red-300 bg-red-50 text-red-900 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
-                    : "border-gray-200 text-gray-600 dark:border-white/10 dark:text-gray-400";
-                const badge = isRight
-                  ? "bg-emerald-500 text-white"
-                  : isMine
-                    ? "bg-red-500 text-white"
-                    : "bg-gray-100 text-gray-500 dark:bg-white/[0.06] dark:text-gray-400";
+                let tone = "border-gray-200 text-gray-600 dark:border-white/10 dark:text-gray-400";
+                let badge = "bg-gray-100 text-gray-500 dark:bg-white/[0.06] dark:text-gray-400";
+                if (isRight) {
+                  tone =
+                    "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200";
+                  badge = "bg-emerald-500 text-white";
+                } else if (isMine) {
+                  tone = "border-red-300 bg-red-50 text-red-900 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200";
+                  badge = "bg-red-500 text-white";
+                }
                 return (
                   <div key={opt.key} className={`flex items-start gap-3 rounded-lg border px-3 py-2.5 ${tone}`}>
                     <span
