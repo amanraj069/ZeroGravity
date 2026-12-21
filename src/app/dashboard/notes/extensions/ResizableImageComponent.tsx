@@ -333,8 +333,6 @@ function getCroppedImg(
     pixelCrop.height * scaleY
   );
 
-  return new Promise((resolve) => {
-    // Export as lossless PNG to maintain 100% original crispness and transparency
-    resolve(canvas.toDataURL("image/png"));
-  });
+  // Export as lossless PNG to maintain 100% original crispness and transparency
+  return Promise.resolve(canvas.toDataURL("image/png"));
 }
