@@ -48,6 +48,23 @@ const isGoalOverdue = (goal: Goal): boolean => {
   return targetDate < today;
 };
 
+// Card background and border for a goal, by completion, overdue state and priority
+const goalCardClass = (goal: Goal, mounted: boolean): string => {
+  if (goal.completed) {
+    return "bg-gray-50/50 dark:bg-[#1a1a1a]/50 border border-gray-200 dark:border-white/15";
+  }
+  if (mounted && isGoalOverdue(goal)) {
+    return "bg-red-50/40 dark:bg-red-950/30 border-2 border-dashed border-red-400 dark:border-red-600";
+  }
+  if (goal.priority === "high") {
+    return "bg-red-50/30 dark:bg-red-950/20 border border-red-100 dark:border-red-900/50";
+  }
+  if (goal.priority === "medium") {
+    return "bg-amber-50/30 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/50";
+  }
+  return "bg-emerald-50/30 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/50";
+};
+
 // Helper function to check if a goal is current (within the current period)
 const isGoalCurrent = (goal: Goal): boolean => {
   const today = new Date();
@@ -229,10 +246,11 @@ const Goals: React.FC = () => {
 
   const handleDeleteGoal = async (goal: Goal) => {
     const milestones = goal.milestones?.length ?? 0;
+    const milestonesNote = milestones === 1 ? "milestone goes" : `${milestones} milestones go`;
     const confirmed = await confirmDelete({
       what: "goal",
       name: goal.title,
-      detail: milestones > 0 ? `Its ${milestones === 1 ? "milestone goes" : `${milestones} milestones go`} with it.` : undefined,
+      detail: milestones > 0 ? `Its ${milestonesNote} with it.` : undefined,
     });
     if (!confirmed) return;
     await deleteGoalMutation.mutateAsync(goal._id);
@@ -430,16 +448,7 @@ const Goals: React.FC = () => {
             filteredGoals.map((goal) => (
               <div
                 key={goal._id}
-                className={`rounded-xl shadow-sm overflow-hidden ${goal.completed
-                  ? "bg-gray-50/50 dark:bg-[#1a1a1a]/50 border border-gray-200 dark:border-white/15"
-                  : mounted && isGoalOverdue(goal)
-                    ? "bg-red-50/40 dark:bg-red-950/30 border-2 border-dashed border-red-400 dark:border-red-600"
-                    : goal.priority === "high"
-                      ? "bg-red-50/30 dark:bg-red-950/20 border border-red-100 dark:border-red-900/50"
-                      : goal.priority === "medium"
-                        ? "bg-amber-50/30 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/50"
-                        : "bg-emerald-50/30 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/50"
-                  }`}
+                className={`rounded-xl shadow-sm overflow-hidden ${goalCardClass(goal, mounted)}`}
               >
                 {/* Goal Header - Mobile optimized */}
                 <div className="p-4">

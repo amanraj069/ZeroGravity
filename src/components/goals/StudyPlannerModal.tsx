@@ -251,6 +251,10 @@ export default function StudyPlannerModal({
 
   const outOfPlans = !!(credits && credits.spendable < planCost);
   const busy = spIsGenerating || spIsSaving;
+  let generateLabel = "Generate plan";
+  if (outOfPlans) generateLabel = "Not enough credits";
+  else if (spIsGenerating) generateLabel = "Generating…";
+  else if (spPlan.length > 0) generateLabel = "Generate new plan";
 
   // Generate and Regenerate are the same request; only the wording of a
   // failure differs. The plan on screen is kept until a new one has arrived,
@@ -647,8 +651,10 @@ export default function StudyPlannerModal({
                       (sum, r) => sum + (r.task.estimatedMinutes || 0),
                       0,
                     );
-                    const dayState =
-                      picked.length === 0 ? "off" : picked.length === rows.length ? "on" : "some";
+                    let dayState: "on" | "off" | "some" = "some";
+                    if (picked.length === 0) dayState = "off";
+                    else if (picked.length === rows.length) dayState = "on";
+                    const dayChecked = dayState === "some" ? "mixed" : dayState === "on";
                     const dayLabel = parseLocalDate(date).toLocaleDateString("en-US", {
                       weekday: "short",
                       month: "short",
@@ -661,7 +667,7 @@ export default function StudyPlannerModal({
                           <button
                             type="button"
                             role="checkbox"
-                            aria-checked={dayState === "on" ? true : dayState === "off" ? false : "mixed"}
+                            aria-checked={dayChecked}
                             aria-label={`All tasks on ${dayLabel}`}
                             onClick={() => setSelected((t) => t.date === date, dayState !== "on")}
                             className="flex min-w-0 items-center gap-3 pl-[13px] text-left"
@@ -753,13 +759,7 @@ export default function StudyPlannerModal({
                 disabled={busy || !spTopic.trim() || !!range.error || outOfPlans}
               >
                 {spIsGenerating ? spinner : <Sparkles className="h-4 w-4" />}
-                {outOfPlans
-                  ? "Not enough credits"
-                  : spIsGenerating
-                    ? "Generating…"
-                    : spPlan.length > 0
-                      ? "Generate new plan"
-                      : "Generate plan"}
+                {generateLabel}
                 {!outOfPlans && !spIsGenerating && (
                   <span className="ml-0.5 inline-flex items-center gap-0.5 text-xs font-medium tabular-nums opacity-70">
                     · <CreditIcon size={12} className="ml-0.5" inverted />
