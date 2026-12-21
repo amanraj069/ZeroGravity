@@ -591,7 +591,8 @@ function ProfileArt() {
   const weeks = 44;
   const cells = Array.from({ length: 7 * weeks }, (_, i) => {
     const v = (i * 37 + (i % 7) * 11) % 23;
-    return i > 7 * (weeks - 9) ? (v < 4 ? v + 1 : 0) : 0;
+    if (i <= 7 * (weeks - 9)) return 0;
+    return v < 4 ? v + 1 : 0;
   });
   const shade = [
     "bg-gray-100 dark:bg-white/[0.06]",
