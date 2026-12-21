@@ -163,6 +163,18 @@ export default function LoginStreakBonus({
               const dayNumber = index + 1;
               const isPastDay = dayNumber < streakInfo.currentDay;
               const isToday = dayNumber === streakInfo.currentDay && !streakInfo.claimed;
+              let cardClass = "border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/[0.02]";
+              let labelClass = "text-gray-500 dark:text-gray-400";
+              let pointsClass = "text-gray-400 dark:text-gray-500";
+              if (isToday) {
+                cardClass = "cursor-pointer border-gray-900 bg-gray-900 text-white shadow-lg dark:border-white dark:bg-white dark:text-gray-900";
+                labelClass = "opacity-80";
+                pointsClass = "";
+              } else if (isPastDay) {
+                cardClass = "border-emerald-500/40 bg-emerald-50 dark:border-emerald-400/30 dark:bg-emerald-400/[0.06]";
+                labelClass = "text-emerald-700 dark:text-emerald-300";
+                pointsClass = "text-emerald-600 dark:text-emerald-400";
+              }
 
               return (
                 <motion.div
@@ -174,35 +186,21 @@ export default function LoginStreakBonus({
                   whileHover={isToday ? { y: -2 } : undefined}
                   whileTap={isToday ? { scale: 0.97 } : undefined}
                   onClick={isToday ? handleClaim : undefined}
-                  className={`flex h-[104px] w-[88px] shrink-0 snap-center flex-col justify-between rounded-xl border px-3 py-3 transition-colors sm:h-auto sm:w-auto sm:min-w-0 sm:flex-row sm:items-center sm:px-4 md:min-h-[140px] md:flex-col md:items-stretch md:px-3 md:py-4 ${
-                    isToday
-                      ? "cursor-pointer border-gray-900 bg-gray-900 text-white shadow-lg dark:border-white dark:bg-white dark:text-gray-900"
-                      : isPastDay
-                        ? "border-emerald-500/40 bg-emerald-50 dark:border-emerald-400/30 dark:bg-emerald-400/[0.06]"
-                        : "border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/[0.02]"
-                  }`}
+                  className={`flex h-[104px] w-[88px] shrink-0 snap-center flex-col justify-between rounded-xl border px-3 py-3 transition-colors sm:h-auto sm:w-auto sm:min-w-0 sm:flex-row sm:items-center sm:px-4 md:min-h-[140px] md:flex-col md:items-stretch md:px-3 md:py-4 ${cardClass}`}
                 >
                   <div className="flex items-center gap-1.5">
                     {isPastDay && (
                       <Check size={14} strokeWidth={3} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
                     )}
                     <span
-                      className={`text-xs font-medium md:text-sm ${
-                        isToday ? "opacity-80" : isPastDay ? "text-emerald-700 dark:text-emerald-300" : "text-gray-500 dark:text-gray-400"
-                      }`}
+                      className={`text-xs font-medium md:text-sm ${labelClass}`}
                     >
                       {isToday ? "Today" : `Day ${dayNumber}`}
                     </span>
                   </div>
 
                   <span
-                    className={`whitespace-nowrap text-[22px] font-semibold tabular-nums tracking-tight sm:text-2xl md:text-[22px] lg:text-2xl ${
-                      isToday
-                        ? ""
-                        : isPastDay
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : "text-gray-400 dark:text-gray-500"
-                    }`}
+                    className={`whitespace-nowrap text-[22px] font-semibold tabular-nums tracking-tight sm:text-2xl md:text-[22px] lg:text-2xl ${pointsClass}`}
                   >
                     +{points}
                   </span>

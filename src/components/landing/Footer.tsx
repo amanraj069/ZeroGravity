@@ -33,6 +33,10 @@ const COLUMNS: { title: string; links: { label: string; short?: string; href: st
   },
 ];
 
+/** Web links open in a new tab; mailto and other links stay as they are */
+const externalLinkProps = (href: string) =>
+  href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {};
+
 /** Footer of the public pages: the name and line, three link columns, the copyright */
 export default function LandingFooter() {
   const link = "text-[13px] sm:text-sm text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white";
@@ -63,7 +67,7 @@ export default function LandingFooter() {
                     <a
                       href={l.href}
                       className={link}
-                      {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      {...externalLinkProps(l.href)}
                     >
                       {l.short ? (
                         <>

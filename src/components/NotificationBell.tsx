@@ -128,6 +128,11 @@ export default function NotificationBell() {
     }
   };
 
+  const emptyMessage =
+    notifications.length === 0 ? (
+      <p className="px-4 py-10 text-center text-sm text-gray-500 dark:text-gray-400">You&apos;re all caught up</p>
+    ) : null;
+
   return (
     <>
       <div className="relative" ref={dropdownRef}>
@@ -189,9 +194,8 @@ export default function NotificationBell() {
                       </div>
                     ))}
                   </div>
-                ) : notifications.length === 0 ? (
-                  <p className="px-4 py-10 text-center text-sm text-gray-500 dark:text-gray-400">You&apos;re all caught up</p>
                 ) : (
+                  emptyMessage ?? (
                   <ul className="divide-y divide-gray-100 dark:divide-white/[0.06]">
                     <AnimatePresence initial={false}>
                       {notifications.map((notification) => (
@@ -206,6 +210,7 @@ export default function NotificationBell() {
                       ))}
                     </AnimatePresence>
                   </ul>
+                  )
                 )}
               </div>
 
