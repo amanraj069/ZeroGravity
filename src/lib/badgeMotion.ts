@@ -65,7 +65,8 @@ export function isBadgeLite(): boolean {
 
 /** Settings: force flat badges on or off on this device, or `null` to go back to automatic */
 export function setBadgeLite(choice: boolean | null) {
-  stored = choice === null ? null : choice ? "on" : "off";
+  if (choice === null) stored = null;
+  else stored = choice ? "on" : "off";
   measuredSlow = false;
   try {
     if (stored === null) localStorage.removeItem(LITE_KEY);
