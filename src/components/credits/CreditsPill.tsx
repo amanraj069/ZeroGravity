@@ -51,7 +51,16 @@ export default function CreditsPill() {
   useClosesWithOtherPopovers("credits", open, closeNow);
 
   if (!creditsInTopBar || !data) return null;
-  const { daily, bank, spendable } = data;
+  const { daily, bank, spendable, settings } = data;
+  // The user's own cap on bank spending per day (Settings, AI credits), when it is on
+  const limit = settings.useBank ? settings.bankDailyLimit : null;
+  const limitLeft = limit === null ? 0 : Math.max(0, limit - bank.spentToday);
+  // Where the number in the top bar comes from, in words
+  const breakdown = !settings.useBank
+    ? "Today's credits only. Bank use is turned off."
+    : bank.balance === 0
+      ? "From today's credits. Your bank is empty."
+      : `${daily.remaining} from today + ${bank.availableToday} from the bank`;
   // Hover opens it for a mouse; a tap (or click) toggles it. Touch screens fire a fake hover
   // just before the tap, so hover is only listened to for a real mouse.
   const show = (e: React.PointerEvent) => {
@@ -66,7 +75,7 @@ export default function CreditsPill() {
   };
   const toggle = () => {
     // A click right after the hover opened it keeps it open instead of closing it again
-    if (open && Date.now() - hoverOpenedAt.current < 600) return;
+    if (Date.now() - hoverOpenedAt.current < 600) return setOpen(true);
     setOpen((v) => !v);
   };
 
@@ -130,12 +139,34 @@ export default function CreditsPill() {
                 />
               </div>
               <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
-                {!data.settings.useBank && bank.balance > 0
-                  ? "Bank spending is off"
-                  : bank.balance >= bank.cap
-                    ? "Full: new rewards past the cap are lost"
-                    : "Fills from rewards you claim"}
+                {bank.balance >= bank.cap ? "Full: new rewards past the cap are lost" : "Fills from rewards you claim"}
               </p>
+            </div>
+            {limit !== null && (
+              <div>
+                <div className="flex items-baseline justify-between">
+                  <dt className="text-gray-500 dark:text-gray-400">Your daily bank limit</dt>
+                  <dd className="font-medium tabular-nums text-gray-800 dark:text-gray-200">
+                    {limitLeft} / {limit}
+                  </dd>
+                </div>
+                <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-gray-100 dark:bg-white/[0.06]">
+                  <div
+                    className="h-full rounded-full bg-gray-900 dark:bg-white"
+                    style={{ width: `${(limitLeft / Math.max(1, limit)) * 100}%` }}
+                  />
+                </div>
+                <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
+                  {limitLeft > 0 ? "Left to use from the bank today" : "Reached. Raise it in settings to use more."}
+                </p>
+              </div>
+            )}
+            <div className="border-t border-gray-100 pt-2.5 dark:border-white/[0.07]">
+              <div className="flex items-baseline justify-between">
+                <dt className="font-medium text-gray-900 dark:text-white">You can use now</dt>
+                <dd className="text-sm font-semibold tabular-nums text-gray-900 dark:text-white">{spendable}</dd>
+              </div>
+              <p className="mt-0.5 text-[11px] text-gray-400 dark:text-gray-500">{breakdown}</p>
             </div>
           </dl>
 

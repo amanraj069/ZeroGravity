@@ -168,7 +168,7 @@ export default function GoalPlannerModal({ isOpen, onClose, initialCategory, onA
         startDate: range.startDate,
         targetDate: range.targetDate,
       });
-      refreshCredits(res.credits);
+      refreshCredits(res.credits, res.creditsSpent);
       if (res.success && res.goal) {
         setDraft(res.goal);
         setView("draft");
@@ -376,7 +376,7 @@ export default function GoalPlannerModal({ isOpen, onClose, initialCategory, onA
                 disabled={busy || goal.trim().length < 3 || cantAfford}
               >
                 {generating ? spinner : <Sparkles className="h-4 w-4" />}
-                {cantAfford ? "Not enough credits" : generating ? "Planning…" : draft ? "Plan again" : "Plan my goal"}
+                {cantAfford ? "Not enough AI credits" : generating ? "Planning…" : draft ? "Plan again" : "Plan my goal"}
                 {!cantAfford && !generating && (
                   <span className="ml-0.5 inline-flex items-center gap-0.5 text-xs font-medium tabular-nums opacity-70">
                     · <CreditIcon size={12} className="ml-0.5" inverted />

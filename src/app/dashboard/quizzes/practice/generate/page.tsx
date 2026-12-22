@@ -201,7 +201,7 @@ function GeneratePracticeQuizContent() {
         quizName,
         useAgent,
       );
-      refreshCredits(response.credits);
+      refreshCredits(response.credits, response.creditsSpent);
       if (response.success) {
         showToast("Practice quiz generated successfully!", "success");
         router.push(`/dashboard/quizzes/practice/${response.quizId}`);
@@ -601,7 +601,7 @@ function AgentModeInfo({
                   <p className="text-xs text-gray-500 dark:text-gray-400">{c.title}</p>
                   <p className="mt-1 inline-flex items-center gap-1 text-sm font-semibold tabular-nums text-gray-900 dark:text-white">
                     <CreditIcon size={13} />
-                    {c.cost} credits
+                    {c.cost} AI credits
                   </p>
                   <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                     {c.time}

@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
+import { showPointsPopup } from "@/components/PointsPopup";
 import EmptyState from "@/components/ui/EmptyState";
 import { QuizProps } from "@/components/quizzes/QuizArt";
 import { btnPrimary, chip } from "@/lib/ui";
@@ -81,6 +82,8 @@ export default function TakePracticeQuizPage() {
   const [timeLeft, setTimeLeft] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
+  // The answers didn't reach the server. The quiz stops where it is and waits for "Try again".
+  const [submitFailed, setSubmitFailed] = useState(false);
 
   // Tab switch & fullscreen state
   const [hasStarted, setHasStarted] = useState(false);
@@ -149,6 +152,7 @@ export default function TakePracticeQuizPage() {
     if (!quiz || submittingRef.current) return;
     submittingRef.current = true;
     setIsSubmitting(true);
+    setSubmitFailed(false);
 
     try {
       const response = await submitPracticeAttempt(quizId, userAnswers);
@@ -157,26 +161,26 @@ export default function TakePracticeQuizPage() {
         exitFullscreen();
         setScore(response.data.score);
         setPointsEarned(response.data.pointsEarned);
+        showPointsPopup(response.data.pointsEarned);
         // The balance in the shell's top bar is current when they go back
         if (response.data.pointsEarned > 0) refreshPoints().catch(() => {});
       } else {
-        showToast(response.message || "Failed to submit", "error");
+        setSubmitFailed(true);
+        showToast(response.message || "Couldn't submit your quiz.", "error");
       }
-    } catch (error) {
-      showToast((error as Error).message || "Error submitting", "error");
+    } catch {
+      setSubmitFailed(true);
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);
     }
-    // refreshPoints is recreated with every user change; it only reads the token
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quiz, quizId, userAnswers, showToast]);
+  }, [quiz, quizId, userAnswers, showToast, refreshPoints]);
 
   // Tab switch detection. Counted in a ref, not inside a state updater: React may run updaters
   // twice, which showed every warning twice.
   useEffect(() => {
     const handleVisibilityChange = () => {
-      if (!document.hidden || !hasStarted || isFinished || submittingRef.current) return;
+      if (!document.hidden || !hasStarted || isFinished || submitFailed || submittingRef.current) return;
       const count = warningsRef.current + 1;
       warningsRef.current = count;
       setTabSwitchWarnings(count);
@@ -192,7 +196,7 @@ export default function TakePracticeQuizPage() {
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [hasStarted, isFinished, handleSubmit, showToast]);
+  }, [hasStarted, isFinished, submitFailed, handleSubmit, showToast]);
 
   const handleNext = useCallback(() => {
     if (!quiz || !quiz.questions) return;
@@ -209,7 +213,7 @@ export default function TakePracticeQuizPage() {
 
   // Timer logic
   useEffect(() => {
-    if (loading || isSubmitting || isFinished || !quiz || !hasStarted) return;
+    if (loading || isSubmitting || submitFailed || isFinished || !quiz || !hasStarted) return;
 
     if (timeLeft <= 0) {
       handleNext();
@@ -221,7 +225,7 @@ export default function TakePracticeQuizPage() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [timeLeft, loading, isSubmitting, isFinished, quiz, hasStarted, handleNext]);
+  }, [timeLeft, loading, isSubmitting, submitFailed, isFinished, quiz, hasStarted, handleNext]);
 
   const handleSelectOption = useCallback(
     (questionId: string, optionKey: string) => {
@@ -271,7 +275,7 @@ export default function TakePracticeQuizPage() {
 
   // Keyboard: A–D (or 1–4) picks an option, Enter moves on once something is picked
   useEffect(() => {
-    if (!hasStarted || isFinished || !quiz?.questions) return;
+    if (!hasStarted || isFinished || submitFailed || !quiz?.questions) return;
     const question = quiz.questions[currentQuestionIndex];
     if (!question) return;
     const onKey = (e: KeyboardEvent) => {
@@ -301,7 +305,7 @@ export default function TakePracticeQuizPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [hasStarted, isFinished, quiz, currentQuestionIndex, userAnswers, handleSelectOption, handleNext]);
+  }, [hasStarted, isFinished, submitFailed, quiz, currentQuestionIndex, userAnswers, handleSelectOption, handleNext]);
 
   if (authLoading || loading) return <ZeroGravityLoading title="Loading Quiz" showNavigation={false} />;
 
@@ -347,6 +351,8 @@ export default function TakePracticeQuizPage() {
           timeLeft={timeLeft}
           warnings={tabSwitchWarnings}
           isSubmitting={isSubmitting}
+          submitFailed={submitFailed}
+          onRetry={handleSubmit}
           onSelect={handleSelectOption}
           onNext={handleNext}
           onExit={handleExit}
@@ -543,6 +549,8 @@ function QuestionView({
   timeLeft,
   warnings,
   isSubmitting,
+  submitFailed,
+  onRetry,
   onSelect,
   onNext,
   onExit,
@@ -553,6 +561,8 @@ function QuestionView({
   timeLeft: number;
   warnings: number;
   isSubmitting: boolean;
+  submitFailed: boolean;
+  onRetry: () => void;
   onSelect: (questionId: string, key: string) => void;
   onNext: () => void;
   onExit: () => void;
@@ -609,7 +619,7 @@ function QuestionView({
               </motion.span>
             )}
           </AnimatePresence>
-          <TimerRing timeLeft={timeLeft} total={timeFor(quiz, question)} paused={isSubmitting} />
+          <TimerRing timeLeft={timeLeft} total={timeFor(quiz, question)} paused={isSubmitting || submitFailed} />
         </div>
         <div className="mx-auto w-full max-w-4xl px-4 pb-3 pt-3 sm:px-6 sm:pb-4">
           <QuizProgress questions={questions} index={index} userAnswers={userAnswers} />
@@ -658,7 +668,7 @@ function QuestionView({
                       text={option.text}
                       selected={selected.has(option.key)}
                       multi={isMultiSelect}
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || submitFailed}
                       onSelect={() => onSelect(question.questionId, option.key)}
                     />
                   </motion.div>
@@ -670,6 +680,16 @@ function QuestionView({
       </main>
 
       <footer className="shrink-0 border-t border-gray-200 pb-[env(safe-area-inset-bottom)] dark:border-white/[0.06]">
+        {submitFailed ? (
+          <div role="alert" className="mx-auto flex min-h-[72px] w-full max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+            <p className="min-w-0 text-sm text-gray-600 dark:text-gray-300">
+              Your answers haven&apos;t been submitted. They&apos;re safe here, so check your connection and try again.
+            </p>
+            <button type="button" onClick={onRetry} className={`${btnPrimary} h-11 shrink-0 px-5`}>
+              Try again
+            </button>
+          </div>
+        ) : (
         <div className="mx-auto flex h-[72px] w-full max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
           <button
             type="button"
@@ -713,6 +733,7 @@ function QuestionView({
             )}
           </button>
         </div>
+        )}
       </footer>
     </div>
   );
@@ -1083,9 +1104,14 @@ function ResultView({
                     +{shownPoints}
                     <CurrencyIcon size={15} />
                   </p>
-                  <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Points</p>
+                  <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Coins</p>
                 </div>
               </div>
+              {pointsEarned === 0 && (
+                <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                  You can earn coins on 2 practice quizzes a day, for your first 3 tries at each.
+                </p>
+              )}
             </div>
 
             <div className="flex items-center gap-2 border-t border-gray-100 bg-gray-50/70 px-5 py-4 dark:border-white/[0.06] dark:bg-white/[0.02] sm:px-6">

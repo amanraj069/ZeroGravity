@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { X, AlertCircle, ShoppingBag, Check, ChevronDown, CalendarDays, Loader2, Ticket } from "lucide-react";
 import Link from "next/link";
+import { showPointsPopup } from "@/components/PointsPopup";
 import { consumeTimeTravelTicket, StreakStatus } from "@/services/shopService";
 import { motion, AnimatePresence } from "framer-motion";
 import { StarField } from "@/components/space/SpaceScene";
@@ -49,6 +50,7 @@ export default function StreakBrokenPopup({
     try {
       const result = await consumeTimeTravelTicket(selectedDate);
       if (result?.success) {
+        showPointsPopup(result.data?.pointsAwarded);
         await onRestoreSuccess();
         // Notify StreakIcon in navbar to refresh
         window.dispatchEvent(new Event("streak-updated"));

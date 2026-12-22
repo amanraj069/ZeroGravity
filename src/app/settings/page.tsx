@@ -42,6 +42,7 @@ import PhotoEditor from "@/components/PhotoEditor";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import Modal, { modalButtonPrimary, modalButtonSecondary, modalField, modalLabel } from "@/components/ui/Modal";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
+import { showPointsPopup } from "@/components/PointsPopup";
 import { badgeLiteChosen, setBadgeLite, useBadgeLite } from "@/lib/badgeMotion";
 import { usePreferences, useSetPreference, type Preferences } from "@/lib/preferences";
 import SettingsSkeleton from "./SettingsSkeleton";
@@ -321,9 +322,12 @@ function CreditsSettings({
   const [summary, setSummary] = useState<CreditHistorySummary | null>(null);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
+  const [historyFailed, setHistoryFailed] = useState(false);
+  const [historyTry, setHistoryTry] = useState(0);
 
   useEffect(() => {
     let live = true;
+    setHistoryFailed(false);
     creditsService
       .getHistory(page)
       .then((h) => {
@@ -332,11 +336,11 @@ function CreditsSettings({
         if (h.summary) setSummary(h.summary);
         setHasMore(h.pagination.page < h.pagination.totalPages);
       })
-      .catch(() => live && setHistory((prev) => prev || []));
+      .catch(() => live && setHistoryFailed(true));
     return () => {
       live = false;
     };
-  }, [page]);
+  }, [page, historyTry]);
 
   const save = async (settings: Parameters<typeof creditsService.updateSettings>[0]) => {
     setSaving(true);
@@ -508,7 +512,19 @@ function CreditsSettings({
             )}
           </div>
         )}
-        {history === null ? (
+        {historyFailed && (
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 py-4 text-sm text-gray-500 dark:text-gray-400">
+            Couldn&apos;t load your activity.
+            <button
+              type="button"
+              onClick={() => setHistoryTry((n) => n + 1)}
+              className="font-medium text-gray-900 underline-offset-4 hover:underline dark:text-white"
+            >
+              Try again
+            </button>
+          </p>
+        )}
+        {history === null ? historyFailed ? null : (
           <div className="h-24 animate-pulse rounded-lg bg-gray-50 dark:bg-white/[0.03]" />
         ) : history.length === 0 ? (
           <p className="py-4 text-sm text-gray-500 dark:text-gray-400">Nothing yet. Credits you spend or earn show up here.</p>
@@ -588,15 +604,24 @@ export default function SettingsPage() {
     if (!authLoading && !isLoggedIn) router.push("/login");
   }, [authLoading, isLoggedIn, router]);
 
-  // Fill the forms once the user is known (and again after a save returns a fresh user)
+  // Fill the forms once the user is known, and again when a saved value itself changes. Not on every
+  // new user object: the session check brings one every few minutes and would wipe what's being typed.
+  const savedId = user?.userId;
+  const savedFirst = user?.firstName || "";
+  const savedLast = user?.lastName || "";
+  const savedUsername = user?.username || "";
+  const savedPhone = user?.phoneNumber || "";
+  const savedQuizHours = String(user?.autoStopQuizDuration ?? 4);
   useEffect(() => {
-    if (!user) return;
-    setFirstName(user.firstName || "");
-    setLastName(user.lastName || "");
-    setUsername(user.username || "");
-    setPhoneNumber(user.phoneNumber || "");
-    setQuizHours(String(user.autoStopQuizDuration ?? 4));
-  }, [user]);
+    if (!savedId) return;
+    setFirstName(savedFirst);
+    setLastName(savedLast);
+    setUsername(savedUsername);
+    setPhoneNumber(savedPhone);
+  }, [savedId, savedFirst, savedLast, savedUsername, savedPhone]);
+  useEffect(() => {
+    if (savedId) setQuizHours(savedQuizHours);
+  }, [savedId, savedQuizHours]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -611,6 +636,8 @@ export default function SettingsPage() {
       const data = await res.json();
       if (data.success) {
         if (data.user) setUser(data.user);
+        // A new username is paid for in coins
+        showPointsPopup(data.pointsDeducted, { deduction: true });
         ok(success);
         return true;
       }
@@ -649,6 +676,8 @@ export default function SettingsPage() {
 
   const saveProfile = async () => {
     if (!firstName.trim()) return fail("First name can't be empty");
+    if (!lastName.trim()) return fail("Last name can't be empty");
+    if (!username.trim()) return fail("Username can't be empty");
     if (phoneNumber && phoneNumber.length !== 10) return fail("Phone number should have 10 digits");
     setSaving(true);
     await updateProfile(
@@ -1072,6 +1101,8 @@ export default function SettingsPage() {
                     <div className="relative">
                       <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">@</span>
                       <input
+                        aria-label="Username"
+                        autoComplete="off"
                         value={username}
                         onChange={(e) => setUsername(e.target.value.replace(/[^a-zA-Z0-9_.]/g, ""))}
                         disabled={usernameLocked}
@@ -1283,8 +1314,8 @@ export default function SettingsPage() {
                       ]}
                     />
                   </Row>
-                  <Row title="Points pop-up" description="Show the points you earn each time you complete a task.">
-                    <Switch label="Points pop-up" checked={prefs.pointsPopup} onChange={(v) => setPref("pointsPopup", v)} />
+                  <Row title="Coins pop-up" description="Show the Osmic Coins you earn, or lose, each time you tick a task.">
+                    <Switch label="Coins pop-up" checked={prefs.pointsPopup} onChange={(v) => setPref("pointsPopup", v)} />
                   </Row>
                 </Card>
 
@@ -1412,7 +1443,7 @@ export default function SettingsPage() {
                 <Card title="Your data">
                   <Row
                     title="Download your data"
-                    description="A JSON file with your tasks, goals, notes, quizzes, academics and points history."
+                    description="A JSON file with your tasks, goals, notes, quizzes, academics and coin history."
                   >
                     <button type="button" onClick={exportData} disabled={exporting} className={`${pageButtonSecondary} w-full sm:w-auto`}>
                       <Download size={15} />
@@ -1431,7 +1462,8 @@ export default function SettingsPage() {
           <div className="space-y-4 p-5 sm:p-6">
             <p className="text-sm text-gray-600 dark:text-gray-300">
               You&apos;ll be signed out everywhere and your profile, streak and leaderboard spot will be removed. This
-              can&apos;t be undone from the app.
+              can&apos;t be undone from the app. Your notes and tasks stay stored but nobody can open them, and this
+              email can&apos;t be used for a new account. Download your data first if you want to keep a copy.
             </p>
             <div>
               <label className={modalLabel}>

@@ -192,7 +192,13 @@ export default function PracticeProgressPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn, authLoading, router, showToast]);
 
+  // The category on screen, for answers that come back after another one was picked
+  const categoryRef = useRef(selectedCategory);
+  categoryRef.current = selectedCategory;
+
   useEffect(() => {
+    const category = selectedCategory;
+    const onScreen = () => categoryRef.current === category;
     const fetchInsight = async () => {
       if (selectedCategory === "All") {
         setInsightData(null);
@@ -201,23 +207,20 @@ export default function PracticeProgressPage() {
 
       if (insightCacheRef.current[selectedCategory]) {
         setInsightData(insightCacheRef.current[selectedCategory]);
+        setInsightLoading(false);
         return;
       }
 
       setInsightLoading(true);
       try {
-        const res = await getCategoryInsights(selectedCategory);
-        if (res.success) {
-          setInsightData(res.data);
-          insightCacheRef.current[selectedCategory] = res.data;
-        } else {
-          setInsightData(null);
-        }
+        const res = await getCategoryInsights(category);
+        if (res.success) insightCacheRef.current[category] = res.data;
+        if (onScreen()) setInsightData(res.success ? res.data : null);
       } catch (err) {
         console.error(err);
-        setInsightData(null);
+        if (onScreen()) setInsightData(null);
       } finally {
-        setInsightLoading(false);
+        if (onScreen()) setInsightLoading(false);
       }
     };
 
@@ -238,14 +241,15 @@ export default function PracticeProgressPage() {
       return;
     }
 
+    const category = selectedCategory;
     setInsightLoading(true);
     try {
-      const res = await getCategoryInsights(selectedCategory, true); // forceRefresh = true
+      const res = await getCategoryInsights(category, true); // forceRefresh = true
       if (res.success) {
-        setInsightData(res.data);
-        insightCacheRef.current[selectedCategory] = res.data;
-        showToast("Insights refreshed successfully!", "success");
-        refreshCredits();
+        if (categoryRef.current === category) setInsightData(res.data);
+        insightCacheRef.current[category] = res.data;
+        showToast("Insights refreshed", "success");
+        refreshCredits(res.credits, res.creditsSpent);
       } else if (res.status === 429) {
         // Rate limit reached
         showToast(
@@ -257,9 +261,9 @@ export default function PracticeProgressPage() {
       }
     } catch (err) {
       console.error(err);
-      showToast("Error refreshing insights", "error");
+      showToast("Couldn't refresh the insights. Try again.", "error");
     } finally {
-      setInsightLoading(false);
+      if (categoryRef.current === category) setInsightLoading(false);
     }
   };
 
