@@ -44,10 +44,11 @@ import {
 import "@theme-toggles/react/css/Classic.css";
 import { Classic } from "@theme-toggles/react";
 import type { ComponentType } from "react";
-import BadgeArt from "@/components/badges/BadgeArt";
+import BadgeArt, { badgeCrestCy, tierAccent } from "@/components/badges/BadgeArt";
 import StreakFlame from "@/components/StreakFlame";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { CreditIcon } from "@/components/credits/CreditIcon";
+import StreakMedal from "./StreakMedal";
 
 /**
  * Small working copies of the app for the landing page's features: the real shell (icon rail,
@@ -131,6 +132,10 @@ export type CursorApi = {
   finish: () => void;
 };
 const CursorContext = createContext<CursorApi | null>(null);
+/** Tells the window that today is finished, so the streak in its top bar moves with the page */
+const StreakContext = createContext<(done: boolean) => void>(() => {});
+/** The sample streak before today is finished: one day short of the 30-day badge */
+const STREAK = 29;
 export const useDemoCursor = () => useContext(CursorContext);
 export const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -219,6 +224,7 @@ export function MockWindow({
   const cy = useMotionValue(0);
   const press = useAnimationControls();
   const [visible, setVisible] = useState(false);
+  const [dayDone, setDayDone] = useState(false);
   const [pulse, setPulse] = useState(0);
   const shownRef = useRef(false);
   const userInside = useRef(false);
@@ -261,12 +267,16 @@ export function MockWindow({
       clearTimeout(rest.current);
       const b = box.getBoundingClientRect();
       const r = el.getBoundingClientRect();
-      const tx = r.left - b.left + r.width * 0.55;
-      const ty = r.top - b.top + r.height * 0.6;
+      // On phones the whole window is drawn scaled down (FitMock). Rects are measured on screen,
+      // after that scale, but the cursor moves inside the window, before it: undo the scale.
+      // The cursor starts from inside the window's border, hence clientLeft and clientTop.
+      const k = b.width / box.offsetWidth || 1;
+      const tx = (r.left - b.left + r.width * 0.55) / k - box.clientLeft;
+      const ty = (r.top - b.top + r.height * 0.6) / k - box.clientTop;
       if (!shownRef.current) {
         // Enter from just below the window's lower right
-        cx.set(Math.min(b.width - 24, tx + 120));
-        cy.set(b.height - 18);
+        cx.set(Math.min(box.offsetWidth - 24, tx + 120));
+        cy.set(box.offsetHeight - 18);
         show(true);
       }
       await settle(
@@ -404,8 +414,14 @@ export function MockWindow({
                   bell, and ThemeToggle's Classic switch (here it only changes the preview) */}
               <div className="ml-auto flex items-center gap-1">
                 <span className="flex h-7 items-center gap-1 px-1" aria-hidden>
-                  <StreakFlame state="active" className="h-4 w-4" />
-                  <span className="text-[11px] font-bold tabular-nums leading-none text-orange-500">42</span>
+                  <StreakFlame state={dayDone ? "active" : "partial"} className="h-4 w-4" />
+                  <span
+                    className={`text-[11px] font-bold tabular-nums leading-none transition-colors duration-300 ${
+                      dayDone ? "text-orange-500" : "text-[var(--pv-amber)]"
+                    }`}
+                  >
+                    {dayDone ? STREAK + 1 : STREAK}
+                  </span>
                 </span>
                 <span className={`flex h-7 w-7 items-center justify-center ${tx2}`} aria-hidden>
                   <Bell className="h-4 w-4" />
@@ -425,7 +441,9 @@ export function MockWindow({
                 </span>
               </div>
             </div>
-            <div className="min-h-0 flex-1 overflow-hidden p-4">{children}</div>
+            <div className="min-h-0 flex-1 overflow-hidden p-4">
+              <StreakContext.Provider value={setDayDone}>{children}</StreakContext.Provider>
+            </div>
           </div>
         </div>
         <DemoCursor x={cx} y={cy} visible={visible} pulse={pulse} press={press} />
@@ -463,7 +481,7 @@ function Segmented({ items, active }: { items: string[]; active: number }) {
       {items.map((it, i) => (
         <span
           key={it}
-          className={`flex flex-1 items-center justify-center whitespace-nowrap rounded-md px-2.5 text-[12px] font-medium ${
+          className={`flex flex-1 items-center justify-center whitespace-nowrap rounded-md px-1.5 text-[12px] font-medium sm:px-2.5 ${
             i === active ? `bg-[var(--pv-card)] ${tx} shadow-[0_0_0_1px_var(--pv-line),0_4px_12px_rgba(0,0,0,0.12)]` : muted
           }`}
         >
@@ -1497,7 +1515,7 @@ export function LiveMock() {
                 transition={{ duration: 0.25, ease }}
                 className="mt-3 space-y-1.5"
               >
-                {PLAYERS.slice(0, 4).map((pl, i) => (
+                {PLAYERS.slice(0, 3).map((pl, i) => (
                   <motion.li
                     key={pl.n}
                     initial={{ opacity: 0, x: -8 }}
@@ -1534,35 +1552,110 @@ export function LiveMock() {
   );
 }
 
-// ─── Dashboard: finish today, watch the streak and the map move ─────────────
+// ─── Dashboard: finish today, the streak catches fire and a badge lands ─────
 
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
+
+/** The app's streak badges, in order, with the days each one takes (as in the backend) */
+const STREAK_BADGES = [
+  { id: "spark", name: "Spark", days: 3 },
+  { id: "the-keeper", name: "The Keeper", days: 7 },
+  { id: "the-perfectionist", name: "The Perfectionist", days: 30 },
+  { id: "unbreakable", name: "Unbreakable", days: 90 },
+  { id: "the-guardian", name: "The Guardian", days: 180 },
+];
+/** The one that finishing today earns */
+const NEXT_BADGE = STREAK_BADGES[2];
+/** Every streak badge there is, the two past the shelf's end included */
+const STREAK_BADGE_TOTAL = 7;
+
+const WEEKS = 14;
+/** Activity on a day, 0 to 4. Agrees with the streak: every one of its days has some, the day before it has none */
 const heat = (w: number, d: number) => {
+  const ago = WEEKS * 7 - 1 - (w * 7 + d);
+  if (ago === STREAK + 1) return 0;
   const v = (Math.sin(w * 12.9898 + d * 78.233) * 43758.5453) % 1;
-  const x = Math.abs(v) * 0.6 + (w / 30) * 0.5;
-  if (x < 0.35) return 0;
-  if (x < 0.55) return 1;
-  if (x < 0.75) return 2;
-  if (x < 0.9) return 3;
-  return 4;
+  const x = Math.abs(v) * 0.6 + (w / WEEKS) * 0.45;
+  const lvl = [0.3, 0.5, 0.7, 0.88].filter((min) => x >= min).length;
+  return ago <= STREAK ? Math.max(1, lvl) : lvl;
 };
 const HEAT = ["bg-[var(--pv-fill)]", "bg-emerald-500/25", "bg-emerald-500/45", "bg-emerald-500/70", "bg-emerald-500"];
+
+/** A badge on the shelf: earned in full colour, the next one muted, later ones still a mystery (as on the Badges page) */
+function ShelfBadge({ badge, state }: { badge: (typeof STREAK_BADGES)[number]; state: "earned" | "next" | "hidden" }) {
+  const reduce = useReducedMotion();
+  const earned = state === "earned";
+  const art = "block aspect-square h-auto w-full";
+  return (
+    <li className="flex min-w-0 flex-1 flex-col items-center text-center">
+      <div className="relative w-full max-w-[62px]">
+        <span
+          className={`absolute -inset-2 rounded-full transition-opacity duration-500 ${earned ? "opacity-100" : "opacity-0"}`}
+          style={{ background: `radial-gradient(circle, ${tierAccent(badge.id)}38 0%, transparent 68%)` }}
+          aria-hidden
+        />
+        {state === "hidden" ? (
+          <>
+            <BadgeArt badgeId={badge.id} still className={`${art} [filter:brightness(0)_invert(var(--pv-mystery))]`} />
+            <svg viewBox="0 0 96 96" className={`absolute inset-0 h-full w-full ${muted}`} aria-hidden>
+              <text x="48" y={badgeCrestCy(badge.id) + 9} textAnchor="middle" fill="currentColor" fontSize="26" fontWeight="600">
+                ?
+              </text>
+            </svg>
+          </>
+        ) : (
+          <motion.div
+            initial={false}
+            animate={earned && badge === NEXT_BADGE && !reduce ? { scale: [1, 1.18, 1] } : { scale: 1 }}
+            transition={{ duration: 0.5, ease }}
+          >
+            <BadgeArt
+              badgeId={badge.id}
+              still
+              className={`relative ${art} transition-[filter,opacity] duration-500 ${
+                earned ? "" : "opacity-70 [filter:saturate(0.35)_brightness(0.8)]"
+              }`}
+            />
+          </motion.div>
+        )}
+      </div>
+      <p className={`-mt-1 hidden whitespace-nowrap text-[11px] font-medium sm:block ${state === "hidden" ? faint : tx}`}>
+        {state === "hidden" ? "Hidden" : badge.name}
+      </p>
+      <p className={`whitespace-nowrap text-[11px] tabular-nums sm:mt-0.5 ${state === "next" ? tx2 : faint}`}>
+        {state === "next" ? `${STREAK} of ${badge.days}` : `${badge.days} days`}
+      </p>
+    </li>
+  );
+}
 
 export function StreaksMock() {
   const reduce = useReducedMotion();
   const cursor = useDemoCursor();
+  const setDayDone = useContext(StreakContext);
   const [today, setToday] = useState(false);
   const [unlock, setUnlock] = useState(false);
+  const [owned, setOwned] = useState(false);
   const earned = useRef(false);
+  // The top bar's streak moves together with the page's, and goes back when the page leaves
+  useEffect(() => {
+    setDayDone(today);
+    return () => setDayDone(false);
+  }, [today, setDayDone]);
   // Finishing today (the first time) earns a badge, shortly after the streak ticks over
   useEffect(() => {
     if (!today || earned.current) return;
     earned.current = true;
-    const t = setTimeout(() => setUnlock(true), 850);
+    const t = setTimeout(() => setUnlock(true), 1100);
     return () => clearTimeout(t);
   }, [today]);
   const unlockRef = useRef(unlock);
   unlockRef.current = unlock;
+  // Closing the pop-up lights the badge up on the shelf
+  const closeUnlock = () => {
+    setUnlock(false);
+    setOwned(true);
+  };
 
   // The walkthrough: finish today, the badge pops, put it on the profile
   useEffect(() => {
@@ -1586,7 +1679,7 @@ export function StreaksMock() {
       await cursor.click();
       // The visitor may have clicked meanwhile: their click wins
       if (!alive || !cursor.ok()) return;
-      setUnlock(false);
+      closeUnlock();
       await wait(600);
       cursor.hide();
       cursor.finish();
@@ -1595,119 +1688,148 @@ export function StreaksMock() {
       alive = false;
     };
   }, [cursor, reduce]);
-  const weeks = 36;
+
+  const count = today ? STREAK + 1 : STREAK;
+  const accent = tierAccent(NEXT_BADGE.id);
+  const badgeState = (days: number) => {
+    if (days <= STREAK || (days === NEXT_BADGE.days && owned)) return "earned";
+    return days === NEXT_BADGE.days ? "next" : "hidden";
+  };
+
   return (
     <div className="relative flex h-full flex-col gap-2.5">
-      <p className={title}>Good evening, Asha</p>
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-        <div className={`${card} p-3`}>
-          <p className={`text-[11px] ${faint}`}>Streak</p>
-          <p className={`mt-1 flex items-center gap-1.5 text-[17px] font-semibold ${tx}`}>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span
-                key={today ? 43 : 42}
-                initial={{ y: 10, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -10, opacity: 0 }}
-                transition={{ duration: 0.3, ease }}
-                className="tabular-nums"
-              >
-                {today ? 43 : 42}
-              </motion.span>
-            </AnimatePresence>
-            <span className={`text-[12px] font-normal ${muted}`}>days</span>
-            <StreakFlame state={today ? "active" : "partial"} className="h-4 w-4" />
-          </p>
-        </div>
-        <div className={`${card} relative p-3`}>
-          <p className={`text-[11px] ${faint}`}>Points</p>
-          <p className={`mt-1 flex items-center gap-1 text-[17px] font-semibold tabular-nums ${tx}`}>
-            {today ? "12,495" : "12,480"} <CurrencyIcon size={11} />
-          </p>
+      <div className="flex items-center justify-between gap-3">
+        <p className={title}>Good evening, Asha</p>
+        <p className={`relative flex items-center text-[13px] font-semibold tabular-nums ${tx}`}>
+          {today ? "12,495" : "12,480"} <CurrencyIcon size={10} className="!ml-1.5" />
           <AnimatePresence>
             {today && (
               <motion.span
                 initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: [0, 1, 1, 0], y: -14 }}
+                animate={{ opacity: [0, 1, 1, 0], y: -10 }}
                 transition={{ duration: 1.4, ease }}
-                className="absolute right-3 top-3 text-[11px] font-semibold text-emerald-500"
+                className="absolute right-full top-0 mr-2 text-[11px] font-semibold text-emerald-500"
               >
                 +15
               </motion.span>
             )}
           </AnimatePresence>
+        </p>
+      </div>
+
+      <div className="grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_min(41%,208px)]">
+        <div className={`${card} p-3`}>
+          <div className="flex items-center gap-3">
+            <StreakMedal lit={today} className="h-[60px] w-[60px] shrink-0" />
+            <div className="min-w-0">
+              <p className={`flex items-baseline gap-1.5 ${tx}`}>
+                <span className="relative inline-flex overflow-hidden text-[28px] font-semibold leading-none tracking-tight tabular-nums">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={count}
+                      initial={{ y: 20, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: -20, opacity: 0 }}
+                      transition={{ duration: 0.35, ease }}
+                    >
+                      {count}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+                <span className={`text-[13px] ${tx2}`}>day streak</span>
+              </p>
+              <p className={`mt-1.5 truncate text-[11.5px] ${muted}`}>{today ? "Done for today" : "Finish today to reach 30"}</p>
+            </div>
+          </div>
+          {/* The week as one chain: the link reaches today once today is done */}
+          <div className="relative mt-3 flex justify-between">
+            <span className="absolute inset-x-3.5 top-[11px] h-1.5 rounded-full bg-[var(--pv-fill)]" aria-hidden>
+              <span
+                className="block h-full w-full origin-left rounded-full bg-emerald-500/35 transition-transform duration-500"
+                style={{ transform: `scaleX(${today ? 1 : 5 / 6})` }}
+              />
+            </span>
+            {DAYS.map((d, i) => {
+              const isToday = i === 6;
+              const dot = "relative flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-semibold";
+              return (
+                <div key={i} className="flex w-7 flex-col items-center gap-1">
+                  {isToday ? (
+                    <motion.button
+                      type="button"
+                      onClick={() => setToday((v) => !v)}
+                      className={`press-none ${dot} transition-colors ${
+                        today
+                          ? "bg-emerald-500 text-white"
+                          : `border border-dashed border-[var(--pv-faint)] bg-[var(--pv-card)] ${muted} hover:border-[var(--pv-text)] hover:text-[var(--pv-text)]`
+                      }`}
+                      aria-label="Finish today"
+                      data-today
+                      whileTap={{ scale: 0.88 }}
+                      animate={today ? { scale: [1, 1.22, 1] } : { scale: 1 }}
+                      transition={{ duration: 0.4, ease }}
+                    >
+                      {today ? <Check size={13} strokeWidth={3} /> : d}
+                    </motion.button>
+                  ) : (
+                    <span className={`${dot} bg-emerald-500 text-white`}>
+                      <Check size={13} strokeWidth={3} />
+                    </span>
+                  )}
+                  <span className={`whitespace-nowrap text-[10px] ${isToday ? tx2 : faint}`}>{isToday ? "Today" : d}</span>
+                </div>
+              );
+            })}
+          </div>
         </div>
-        <div data-badge className={`${card} hidden items-center gap-2 p-3 sm:flex`}>
-          <BadgeArt badgeId="the-keeper" still className="h-9 w-9 shrink-0" />
-          <div className="min-w-0">
-            <p className={`truncate text-[12px] font-medium ${tx}`}>The Keeper</p>
-            <p className={`text-[11px] ${faint}`}>New badge</p>
+
+        {/* Wide windows also have room for the activity map. Its width is capped: the squares set
+            its height, and a taller map would push the badges out of the window */}
+        <div className={`${card} hidden flex-col p-3 sm:flex`}>
+          <div className="flex items-center justify-between text-[11px]">
+            <span className={tx2}>Activity</span>
+            <span className={faint}>{WEEKS} weeks</span>
+          </div>
+          <div className="mt-auto grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridAutoColumns: "minmax(0, 1fr)" }}>
+            {Array.from({ length: WEEKS }, (_, w) =>
+              Array.from({ length: 7 }, (_, d) => {
+                const last = w === WEEKS - 1 && d === 6;
+                const todayLvl = today ? 4 : 0;
+                const lvl = last ? todayLvl : heat(w, d);
+                return (
+                  <span
+                    key={`${w}-${d}`}
+                    className={`aspect-square rounded-[2px] transition-colors duration-500 ${HEAT[lvl]} ${
+                      last ? "ring-1 ring-[var(--pv-faint)]" : ""
+                    }`}
+                  />
+                );
+              }),
+            )}
           </div>
         </div>
       </div>
-      <div className={`${card} flex items-center justify-between gap-1 px-3 py-2.5`}>
-        {DAYS.map((d, i) => {
-          const isToday = i === 6;
-          const on = !isToday || today;
-          const cls = `flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-semibold transition-colors ${
-            on
-              ? "bg-emerald-500 text-white"
-              : `border border-dashed border-[var(--pv-faint)] ${muted} hover:border-[var(--pv-text)] hover:text-[var(--pv-text)]`
-          }`;
-          return (
-            <div key={i} className="flex flex-col items-center gap-1">
-              {isToday ? (
-                <motion.button
-                  type="button"
-                  onClick={() => setToday((v) => !v)}
-                  className={`press-none ${cls}`}
-                  aria-label="Finish today"
-                  data-today
-                  whileTap={{ scale: 0.88 }}
-                  animate={today ? { scale: [1, 1.22, 1] } : { scale: 1 }}
-                  transition={{ duration: 0.4, ease }}
-                >
-                  {today ? <Check size={14} strokeWidth={3} /> : d}
-                </motion.button>
-              ) : (
-                <span className={cls}>
-                  <Check size={14} strokeWidth={3} />
-                </span>
-              )}
-              <span className={`text-[10px] ${isToday ? tx2 : faint}`}>{isToday ? "Today" : d}</span>
-            </div>
-          );
-        })}
-      </div>
-      <div className={`${card} p-3`}>
-        <div className="mb-2 flex items-center justify-between text-[11px]">
-          <span className={tx2}>Activity</span>
-          <span className={faint}>Last 36 weeks</span>
+
+      <div className={`${card} flex min-h-0 flex-1 flex-col px-3 pb-1.5 pt-3`}>
+        <div className="flex items-center justify-between text-[11px]">
+          <span className={tx2}>Streak badges</span>
+          <span className={`tabular-nums ${faint}`}>
+            {owned ? 3 : 2} of {STREAK_BADGE_TOTAL} earned
+          </span>
         </div>
-        <div className="grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridAutoColumns: "minmax(0, 1fr)" }}>
-          {Array.from({ length: weeks }, (_, w) =>
-            Array.from({ length: 7 }, (_, d) => {
-              const last = w === weeks - 1 && d === 6;
-              const todayLvl = today ? 4 : 0;
-              const lvl = last ? todayLvl : heat(w, d);
-              return (
-                <span
-                  key={`${w}-${d}`}
-                  className={`aspect-square rounded-[2px] transition-colors duration-500 ${HEAT[lvl]} ${
-                    last ? "ring-1 ring-[var(--pv-faint)]" : ""
-                  }`}
-                />
-              );
-            }),
-          )}
-        </div>
+        <ul className="my-auto flex justify-between pt-1">
+          {STREAK_BADGES.map((b) => (
+            <ShelfBadge key={b.id} badge={b} state={badgeState(b.days)} />
+          ))}
+        </ul>
       </div>
+
       {/* Badge unlocked: the platform's moment, small */}
       <AnimatePresence>
         {unlock && (
           <motion.div
             key="unlock"
-            className="absolute -inset-4 z-10 flex items-center justify-center rounded-b-xl bg-black/55 p-4 backdrop-blur-[1px]"
+            className="absolute -inset-4 z-10 flex items-center justify-center rounded-b-xl bg-black/55 p-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -1720,55 +1842,65 @@ export function StreaksMock() {
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               transition={{ type: "spring", stiffness: 380, damping: 26 }}
             >
-              <div className="relative mx-auto h-20 w-20">
-                {/* Two rings and a ring of sparks burst out behind the badge */}
-                {[0, 1].map((k) => (
-                  <motion.span
-                    key={k}
-                    className="absolute inset-0 rounded-full border border-[var(--pv-text)]"
-                    initial={{ scale: 0.6, opacity: 0.5 }}
-                    animate={{ scale: 2, opacity: 0 }}
-                    transition={{ duration: 1.1, delay: 0.15 + k * 0.25, ease }}
-                  />
-                ))}
-                {Array.from({ length: 10 }, (_, k) => {
-                  const a = (k / 10) * Math.PI * 2;
+              {/* The badge's own light behind it, as in the app */}
+              <span
+                className="pointer-events-none absolute left-1/2 top-[76px] h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                style={{ background: `radial-gradient(circle, ${accent}40 0%, transparent 66%)` }}
+                aria-hidden
+              />
+              <div className="relative mx-auto h-[104px] w-[104px] [perspective:600px]">
+                {/* One ring and a few sparks in the badge's gold, once */}
+                <motion.span
+                  className="absolute inset-2 rounded-full border"
+                  style={{ borderColor: accent }}
+                  initial={{ scale: 0.6, opacity: 0.6 }}
+                  animate={{ scale: 1.7, opacity: 0 }}
+                  transition={{ duration: 1, delay: 0.3, ease }}
+                  aria-hidden
+                />
+                {Array.from({ length: 12 }, (_, n) => {
+                  const a = (n / 12) * Math.PI * 2;
+                  const far = 66 + (n % 3) * 12;
                   return (
                     <motion.span
-                      key={k}
-                      className="absolute left-1/2 top-1/2 h-1 w-1 rounded-full bg-[var(--pv-text)]"
-                      initial={{ x: 0, y: 0, opacity: 0.9, scale: 1 }}
-                      animate={{ x: Math.cos(a) * 58, y: Math.sin(a) * 58, opacity: 0, scale: 0.4 }}
-                      transition={{ duration: 0.8, delay: 0.2, ease }}
+                      key={n}
+                      className="absolute left-1/2 top-1/2 h-1 w-1 rounded-full"
+                      style={{ background: n % 3 ? accent : "#ffffff" }}
+                      initial={{ x: 0, y: 0, opacity: 0, scale: 1 }}
+                      animate={{ x: Math.cos(a) * far, y: Math.sin(a) * far, opacity: [0, 1, 0], scale: 0.4 }}
+                      transition={{ duration: 0.9, delay: 0.3, ease }}
+                      aria-hidden
                     />
                   );
                 })}
+                {/* The medal turns to face the visitor */}
                 <motion.div
-                  className="relative h-20 w-20"
-                  initial={{ scale: 0.3, rotate: -24, opacity: 0 }}
-                  animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                  transition={{ type: "spring", stiffness: 260, damping: 13, delay: 0.1 }}
+                  className="relative h-full w-full"
+                  initial={{ rotateY: -110, scale: 0.7, opacity: 0 }}
+                  animate={{ rotateY: 0, scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 120, damping: 13, delay: 0.1 }}
                 >
-                  <BadgeArt badgeId="the-keeper" still className="h-20 w-20" />
+                  <BadgeArt badgeId={NEXT_BADGE.id} still className="h-full w-full" />
                 </motion.div>
               </div>
               <motion.div
+                className="relative"
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.35, duration: 0.3 }}
               >
-                <p className={`mt-4 text-[11.5px] ${muted}`}>Silver badge · Streaks</p>
-                <p className={`mt-1 text-[16px] font-semibold tracking-tight ${tx}`}>You earned The Keeper</p>
-                <p className={`mt-1 text-[12px] ${muted}`}>For keeping your streak alive.</p>
+                <p className={`mt-3 text-[11.5px] ${muted}`}>Gold badge · Streak</p>
+                <p className={`mt-1 text-[16px] font-semibold tracking-tight ${tx}`}>You earned {NEXT_BADGE.name}</p>
+                <p className={`mt-1 text-[12px] ${muted}`}>Maintained a {NEXT_BADGE.days}-day streak</p>
               </motion.div>
               <motion.div
-                className="mt-4 flex gap-2"
+                className="relative mt-4 flex gap-2"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.55 }}
               >
                 <span className={`${lineBtn} flex-1`}>View badges</span>
-                <button type="button" data-unlock-ok onClick={() => setUnlock(false)} className={`${inkBtn} flex-1`}>
+                <button type="button" data-unlock-ok onClick={closeUnlock} className={`${inkBtn} flex-1`}>
                   Show on profile
                 </button>
               </motion.div>

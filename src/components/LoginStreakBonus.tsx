@@ -104,7 +104,7 @@ export default function LoginStreakBonus({
   return (
     // The dim + blur fade in first, then the card glides up into place
     <motion.div
-      className="fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 z-50 flex h-[calc(100dvh-3.5rem)] items-center justify-center bg-black/60 px-[10vw] py-4 sm:h-[calc(100dvh-64px)] sm:p-4"
+      className="fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 z-50 flex h-[calc(100dvh-3.5rem)] items-center justify-center bg-scrim px-[10vw] py-4 sm:h-[calc(100dvh-64px)] sm:p-4"
       initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
       animate={{ opacity: 1, backdropFilter: "blur(8px)" }}
       exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
@@ -118,7 +118,7 @@ export default function LoginStreakBonus({
         role="dialog"
         aria-modal="true"
         aria-labelledby="streak-bonus-title"
-        className="relative flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-gray-300 bg-white shadow-2xl dark:border-white/[0.16] dark:bg-[#0c0c0c]"
+        className="relative flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-gray-300 bg-white shadow-2xl dark:border-white/[0.16] dark:bg-surface"
       >
         {/* Header and days scroll if the screen is short; the claim bar below never does */}
         <div className="min-h-0 flex-1 overflow-y-auto">

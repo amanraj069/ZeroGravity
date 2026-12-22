@@ -1,4 +1,6 @@
 import API_BASE_URL, { apiCallWithAuth } from "@/config/api";
+import { PROGRESS_TYPE, readWithProgress } from "@/lib/progressStream";
+import type { CreditBalance } from "@/services/creditsService";
 
 export interface PracticeQuizOption {
   key: string;
@@ -43,6 +45,30 @@ export interface PracticeAttempt {
   completedAt: string;
 }
 
+/**
+ * How far a quiz being generated has got, as the server reports it:
+ *   plan    agent mode: splitting the topic up
+ *   write   `done` of `total` questions written; stays 0 when the AI answers in one go
+ *   check   agent mode: `done` of `total` answers verified
+ *   fix     agent mode: rewriting the `total` questions that failed
+ *   save    all written, being stored
+ */
+export interface QuizProgress {
+  stage: "plan" | "write" | "check" | "fix" | "save";
+  done: number;
+  total: number;
+}
+
+export const QUIZ_READY_EVENT = "zg:quiz-ready";
+
+export interface GenerateQuizResult {
+  success: boolean;
+  message?: string;
+  quizId?: string;
+  creditsSpent?: number;
+  credits?: CreditBalance;
+}
+
 export const generatePracticeQuiz = async (
   topic: string,
   categories: string[],
@@ -51,11 +77,13 @@ export const generatePracticeQuiz = async (
   numberOfQuestions: number,
   name: string = "",
   useAgent: boolean = false,
-) => {
+  onProgress: (progress: QuizProgress) => void = () => {},
+): Promise<GenerateQuizResult> => {
   const response = await apiCallWithAuth(
     `${API_BASE_URL}/api/practice-quizzes/generate`,
     {
       method: "POST",
+      headers: { Accept: `${PROGRESS_TYPE}, application/json` },
       body: JSON.stringify({
         topic,
         name,
@@ -67,7 +95,10 @@ export const generatePracticeQuiz = async (
       }),
     },
   );
-  return response.json();
+  const result = await readWithProgress<GenerateQuizResult, QuizProgress>(response, onProgress);
+  // An open list of quizzes shows the new one at once
+  if (result.success) window.dispatchEvent(new Event(QUIZ_READY_EVENT));
+  return result;
 };
 
 export interface QuizListQuery {

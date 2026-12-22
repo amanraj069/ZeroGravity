@@ -66,7 +66,7 @@ import { withNext } from "@/lib/nextPath";
 // Sketch building blocks, in the card tones. Every sketch is a scaled-down copy of its real page at
 // desktop width (the content column shrunk to 640px): same title row, tabs, toolbar, columns and
 // card anatomy, with grey lines where the real page shows someone's own content.
-const card = "rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-[#131313]";
+const card = "rounded-xl border border-gray-200 bg-white dark:border-white/[0.08] dark:bg-surface";
 const label = "text-[11px] font-medium text-gray-400 dark:text-white/45";
 const strong = "text-[13px] font-medium text-gray-600 dark:text-white/75";
 const icon = "h-3 w-3 shrink-0";
@@ -74,7 +74,7 @@ const icon = "h-3 w-3 shrink-0";
 const dashed = "flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-gray-200 dark:border-white/10";
 /** Search boxes and selects of a toolbar */
 const field =
-  "flex h-[26px] items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 text-[11px] text-gray-400 dark:border-white/[0.08] dark:bg-[#131313] dark:text-white/30";
+  "flex h-[26px] items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 text-[11px] text-gray-400 dark:border-white/[0.08] dark:bg-surface dark:text-white/30";
 /** A small status chip */
 const chip = "inline-flex items-center gap-1 rounded px-1.5 py-px text-[10px] font-medium";
 const greyChip = `${chip} bg-gray-100 text-gray-400 dark:bg-white/[0.06] dark:text-white/40`;
@@ -108,7 +108,7 @@ function Btn({ children, primary = false }: { children: React.ReactNode; primary
       className={`flex h-6 items-center gap-1 whitespace-nowrap rounded-md px-2.5 text-[11px] font-medium ${
         primary
           ? "bg-gray-200 text-gray-600 dark:bg-white/15 dark:text-white/60"
-          : "border border-gray-200 bg-white text-gray-500 dark:border-white/[0.08] dark:bg-[#131313] dark:text-white/45"
+          : "border border-gray-200 bg-white text-gray-500 dark:border-white/[0.08] dark:bg-surface dark:text-white/45"
       }`}
     >
       {children}
@@ -147,7 +147,7 @@ function Plus() {
 /** The points balance pill (Shop, Profile) */
 function Points() {
   return (
-    <span className="flex h-6 items-center gap-1 rounded-md border border-gray-200 bg-gray-50 px-2 dark:border-white/[0.08] dark:bg-[#131313]">
+    <span className="flex h-6 items-center gap-1 rounded-md border border-gray-200 bg-gray-50 px-2 dark:border-white/[0.08] dark:bg-surface">
       <Line w="1.75rem" />
       <CurrencyIcon size={8} />
     </span>
@@ -156,10 +156,10 @@ function Points() {
 
 function DashboardArt() {
   const items = [
-    ["Daily Tasks & Goals", "Set and track your daily tasks and goals"],
+    ["Daily tasks & goals", "Set and track your daily tasks and goals"],
     ["Academia", "Store your academics in encrypted format"],
     ["Quizzes", "Create and take quizzes to test your knowledge"],
-    ["Notes", "Write, organize, and manage your notes"],
+    ["Notes", "Write, organise, and manage your notes"],
   ];
   return (
     <div>
@@ -174,7 +174,7 @@ function DashboardArt() {
           </span>
           <Btn primary>
             <ShoppingBag className={icon} />
-            <span className="text-[10px] font-bold uppercase tracking-widest">Shop</span>
+            Shop
           </Btn>
         </span>
       </div>
@@ -201,7 +201,7 @@ function DashboardArt() {
         </span>
         <span className="flex flex-col items-end gap-2">
           <Trophy className="h-7 w-7 text-amber-400/70" />
-          <span className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.3em] text-gray-400 dark:text-white/35">
+          <span className="flex items-center gap-1 text-[10px] font-medium text-gray-400 dark:text-white/35">
             View top <ChevronRight className="h-2.5 w-2.5" />
           </span>
         </span>
@@ -273,14 +273,14 @@ function TasksArt() {
     <div>
       <Header title="Tasks & goals">
         <Btn>
-          <Brain className={icon} /> Give Quiz <ChevronDown className={`${icon} ml-0.5`} />
+          <Brain className={icon} /> Give quiz <ChevronDown className={`${icon} ml-0.5`} />
         </Btn>
         <Btn primary>
           <Sparkles className={icon} /> AI Planner
         </Btn>
-        <Btn>+ Add Task</Btn>
+        <Btn>+ Add task</Btn>
       </Header>
-      <Tabs items={[{ t: "Daily Tasks", Icon: Clock }, { t: "Goals", Icon: Target }]} />
+      <Tabs items={[{ t: "Daily tasks", Icon: Clock }, { t: "Goals", Icon: Target }]} />
       <div className="mt-2.5 flex gap-2">
         <span className={`${field} w-[102px] justify-between`}>
           <Line w="3.5rem" soft />
@@ -343,7 +343,7 @@ function NotesArt() {
   ];
   return (
     <div>
-      <Header title="All Notes">
+      <Header title="All notes">
         <span className={label}>14 notes · sorted by</span>
         <span className={`mr-1.5 flex items-center gap-1 ${label}`}>
           <ArrowUpDown className={icon} /> Recent <ChevronDown className={icon} />
@@ -352,7 +352,7 @@ function NotesArt() {
       </Header>
       <div className="mb-3 flex gap-2">
         <div className="w-[45%]">
-          <Tabs items={[{ t: "All", n: 14, Icon: FileText }, { t: "Favorites", Icon: Star }, { t: "Trash", Icon: Trash2 }]} />
+          <Tabs items={[{ t: "All", n: 14, Icon: FileText }, { t: "Favourites", Icon: Star }, { t: "Trash", Icon: Trash2 }]} />
         </div>
         <span className={`${field} h-auto flex-1`}>
           <Search className={icon} /> Search notes...
@@ -402,10 +402,10 @@ function QuizzesArt() {
   ];
   return (
     <div>
-      <Header title="My Quizzes">
-        <Btn>Join Quiz</Btn>
+      <Header title="My quizzes">
+        <Btn>Join quiz</Btn>
         <Btn primary>
-          <BarChart3 className={icon} /> AI Progress
+          <BarChart3 className={icon} /> AI progress
         </Btn>
         <Btn>
           <Trash2 className={`${icon} text-red-400/60`} /> Trash
@@ -413,7 +413,7 @@ function QuizzesArt() {
       </Header>
       <div className="mb-3 flex gap-2">
         <div className="w-[45%]">
-          <Tabs items={[{ t: "Practice Quizzes" }, { t: "Hosted Quizzes" }]} />
+          <Tabs items={[{ t: "Practice quizzes" }, { t: "Hosted quizzes" }]} />
         </div>
         <span className={`${field} h-auto flex-1`}>
           <Search className={icon} /> Search practice quizzes...
@@ -476,7 +476,7 @@ function AcademiaArt() {
             </span>
             <span className="mt-1.5 text-[11px] font-semibold tabular-nums text-gray-500 dark:text-white/60">SGPA: {s.sgpa}</span>
             <span className="mt-auto flex items-center gap-1 text-[10px] text-gray-400 dark:text-white/30">
-              View Details <ArrowRight className="h-2.5 w-2.5" />
+              View details <ArrowRight className="h-2.5 w-2.5" />
             </span>
           </div>
         ))}
@@ -553,8 +553,8 @@ function LeaderboardArt() {
 
 function ShopArt() {
   const items = [
-    { name: "Time Travel Ticket", sub: "For Daily Task Streak", note: ["Travel Back in Time to", "Bridge 1 Missing Streak Day"], price: 500, Art: TimeTravelTicketArt },
-    { name: "Future Voyager", sub: "For Daily Tasks · Up to 7 days ahead", note: ["Voyage to the Future and", "Pre-Complete 1 Day's Tasks"], price: 400, Art: FutureVoyagerArt },
+    { name: "Time Travel Ticket", sub: "For daily task streak", note: ["Travel Back in Time to", "Bridge 1 Missing Streak Day"], price: 500, Art: TimeTravelTicketArt },
+    { name: "Future Voyager", sub: "For daily tasks · Up to 7 days ahead", note: ["Voyage to the Future and", "Pre-Complete 1 Day's Tasks"], price: 400, Art: FutureVoyagerArt },
   ];
   const corner = "absolute top-1.5 rounded border border-gray-200 bg-white px-1.5 py-px text-[9px] font-medium text-gray-500 dark:border-white/10 dark:bg-white/[0.06] dark:text-white/50";
   return (
@@ -562,7 +562,7 @@ function ShopArt() {
       <Header title="Shop">
         <Points />
       </Header>
-      <span className={`mb-2 block ${strong}`}>Power-Ups</span>
+      <span className={`mb-2 block ${strong}`}>Power-ups</span>
       <div className="grid grid-cols-2 gap-3">
         {items.map(({ name, sub, note, price, Art }) => (
           <div key={name} className={`${card} overflow-hidden`}>
@@ -631,7 +631,7 @@ function ProfileArt() {
           <ShoppingBag className={icon} /> Shop
         </Btn>
         <Btn>
-          <Palette className={icon} /> Edit Card
+          <Palette className={icon} /> Edit card
         </Btn>
         <Btn>
           <Settings className={icon} /> Settings
@@ -670,7 +670,7 @@ function ProfileArt() {
               ))}
               <span className="flex h-[60px] flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-gray-200 text-[9px] text-gray-300 dark:border-white/10 dark:text-white/25">
                 <span className="text-sm leading-none">+</span>
-                Empty Slot
+                Empty slot
               </span>
             </span>
           </div>
@@ -951,7 +951,7 @@ export default function LockedPage({
             <div
               ref={frameRef}
               aria-hidden
-              className="pointer-events-none select-none rounded-t-2xl border border-b-0 border-gray-200 bg-gray-50 pt-5 dark:border-white/[0.08] dark:bg-[#121212]"
+              className="pointer-events-none select-none rounded-t-2xl border border-b-0 border-gray-200 bg-gray-50 pt-5 dark:border-white/[0.08] dark:bg-surface"
               style={FADE}
             >
               <div className="mx-auto overflow-hidden" style={{ width: (ART_W + SIDE * 2) * scale, height: ART_H * scale }}>
@@ -964,7 +964,7 @@ export default function LockedPage({
               </div>
             </div>
             <div className="absolute inset-x-0 -bottom-5 flex justify-center">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#1a1a1a] dark:shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-raised dark:shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
                 <Lock className="h-5 w-5 text-gray-700 dark:text-gray-200" />
               </span>
             </div>
@@ -975,7 +975,7 @@ export default function LockedPage({
             <p className="mx-auto mt-2 max-w-md text-balance text-sm leading-relaxed text-gray-500 dark:text-gray-400 sm:text-base">
               {blurb ?? section.blurb}
             </p>
-            <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
+            <div className="mt-5 flex flex-wrap justify-center gap-2 sm:mt-6">
               {actions ?? (
                 <>
                   <Link href={withNext("/signup", pathname)} className={`${modalButtonPrimary} sm:min-w-[11rem]`}>

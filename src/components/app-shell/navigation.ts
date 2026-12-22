@@ -55,8 +55,8 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-/** Guides and answers. Sits at the foot of the sidebar, above the account row, so it never scrolls away. */
-export const HELP_ITEM: NavItem = { label: "Help", href: "/help", icon: CircleHelp };
+/** Tours, guides and answers. Sits at the foot of the sidebar, above the account row, so it never scrolls away. */
+export const HELP_ITEM: NavItem = { label: "Help & support", href: "/help", icon: CircleHelp };
 
 /** Titles for pages that live in the shell but not in the sidebar list. */
 const EXTRA_TITLES: Record<string, { label: string; icon: LucideIcon }> = {

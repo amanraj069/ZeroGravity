@@ -106,7 +106,10 @@ function GuestLockRow() {
     <div className="relative mt-auto w-full pt-3 sm:pt-4">
       <div className="flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-gray-200 py-1.5 text-[11px] font-medium text-gray-500 transition-colors group-hover:border-gray-300 group-hover:text-gray-700 dark:border-white/10 dark:text-gray-400 dark:group-hover:border-white/20 dark:group-hover:text-gray-200 sm:text-xs">
         <Lock className="h-3 w-3" />
-        Sign in to start earning
+        <span>
+          Log in to <span className="max-sm:hidden">start earning</span>
+          <span className="sm:hidden">earn</span>
+        </span>
       </div>
     </div>
   );
@@ -312,7 +315,7 @@ export default function BadgesPage() {
           actions={!guest && (
             <div className="relative">
               <select
-                title="Sort Badges"
+                title="Sort badges"
                 value=""
                 onChange={(e) => {
                   if (!e.target.value) return;
@@ -322,7 +325,7 @@ export default function BadgesPage() {
                   setSortBy(newSortBy);
                   setSortOrder(newSortOrder);
                 }}
-                className="h-9 w-[88px] cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white pl-3 pr-8 text-sm font-medium text-gray-700 outline-none transition-colors hover:bg-gray-50 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-white/[0.05]"
+                className="h-8 w-[84px] cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white pl-3 pr-8 text-[13px] font-medium sm:h-9 sm:w-[88px] sm:text-sm text-gray-700 outline-none transition-colors hover:bg-gray-50 dark:border-white/10 dark:bg-surface dark:text-gray-200 dark:hover:bg-raised/60"
               >
                 <option value="" disabled hidden>
                   Sort
@@ -361,16 +364,16 @@ export default function BadgesPage() {
 
         <div className="space-y-4">
         {guest && (
-          <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-[#131313] sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-surface sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div>
               <h2 className="text-base font-medium text-gray-900 dark:text-white">
                 {badges.length} badges to earn
               </h2>
               <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                {badges.filter(isBadgeHidden).length} of them stay hidden until you&apos;re halfway there. Sign in to start uncovering them.
+                {badges.filter(isBadgeHidden).length} of them stay hidden until you&apos;re halfway there. Log in to start uncovering them.
               </p>
             </div>
-            <Link href={withNext("/signup", "/badges")} className={btnPrimary}>
+            <Link href={withNext("/signup", "/badges")} className={`${btnPrimary} max-sm:self-start`}>
               Create a free account
             </Link>
           </div>
@@ -417,13 +420,13 @@ function GuestBadgesFallback() {
     <DashboardLayout>
       <div className="mt-2 pb-12 sm:mt-4">
         <PageHeader title="Badges" />
-        <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-6 py-12 text-center dark:border-white/10 dark:bg-[#131313]">
+        <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-6 py-12 text-center dark:border-white/10 dark:bg-surface">
           <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/[0.04]">
             <Lock className="h-5 w-5 text-gray-600 dark:text-gray-300" />
           </div>
           <h2 className="mt-4 text-lg font-medium text-gray-900 dark:text-white">Badges are earned, not given</h2>
           <p className="mt-1 max-w-sm text-sm text-gray-500 dark:text-gray-400">
-            Most of them stay hidden until you&apos;re halfway there. Sign in to start uncovering them.
+            Most of them stay hidden until you&apos;re halfway there. Log in to start uncovering them.
           </p>
           <Link href={withNext("/signup", "/badges")} className={`${btnPrimary} mt-5`}>
             Create a free account

@@ -216,3 +216,18 @@ test("profile visitors lists who came by and how often", async ({ page }) => {
   await expect(page.getByText("Kiran Mehta")).toBeVisible();
   await expect(page.getByText(/3/).first()).toBeVisible();
 });
+
+test("on a phone, a setting's switch stays at the right of its text", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await mockApp(page);
+  await page.goto("/settings#privacy");
+  await page.getByRole("tab", { name: "Privacy" }).click();
+  const toggle = page.getByRole("switch", { name: "Public profile" });
+  await expect(toggle).toBeVisible();
+  const label = (await page.getByText("Public profile", { exact: true }).boundingBox())!;
+  const help = (await page.getByText(/can see your activity/).boundingBox())!;
+  const box = (await toggle.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(help.x + help.width);
+  expect(box.y + box.height).toBeGreaterThan(label.y);
+  expect(box.y).toBeLessThan(help.y + help.height);
+});

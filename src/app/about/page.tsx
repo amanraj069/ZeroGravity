@@ -160,10 +160,10 @@ export default function AboutPage() {
         <div className={`${spaceCard} mx-auto max-w-[1400px]`}>
           <StarField count={60} maxTop={100} seed={11} />
           <AnimatedSection className="relative mx-auto max-w-6xl px-6 pb-12 pt-16 sm:px-8 sm:pb-16 sm:pt-24">
-            <h1 className="max-w-3xl text-4xl font-light leading-[1.1] tracking-tight sm:text-6xl">
+            <h1 className="max-w-3xl text-[2rem] font-light leading-[1.1] tracking-tight sm:text-6xl">
               A calmer way to plan, study and grow.
             </h1>
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/60 sm:text-lg">
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/60 sm:mt-6 sm:text-lg">
               ZeroGravity brings your goals, daily tasks, quizzes, notes and courses into one minimal workspace, so you
               spend less time managing your work and more time doing it.
             </p>
@@ -184,10 +184,10 @@ export default function AboutPage() {
       <section className={section}>
         <AnimatedSection className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-14">
           <div>
-            <h2 className="text-3xl font-light tracking-tight text-gray-900 dark:text-white sm:text-4xl">
+            <h2 className="text-2xl font-light tracking-tight text-gray-900 dark:text-white sm:text-4xl">
               Why we built it
             </h2>
-            <div className="mt-6 space-y-4 text-base leading-relaxed text-gray-600 dark:text-gray-400">
+            <div className="mt-4 space-y-4 text-sm leading-relaxed sm:mt-6 sm:text-base text-gray-600 dark:text-gray-400">
               <p>
                 Most productivity tools add complexity instead of removing it. You end up with one app for tasks,
                 another for notes, a spreadsheet for grades and nothing that tells you whether you&apos;re actually
@@ -260,11 +260,11 @@ export default function AboutPage() {
             />
           </div>
           <div className="flex flex-col p-6 sm:p-10">
-            <h3 className="text-2xl font-light tracking-tight text-gray-900 dark:text-white sm:text-3xl">
+            <h3 className="text-[22px] font-light tracking-tight text-gray-900 dark:text-white sm:text-3xl">
               {founder.name}
             </h3>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{founder.role}</p>
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-gray-600 dark:text-gray-400">
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-gray-600 sm:mt-6 sm:text-base dark:text-gray-400">
               Third-year B.Tech CSE student at IIIT Sri City. After working with complex task management systems, Aman
               saw that most tools add complexity rather than reduce it, and set out to build one that combines real
               depth with a minimal design: robust goal tracking, competitive elements and detailed progress monitoring.
@@ -337,19 +337,19 @@ export default function AboutPage() {
           <StarField count={40} maxTop={100} seed={12} />
           <AnimatedSection className="relative mx-auto flex max-w-6xl flex-col gap-8 px-6 py-14 sm:px-8 sm:py-20 md:flex-row md:items-end md:justify-between">
             <div>
-              <h2 className="text-3xl font-light tracking-tight sm:text-4xl">Help shape what comes next.</h2>
-              <p className="mt-3 max-w-xl text-base leading-relaxed text-white/60">
+              <h2 className="text-2xl font-light tracking-tight sm:text-4xl">Help shape what comes next.</h2>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/60 sm:mt-3 sm:text-base">
                 Ideas, feedback and bug reports go straight to the team, and many of them end up in the next release.
               </p>
             </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex flex-wrap gap-2 sm:flex-nowrap sm:gap-3">
               <Link href="/contact" className={primaryButton}>
                 Contact us
                 <ArrowRight size={16} className={buttonArrow} />
               </Link>
               <Link
                 href={isLoggedIn ? "/dashboard" : "/signup"}
-                className="inline-flex h-11 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] px-6 text-sm font-medium text-white transition-all hover:bg-white/[0.08] active:scale-[0.98]"
+                className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-lg border border-white/15 bg-white/[0.04] px-4 text-[13px] font-medium sm:h-11 sm:px-6 sm:text-sm text-white transition-all hover:bg-white/[0.08] active:scale-[0.98]"
               >
                 {isLoggedIn ? "Go to dashboard" : "Create a free account"}
               </Link>

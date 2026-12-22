@@ -8,7 +8,7 @@ import { landingContainer, sectionHeading } from "./styles";
 const faqs = [
   {
     id: "ai-quizzes",
-    question: "How does ZeroGravity generate personalized quizzes?",
+    question: "How does ZeroGravity generate personalised quizzes?",
     answer:
       "ZeroGravity uses AI to generate quizzes tailored to any topic you choose. Select your difficulty level, from beginner to the legendary GOD mode with multi-answer questions, and get instant, unique practice sets. Each quiz tracks your performance across multiple trials so you can see exactly how you're improving over time.",
   },

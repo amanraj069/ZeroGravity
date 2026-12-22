@@ -19,7 +19,7 @@
  *
  *   Controls              rounded-lg (8)
  *   Cards, dialogs        rounded-xl (12)
- *   Card padding          14 / 20              cardPad
+ *   Card padding          14 / 20              cardPad       (two-a-row quiz tiles: 12 / 20, quizCard)
  *   Page frame            max-w-6xl, 16 / 24 side padding     pageMain + pageContainer
  *                         paged lists: pager at the page's foot  pageMainPaged + pageContainerPaged
  *   Title row to content  16 / 24 below        <PageHeader> (hand-rolled title rows: mb-4 sm:mb-6)
@@ -53,7 +53,7 @@ export const btnSize =
 
 export const btnPrimary = `${btnSize} bg-gray-900 text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200`;
 
-export const btnSecondary = `${btnSize} border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-[#1a1a1a] dark:hover:text-white`;
+export const btnSecondary = `${btnSize} border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-surface dark:text-gray-200 dark:hover:bg-raised dark:hover:text-white`;
 
 export const btnDanger = `${btnSize} border border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/40 dark:text-red-400 dark:hover:bg-red-900/10`;
 
@@ -63,7 +63,7 @@ export const btnGhost = `${btnSize} text-gray-500 hover:bg-gray-100 hover:text-g
 export const btnSmSize =
   "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
-export const btnSm = `${btnSmSize} border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-[#1a1a1a] dark:hover:text-white`;
+export const btnSm = `${btnSmSize} border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-surface dark:text-gray-200 dark:hover:bg-raised dark:hover:text-white`;
 
 /** A 32px square button holding one 16px icon */
 export const btnIcon =
@@ -80,11 +80,11 @@ export const iconSize = "h-4 w-4";
 /** Size and shape of a text field, select or date input, without colours */
 export const fieldSize = "h-9 rounded-lg px-3 text-sm sm:h-10";
 
-export const field = `${fieldSize} w-full border border-gray-200 bg-white text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-gray-400 dark:border-white/10 dark:bg-[#131313] dark:text-white dark:focus:border-white/25`;
+export const field = `${fieldSize} w-full border border-gray-200 bg-white text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-gray-400 dark:border-white/10 dark:bg-surface dark:text-white dark:focus:border-white/25`;
 
 /** The search box of a toolbar: a label wrapping a 15px icon and a bare input */
 export const searchBox =
-  "flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg sm:h-10 border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-[#131313] dark:focus-within:border-white/25";
+  "flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg sm:h-10 border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-surface dark:focus-within:border-white/25";
 export const searchInput =
   "min-w-0 flex-1 !bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-white";
 
@@ -96,11 +96,23 @@ export const fieldLabel = "mb-1.5 block text-sm font-medium text-gray-700 dark:t
 
 // ─── Cards and text ──────────────────────────────────────────────────────────
 
-export const card = "rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#131313]";
+export const card = "rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-surface";
 export const cardPad = "p-3.5 sm:p-5";
 /** Quiet hover for a card that can be clicked: border and a 2px lift, nothing else */
 export const cardHover =
   "transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-gray-400 dark:hover:border-white/25";
+
+/**
+ * Quiz cards (Practice, Hosted, their Trash and the loading states). Two a row on phones, like
+ * Notes: the title gets the card's full width, so the delete / restore buttons move to the bottom
+ * right corner, and the foot keeps clear of them (its right padding is the page's).
+ */
+export const quizGrid = "grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3";
+export const quizCard = "min-h-[160px] p-3 max-[345px]:p-2.5 sm:min-h-[192px] sm:p-5";
+export const quizCardAction =
+  "flex shrink-0 items-end max-sm:absolute max-sm:bottom-1.5 max-sm:right-1 sm:-mr-1.5 sm:-mt-1.5";
+export const quizCardFoot =
+  "flex items-center justify-between gap-1.5 border-t border-gray-100 pt-3 dark:border-white/10";
 
 export const sectionTitle = "text-[15px] sm:text-base font-medium text-gray-900 dark:text-white";
 export const cardTitle = "text-sm font-medium leading-snug text-gray-900 dark:text-white sm:text-base";

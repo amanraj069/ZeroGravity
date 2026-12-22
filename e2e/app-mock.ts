@@ -1,5 +1,5 @@
 import { expect, type Page, type Route } from "@playwright/test";
-import { mockBackend } from "./notes-mock";
+import { mockBackend, type MockNote } from "./notes-mock";
 
 // In-memory stand-in for the whole backend (everything except notes, which e2e/notes-mock.ts
 // already covers). Shapes follow src/services/*.ts so the pages read them exactly as they read
@@ -225,6 +225,8 @@ export function defaultState() {
       badge("night-owl", "Night Owl", { category: "time", requirement: 10, current: 1, progress: 0.1 }),
     ],
     streak: { currentStreak: 4, longestStreak: 9, streakLast: localDate(daysFromNow(-1)), totalActiveTasks: 0, completedToday: 0 },
+    // Days a Future Voyager covers: { date, tasks, open }
+    coveredDays: [] as { date: string; tasks: number; open: number }[],
     leaderboard: {
       weekStart: "2026-12-07T00:00:00.000Z",
       weekEnd: "2026-12-13T23:59:59.000Z",
@@ -264,6 +266,47 @@ export interface MockOptions {
   state?: (s: AppState) => void;
   /** Start with nothing in localStorage about badges, like a first visit on this browser */
   freshBrowser?: boolean;
+  /** Notes the account has (e2e/notes-mock.ts, which serves them) */
+  notes?: MockNote[];
+}
+
+/**
+ * Stand in for the practice quiz generator, which answers line by line while it works: the test
+ * sends each line itself. Call before page.goto; everything else still goes to mockApp.
+ */
+export async function mockQuizGeneration(page: Page) {
+  await page.addInitScript(() => {
+    const realFetch = window.fetch;
+    const w = window as unknown as { __quiz: { body?: unknown; send: (l: unknown) => void; end: () => void; drop: () => void } };
+    window.fetch = (input, init) => {
+      if (!String(input).endsWith("/api/practice-quizzes/generate")) return realFetch(input, init);
+      const text = new TextEncoder();
+      const stream = new ReadableStream<Uint8Array>({
+        start(c) {
+          w.__quiz = {
+            body: JSON.parse(String(init?.body)),
+            send: (line) => c.enqueue(text.encode(`${JSON.stringify(line)}\n`)),
+            end: () => c.close(),
+            drop: () => c.error(new TypeError("network error")),
+          };
+        },
+      });
+      return Promise.resolve(new Response(stream, { headers: { "content-type": "application/x-ndjson" } }));
+    };
+  });
+  type Quiz = { __quiz: { body?: Json; send: (l: unknown) => void; end: () => void; drop: () => void } };
+  return {
+    body: () => page.evaluate(() => (window as unknown as Quiz).__quiz.body),
+    progress: (stage: string, done = 0, total = 0) =>
+      page.evaluate((l) => (window as unknown as Quiz).__quiz.send(l), { type: "progress", stage, done, total }),
+    result: (body: Json) =>
+      page.evaluate((l) => {
+        const { __quiz } = window as unknown as Quiz;
+        __quiz.send(l);
+        __quiz.end();
+      }, { type: "result", status: 200, ...body }),
+    drop: () => page.evaluate(() => (window as unknown as Quiz).__quiz.drop()),
+  };
 }
 
 /**
@@ -290,7 +333,7 @@ export async function mockApp(page: Page, opts: MockOptions = {}) {
   const devServer = (url: URL) => (url.hostname === "localhost" || url.hostname === "127.0.0.1") && url.port === "3000";
   await page.route((url) => !devServer(url) && !url.pathname.startsWith("/api/"), (route) => route.abort());
   await page.routeWebSocket((url) => !devServer(url), () => {});
-  await mockBackend(page, []);
+  await mockBackend(page, opts.notes ?? []);
   await page.addInitScript(
     ({ signedIn, userId, seenBadges, revealedBadges }) => {
       if (!signedIn) localStorage.removeItem("authToken");
@@ -548,6 +591,14 @@ export async function mockApp(page: Page, opts: MockOptions = {}) {
           ...(t.isCompletedToday ? { pointsAwarded: 10 } : { pointsDeducted: 10 }),
           totalPoints: state.user.points,
         });
+      }
+      if (p === "/api/daily-tasks/covered-days" && m === "GET") return ok(route, { days: state.coveredDays });
+      if (p === "/api/daily-tasks/covered-days/done" && m === "POST") {
+        const day = state.coveredDays.find((d) => d.date === body?.date)!;
+        const tasksMarked = day.open;
+        day.open = 0;
+        state.tasks.forEach((t) => (t.isCompletedToday = true));
+        return ok(route, { date: day.date, tasksMarked, currentStreak: state.streak.currentStreak });
       }
       const oneTask = p.match(/^\/api\/daily-tasks\/([^/]+)$/);
       if (oneTask) {

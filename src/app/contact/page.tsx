@@ -135,8 +135,8 @@ export default function ContactPage() {
     <div className="flex-1 bg-white dark:bg-[#0a0a0a]">
       <div className="mx-auto grid max-w-6xl gap-12 px-6 py-14 sm:px-8 sm:py-24 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
         <AnimatedSection>
-          <h1 className="text-4xl font-light tracking-tight text-gray-900 dark:text-white sm:text-5xl">Get in touch</h1>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-gray-600 dark:text-gray-400">
+          <h1 className="text-[2rem] font-light leading-tight tracking-tight text-gray-900 dark:text-white sm:text-5xl">Get in touch</h1>
+          <p className="mt-3 max-w-md text-sm leading-relaxed sm:mt-5 sm:text-base text-gray-600 dark:text-gray-400">
             Have an idea, some feedback or a bug to report? Send a message and it goes straight to the team.
           </p>
 
@@ -188,7 +188,7 @@ export default function ContactPage() {
                       onChange={handleChange}
                       required
                       autoComplete="name"
-                      className={`${field} h-11`}
+                      className={`${field} h-10 sm:h-11`}
                       placeholder="Your full name"
                     />
                   </div>
@@ -202,7 +202,7 @@ export default function ContactPage() {
                       onChange={handleChange}
                       required
                       autoComplete="email"
-                      className={`${field} h-11`}
+                      className={`${field} h-10 sm:h-11`}
                       placeholder="you@example.com"
                     />
                   </div>
@@ -219,7 +219,7 @@ export default function ContactPage() {
                     value={formData.contactNumber}
                     onChange={handleChange}
                     autoComplete="tel"
-                    className={`${field} h-11`}
+                    className={`${field} h-10 sm:h-11`}
                     placeholder="Your phone number"
                   />
                 </div>
@@ -251,7 +251,7 @@ export default function ContactPage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-gray-900 px-6 text-sm font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
+                  className="group inline-flex h-10 w-full sm:h-11 items-center justify-center gap-2 rounded-lg bg-gray-900 px-6 text-sm font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
                 >
                   {isLoading ? "Sending…" : "Send message"}
                   {!isLoading && <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />}

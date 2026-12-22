@@ -31,8 +31,8 @@ export default function PageHeader({ title, subtitle, wideSubtitle, actions, bac
       <div className="flex min-w-0 items-center gap-3">
         <BackButton href={backHref} />
         <div className="min-w-0">
-          <h1 className="truncate text-[22px] font-light text-black dark:text-white sm:text-3xl">{title}</h1>
-          {subtitle && <p className="mt-0.5 truncate text-sm text-gray-600 dark:text-gray-400 sm:hidden">{subtitle}</p>}
+          <h1 className="truncate text-[22px] max-[345px]:text-xl font-light text-black dark:text-white sm:text-3xl">{title}</h1>
+          {subtitle && <p className="mt-0.5 truncate text-[13px] text-gray-600 dark:text-gray-400 sm:hidden">{subtitle}</p>}
         </div>
       </div>
       {side && <p className={sideSubtitle}>{side}</p>}

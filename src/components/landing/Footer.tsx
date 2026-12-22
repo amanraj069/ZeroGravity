@@ -26,7 +26,7 @@ const COLUMNS: { title: string; links: { label: string; short?: string; href: st
   {
     title: "Contact",
     links: [
-      { label: "Help", href: "/help" },
+      { label: "Help & support", href: "/help" },
       { label: "Contact us", href: "/contact" },
       { label: "LinkedIn", href: "https://www.linkedin.com/in/amanraj-iiits", external: true },
       { label: "Email", href: "mailto:amanraj3567@gmail.com", external: true },
@@ -42,7 +42,7 @@ const externalLinkProps = (href: string) =>
 export default function LandingFooter() {
   const link = "text-[13px] sm:text-sm text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white";
   return (
-    <footer className="border-t border-gray-200 bg-[#f7f7f8] dark:border-white/[0.06] dark:bg-[#0a0a0a]">
+    <footer className="border-t border-gray-200 bg-panel dark:border-white/[0.06] dark:bg-[#0a0a0a]">
       <div
         className={`${landingContainer} grid grid-cols-3 gap-x-4 gap-y-7 pb-7 pt-9 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 sm:py-14 md:grid-cols-[1.5fr_1fr_1fr_1fr]`}
       >

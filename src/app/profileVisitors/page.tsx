@@ -79,7 +79,7 @@ export default function ProfileVisitors() {
   if (authLoading || loading) {
     return (
       <ZeroGravityLoading
-        title="Loading Profile Visitors"
+        title="Loading profile visitors"
         subtitle="Fetching profile visitors..."
         showNavigation={false}
       />
@@ -102,7 +102,7 @@ export default function ProfileVisitors() {
     <DashboardLayout>
       <div className="mt-2 sm:mt-4">
         {header}
-        <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-6 py-14 text-center dark:border-white/10 dark:bg-[#131313]">
+        <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-6 py-14 text-center dark:border-white/10 dark:bg-surface">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100 text-gray-600 dark:bg-white/[0.06] dark:text-gray-300">
             {icon}
           </div>
@@ -162,7 +162,7 @@ export default function ProfileVisitors() {
                 {totalVisits} {totalVisits === 1 ? "visit" : "visits"}
               </span>
             </div>
-            <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white dark:divide-white/[0.06] dark:border-white/10 dark:bg-[#131313]">
+            <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white dark:divide-white/[0.06] dark:border-white/10 dark:bg-surface">
               {rows.map((item) => {
                 const visitor = item.visitor;
                 return (

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight, ChevronsUpDown, Lock, LogIn, LogOut, UserPlus, Menu, PanelLeft, Settings, User as UserIcon, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -12,12 +12,16 @@ import NotificationBell from "@/components/NotificationBell";
 import StreakIcon from "@/components/StreakIcon";
 import CreditsPill from "@/components/credits/CreditsPill";
 import BadgeUnlockWatcher from "@/components/badges/BadgeUnlockWatcher";
+import SectionTour from "@/components/tour/SectionTour";
 import { HELP_ITEM, NAV_GROUPS, isActive, sectionFor, type NavItem } from "./navigation";
 import { usePendingNavigation } from "./usePendingNavigation";
 import RouteSkeleton from "./RouteSkeleton";
+import PageSlot from "@/components/PageSlot";
 import { isGuestAppPath, isGuestLockedPath } from "./shellRoutes";
 import LockedPage from "./LockedPage";
 import { withNext } from "@/lib/nextPath";
+import SidebarResizer from "./SidebarResizer";
+import { isSidebarCollapsed, setSidebarCollapsed, useSidebarCollapsed } from "@/lib/sidebar";
 import { useHasUnreadNotifications } from "@/hooks/useUnreadNotifications";
 import AvatarPlaceholder from "@/components/AvatarPlaceholder";
 
@@ -69,14 +73,15 @@ function NavLink({
         href={item.href}
         data-no-pending
         onClick={onNavigate}
-        title={collapsed ? `${item.label} (sign in to open)` : undefined}
+        title={collapsed ? `${item.label} (log in to open)` : undefined}
         aria-current={active ? "page" : undefined}
+        data-sidebar-row
         className={`pressable press-soft group flex items-center gap-3 rounded-lg transition-colors ${roomy ? "h-10 text-sm" : "h-9 text-sm"} ${
           collapsed ? "justify-center px-0" : "px-2.5"
         } ${
           active
             ? "bg-white font-medium text-gray-900 shadow-sm ring-1 ring-black/[0.04] dark:bg-white/[0.08] dark:text-white dark:shadow-none dark:ring-0"
-            : "text-gray-400 hover:bg-gray-200/50 hover:text-gray-700 dark:text-gray-500 dark:hover:bg-white/[0.04] dark:hover:text-gray-300"
+            : "text-gray-500 hover:bg-black/[0.04] hover:text-gray-700 dark:text-gray-500 dark:hover:bg-white/[0.04] dark:hover:text-gray-300"
         }`}
       >
         <span className="relative shrink-0">
@@ -86,13 +91,13 @@ function NavLink({
             className={active ? "text-gray-900 dark:text-white" : "text-gray-400/80 dark:text-gray-600"}
           />
           {collapsed && (
-            <Lock size={10} strokeWidth={2.25} className="absolute -bottom-1 -right-1.5 rounded-sm bg-[#ededf0] text-gray-500 dark:bg-[#070707] dark:text-gray-400" />
+            <Lock size={10} strokeWidth={2.25} className="absolute -bottom-1 -right-1.5 rounded-sm bg-canvas text-gray-500 dark:text-gray-400" />
           )}
         </span>
         {!collapsed && (
           <>
-            <span className="flex-1 truncate">{item.label}</span>
-            <Lock size={14} className="shrink-0 text-gray-400 transition-colors group-hover:text-gray-600 dark:text-gray-600 dark:group-hover:text-gray-400" aria-label="Locked" />
+            <span data-sidebar-label className="flex-1 truncate">{item.label}</span>
+            <Lock data-sidebar-label size={14} className="shrink-0 text-gray-400 transition-colors group-hover:text-gray-600 dark:text-gray-600 dark:group-hover:text-gray-400" aria-label="Locked" />
           </>
         )}
       </Link>
@@ -104,13 +109,14 @@ function NavLink({
       onClick={onNavigate}
       title={collapsed ? item.label : undefined}
       aria-current={active ? "page" : undefined}
+      data-sidebar-row
       // Current section: contrast, not colour (a soft filled pill, full-strength text and icon)
       className={`pressable press-soft group flex items-center gap-3 rounded-lg transition-colors ${roomy ? "h-10 text-sm" : "h-9 text-sm"} ${
         collapsed ? "justify-center px-0" : "px-2.5"
       } ${
         active
           ? "bg-white font-medium text-gray-900 shadow-sm ring-1 ring-black/[0.04] dark:bg-white/[0.08] dark:text-white dark:shadow-none dark:ring-0"
-          : "text-gray-500 hover:bg-gray-200/50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.04] dark:hover:text-gray-100"
+          : "text-gray-600 hover:bg-black/[0.04] hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.04] dark:hover:text-gray-100"
       }`}
     >
       <span className="relative shrink-0">
@@ -120,17 +126,17 @@ function NavLink({
           className={`transition-colors ${
             active
               ? "text-gray-900 dark:text-white"
-              : "text-gray-400 group-hover:text-gray-600 dark:text-gray-500 dark:group-hover:text-gray-300"
+              : "text-gray-500 group-hover:text-gray-700 dark:text-gray-500 dark:group-hover:text-gray-300"
           }`}
         />
         {dot && (
           <span
-            className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-red-500 ring-2 ring-[#ededf0] dark:ring-[#070707]"
+            className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-red-500 ring-2 ring-canvas"
             aria-label="Needs attention"
           />
         )}
       </span>
-      {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
+      {!collapsed && <span data-sidebar-label className="flex-1 truncate">{item.label}</span>}
     </Link>
   );
 }
@@ -184,7 +190,7 @@ function AccountMenu({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             transition={{ duration: 0.15 }}
             role="menu"
-            className={`absolute bottom-full z-50 mb-2 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#0f0f0f] ${
+            className={`absolute bottom-full z-50 mb-2 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-surface ${
               collapsed ? "left-0 w-56" : "inset-x-0"
             }`}
           >
@@ -228,13 +234,13 @@ function AccountMenu({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
         <Avatar />
         {!collapsed && (
           <>
-            <span className="min-w-0 flex-1">
+            <span data-sidebar-label className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium text-gray-900 dark:text-white">
                 {user ? `${user.firstName} ${user.lastName}` : " "}
               </span>
-              <span className="block truncate text-xs text-gray-500">{user ? `@${user.username}` : " "}</span>
+              <span className="block truncate text-xs text-gray-600 dark:text-gray-400">{user ? `@${user.username}` : " "}</span>
             </span>
-            <ChevronsUpDown size={14} className="shrink-0 text-gray-400" />
+            <ChevronsUpDown data-sidebar-label size={14} className="shrink-0 text-gray-400" />
           </>
         )}
       </button>
@@ -272,7 +278,7 @@ function GuestAccount({ collapsed, pathname }: { collapsed: boolean; pathname: s
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             transition={{ duration: 0.15 }}
             role="menu"
-            className={`absolute bottom-full z-50 mb-2 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#0f0f0f] ${
+            className={`absolute bottom-full z-50 mb-2 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-surface ${
               collapsed ? "left-0 w-56" : "inset-x-0"
             }`}
           >
@@ -299,11 +305,11 @@ function GuestAccount({ collapsed, pathname }: { collapsed: boolean; pathname: s
         <GenericAvatar />
         {!collapsed && (
           <>
-            <span className="min-w-0 flex-1">
+            <span data-sidebar-label className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium text-gray-900 dark:text-white">Guest</span>
-              <span className="block truncate text-xs text-gray-500">Not signed in</span>
+              <span className="block truncate text-xs text-gray-600 dark:text-gray-400">Not logged in</span>
             </span>
-            <ChevronsUpDown size={14} className="shrink-0 text-gray-400" />
+            <ChevronsUpDown data-sidebar-label size={14} className="shrink-0 text-gray-400" />
           </>
         )}
       </button>
@@ -348,18 +354,18 @@ function SidebarContent({
   return (
     <div className="flex h-full flex-col">
       {/* Logo row: same height as the top bar */}
-      <div className={`flex shrink-0 items-center ${roomy ? "h-14 sm:h-16" : "h-16"} ${collapsed ? "justify-center px-0" : "px-4"}`}>
+      <div data-sidebar-row className={`flex shrink-0 items-center ${roomy ? "h-14 sm:h-16" : "h-16"} ${collapsed ? "justify-center px-0" : "px-4"}`}>
         <Link
           href="/"
           onClick={onNavigate}
           title="ZeroGravity home"
           className={`font-light tracking-tight text-gray-900 transition-opacity hover:opacity-80 dark:text-white text-xl`}
         >
-          {collapsed ? "Z" : "ZeroGravity"}
+          Z{!collapsed && <span data-sidebar-label>eroGravity</span>}
         </Link>
       </div>
 
-      <nav className={`scrollbar-hide flex-1 overflow-y-auto pb-4 ${collapsed ? "px-2.5" : "px-3"}`} aria-label="Main">
+      <nav data-sidebar-pad className={`scrollbar-hide flex-1 overflow-y-auto pb-4 ${collapsed ? "px-2.5" : "px-3"}`} aria-label="Main">
         {NAV_GROUPS.map((group, i) => (
           <div key={group.label} role="group" aria-label={group.label} className="mt-1">
             {/* A thin line between groups instead of headings, so expanded and collapsed look alike */}
@@ -388,8 +394,8 @@ function SidebarContent({
       </nav>
 
       {/* Help, then you */}
-      <div className={`shrink-0 space-y-1.5 border-t border-gray-200 py-3 dark:border-white/[0.06] ${collapsed ? "px-2.5" : "px-3"}`}>
-        {/* data-tour: what the welcome tour points at (components/tour/WelcomeTour) */}
+      <div data-sidebar-pad className={`shrink-0 space-y-1.5 border-t border-gray-200 py-3 dark:border-white/[0.06] ${collapsed ? "px-2.5" : "px-3"}`}>
+        {/* data-tour: what the tours point at (components/tour/tours.ts) */}
         <div data-tour="help">
           <NavLink item={HELP_ITEM} pathname={pathname} collapsed={collapsed} onNavigate={onNavigate} roomy={roomy} />
         </div>
@@ -417,14 +423,14 @@ export function MobileNavDrawer({ open, onClose, pathname }: { open: boolean; on
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm"
+            className="fixed inset-0 z-[60] bg-scrim backdrop-blur-sm"
           />
           <motion.aside
             initial={{ x: "-100%" }}
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
             transition={{ type: "spring", stiffness: 380, damping: 36 }}
-            className="fixed inset-y-0 left-0 z-[70] w-[min(20rem,85vw)] border-r border-gray-200 bg-[#ededf0] shadow-2xl dark:border-white/[0.06] dark:bg-[#070707]"
+            className="fixed inset-y-0 left-0 z-[70] w-[min(20rem,85vw)] border-r border-gray-200 bg-canvas shadow-2xl dark:border-white/[0.06]"
           >
             <button
               type="button"
@@ -443,17 +449,17 @@ export function MobileNavDrawer({ open, onClose, pathname }: { open: boolean; on
 }
 
 /**
- * The frame for every logged-in app page: a sidebar with all sections (collapsible on desktop,
- * a drawer on mobile) and a 64px top bar. Pages render inside unchanged.
+ * The frame for every logged-in app page: a sidebar with all sections (on desktop it can be resized
+ * and collapsed; a drawer on mobile) and a 64px top bar. Pages render inside unchanged.
  */
 export default function AppShell({ children, fullScreen = false }: { children: React.ReactNode; fullScreen?: boolean }) {
   const pathname = usePathname() || "";
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, isLoading } = useAuth();
   const guest = useIsGuest();
   // Signed out on a section that needs an account: its locked view instead of the page
   const locked = guest && isGuestLockedPath(pathname);
   const { user } = useAuth();
-  const [collapsed, setCollapsed] = useState(false);
+  const collapsed = useSidebarCollapsed();
   const [mobileOpen, setMobileOpen] = useState(false);
   // The page that was just clicked, shown straight away while it loads
   const pendingPath = usePendingNavigation(pathname, samePage);
@@ -461,32 +467,34 @@ export default function AppShell({ children, fullScreen = false }: { children: R
   const section = sectionFor(shownPath);
 
   // Remember the collapsed state per account, so a new account always starts with the
-  // sidebar open (read after mount so server and client render the same first)
+  // sidebar open. Until it's known whose it is, and for guests, it stays as it was last seen
+  // (lib/sidebarBoot.ts)
   const collapsedKey = user?.userId ? `${COLLAPSED_KEY}:${user.userId}` : null;
   const collapsedKeyRef = useRef(collapsedKey);
   collapsedKeyRef.current = collapsedKey;
   useEffect(() => {
+    if (isLoading) return;
     try {
       localStorage.removeItem(COLLAPSED_KEY); // old browser-wide setting
-      setCollapsed(!!collapsedKey && localStorage.getItem(collapsedKey) === "1");
+      if (collapsedKey) setSidebarCollapsed(localStorage.getItem(collapsedKey) === "1");
     } catch {}
-  }, [collapsedKey]);
-  const toggleCollapsed = () =>
-    setCollapsed((c) => {
-      try {
-        if (collapsedKeyRef.current) localStorage.setItem(collapsedKeyRef.current, c ? "0" : "1");
-      } catch {}
-      return !c;
-    });
+  }, [collapsedKey, isLoading]);
+  const setCollapsed = useCallback((value: boolean) => {
+    try {
+      if (collapsedKeyRef.current) localStorage.setItem(collapsedKeyRef.current, value ? "1" : "0");
+    } catch {}
+    setSidebarCollapsed(value);
+  }, []);
+  const toggleCollapsed = useCallback(() => setCollapsed(!isSidebarCollapsed()), [setCollapsed]);
 
-  // Tell page overlays how wide the sidebar is (--shell-left in globals.css)
+  // Tell page overlays there is a sidebar to stay clear of (--shell-left in globals.css)
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.shell = collapsed ? "collapsed" : "open";
+    root.dataset.shell = "";
     return () => {
       delete root.dataset.shell;
     };
-  }, [collapsed]);
+  }, []);
 
   // ⌘B / Ctrl+B toggles the sidebar
   useEffect(() => {
@@ -500,15 +508,13 @@ export default function AppShell({ children, fullScreen = false }: { children: R
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [toggleCollapsed]);
 
   // Close the mobile drawer whenever the page changes
   useEffect(() => setMobileOpen(false), [pathname]);
 
   // Breadcrumb: "Dashboard › Page"; on the dashboard itself just "Dashboard"
   const onDashboard = section?.label === "Dashboard";
-  const sidebarWidth = collapsed ? "lg:w-[68px]" : "lg:w-60";
-  const contentOffset = collapsed ? "lg:pl-[68px]" : "lg:pl-60";
   const memberActions = isLoggedIn ? (
     <>
       {/* Their pop-ups are placed against this wrapper, so all three end at the bell's right edge */}
@@ -526,16 +532,19 @@ export default function AppShell({ children, fullScreen = false }: { children: R
 
   return (
     // Three tones: canvas (frame + sidebar) -> page panel (floats, a step lighter) -> cards (another step)
-    <div className="min-h-[100dvh] bg-[#ededf0] dark:bg-[#070707]">
+    <div className="min-h-[100dvh] bg-canvas">
       {/* Desktop: covers the 8px gap above the floating panel so scrolled content doesn't peek through */}
-      <div className="fixed inset-x-0 top-0 z-30 hidden h-2 bg-[#ededf0] dark:bg-[#070707] lg:block" aria-hidden />
+      <div className="fixed inset-x-0 top-0 z-30 hidden h-2 bg-canvas lg:block" aria-hidden />
 
       {/* Desktop sidebar */}
       <aside
+        id="app-sidebar"
         data-app-chrome
-        className={`fixed inset-y-0 left-0 z-40 hidden bg-[#ededf0] transition-[width] duration-200 dark:bg-[#070707] lg:block ${sidebarWidth}`}
+        data-app-sidebar
+        className="fixed inset-y-0 left-0 z-40 hidden w-[var(--sidebar-now)] bg-canvas transition-[width] duration-200 lg:block"
       >
         <SidebarContent pathname={shownPath} collapsed={collapsed} />
+        <SidebarResizer collapsed={collapsed} onCollapse={setCollapsed} />
       </aside>
 
       {/* Mobile drawer */}
@@ -543,19 +552,20 @@ export default function AppShell({ children, fullScreen = false }: { children: R
 
       {/* Content column */}
       <div
-        className={`flex flex-col transition-[padding] duration-200 ${contentOffset} ${
+        data-app-column
+        className={`flex flex-col transition-[padding] duration-200 lg:pl-[var(--sidebar-now)] ${
           fullScreen ? "h-[100dvh] overflow-hidden" : "min-h-[100dvh]"
         }`}
       >
         <div
-          className={`flex flex-1 flex-col bg-[#f7f7f8] dark:bg-[#0c0c0c] lg:mr-2 lg:mt-2 lg:rounded-t-2xl lg:border lg:border-gray-200 lg:shadow-sm dark:lg:border-white/[0.07] ${
+          className={`flex flex-1 flex-col bg-panel lg:mr-2 lg:mt-2 lg:rounded-t-2xl lg:border lg:border-gray-200 lg:shadow-sm dark:lg:border-white/[0.07] ${
             fullScreen ? "min-h-0 overflow-hidden lg:border-b-0" : "lg:mb-2 lg:rounded-b-2xl"
           }`}
         >
         {/* Top bar: 56px on phones, 64px on tablets, 56px + 8px gap on desktop, so overlays start at the same line */}
         <header
           data-app-chrome
-          className={`z-40 flex h-14 shrink-0 items-center gap-2.5 border-b border-gray-200 bg-[#f7f7f8]/80 px-4 backdrop-blur-md dark:border-white/[0.06] dark:bg-[#0c0c0c]/80 sm:h-16 sm:gap-3 sm:px-6 lg:h-14 lg:rounded-t-2xl ${
+          className={`z-40 flex h-14 shrink-0 items-center gap-2 border-b border-gray-200 bg-panel/80 px-4 backdrop-blur-md dark:border-white/[0.06] sm:h-16 sm:gap-3 sm:px-6 lg:h-14 lg:rounded-t-2xl ${
             // Full-screen pages (Notes) don't scroll the window, so the bar sits in place there
             fullScreen ? "relative" : "sticky top-0 lg:top-2"
           }`}
@@ -581,8 +591,9 @@ export default function AppShell({ children, fullScreen = false }: { children: R
 
           {section && (
             <>
-              <span className="h-4 w-px bg-gray-200 dark:bg-white/10" aria-hidden />
-              <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
+              {/* Not on phones: its room lets the longest page names show in full */}
+              <span className="hidden h-4 w-px bg-gray-200 dark:bg-white/10 sm:block" aria-hidden />
+              <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px] sm:text-sm">
                 {/* Phones: just the page name, there's no room for the trail */}
                 {!onDashboard && !guest && (
                   <span className="hidden items-center gap-1.5 sm:flex">
@@ -648,13 +659,14 @@ export default function AppShell({ children, fullScreen = false }: { children: R
             key={pageKey(pathname)}
             className={`page-enter flex flex-1 flex-col ${fullScreen ? "min-h-0" : ""} ${pendingPath ? "hidden" : ""}`}
           >
-            {locked ? <LockedPage pathname={pathname} /> : children}
+            {locked ? <LockedPage pathname={pathname} /> : <PageSlot>{children}</PageSlot>}
           </div>
           {pendingPath && <RouteSkeleton path={pageKey(pendingPath.split("?")[0])} />}
         </main>
         {isLoggedIn && (
           <>
             <BadgeUnlockWatcher />
+            <SectionTour />
           </>
         )}
         </div>

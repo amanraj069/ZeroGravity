@@ -2,6 +2,7 @@
 
 import { Note } from "@/services/notesService";
 import { Plus, Search, Star, Trash2, RotateCcw } from "lucide-react";
+import { shortDate } from "@/lib/dates";
 
 interface NotesListProps {
   notes: Note[];
@@ -30,7 +31,7 @@ function formatDate(date: string) {
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}d ago`;
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return shortDate(d, now);
 }
 
 function getPreview(content: string) {
@@ -216,8 +217,8 @@ export default function NotesList({
                           }}
                           title={
                             note.favorite
-                              ? "Remove from favorites"
-                              : "Add to favorites"
+                              ? "Remove from favourites"
+                              : "Add to favourites"
                           }
                           className="p-1 text-gray-400 hover:text-yellow-500 rounded"
                         >

@@ -74,7 +74,7 @@ function StreakIsland({ values, loading }: { values: ProfileStatValues; loading?
       </svg>
       {streaks.map((s, i) => (
         <div key={s.label} className={`flex items-center ${i > 0 ? "border-l border-gray-200 dark:border-white/10" : ""}`}>
-          <div className="flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-3.5">
+          <div className="flex items-center gap-3 px-4 py-3 max-[345px]:gap-2 max-[345px]:px-2.5 sm:px-5 sm:py-3.5">
             <Flame className={`h-6 w-6 shrink-0 ${s.tone}`} fill={s.fill} strokeWidth={1.5} />
             {/* Label after the number in the markup order a <dl> wants, number on top on screen */}
             <div className="flex flex-col-reverse">
@@ -168,7 +168,7 @@ export function ProfileHero({
   return (
     <section
       aria-label="Profile"
-      className="relative flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#131313]"
+      className="relative flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-surface"
     >
       {/* A faint glow in the colour of the badge on show */}
       {glowBadgeId && (
@@ -289,7 +289,7 @@ export function BadgeShowcase({
   return (
     <section
       aria-label="Badges"
-      className="flex flex-col rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-[#131313] sm:p-5"
+      className="flex flex-col rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-surface sm:p-5"
     >
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-medium text-gray-900 dark:text-white">Badges</h3>
@@ -398,7 +398,7 @@ export function BadgeShowcase({
 
 // The art tier is the rarity people see; a hidden badge brings its tier along as its only clue
 const tierOf = (b: BadgeProgress): Tier => (b.hidden && b.tier ? b.tier : badgeTier(b.id));
-const cardShell = "flex flex-col rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-[#131313] sm:p-5";
+const cardShell = "flex flex-col rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-surface sm:p-5";
 
 /** The three locked badges you're closest to, each with how far along you are */
 export function NextBadges({ badges, loading }: { badges?: BadgeProgress[]; loading?: boolean }) {

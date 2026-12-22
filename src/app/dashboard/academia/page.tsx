@@ -288,7 +288,7 @@ export default function AcademiaPage() {
             <div className="flex items-center gap-3">
               <BackButton />
               <div className="min-w-0 flex-1">
-                <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">
+                <h1 className="text-[22px] sm:text-3xl font-light text-black dark:text-white">
                   Academia
                 </h1>
               </div>
@@ -304,10 +304,10 @@ export default function AcademiaPage() {
                         }
                       }}
                       // One line, the same 36px box as the header buttons on other pages
-                      className="inline-flex h-9 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 transition-colors hover:border-gray-300 dark:border-white/10 dark:bg-[#131313] dark:hover:border-white/20"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 sm:h-9 sm:gap-2 sm:px-3.5 transition-colors hover:border-gray-300 dark:border-white/10 dark:bg-surface dark:hover:border-white/20"
                     >
-                      <span className="text-sm text-gray-500 dark:text-gray-400">CGPA</span>
-                      <span className="text-base font-semibold tabular-nums text-gray-900 dark:text-white">
+                      <span className="text-[13px] text-gray-500 dark:text-gray-400 sm:text-sm">CGPA</span>
+                      <span className="text-sm font-semibold sm:text-base tabular-nums text-gray-900 dark:text-white">
                         {cgpaResult.cgpa !== null
                           ? cgpaResult.cgpa.toFixed(2)
                           : "—"}
@@ -394,7 +394,7 @@ export default function AcademiaPage() {
                       }
                     }}
                     onDragLeave={handleDragLeave}
-                    className={`group border border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010] hover:border-gray-300 dark:hover:border-white/20 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] shadow-sm transition-all duration-300 p-4 sm:p-5 relative cursor-move rounded-xl ${draggedSemesterId === semester.semesterId
+                    className={`group border border-gray-200 dark:border-white/10 bg-white dark:bg-surface hover:border-gray-300 dark:hover:border-white/20 hover:bg-gray-50 dark:hover:bg-raised shadow-sm transition-all duration-300 p-4 sm:p-5 relative cursor-move rounded-xl ${draggedSemesterId === semester.semesterId
                       ? "opacity-90 z-50"
                       : ""
                       } ${dragOverIndex === index &&
@@ -420,7 +420,7 @@ export default function AcademiaPage() {
                               handleCancelEdit();
                             }
                           }}
-                          className="w-full h-10 rounded-lg px-3 border-2 border-gray-300 dark:border-gray-600 bg-white dark:bg-[#252525] text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent text-sm font-medium"
+                          className="w-full h-10 rounded-lg px-3 border-2 border-gray-300 dark:border-gray-600 bg-white dark:bg-high text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent text-sm font-medium"
                           autoFocus
                         />
                         <div className="flex gap-2">
@@ -432,7 +432,7 @@ export default function AcademiaPage() {
                           </button>
                           <button
                             onClick={handleCancelEdit}
-                            className={`${btnSmSize} bg-gray-200 dark:bg-[#252525] text-gray-800 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600`}
+                            className={`${btnSmSize} bg-gray-200 dark:bg-high text-gray-800 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600`}
                           >
                             Cancel
                           </button>
@@ -524,7 +524,7 @@ export default function AcademiaPage() {
                           className="flex flex-col h-full cursor-pointer"
                         >
                           {navigatingTo === `/dashboard/academia/${semester.semesterId}` && (
-                            <div className="absolute inset-0 bg-white/50 dark:bg-[#101010]/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-30 transition-all">
+                            <div className="absolute inset-0 bg-white/50 dark:bg-surface/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-30 transition-all">
                               <div className="w-7 h-7 border-[3px] border-black dark:border-white border-t-transparent rounded-full animate-spin" />
                             </div>
                           )}
@@ -566,7 +566,7 @@ export default function AcademiaPage() {
                             );
                           })()}
                           <div className="mt-auto flex items-center text-gray-400 dark:text-gray-500 group-hover:text-black dark:group-hover:text-white transition-colors text-xs">
-                            <span className="mr-2">View Details</span>
+                            <span className="mr-2">View details</span>
                             <span className="transform group-hover:translate-x-1 transition-transform duration-300">
                               →
                             </span>
@@ -581,6 +581,7 @@ export default function AcademiaPage() {
               {/* Beside the last semester, or across the row when there is none beside it */}
               <AddTile
                 label="Add semester"
+                tour="semester-add"
                 onClick={handleAddSemester}
                 busy={addingSemester}
                 className={`min-h-[111px] sm:min-h-[120px] ${semesters.length % 2 === 0 ? "md:col-span-2 md:h-14 md:min-h-0" : ""}`}
@@ -591,9 +592,11 @@ export default function AcademiaPage() {
 
         {/* The page's one-line description: pinned to the bottom of the page while the semesters are
             few, and pushed down after them (scrolling with the page) once there are more */}
-        <p className="mt-auto flex items-center justify-center gap-1.5 pt-6 text-xs text-gray-500 dark:text-gray-400 sm:pt-8">
-          <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          Your academics are stored in encrypted format
+        <p className="mt-auto flex justify-center pt-6 text-xs text-gray-500 dark:text-gray-400 sm:pt-8">
+          <span className="flex items-center gap-1.5">
+            <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            Your academics are stored in encrypted format
+          </span>
         </p>
       </div>
     </DashboardLayout>

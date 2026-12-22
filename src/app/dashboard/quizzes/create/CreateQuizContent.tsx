@@ -228,7 +228,7 @@ export default function CreateQuizContent({
   if (isLoading || loadingExisting)
     return (
       <ZeroGravityLoading
-        title="Loading Quiz Creator"
+        title="Loading quiz creator"
         subtitle="Preparing your quiz..."
         showNavigation={false}
       />
@@ -256,7 +256,7 @@ export default function CreateQuizContent({
                 onClick={saveCurrent}
                 disabled={saving}
               >
-                {saving ? "Saving..." : "Save Progress"}
+                {saving ? "Saving..." : "Save progress"}
               </button>
               <button
                 className="px-6 py-2 bg-black text-white hover:bg-gray-800 transition-colors text-sm font-medium rounded-lg"
@@ -305,7 +305,7 @@ export default function CreateQuizContent({
               </div>
               <div className="mt-4">
                 <button
-                  className="w-full border border-gray-200 dark:border-white/15 p-2 text-sm bg-gray-50 dark:bg-[#1a1a1a] text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-[#252525] transition-all font-medium rounded-lg"
+                  className="w-full border border-gray-200 dark:border-white/15 p-2 text-sm bg-gray-50 dark:bg-raised text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-high transition-all font-medium rounded-lg"
                   onClick={() => {
                     setJsonInput(JSON.stringify(questions, null, 2));
                     setShowJsonModal(true);
@@ -393,10 +393,10 @@ export default function CreateQuizContent({
 
               {/* Question Content */}
               <div className="p-6 space-y-6 min-h-[400px]">
-                {/* Question Text Input */}
+                {/* Question text Input */}
                 <div>
                   <label className="block text-sm font-medium text-gray-900 mb-2">
-                    Question Text
+                    Question text
                   </label>
                   <input
                     className="w-full border border-gray-300 px-4 py-3 text-base focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all rounded-lg"
@@ -408,10 +408,10 @@ export default function CreateQuizContent({
                   />
                 </div>
 
-                {/* Answer Options */}
+                {/* Answer options */}
                 <div>
                   <label className="block text-sm font-medium text-gray-900 mb-3">
-                    Answer Options
+                    Answer options
                   </label>
                   <div className="space-y-3">
                     {(q?.options || []).map((o, oi) => (
@@ -485,7 +485,7 @@ export default function CreateQuizContent({
                         disabled={questions.length >= 100}
                         title="Add question"
                       >
-                        Add Question ({questions.length}/100)
+                        Add question ({questions.length}/100)
                       </button>
                       <button
                         className="px-4 py-2 border border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
@@ -511,7 +511,7 @@ export default function CreateQuizContent({
       </main>
 
       {showJsonModal && (
-        <div className="zg-dialog-backdrop fixed inset-0 left-[var(--shell-left)] z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-6 py-4 sm:p-4">
+        <div className="zg-dialog-backdrop fixed inset-0 left-[var(--shell-left)] z-50 flex items-center justify-center bg-scrim backdrop-blur-sm px-6 py-4 sm:p-4">
           <div className="zg-dialog bg-transparent w-full max-w-4xl p-6 shadow-xl flex flex-col gap-4 max-h-[90dvh] rounded-xl">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-light text-gray-900 dark:text-gray-100">
@@ -539,13 +539,13 @@ export default function CreateQuizContent({
 
             <div className="flex gap-2">
               <button
-                className="px-4 py-2 border border-gray-300 dark:border-white/15 text-sm font-medium bg-gray-50 dark:bg-[#1a1a1a] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#252525] transition-colors rounded-lg"
+                className="px-4 py-2 border border-gray-300 dark:border-white/15 text-sm font-medium bg-gray-50 dark:bg-raised text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-high transition-colors rounded-lg"
                 onClick={() => {
                   const format = [
                     {
                       text: "Sample Question?",
                       options: [
-                        { key: "A", text: "Correct Option", isCorrect: true },
+                        { key: "A", text: "Correct option", isCorrect: true },
                         {
                           key: "B",
                           text: "Incorrect Option 1",
@@ -588,7 +588,7 @@ export default function CreateQuizContent({
 
             <div className="flex justify-end gap-3 pt-2">
               <button
-                className="px-6 py-2 text-sm border border-gray-300 dark:border-white/15 font-medium text-black dark:text-white hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors rounded-lg"
+                className="px-6 py-2 text-sm border border-gray-300 dark:border-white/15 font-medium text-black dark:text-white hover:bg-gray-50 dark:hover:bg-raised transition-colors rounded-lg"
                 onClick={() => setShowJsonModal(false)}
               >
                 Cancel
@@ -642,7 +642,7 @@ export default function CreateQuizContent({
                   }
                 }}
               >
-                Replace & Apply JSON
+                Replace & apply JSON
               </button>
             </div>
           </div>

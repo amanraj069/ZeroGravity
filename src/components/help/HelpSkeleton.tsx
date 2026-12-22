@@ -1,12 +1,12 @@
 import { DashboardLayout } from "@/components/dashboard";
 import PageHeader from "@/components/PageHeader";
 
-/** Loading state of the Help page: the guide cards, two across */
+/** Loading state of Help & support: the guide cards, two across */
 export default function HelpSkeleton() {
   return (
     <DashboardLayout>
       <div className="mt-2 sm:mt-4">
-        <PageHeader title="Help" />
+        <PageHeader title="Help & support" />
         <div className="h-6 w-20 rounded skeleton" />
         <div className="mt-3 grid grid-cols-1 gap-3 sm:mt-4 md:grid-cols-2">
           {Array.from({ length: 8 }, (_, i) => (

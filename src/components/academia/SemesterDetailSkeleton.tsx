@@ -8,12 +8,12 @@ export function CoursesListSkeleton() {
       {[...Array(4)].map((_, i) => (
         <div
           key={i}
-          className="border border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010] shadow-sm rounded-xl px-4 py-5 sm:px-5 sm:py-6"
+          className="border border-gray-200 dark:border-white/10 bg-white dark:bg-surface shadow-sm rounded-xl px-4 py-5 sm:px-5 sm:py-6"
         >
           <div className="flex items-start justify-between">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3 mb-3">
-                {/* Course Name Skeleton */}
+                {/* Course name Skeleton */}
                 <div className="w-40 sm:w-64 h-[21px] sm:h-[22px] rounded-md skeleton" />
               </div>
               <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
@@ -51,7 +51,7 @@ export default function SemesterDetailSkeleton() {
         <PageHeader
           backHref="/dashboard/academia"
           title={<span className="inline-block h-6 w-40 rounded-lg align-middle skeleton sm:h-7 sm:w-56" />}
-          subtitle="Manage your Courses"
+          subtitle="Manage your courses"
           actions={<div className="h-9 w-[70px] rounded-lg skeleton sm:w-[118px]" />}
         />
 

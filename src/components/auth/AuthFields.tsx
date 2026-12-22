@@ -4,16 +4,16 @@ import { forwardRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 
 export const inputClass =
-  "w-full h-11 px-3.5 rounded-lg border border-gray-300 dark:border-white/15 bg-white dark:bg-white/[0.03] text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 outline-none transition focus:border-gray-900 focus:ring-4 focus:ring-gray-900/5 dark:focus:border-white/40 dark:focus:ring-white/10";
+  "w-full h-10 px-3 sm:h-11 sm:px-3.5 rounded-lg border border-gray-300 dark:border-white/15 bg-white dark:bg-white/[0.03] text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 outline-none transition focus:border-gray-900 focus:ring-4 focus:ring-gray-900/5 dark:focus:border-white/40 dark:focus:ring-white/10";
 
 export const otpInputClass =
-  "w-full h-12 rounded-lg border border-gray-300 dark:border-white/15 bg-white dark:bg-white/[0.03] text-center text-lg font-semibold text-gray-900 dark:text-white outline-none transition focus:border-gray-900 focus:ring-4 focus:ring-gray-900/5 dark:focus:border-white/40 dark:focus:ring-white/10";
+  "w-full h-11 sm:h-12 rounded-lg border border-gray-300 dark:border-white/15 bg-white dark:bg-white/[0.03] text-center text-lg font-semibold text-gray-900 dark:text-white outline-none transition focus:border-gray-900 focus:ring-4 focus:ring-gray-900/5 dark:focus:border-white/40 dark:focus:ring-white/10";
 
 export function AuthHeader({ title, subtitle }: { title: string; subtitle: React.ReactNode }) {
   return (
-    <div className="mb-8">
-      <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">{title}</h1>
-      <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{subtitle}</p>
+    <div className="mb-6 sm:mb-8">
+      <h1 className="text-[22px] font-semibold leading-tight sm:text-2xl tracking-tight text-gray-900 dark:text-white">{title}</h1>
+      <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400 sm:mt-2">{subtitle}</p>
     </div>
   );
 }
@@ -59,7 +59,7 @@ export function PasswordField(props: Omit<TextFieldProps, "type">) {
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "Hide password" : "Show password"}
-          className="h-11 w-11 flex items-center justify-center text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
+          className="h-10 w-10 sm:h-11 sm:w-11 flex items-center justify-center text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
         >
           {visible ? <EyeOff size={16} /> : <Eye size={16} />}
         </button>
@@ -78,7 +78,7 @@ export function SubmitButton({ loading, loadingText, children, disabled, ...prop
     <button
       type="submit"
       disabled={disabled || loading}
-      className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 dark:bg-white text-sm font-medium text-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      className="w-full h-10 sm:h-11 inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 dark:bg-white text-sm font-medium text-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       {...props}
     >
       {loading && <Loader2 size={16} className="animate-spin" />}

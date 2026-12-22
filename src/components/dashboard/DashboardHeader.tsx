@@ -34,7 +34,7 @@ export default function DashboardHeader({ onLogout }: DashboardHeaderProps) {
             onClick={onLogout}
             className="text-white dark:text-black bg-black dark:bg-white hover:bg-gray-800 dark:hover:bg-gray-200 text-sm border border-transparent dark:border-white/10 px-4 py-2 transition-colors"
           >
-            Logout
+            Log out
           </button>
         </div>
       </div>

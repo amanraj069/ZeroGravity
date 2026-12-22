@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type CSSProperties, type ReactNode, type SVGProps } from "react";
+import { useId, useRef, type CSSProperties, type ReactNode, type SVGProps } from "react";
 
 /**
  * Quiz props in the badges' material (see components/shop/PowerUpArt): dark enamel plates in a
@@ -177,6 +177,125 @@ export function QuestionCoinArt() {
       <Stamp id={id} x="48" y="61" textAnchor="middle" fontSize="36" fontWeight="700">
         ?
       </Stamp>
+    </svg>
+  );
+}
+
+/** Where things sit on the answer sheet; the pencil over it uses the same numbers */
+const SHEET = { rows: 5, row: 27, top: 50, side: 22, gap: 16, numberW: 26, bubbleW: 21, tickW: 20 };
+
+export function sheetLayout(questions: number, options: number) {
+  const columns = Math.max(1, Math.ceil(questions / SHEET.rows));
+  const columnW = SHEET.numberW + options * SHEET.bubbleW + SHEET.tickW;
+  const w = SHEET.side * 2 + columns * columnW + (columns - 1) * SHEET.gap;
+  const h = SHEET.top + SHEET.rows * SHEET.row + 18;
+  /** Centre of a question's first bubble */
+  const at = (i: number) => ({
+    x: SHEET.side + Math.floor(i / SHEET.rows) * (columnW + SHEET.gap) + SHEET.numberW + SHEET.bubbleW / 2,
+    y: SHEET.top + (i % SHEET.rows) * SHEET.row + SHEET.row / 2,
+  });
+  // The ground shadow needs a little more under the sheet
+  return { columns, columnW, w, h, viewH: h + 14, at };
+}
+
+/**
+ * A clipped answer sheet, five questions to a column, a row of lettered bubbles for each. Blank
+ * rows are only engraved; a written one fills in with metal, a checked one gets a tick. When
+ * several change at once they follow each other down the sheet. Opacity only.
+ */
+export function AnswerSheetArt({
+  questions,
+  options = 4,
+  written = 0,
+  checked = 0,
+}: {
+  questions: number;
+  options?: number;
+  written?: number;
+  checked?: number;
+}) {
+  const id = useIds();
+  const { columns, columnW, w, h, viewH, at } = sheetLayout(questions, options);
+  // How many were already filled before this change: the new ones are staggered from there
+  const from = useRef({ written: 0, checked: 0, prevWritten: 0, prevChecked: 0 });
+  const seen = from.current;
+  if (seen.written !== written) {
+    seen.prevWritten = seen.written;
+    seen.written = written;
+  }
+  if (seen.checked !== checked) {
+    seen.prevChecked = seen.checked;
+    seen.checked = checked;
+  }
+  const fade = (on: boolean, i: number, prev: number): CSSProperties => ({
+    opacity: on ? 1 : 0,
+    transition: `opacity 360ms ease-out ${on ? Math.max(0, i - prev) * 45 : 0}ms`,
+  });
+  const small = { textAnchor: "middle" as const, fontWeight: 700 };
+
+  return (
+    <svg {...svg(w, viewH)} className="block">
+      <Defs id={id} w={w} h={h} />
+      <ellipse cx={w / 2} cy={h + 6} rx={w * 0.42} ry="6" fill={`url(#${id("shadow")})`} />
+      <rect x="2" y="10" width={w - 4} height={h - 12} rx="16" {...rimFill(id)} />
+      <rect x="7" y="15" width={w - 14} height={h - 22} rx="11.5" {...enamelFill(id)} />
+      <rect x="7" y="15" width={w - 14} height={h - 22} rx="11.5" {...lip} />
+      {/* The clip, over the top edge */}
+      <rect x={w / 2 - 13} y="2" width="26" height="14" rx="5" {...rimFill(id)} />
+      <rect x={w / 2 - 34} y="9" width="68" height="17" rx="5" {...rimFill(id)} />
+      <line x1={w / 2 - 26} y1="17.5" x2={w / 2 + 26} y2="17.5" stroke="#000000" strokeOpacity="0.35" />
+
+      {Array.from({ length: columns - 1 }, (_, c) => {
+        const x = SHEET.side + (c + 1) * (columnW + SHEET.gap) - SHEET.gap / 2;
+        return (
+          <g key={c}>
+            <line x1={x} y1={SHEET.top} x2={x} y2={h - 20} stroke="#000000" strokeOpacity="0.6" />
+            <line x1={x + 0.8} y1={SHEET.top} x2={x + 0.8} y2={h - 20} stroke="#ffffff" strokeOpacity="0.07" strokeWidth="0.5" />
+          </g>
+        );
+      })}
+
+      {Array.from({ length: questions }, (_, i) => {
+        const { x, y } = at(i);
+        const numberX = x - SHEET.bubbleW / 2 - 13;
+        const bubbles = Array.from({ length: options }, (_, o) => ({ cx: x + o * SHEET.bubbleW, letter: "ABCDE"[o] }));
+        const tickX = x + (options - 0.5) * SHEET.bubbleW + 3;
+        return (
+          <g key={i}>
+            <text {...small} x={numberX} y={y + 3} fontSize="8.5" fill="#ffffff" fillOpacity="0.2">
+              {i + 1}
+            </text>
+            {bubbles.map((b) => (
+              <g key={b.letter} fill="none">
+                <circle cx={b.cx} cy={y} r="7.6" stroke="#000000" strokeOpacity="0.7" strokeWidth="1.2" />
+                <circle cx={b.cx} cy={y + 0.7} r="7.6" stroke="#ffffff" strokeOpacity="0.13" strokeWidth="0.6" />
+              </g>
+            ))}
+            <g style={fade(i < written, i, seen.prevWritten)}>
+              <text {...small} x={numberX} y={y + 3} fontSize="8.5" fill={METAL.soft}>
+                {i + 1}
+              </text>
+              {bubbles.map((b) => (
+                <g key={b.letter}>
+                  <circle cx={b.cx} cy={y} r="7.6" fill="#1c1c20" stroke={METAL.mid} strokeWidth="1.2" />
+                  <text {...small} x={b.cx} y={y + 2.7} fontSize="7.5" fill={METAL.soft}>
+                    {b.letter}
+                  </text>
+                </g>
+              ))}
+            </g>
+            <path
+              d={`M${tickX} ${y}l3 3.2l5.6 -6.4`}
+              fill="none"
+              stroke="#34d399"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={fade(i < checked, i, seen.prevChecked)}
+            />
+          </g>
+        );
+      })}
     </svg>
   );
 }

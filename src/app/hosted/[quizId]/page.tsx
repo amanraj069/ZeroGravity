@@ -558,7 +558,7 @@ export default function HostedQuizPage() {
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-sm font-semibold transition-colors duration-300 sm:h-9 sm:w-9 ${
                       correct
                         ? "border-green-500 bg-green-500 text-white"
-                        : "border-gray-200 bg-white text-gray-700 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200"
+                        : "border-gray-200 bg-white text-gray-700 dark:border-white/10 dark:bg-surface dark:text-gray-200"
                     }`}
                   >
                     {option.key}

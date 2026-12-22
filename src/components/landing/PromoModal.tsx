@@ -76,7 +76,7 @@ export function PromoModal({ open, onClose, count, claiming, onClaim, lifetime =
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-scrim backdrop-blur-sm"
           />
           <motion.div
             role="dialog"
@@ -115,7 +115,7 @@ export function PromoModal({ open, onClose, count, claiming, onClaim, lifetime =
             <button
               onClick={onClaim}
               disabled={claiming}
-              className="mt-6 w-full h-11 inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 dark:bg-white text-sm font-medium text-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors disabled:opacity-50"
+              className="mt-6 w-full h-10 sm:h-11 inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 dark:bg-white text-sm font-medium text-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors disabled:opacity-50"
             >
               {claiming && <Loader2 size={16} className="animate-spin" />}
               Claim your Pro account

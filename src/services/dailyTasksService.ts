@@ -20,6 +20,21 @@ export interface DailyTask {
   updatedAt: string;
 }
 
+/**
+ * What happens to tasks saved onto days a Future Voyager covers: marked done like the rest of the
+ * day (what the server does when it isn't told), or left to do.
+ */
+export type CoveredDaysChoice = "done" | "open";
+
+/** A day, today or later, that a Future Voyager covers */
+export interface CoveredDay {
+  /** YYYY-MM-DD */
+  date: string;
+  tasks: number;
+  /** Tasks on it that aren't done, because the user kept them to do or added them before */
+  open: number;
+}
+
 export interface CreateDailyTaskData {
   title: string;
   description?: string;
@@ -28,6 +43,7 @@ export interface CreateDailyTaskData {
   dateEnded: string;
   dailyStartTime?: string;
   dailyEndTime?: string;
+  coveredDays?: CoveredDaysChoice;
 }
 
 export interface UpdateDailyTaskData extends Partial<CreateDailyTaskData> {
@@ -40,6 +56,8 @@ export interface DailyTasksAnalytics {
   streakLast: string | null;
   totalActiveTasks: number;
   completedToday: number;
+  /** A Future Voyager covers today, so it is done even with no tasks on it */
+  coveredToday?: boolean;
 }
 
 export interface CompletionHistory {
@@ -278,6 +296,29 @@ class DailyTasksService {
     return data.data;
   }
 
+  // The days from today on that a Future Voyager covers
+  async getCoveredDays(): Promise<CoveredDay[]> {
+    const response = await apiCallWithAuth(API_ENDPOINTS.DAILY_TASKS.COVERED_DAYS);
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || `Request failed with status ${response.status}`);
+    }
+    return data.data.days;
+  }
+
+  // Mark what is left on a covered day as done. The pass was used already, so it costs nothing.
+  async completeCoveredDay(date: string): Promise<{ date: string; tasksMarked: number; currentStreak: number }> {
+    const response = await apiCallWithAuth(API_ENDPOINTS.DAILY_TASKS.COMPLETE_COVERED_DAY, {
+      method: "POST",
+      body: JSON.stringify({ date }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || `Request failed with status ${response.status}`);
+    }
+    return data.data;
+  }
+
   // Get completion history
   async getCompletionHistory(
     startDate?: string,
@@ -348,13 +389,14 @@ class DailyTasksService {
   // is safe to repeat: tasks an earlier attempt saved are skipped, not doubled.
   async bulkCreateStudyTasks(
     tasks: StudyPlanTaskInput[],
-    planId?: string
+    planId?: string,
+    coveredDays?: CoveredDaysChoice
   ): Promise<BulkCreateResponse> {
     const response = await apiCallWithAuth(
       API_ENDPOINTS.STUDY_PLANNER.BULK_CREATE,
       {
         method: "POST",
-        body: JSON.stringify({ tasks, planId }),
+        body: JSON.stringify({ tasks, planId, coveredDays }),
       }
     );
 

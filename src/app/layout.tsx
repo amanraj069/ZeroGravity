@@ -6,6 +6,7 @@ import AppLayout from "@/components/AppLayout";
 import ScrollRestoration from "@/components/ScrollRestoration";
 import ChunkErrorRecovery from "@/components/ChunkErrorRecovery";
 import { SITE_NAME, SITE_URL } from "@/config/site";
+import { SIDEBAR_BOOT_SCRIPT } from "@/lib/sidebarBoot";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -132,6 +133,7 @@ export default function RootLayout({
             `,
           }}
         />
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_BOOT_SCRIPT }} />
         <Providers googleClientId={googleClientId}>
           <ScrollRestoration />
           <ChunkErrorRecovery />

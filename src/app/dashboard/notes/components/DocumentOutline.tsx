@@ -22,10 +22,10 @@ export const DocumentOutline: React.FC<DocumentOutlineProps> = ({
   if (!showOutline) return null;
 
   return (
-    <div className="w-56 min-w-[224px] border-l border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#111111] overflow-y-auto flex-shrink-0">
+    <div className="w-56 min-w-[224px] border-l border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-surface overflow-y-auto flex-shrink-0">
       <div className="px-3 py-2.5 border-b border-gray-200 dark:border-gray-800">
         <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-          Document Outline
+          Document outline
         </h3>
       </div>
       {headings.length === 0 ? (

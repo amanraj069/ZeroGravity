@@ -33,10 +33,11 @@ import {
 import { BackButton } from "@/components/BackButton";
 import { sideSubtitle } from "@/components/PageHeader";
 import { PracticeQuizDetailsSkeleton } from "@/components/quizzes/PracticeQuizDetailsSkeleton";
-import { PadlockArt } from "@/components/quizzes/QuizArt";
+import { PadlockArt, StopwatchArt } from "@/components/quizzes/QuizArt";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import AiButton from "@/components/ui/AiButton";
 import { useNavigateTo } from "@/lib/useNavigateTo";
+import { clearHandedOffQuiz, handedOffQuiz } from "@/lib/quizHandoff";
 import {
   btnPrimary,
   btnSecondary,
@@ -53,7 +54,8 @@ import {
  * One page per practice quiz: what it is, how each trial went, and the answers. It used to be two
  * pages (details, then insights); /insights now redirects here.
  *
- *   header     back, quiz name, generated date, Category insights + Take / Retake
+ *   header     back, quiz name, generated date, Category insights + Take / Retake (from the first
+ *              trial on: before it, the big tile holds the one button there is to press)
  *   overview   one bento grid: the picked trial's ring and counts, the trial picker, best score
  *              and trials left, with questions, time per question, difficulty and topics at its foot
  *   answers    locked until the quiz is given up (padlock card), then a filterable breakdown
@@ -87,7 +89,7 @@ function verdictFor(question: PracticeQuizQuestion, attempt?: PracticeAttempt): 
 }
 
 const formatDate = (iso: string, withYear = true) =>
-  new Date(iso).toLocaleDateString(undefined, {
+  new Date(iso).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     ...(withYear ? { year: "numeric" } : {}),
@@ -100,9 +102,11 @@ export default function PracticeQuizPage() {
   const params = useParams();
   const quizId = params.quizId as string;
 
-  const [quiz, setQuiz] = useState<PracticeQuiz | null>(null);
+  // Straight from generating it, the quiz is already here and shows without a skeleton
+  const [quiz, setQuiz] = useState<PracticeQuiz | null>(() => handedOffQuiz(quizId));
   const [attempts, setAttempts] = useState<PracticeAttempt[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!quiz);
+  useEffect(clearHandedOffQuiz, []);
   const [selectedAttemptId, setSelectedAttemptId] = useState("");
   const [isUnlocking, setIsUnlocking] = useState(false);
   // Latest click wins: another button or link cancels this spinner (see useNavigateTo)
@@ -144,6 +148,7 @@ export default function PracticeQuizPage() {
 
   const trialsLeft = quiz.isGivenUp ? 0 : Math.max(0, quiz.maxTrials - attempts.length);
   const canTake = !quiz.isGivenUp && trialsLeft > 0;
+  const untaken = canTake && attempts.length === 0;
   const takeUrl = `/dashboard/quizzes/practice/${quizId}/take`;
   const preferredCategory = quiz.categories?.find((c) => c !== "General") || quiz.categories?.[0] || "General";
   const progressUrl = `/dashboard/quizzes/practice/progress?category=${encodeURIComponent(preferredCategory)}`;
@@ -225,15 +230,19 @@ export default function PracticeQuizPage() {
                 </div>
               </div>
               <p className={sideSubtitle}>Generated {formatDate(quiz.createdAt)}</p>
-              <div className="hidden shrink-0 items-center gap-2 sm:flex">
+              {!untaken && (
+                <div className="hidden shrink-0 items-center gap-2 sm:flex">
+                  {insightsButton}
+                  {takeButton}
+                </div>
+              )}
+            </div>
+            {!untaken && (
+              <div className="mt-3 flex items-center gap-2 sm:hidden">
                 {insightsButton}
                 {takeButton}
               </div>
-            </div>
-            <div className="mt-3 flex items-center gap-2 sm:hidden">
-              {insightsButton}
-              {takeButton}
-            </div>
+            )}
           </div>
 
           {/* Overview and trials, one bento grid */}
@@ -243,6 +252,9 @@ export default function PracticeQuizPage() {
             selected={selectedAttempt}
             trialsLeft={trialsLeft}
             onSelect={setSelectedAttemptId}
+            onTake={handleTake}
+            onTakeHover={() => router.prefetch(takeUrl)}
+            taking={navigatingTo === takeUrl}
           />
 
           {/* Answers */}
@@ -296,7 +308,8 @@ function TileLabel({ icon: Icon, children }: { icon: LucideIcon; children: React
  *
  * The row is as tall as the picked trial's tile: the two numbers share one card of rows and the
  * picker's bars take what height is left, so nothing stretches around empty space.
- * Before the first trial the same tiles show empty, so the page keeps its shape.
+ * Before the first trial the big tile invites you to take the quiz; the others show empty, so the
+ * page keeps its shape.
  */
 function QuizBento({
   quiz,
@@ -304,12 +317,18 @@ function QuizBento({
   selected,
   trialsLeft,
   onSelect,
+  onTake,
+  onTakeHover,
+  taking,
 }: {
   quiz: PracticeQuiz;
   attempts: PracticeAttempt[];
   selected?: PracticeAttempt;
   trialsLeft: number;
   onSelect: (id: string) => void;
+  onTake: () => void;
+  onTakeHover: () => void;
+  taking: boolean;
 }) {
   const best = attempts.reduce<PracticeAttempt | null>((b, a) => (!b || a.score > b.score ? a : b), null);
   const times = (quiz.questions ?? []).map((q) => q.timePerQuestion ?? quiz.timePerQuestion);
@@ -342,7 +361,17 @@ function QuizBento({
 
   return (
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-      <TrialResult attempt={selected} questions={quiz.questions} givenUp={quiz.isGivenUp} />
+      {attempts.length === 0 && trialsLeft > 0 ? (
+        <FirstTrial
+          questions={quiz.numberOfQuestions}
+          seconds={times.length ? times.reduce((sum, t) => sum + t, 0) : quiz.numberOfQuestions * quiz.timePerQuestion}
+          onTake={onTake}
+          onTakeHover={onTakeHover}
+          taking={taking}
+        />
+      ) : (
+        <TrialResult attempt={selected} questions={quiz.questions} />
+      )}
       <TrialPicker attempts={attempts} maxTrials={quiz.maxTrials} selected={selected} onSelect={onSelect} />
 
       {/* The two numbers as one card of rows: label over value on phones, side by side from 640px */}
@@ -412,16 +441,51 @@ function QuizBento({
   );
 }
 
-/** The big tile: the picked trial's ring, date and points, and its correct / wrong / skipped counts */
-function TrialResult({
-  attempt,
+/** The big tile of a quiz nobody has taken yet: what it asks of you, and the button that starts it */
+function FirstTrial({
   questions,
-  givenUp,
+  seconds,
+  onTake,
+  onTakeHover,
+  taking,
 }: {
-  attempt?: PracticeAttempt;
-  questions?: PracticeQuizQuestion[];
-  givenUp: boolean;
+  questions: number;
+  seconds: number;
+  onTake: () => void;
+  onTakeHover: () => void;
+  taking: boolean;
 }) {
+  const minutes = Math.ceil(seconds / 60);
+  return (
+    <div className={`${card} zg-rise col-span-2 flex items-center gap-4 p-4 sm:gap-6 sm:p-5`}>
+      <div className="zg-prop w-[84px] shrink-0 sm:w-[112px]" style={{ "--r": "-6deg" } as React.CSSProperties}>
+        <StopwatchArt />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className={sectionTitle}>Ready when you are</p>
+        <p className="mt-1 max-w-sm text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+          {questions} questions, {minutes} {minutes === 1 ? "minute" : "minutes"} at most.
+        </p>
+        <button
+          type="button"
+          onClick={onTake}
+          onMouseEnter={onTakeHover}
+          className={`${btnPrimary} mt-3 sm:mt-4 sm:px-5`}
+        >
+          {taking ? (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+          ) : (
+            <Play className="h-4 w-4 fill-current" />
+          )}
+          Take quiz
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** The big tile: the picked trial's ring, date and points, and its correct / wrong / skipped counts */
+function TrialResult({ attempt, questions }: { attempt?: PracticeAttempt; questions?: PracticeQuizQuestion[] }) {
   const r = 50;
   const track = (
     <circle cx="56" cy="56" r={r} fill="none" strokeWidth="6" className="stroke-gray-100 dark:stroke-white/[0.06]" />
@@ -441,9 +505,7 @@ function TrialResult({
         <div className="min-w-0">
           <p className="text-sm sm:text-[15px] font-medium text-gray-900 dark:text-white">No trials yet</p>
           <p className="mt-1 max-w-sm text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-            {givenUp
-              ? "You gave up before taking it. The answers are open below."
-              : "Your score and how each answer went show here after your first try."}
+            You gave up before taking it. The answers are open below.
           </p>
         </div>
       </div>
@@ -632,7 +694,7 @@ function LockedAnswers({ trialsLeft, busy, onUnlock }: { trialsLeft: number; bus
           type="button"
           onClick={onUnlock}
           disabled={busy}
-          className={`${trialsLeft > 0 ? btnSecondary : btnPrimary} flex-1 sm:flex-none`}
+          className={trialsLeft > 0 ? btnSecondary : btnPrimary}
         >
           {busy ? (
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />

@@ -21,11 +21,14 @@ import {
 } from "lucide-react";
 import { modalButtonPrimary, modalButtonSecondary, modalField, modalLabel } from "@/components/ui/Modal";
 import {
+  CoveredDay,
+  CoveredDaysChoice as CoveredDaysChoiceValue,
   dailyTasksService,
   StudyPlanTask,
   StudyPlanTaskInput,
 } from "@/services/dailyTasksService";
 import SlidingTabs from "@/components/ui/SlidingTabs";
+import CoveredDaysChoice from "./CoveredDaysChoice";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface StudyPlannerModalProps {
@@ -36,9 +39,12 @@ interface StudyPlannerModalProps {
   onAddSelectedTasks: (
     tasks: StudyPlanTaskInput[],
     planId?: string,
+    onCovered?: CoveredDaysChoiceValue,
   ) => Promise<void>;
   initialPrompt?: string;
   initialStyle?: string;
+  /** Days a Future Voyager covers */
+  coveredDays?: CoveredDay[];
 }
 
 // The limits the server enforces (services/studyPlanner/budget.js). They are
@@ -163,6 +169,7 @@ export default function StudyPlannerModal({
   onAddSelectedTasks,
   initialPrompt = "",
   initialStyle = "balanced",
+  coveredDays = [],
 }: StudyPlannerModalProps) {
   const [spTopic, setSpTopic] = useState(initialPrompt);
   const [spStartDate, setSpStartDate] = useState(getLocalDateString());
@@ -180,6 +187,7 @@ export default function StudyPlannerModal({
   // Two screens: the settings, and the plan they produced
   const [view, setView] = useState<"form" | "plan">("form");
   const [spIsSaving, setSpIsSaving] = useState(false);
+  const [onCovered, setOnCovered] = useState<CoveredDaysChoiceValue>("done");
   const [spError, setSpError] = useState<string | null>(null);
   const [spNotice, setSpNotice] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -340,6 +348,7 @@ export default function StudyPlannerModal({
           key: t.key,
         })),
         spPlanId,
+        newlyCovered.length > 0 ? onCovered : undefined,
       );
 
       // Saved: only now is it safe to let go of the plan
@@ -349,6 +358,7 @@ export default function StudyPlannerModal({
       setSpPlanMeta(null);
       setSpNotice(null);
       setSpTopic("");
+      setOnCovered("done");
       setView("form");
     } catch {
       setSpError(
@@ -371,6 +381,9 @@ export default function StudyPlannerModal({
 
   const selectedTasks = spPlan.filter((t) => t.selected);
   const selectedMinutes = selectedTasks.reduce((sum, t) => sum + (t.estimatedMinutes || 0), 0);
+  // Picked tasks that fall on days a Future Voyager covers
+  const onCoveredDays = selectedTasks.filter((t) => coveredDays.some((d) => d.date === t.date));
+  const newlyCovered = coveredDays.filter((d) => onCoveredDays.some((t) => t.date === d.date));
   const allSelected = spPlan.length > 0 && selectedTasks.length === spPlan.length;
 
   const setSelected = (match: (task: StudyPlanTask, idx: number) => boolean, selected: boolean) =>
@@ -386,7 +399,7 @@ export default function StudyPlannerModal({
 
   return createPortal(
     <div
-      className={`fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-40 flex items-center justify-center bg-black/60 px-6 py-4 sm:p-4 overflow-hidden transition-all duration-300 ease-out ${
+      className={`fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-40 flex items-center justify-center bg-scrim px-6 py-4 sm:p-4 overflow-hidden transition-all duration-300 ease-out ${
         isOpen && isAnimating
           ? "opacity-100 backdrop-blur-sm"
           : "opacity-0 backdrop-blur-none pointer-events-none"
@@ -397,7 +410,7 @@ export default function StudyPlannerModal({
         role="dialog"
         aria-modal="true"
         aria-label="AI Planner"
-        className={`bg-white dark:bg-[#131313] w-full max-w-2xl border border-gray-200 dark:border-white/10 shadow-2xl flex flex-col max-h-full rounded-xl overflow-hidden relative transition-all duration-300 ease-out ${
+        className={`bg-white dark:bg-surface w-full max-w-2xl border border-gray-200 dark:border-white/10 shadow-2xl flex flex-col max-h-full rounded-xl overflow-hidden relative transition-all duration-300 ease-out ${
           isOpen && isAnimating
             ? "scale-100 opacity-100 translate-y-0"
             : "scale-[0.97] opacity-0 translate-y-4"
@@ -503,7 +516,7 @@ export default function StudyPlannerModal({
                     }))}
                     active={style.id}
                     onChange={setSelectedStyle}
-                    className={tabsInDialog}
+                    className={`${tabsInDialog} max-sm:[&>button]:!px-1 max-sm:[&>button]:!text-[11px]`}
                   />
                 </div>
                 <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{style.description}</p>
@@ -657,7 +670,7 @@ export default function StudyPlannerModal({
                     return (
                       <section key={date}>
                         {/* Stays in view while its tasks scroll under it */}
-                        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-white py-2.5 dark:bg-[#131313]">
+                        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-white py-2.5 dark:bg-surface">
                           <button
                             type="button"
                             role="checkbox"
@@ -729,6 +742,17 @@ export default function StudyPlannerModal({
                 </div>
               </>
             )}
+          </div>
+        )}
+
+        {view === "plan" && newlyCovered.length > 0 && (
+          <div className="flex-shrink-0 border-t border-gray-200 px-5 py-4 dark:border-white/10">
+            <CoveredDaysChoice
+              days={newlyCovered}
+              tasks={onCoveredDays.length}
+              value={onCovered}
+              onChange={setOnCovered}
+            />
           </div>
         )}
 

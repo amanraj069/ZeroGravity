@@ -621,7 +621,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
         show((await toggleFavoriteApi(id)).favorite);
       } catch (err) {
         show(before);
-        actionFailed("update favorites", err);
+        actionFailed("update favourites", err);
       }
     },
     [actionFailed],
@@ -835,7 +835,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
   const backLabel = activeCategory
     ? `Back to ${activeCategory === "__uncategorised" ? "Uncategorised" : activeCategory}`
     : sidebarView === "favorites"
-      ? "Back to Favorites"
+      ? "Back to Favourites"
       : sidebarView === "shared"
         ? "Back to Shared"
         : sidebarView === "trash"
@@ -907,7 +907,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 420, damping: 38 }}
-              className="absolute inset-y-2 left-2 z-40 w-72 max-w-[85%] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0f0f0f]"
+              className="absolute inset-y-2 left-2 z-40 w-72 max-w-[85%] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-surface"
             >
               <NotesSidebar
                 view={sidebarView}

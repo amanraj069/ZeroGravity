@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/config/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Profile Visitors",
+  title: "Profile visitors",
   description: "Who visited your profile recently.",
   path: "/profileVisitors",
 });

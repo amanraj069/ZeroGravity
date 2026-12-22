@@ -33,9 +33,9 @@ export default function GoalsSkeleton({
 
       {/* Main switcher: full width, the tall size */}
       {includeTabs && (
-        <div className="flex w-full rounded-xl border border-gray-200/50 bg-gray-100/80 p-1.5 dark:border-white/5 dark:bg-[#131313]/80">
+        <div className="flex w-full rounded-xl border border-gray-200/50 bg-gray-200/60 p-1.5 dark:border-white/5 dark:bg-surface/80">
           {(["daily", "goals"] as const).map((tab) => (
-            <div key={tab} className={`flex flex-1 items-center justify-center rounded-xl py-2 sm:py-2.5 ${mode === tab ? "bg-white shadow-sm dark:bg-[#1e1e1e]" : ""}`}>
+            <div key={tab} className={`flex flex-1 items-center justify-center rounded-xl py-2 sm:py-2.5 ${mode === tab ? "bg-white shadow-sm dark:bg-raised" : ""}`}>
               <div className="h-4 w-20 rounded skeleton sm:h-5 sm:w-24" />
             </div>
           ))}
@@ -43,12 +43,12 @@ export default function GoalsSkeleton({
       )}
 
       {mode === 'daily' ? (
-        /* Date picker + 7-day switcher skeleton (Daily Tasks) */
+        /* Date picker + 7-day switcher skeleton (Daily tasks) */
         <div className="flex flex-col gap-2 md:flex-row md:items-center">
-          <div className="h-10 w-full shrink-0 rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-[#131313] md:w-40" />
-          <div className="flex h-10 w-full gap-1 rounded-lg border border-gray-200/50 bg-gray-100/80 p-1 dark:border-white/5 dark:bg-[#131313]/80">
+          <div className="h-10 w-full shrink-0 rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-surface md:w-40" />
+          <div className="flex h-10 w-full gap-1 rounded-lg border border-gray-200/50 bg-gray-200/60 p-1 dark:border-white/5 dark:bg-surface/80">
             {Array.from({ length: 7 }).map((_, i) => (
-              <div key={i} className={`flex flex-1 items-center justify-center rounded-md ${i === 0 ? "bg-white shadow-sm dark:bg-[#1e1e1e]" : ""}`}>
+              <div key={i} className={`flex flex-1 items-center justify-center rounded-md ${i === 0 ? "bg-white shadow-sm dark:bg-raised" : ""}`}>
                 <div className="h-3 w-8 sm:w-16 rounded skeleton" />
               </div>
             ))}
@@ -56,9 +56,9 @@ export default function GoalsSkeleton({
         </div>
       ) : (
         /* Filter switcher skeleton (Goals) */
-        <div className="flex h-10 w-full gap-1 rounded-lg border border-gray-200/50 bg-gray-100/80 p-1 dark:border-white/5 dark:bg-[#131313]/80">
+        <div className="flex h-10 w-full gap-1 rounded-lg border border-gray-200/50 bg-gray-200/60 p-1 dark:border-white/5 dark:bg-surface/80">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className={`flex flex-1 items-center justify-center rounded-md ${i === 0 ? "bg-white shadow-sm dark:bg-[#1e1e1e]" : ""}`}>
+            <div key={i} className={`flex flex-1 items-center justify-center rounded-md ${i === 0 ? "bg-white shadow-sm dark:bg-raised" : ""}`}>
               <div className="h-3 w-10 sm:w-14 rounded skeleton" />
             </div>
           ))}
@@ -68,7 +68,7 @@ export default function GoalsSkeleton({
       {/* Tasks List Skeleton */}
       <div className="space-y-2 sm:space-y-4 mt-2 sm:mt-4">
         {[1, 2].map((i) => (
-          <div key={i} className="bg-white dark:bg-[#1a1a1a] p-4 sm:p-5 shadow-sm border border-gray-100 dark:border-white/10 flex items-stretch gap-3 sm:gap-4 min-h-[90px] sm:min-h-[110px] rounded-xl relative">
+          <div key={i} className="bg-white dark:bg-surface p-4 sm:p-5 shadow-sm border border-gray-100 dark:border-white/10 flex items-stretch gap-3 sm:gap-4 min-h-[90px] sm:min-h-[110px] rounded-xl relative">
             <div className="flex flex-col justify-between items-center shrink-0">
               <div className="w-5 h-5 sm:w-6 sm:h-6 border-2 border-gray-300 dark:border-gray-600 mt-0.5 rounded-md" />
               {/* Mobile Edit/Delete Buttons Skeleton */}
@@ -95,7 +95,7 @@ export default function GoalsSkeleton({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-3 sm:gap-4">
                   <div className="h-3 sm:h-3.5 w-32 sm:w-40 rounded skeleton" />
-                  <div className="absolute bottom-4 right-4 md:static md:bottom-auto md:right-auto h-4 sm:h-5 w-14 sm:w-20 bg-gray-100 dark:bg-[#1a1a1a]/30 border border-gray-200 dark:border-white/15 rounded-full" />
+                  <div className="absolute bottom-4 right-4 md:static md:bottom-auto md:right-auto h-4 sm:h-5 w-14 sm:w-20 bg-gray-100 dark:bg-raised/30 border border-gray-200 dark:border-white/15 rounded-full" />
                 </div>
               </div>
             </div>

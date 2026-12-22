@@ -1,17 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Compass } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard";
 import PageHeader from "@/components/PageHeader";
-import { btnPrimary, card, cardHover, cardTitle, metaText, sectionTitle } from "@/lib/ui";
+import { tourById, tourPath } from "@/components/tour/tours";
+import { btnPrimary, btnSecondary, card, cardHover, cardTitle, metaText, sectionTitle } from "@/lib/ui";
 import { GUIDES, guideBySlug } from "./guides";
 import Sketch from "./Sketches";
 
 /** One guide: numbered steps, each beside a picture of the screen it's about */
 export default function GuideView({ slug }: { slug: string }) {
+  const { isLoggedIn } = useAuth();
   const guide = guideBySlug(slug);
   if (!guide) return null;
+  // A tour runs on the section's real page, so it needs an account
+  const tour = isLoggedIn && guide.tour ? tourById(guide.tour) : undefined;
   const index = GUIDES.indexOf(guide);
   const previous = GUIDES[index - 1];
   const next = GUIDES[index + 1];
@@ -23,10 +28,18 @@ export default function GuideView({ slug }: { slug: string }) {
           title={guide.title}
           backHref="/help"
           actions={
-            <Link href={guide.open.href} className={btnPrimary}>
-              <span className="sm:hidden">Open</span>
-              <span className="max-sm:hidden">{guide.open.label}</span>
-            </Link>
+            <>
+              {tour && (
+                <Link href={tourPath(tour)} aria-label="Take the tour" className={`${btnSecondary} max-[340px]:hidden max-sm:w-9 max-sm:px-0`}>
+                  <Compass className="h-4 w-4" />
+                  <span className="max-sm:hidden">Take the tour</span>
+                </Link>
+              )}
+              <Link href={guide.open.href} className={btnPrimary}>
+                <span className="sm:hidden">Open</span>
+                <span className="max-sm:hidden">{guide.open.label}</span>
+              </Link>
+            </>
           }
         />
 
@@ -46,7 +59,7 @@ export default function GuideView({ slug }: { slug: string }) {
                 </div>
               </div>
               {/* Every picture sits in the same frame, so the steps read as one column */}
-              <div className="flex items-center border-t border-gray-100 bg-neutral-50 px-4 py-6 dark:border-white/[0.06] dark:bg-white/[0.02] md:min-h-[240px] md:border-l md:border-t-0 md:px-8">
+              <div className="flex items-center border-t border-gray-200 bg-gray-100 px-4 py-6 dark:border-white/[0.06] dark:bg-panel md:min-h-[240px] md:border-l md:border-t-0 md:px-8">
                 <Sketch id={step.sketch} />
               </div>
             </li>

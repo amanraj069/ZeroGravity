@@ -91,7 +91,7 @@ test.describe("shop", () => {
     expect(req.body).toEqual({ type: "timeTravelTicket" });
     await expect(balance(page)).toHaveText("700");
     await expect(owned).toHaveText("1");
-    await expect(card.getByRole("button", { name: "View & Use" })).toBeVisible();
+    await expect(card.getByRole("button", { name: "View & use" })).toBeVisible();
   });
 });
 
@@ -149,7 +149,7 @@ test.describe("badges", () => {
     await page.goto("/badges");
     await expect(page.getByRole("heading", { level: 2, name: "4 badges to earn" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Create a free account" }).first()).toHaveAttribute("href", "/signup?next=%2Fbadges");
-    await expect(page.getByText("Sign in to start earning").first()).toBeVisible();
+    await expect(page.getByText("Log in to start earning").first()).toBeVisible();
     await expect(page.getByText("Earned", { exact: true })).toHaveCount(0);
     expect(api.sent("GET", "/api/badges/preview").length).toBeGreaterThan(0);
     expect(api.sent("GET", "/api/badges/progress")).toEqual([]);

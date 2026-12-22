@@ -314,7 +314,7 @@ export default function Signup() {
   if (isLoading) {
     return (
       <ZeroGravityLoading
-        title="Checking Signup Status"
+        title="Checking signup status"
         subtitle="Verifying registration availability..."
         showNavigation={false}
       />

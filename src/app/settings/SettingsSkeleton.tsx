@@ -12,7 +12,7 @@ export default function SettingsSkeleton() {
             <div key={i} className="h-9 rounded-lg skeleton" />
           ))}
         </div>
-        <div className="mx-auto w-full max-w-3xl rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-[#131313] sm:p-5 lg:mx-0">
+        <div className="mx-auto w-full max-w-3xl rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-surface sm:p-5 lg:mx-0">
           <div className="h-5 w-20 rounded skeleton" />
           <div className="mt-2 h-4 w-64 max-w-full rounded skeleton" />
           <div className="mt-6 flex items-center gap-4">

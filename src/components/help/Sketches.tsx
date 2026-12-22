@@ -45,7 +45,7 @@ import { chip, chipTone } from "@/lib/ui";
  */
 
 // ── The app's pieces, one size down ─────────────────────────────────────────
-const box = "rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-[#161616]";
+const box = "rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-surface";
 const strong = "text-[13px] font-medium text-gray-900 dark:text-white";
 const text = "text-xs text-gray-600 dark:text-gray-300";
 const faint = "text-xs text-gray-400 dark:text-gray-500";
@@ -57,7 +57,7 @@ function Btn({ children, line = false, className = "" }: { children: ReactNode; 
     <span
       className={`inline-flex h-7 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-xs font-medium ${
         line
-          ? "border border-gray-200 bg-white text-gray-700 dark:border-white/10 dark:bg-[#161616] dark:text-gray-200"
+          ? "border border-gray-200 bg-white text-gray-700 dark:border-white/10 dark:bg-surface dark:text-gray-200"
           : "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
       } ${className}`}
     >
@@ -166,7 +166,7 @@ function TaskAdd() {
       </div>
       <div className="flex justify-end">
         <Btn>
-          <Plus className="h-3.5 w-3.5" /> Add Task
+          <Plus className="h-3.5 w-3.5" /> Add task
         </Btn>
       </div>
     </div>
@@ -232,7 +232,7 @@ function TaskQuiz() {
     <div className="mx-auto max-w-[260px]">
       <div className="flex justify-end">
         <Btn line>
-          <Brain className="h-3.5 w-3.5" /> Give Quiz <ChevronDown className="h-3 w-3" />
+          <Brain className="h-3.5 w-3.5" /> Give quiz <ChevronDown className="h-3 w-3" />
         </Btn>
       </div>
       <div className={`${box} mt-1.5 p-3 shadow-lg`}>
@@ -268,7 +268,7 @@ function GoalAdd() {
         <Choice items={["Weekly", "Monthly", "Quarterly", "Yearly"]} active={1} />
       </div>
       <div className="flex justify-end">
-        <Btn>Create Goal</Btn>
+        <Btn>Create goal</Btn>
       </div>
     </div>
   );

@@ -247,7 +247,7 @@ export default function SemesterDetailPage() {
     return (
       <DashboardLayout>
         <div className="mt-2 sm:mt-4">
-          <PageHeader title="Semester Not Found" backHref="/dashboard/academia" />
+          <PageHeader title="Semester not found" backHref="/dashboard/academia" />
         </div>
       </DashboardLayout>
     );
@@ -262,7 +262,7 @@ export default function SemesterDetailPage() {
   /** One course: its row of facts, its details once opened, or its form while it's edited */
   const courseCard = (course: Course) => (
     <div
-      className={`group/card border border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010] hover:border-gray-300 dark:hover:border-white/20 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] shadow-sm transition-colors duration-300 rounded-xl flex flex-col ${cardPadding(course.courseId)}`}
+      className={`group/card border border-gray-200 dark:border-white/10 bg-white dark:bg-surface hover:border-gray-300 dark:hover:border-white/20 hover:bg-gray-50 dark:hover:bg-raised shadow-sm transition-colors duration-300 rounded-xl flex flex-col ${cardPadding(course.courseId)}`}
     >
       {editingCourse === course.courseId ? (
         /* Edit Mode */
@@ -270,13 +270,13 @@ export default function SemesterDetailPage() {
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4">
             <div className="sm:col-span-5 md:col-span-12">
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                Course Name
+                Course name
               </label>
               <input
                 type="text"
                 value={editCourseName}
                 onChange={(e) => setEditCourseName(e.target.value)}
-                className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-[#1a1a1a] text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
+                className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-panel text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
               />
             </div>
             <div className="sm:col-span-5 md:col-span-6">
@@ -286,14 +286,14 @@ export default function SemesterDetailPage() {
               <select
                 value={editCourseGrade}
                 onChange={(e) => setEditCourseGrade(e.target.value)}
-                className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-[#1a1a1a] text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
+                className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-panel text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
                 style={{
                   paddingRight: "2rem",
                   minHeight: "2.5rem",
                 }}
               >
                 <option value="" className="text-sm">
-                  Select Grade
+                  Select grade
                 </option>
                 {GRADE_OPTIONS.map((option) => (
                   <option
@@ -318,7 +318,7 @@ export default function SemesterDetailPage() {
                 onChange={(e) =>
                   setEditCourseCredits(Number(e.target.value))
                 }
-                className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-[#1a1a1a] text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
+                className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-panel text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
               />
             </div>
             <div className="sm:col-span-12 md:col-span-3">
@@ -332,13 +332,13 @@ export default function SemesterDetailPage() {
                 onChange={(e) =>
                   setEditCourseAbsents(Number(e.target.value))
                 }
-                className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-[#1a1a1a] text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
+                className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-panel text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
               />
             </div>
           </div>
           <div className="flex flex-1 flex-col">
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-              Additional Info
+              Additional info
             </label>
             <textarea
               value={editCourseAdditionalInfo}
@@ -350,7 +350,7 @@ Mid1 Evaluation: 13/15
 Assignment: 8/10
 ...`}
               rows={6}
-              className="w-full flex-1 px-3 py-2 border border-gray-200 dark:border-white/15 bg-white dark:bg-[#1a1a1a] text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 font-mono text-sm rounded-lg transition-all"
+              className="w-full flex-1 px-3 py-2 border border-gray-200 dark:border-white/15 bg-white dark:bg-panel text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 font-mono text-sm rounded-lg transition-all"
             />
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
               Write additional information like evaluations,
@@ -366,7 +366,7 @@ Assignment: 8/10
             </button>
             <button
               onClick={cancelEditing}
-              className="w-full h-9 px-3.5 bg-gray-100 dark:bg-[#1a1a1a] text-gray-800 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-[#252525] transition-all text-sm rounded-lg font-medium border border-gray-200 dark:border-white/15 shadow-sm"
+              className="w-full h-9 px-3.5 bg-gray-100 dark:bg-raised text-gray-800 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-high transition-all text-sm rounded-lg font-medium border border-gray-200 dark:border-white/15 shadow-sm"
             >
               Cancel
             </button>
@@ -503,11 +503,11 @@ Assignment: 8/10
             </div>
           </div>
 
-          {/* Expanded Additional Info */}
+          {/* Expanded Additional info */}
           {expandedCourses.has(course.courseId) && (
             <div className="flex flex-1 flex-col mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-gray-200 dark:border-white/15">
               <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Additional Information
+                Additional information
               </h4>
               {course.additionalInfo ? (
                 <div className="flex-1 p-3 sm:p-4 bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/10 rounded-lg">
@@ -539,12 +539,12 @@ Assignment: 8/10
               ? `Semester ${semester.order + 1}`
               : semester.name
           }
-          subtitle="Manage your Courses"
+          subtitle="Manage your courses"
           actions={
             <button
               onClick={handleAddCourseClick}
               disabled={addingCourse || showAddCoursePrompt}
-              className="group relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap px-3.5 text-sm font-medium tracking-wide text-white dark:text-black transition-all duration-300 rounded-lg overflow-hidden shrink-0"
+              className="group relative inline-flex h-8 items-center gap-1.5 whitespace-nowrap px-3 text-[13px] sm:h-9 sm:px-3.5 sm:text-sm font-medium tracking-wide text-white dark:text-black transition-all duration-300 rounded-lg overflow-hidden shrink-0"
             >
               <div className="absolute inset-0 bg-black dark:bg-white transition-all duration-300 group-hover:opacity-90" />
               <span className="relative text-base leading-none">+</span>
@@ -560,22 +560,22 @@ Assignment: 8/10
 
         {/* Add Course Prompt Modal */}
         {showAddCoursePrompt && (
-          <div className="mb-3 sm:mb-6 border border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010] shadow-sm dark:shadow-[0_12px_25px_rgba(0,0,0,0.45)] p-4 sm:p-5 rounded-xl">
+          <div className="mb-3 sm:mb-6 border border-gray-200 dark:border-white/10 bg-white dark:bg-surface shadow-sm dark:shadow-[0_12px_25px_rgba(0,0,0,0.45)] p-4 sm:p-5 rounded-xl">
             <h3 className="text-base font-medium text-black dark:text-white mb-3 sm:mb-4">
-              Add New Course
+              Add new course
             </h3>
             <div className="space-y-3 sm:space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4">
                 <div className="sm:col-span-5">
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                    Course Name
+                    Course name
                   </label>
                   <input
                     type="text"
                     value={newCourseName}
                     onChange={(e) => setNewCourseName(e.target.value)}
                     placeholder="Enter course name"
-                    className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-[#1a1a1a] text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
+                    className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-panel text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
                     autoFocus
                   />
                 </div>
@@ -586,14 +586,14 @@ Assignment: 8/10
                   <select
                     value={newCourseGrade}
                     onChange={(e) => setNewCourseGrade(e.target.value)}
-                    className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-[#1a1a1a] text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
+                    className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-panel text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
                     style={{
                       paddingRight: "2rem",
                       minHeight: "2.5rem",
                     }}
                   >
                     <option value="" className="text-sm">
-                      Select Grade
+                      Select grade
                     </option>
                     {GRADE_OPTIONS.map((option) => (
                       <option
@@ -618,7 +618,7 @@ Assignment: 8/10
                     onChange={(e) =>
                       setNewCourseCredits(Number(e.target.value))
                     }
-                    className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-[#1a1a1a] text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
+                    className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-panel text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
                   />
                 </div>
               </div>
@@ -634,13 +634,13 @@ Assignment: 8/10
                     onChange={(e) =>
                       setNewCourseAbsents(Number(e.target.value))
                     }
-                    className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-[#1a1a1a] text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
+                    className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-panel text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
                   />
                 </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                  Additional Info
+                  Additional info
                 </label>
                 <textarea
                   value={newCourseAdditionalInfo}
@@ -650,7 +650,7 @@ Mid1 Evaluation: 13/15
 Assignment: 8/10
 ...`}
                   rows={4}
-                  className="w-full px-3 py-2 border border-gray-200 dark:border-white/15 bg-white dark:bg-[#1a1a1a] text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 font-mono text-sm rounded-lg transition-all"
+                  className="w-full px-3 py-2 border border-gray-200 dark:border-white/15 bg-white dark:bg-panel text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 font-mono text-sm rounded-lg transition-all"
                 />
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   Write additional information like evaluations, assignments,
@@ -667,7 +667,7 @@ Assignment: 8/10
                 </button>
                 <button
                   onClick={handleCancelAddCourse}
-                  className="w-full h-9 px-3.5 bg-gray-100 dark:bg-[#1a1a1a] text-gray-800 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-[#252525] transition-all text-sm rounded-lg font-medium border border-gray-200 dark:border-white/15 shadow-sm"
+                  className="w-full h-9 px-3.5 bg-gray-100 dark:bg-raised text-gray-800 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-high transition-all text-sm rounded-lg font-medium border border-gray-200 dark:border-white/15 shadow-sm"
                 >
                   Cancel
                 </button>

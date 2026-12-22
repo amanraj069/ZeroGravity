@@ -8,7 +8,7 @@ export function AcademiaGridSkeleton() {
       {[...Array(5)].map((_, i) => (
         <div
           key={i}
-          className="border border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010] shadow-sm p-4 sm:p-5 relative rounded-xl"
+          className="border border-gray-200 dark:border-white/10 bg-white dark:bg-surface shadow-sm p-4 sm:p-5 relative rounded-xl"
         >
           {/* Courses Count Skeleton */}
           <div className="absolute top-4 sm:top-5 right-4 sm:right-5">
@@ -27,7 +27,7 @@ export function AcademiaGridSkeleton() {
               <div className="w-24 sm:w-28 h-5 rounded-md skeleton" />
             </div>
             
-            {/* View Details Skeleton */}
+            {/* View details Skeleton */}
             <div className="mt-auto">
               <div className="w-20 h-4 rounded skeleton" />
             </div>

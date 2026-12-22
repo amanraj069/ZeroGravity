@@ -112,7 +112,7 @@ export default function CreditsPill() {
         <div
           role="dialog"
           aria-label="AI credits"
-          className={`streak-tooltip-enter w-64 max-sm:w-[min(20rem,70vw)] rounded-xl border border-gray-200 bg-white p-3.5 shadow-xl dark:border-white/10 dark:bg-[#131313] ${topbarPopoverPlacement}`}
+          className={`streak-tooltip-enter w-64 max-sm:w-[min(20rem,70vw)] rounded-xl border border-gray-200 bg-white p-3.5 shadow-xl dark:border-white/10 dark:bg-surface ${topbarPopoverPlacement}`}
           onPointerEnter={show}
           onPointerLeave={hide}
         >

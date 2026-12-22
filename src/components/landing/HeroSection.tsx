@@ -12,7 +12,7 @@ import { buttonArrow, primaryButton, spaceCard } from "./styles";
 
 // The space card is dark in both themes (same as the login brand panel), so these never change with the theme.
 const secondaryButton =
-  "inline-flex h-11 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] px-6 text-sm font-medium text-white transition-all hover:bg-white/[0.08] active:scale-[0.98]";
+  "inline-flex h-10 items-center justify-center whitespace-nowrap rounded-lg border border-white/15 bg-white/[0.04] px-4 text-[13px] font-medium sm:h-11 sm:px-6 sm:text-sm text-white transition-all hover:bg-white/[0.08] active:scale-[0.98]";
 
 export default function HeroSection() {
   const { isLoggedIn, isLoading } = useAuth();
@@ -51,7 +51,7 @@ export default function HeroSection() {
   };
 
   return (
-    <section className="bg-[#f7f7f8] px-3 pt-3 dark:bg-[#0a0a0a]">
+    <section className="bg-panel px-3 pt-3 dark:bg-[#0a0a0a]">
       <div
         ref={heroRef}
         onPointerMove={onPointerMove}
@@ -82,7 +82,7 @@ export default function HeroSection() {
             <div className="flex flex-col items-center">
               <AnimatedHeroElement>
                 {/* Value statement as the headline; the navbar already carries the brand name */}
-                <h1 className="mx-auto max-w-4xl text-[2.5rem] font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl">
+                <h1 className="mx-auto max-w-4xl text-[2.25rem] font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl">
                   Break free from
                   <br />
                   the ordinary.
@@ -90,32 +90,32 @@ export default function HeroSection() {
               </AnimatedHeroElement>
 
               <AnimatedHeroElement>
-                <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-white/60 sm:mt-6 sm:text-lg">
+                <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/60 sm:mt-6 sm:text-lg">
                   Plan your day, finish your tasks and keep your streak alive. ZeroGravity brings your goals, quizzes
                   and courses into one place.
                 </p>
               </AnimatedHeroElement>
 
               <AnimatedHeroElement>
-                <div className="mt-8 flex min-h-11 w-full flex-row items-center justify-center gap-2.5 sm:mt-10 sm:gap-3">
+                <div className="mt-7 flex min-h-10 w-full flex-row sm:min-h-11 items-center justify-center gap-2.5 sm:mt-10 sm:gap-3">
                   {!isLoading &&
                     (isLoggedIn ? (
                       <>
-                        <Link href="/dashboard" className={`${primaryButton} max-sm:px-4`}>
+                        <Link href="/dashboard" className={primaryButton}>
                           Go to dashboard
                           <ArrowRight size={16} className={buttonArrow} />
                         </Link>
-                        <Link href="/profile" className={`${secondaryButton} max-sm:px-4`}>
+                        <Link href="/profile" className={secondaryButton}>
                           My profile
                         </Link>
                       </>
                     ) : (
                       <>
-                        <Link href="/signup" className={`${primaryButton} max-sm:px-4`}>
+                        <Link href="/signup" className={primaryButton}>
                           Start for free
                           <ArrowRight size={16} className={buttonArrow} />
                         </Link>
-                        <Link href="/login" className={`${secondaryButton} max-sm:px-4`}>
+                        <Link href="/login" className={secondaryButton}>
                           Log in
                         </Link>
                       </>

@@ -29,6 +29,7 @@ import GoalsSkeleton from "./GoalsSkeleton";
 import PlannerEmpty from "./PlannerEmpty";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import { btnPrimary, chip, chipTone, priorityChip } from "@/lib/ui";
+import { shortDate } from "@/lib/dates";
 
 type FilterType =
   | "current"
@@ -272,7 +273,7 @@ const Goals: React.FC = () => {
 
   const addGoalButton = (
     <>
-    {/* AI Planner, in the same look as the one on Daily Tasks */}
+    {/* AI Planner, in the same look as the one on Daily tasks */}
     <div className="relative group">
       <div className="ai-glow" aria-hidden />
       <button
@@ -290,11 +291,11 @@ const Goals: React.FC = () => {
         setGoalDraft(null);
         setShowAddGoal(true);
       }}
-      className="flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-[#1a1a1a] dark:hover:text-white md:w-auto md:px-3"
-      aria-label="Add Goal"
+      className="flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-surface dark:text-gray-200 dark:hover:bg-raised dark:hover:text-white md:w-auto md:px-3"
+      aria-label="Add goal"
     >
       <Plus size={14} />
-      <span className="hidden md:inline">Add Goal</span>
+      <span className="hidden md:inline">Add goal</span>
     </button>
     </>
   );
@@ -327,14 +328,14 @@ const Goals: React.FC = () => {
                 href="/login"
                 className={btnPrimary}
               >
-                Go to Login
+                Log in
               </a>
             ) : (
               <button
                 onClick={() => refetch()}
                 className={btnPrimary}
               >
-                Try Again
+                Try again
               </button>
             )}
           </div>
@@ -371,7 +372,7 @@ const Goals: React.FC = () => {
           />
         )}
 
-        {/* Filter, in the same gliding switcher as Daily Tasks / Goals */}
+        {/* Filter, in the same gliding switcher as Daily tasks / Goals */}
         <SlidingTabs
           size="sm"
           dense
@@ -390,7 +391,7 @@ const Goals: React.FC = () => {
             <PlannerEmpty
               image="/goals/dGoals.png"
               title={activeFilter === "current" ? "No current goals" : "No goals created yet"}
-              createLabel="Create Goal"
+              createLabel="Create goal"
               onCreate={() => {
                 setGoalDraft(null);
                 setShowAddGoal(true);
@@ -411,7 +412,7 @@ const Goals: React.FC = () => {
               <div
                 key={goal._id}
                 className={`rounded-xl shadow-sm overflow-hidden ${goal.completed
-                  ? "bg-gray-50/50 dark:bg-[#1a1a1a]/50 border border-gray-200 dark:border-white/15"
+                  ? "bg-gray-50/50 dark:bg-raised/50 border border-gray-200 dark:border-white/15"
                   : mounted && isGoalOverdue(goal)
                     ? "bg-red-50/40 dark:bg-red-950/30 border-2 border-dashed border-red-400 dark:border-red-600"
                     : goal.priority === "high"
@@ -489,7 +490,7 @@ const Goals: React.FC = () => {
                               {calculateProgress(goal)}%
                             </span>
                           </div>
-                          <div className="w-full bg-gray-200 dark:bg-[#252525] h-2">
+                          <div className="w-full bg-gray-200 dark:bg-high h-2">
                             <div
                               className="bg-black dark:bg-white h-2  transition-all duration-300"
                               style={{ width: `${calculateProgress(goal)}%` }}
@@ -498,7 +499,7 @@ const Goals: React.FC = () => {
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between mt-2">
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
                         <span
                           className={`text-xs ${mounted && isGoalOverdue(goal)
                             ? "text-red-600 dark:text-red-400 font-medium"
@@ -508,18 +509,18 @@ const Goals: React.FC = () => {
                           {mounted && isGoalOverdue(goal) ? (
                             <>
                               ⚠️ Overdue (was due{" "}
-                              {new Date(goal.targetDate).toLocaleDateString()}
+                              {shortDate(goal.targetDate)}
                               )
                             </>
                           ) : (
                             <>
                               Due{" "}
-                              {new Date(goal.targetDate).toLocaleDateString()}
+                              {shortDate(goal.targetDate)}
                             </>
                           )}
                         </span>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex grow items-center justify-end gap-1.5">
                           <span className={`${chip} capitalize ${chipTone.neutral}`}>
                             {goal.category}
                           </span>
@@ -532,7 +533,7 @@ const Goals: React.FC = () => {
                           {goal.milestones.length > 0 && (
                             <button
                               onClick={() => toggleGoalExpansion(goal._id)}
-                              className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+                              className="flex items-center gap-1 whitespace-nowrap text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
                             >
                               {expandedGoals.has(goal._id) ? (
                                 <>
@@ -614,9 +615,7 @@ const Goals: React.FC = () => {
                               {milestone.targetDate && (
                                 <span className="text-xs text-gray-500 dark:text-gray-400 ml-4 flex-shrink-0">
                                   Due:{" "}
-                                  {new Date(
-                                    milestone.targetDate,
-                                  ).toLocaleDateString()}
+                                  {shortDate(milestone.targetDate)}
                                 </span>
                               )}
                             </div>
@@ -647,7 +646,7 @@ const Goals: React.FC = () => {
           active={activeView}
           onChange={handleViewChange}
           tabs={[
-            { id: "daily-tasks", label: "Daily Tasks", icon: <Clock className="w-4 h-4" /> },
+            { id: "daily-tasks", label: "Daily tasks", icon: <Clock className="w-4 h-4" /> },
             { id: "goals", label: "Goals", icon: <Target className="w-4 h-4" /> },
           ]}
         />

@@ -150,7 +150,7 @@ export function ResultsSummary({ rows, facts }: { rows: ResultRow[]; facts: Resu
                     className={`absolute -bottom-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full border px-1 text-[11px] font-semibold tabular-nums ${
                       i === 0
                         ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950 dark:text-emerald-300"
-                        : "border-gray-200 bg-white text-gray-600 dark:border-white/15 dark:bg-[#1a1a1a] dark:text-gray-300"
+                        : "border-gray-200 bg-white text-gray-600 dark:border-white/15 dark:bg-raised dark:text-gray-300"
                     }`}
                   >
                     {i + 1}
@@ -396,7 +396,7 @@ function AnswerReport({ row, questions, onClose }: { row: ResultRow; questions: 
             <div
               key={q.questionId || idx}
               // An odd last question takes the whole row
-              className="flex flex-col rounded-lg border border-gray-200 bg-white p-3 dark:border-white/10 dark:bg-[#131313] sm:p-4 md:last:odd:col-span-2"
+              className="flex flex-col rounded-lg border border-gray-200 bg-white p-3 dark:border-white/10 dark:bg-surface sm:p-4 md:last:odd:col-span-2"
             >
               <div className="flex items-start gap-2.5">
                 <span

@@ -681,7 +681,7 @@ function JoinQuizContent() {
   if (!mounted) {
     return (
       <ZeroGravityLoading
-        title="Initializing ZeroGravity"
+        title="Initialising ZeroGravity"
         subtitle="Preparing your cosmic experience..."
       />
     );
@@ -694,7 +694,7 @@ function JoinQuizContent() {
     const joinButton = (shown: string) => (
       <button
         type="button"
-        className={`${btnPrimary} h-11 w-full ${shown}`}
+        className={`${btnPrimary} !h-10 w-full sm:!h-11 ${shown}`}
         onClick={handleJoin}
         disabled={!canJoin || joining}
       >
@@ -833,7 +833,7 @@ function JoinQuizContent() {
                         />
                       </span>
                       {chosen && (
-                        <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-white dark:border-[#131313]">
+                        <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-white dark:border-surface">
                           <Check className="h-3 w-3" strokeWidth={3} />
                         </span>
                       )}
@@ -844,7 +844,7 @@ function JoinQuizContent() {
             </div>
           </section>
 
-          <div className="sticky bottom-0 z-10 -mx-4 -mb-4 bg-white/90 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md dark:bg-[#0a0a0a]/90 sm:-mx-6 sm:-mb-6 sm:px-6 lg:hidden">
+          <div className="sticky bottom-0 z-10 -mx-4 -mb-4 bg-white/90 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md dark:bg-panel/90 sm:-mx-6 sm:-mb-6 sm:px-6 lg:hidden">
             {joinButton("")}
           </div>
         </div>
@@ -965,13 +965,13 @@ function JoinQuizContent() {
             {currentQuestion.options.map((o) => {
               const chosen = pickedKey === o.key;
               let optionTone =
-                "border-gray-200 bg-white dark:border-white/10 dark:bg-[#131313] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-gray-400 dark:[@media(hover:hover)]:hover:border-white/25";
+                "border-gray-200 bg-white dark:border-white/10 dark:bg-surface [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-gray-400 dark:[@media(hover:hover)]:hover:border-white/25";
               if (chosen)
                 optionTone =
                   "border-green-400 bg-green-50 dark:border-green-500/50 dark:bg-green-500/10";
               else if (closed)
                 optionTone =
-                  "border-gray-200 bg-white opacity-40 dark:border-white/10 dark:bg-[#131313]";
+                  "border-gray-200 bg-white opacity-40 dark:border-white/10 dark:bg-surface";
               return (
                 <button
                   key={o.key}
@@ -1098,7 +1098,7 @@ export default function JoinQuizPage() {
     <Suspense
       fallback={
         <ZeroGravityLoading
-          title="Loading Quiz"
+          title="Loading quiz"
           subtitle="Preparing your quiz experience..."
         />
       }

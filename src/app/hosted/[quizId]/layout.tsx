@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/config/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Live Quiz",
+  title: "Live quiz",
   description: "Run your live quiz.",
   path: "/hosted",
 });
