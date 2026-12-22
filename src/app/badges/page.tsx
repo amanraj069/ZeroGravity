@@ -224,7 +224,7 @@ export default function BadgesPage() {
     if (authLoading) return;
     if (isLoggedIn && !user) return;
     setLoading(true);
-    (isLoggedIn ? fetchBadgeProgress() : fetchBadgePreview()).then((data) => {
+    void (isLoggedIn ? fetchBadgeProgress() : fetchBadgePreview()).then((data) => {
       setBadgeData(data);
       setLoading(false);
     });
