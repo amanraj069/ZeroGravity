@@ -167,7 +167,7 @@ export default function ResizableImageComponent({
           width: "100%",
         }}
       >
-        {isCropping ? (
+        {isCropping && (
           <div className="relative border border-blue-500 rounded-lg overflow-hidden bg-black/10 p-1 flex justify-center">
             <ReactCrop
               crop={crop}
@@ -190,12 +190,14 @@ export default function ResizableImageComponent({
               />
             </ReactCrop>
           </div>
-        ) : elsewhere ? (
+        )}
+        {!isCropping && elsewhere && (
           <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 text-gray-400 dark:border-white/15 dark:text-gray-500">
             <ImageIcon size={20} />
             <span className="text-xs">This image hasn&apos;t finished uploading</span>
           </div>
-        ) : (
+        )}
+        {!isCropping && !elsewhere && (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             ref={imageRef}

@@ -541,15 +541,18 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
         }
         return;
       }
+      let detail: string | undefined;
+      if (note?.linkRole) {
+        detail = "Its link will stop working for everyone.";
+      } else if (note?.sharedCount) {
+        const sharedWith = note.sharedCount === 1 ? "person" : `${note.sharedCount} people`;
+        detail = `The ${sharedWith} it is shared with won't be able to open it.`;
+      }
       const confirmed = await confirmDelete({
         what: "note",
         name: noteTitle(id),
         toTrash: true,
-        detail: note?.linkRole
-          ? "Its link will stop working for everyone."
-          : note?.sharedCount
-          ? `The ${note.sharedCount === 1 ? "person" : `${note.sharedCount} people`} it is shared with won't be able to open it.`
-          : undefined,
+        detail,
       });
       if (!confirmed) return;
       try {
@@ -662,12 +665,13 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     async (id: string) => {
       const name = categoriesRef.current.find((c) => c._id === id)?.name;
       const inIt = allNotesRef.current.filter((n) => !n.trash && name && n.category === name).length;
+      const staying = inIt === 1 ? "note stays" : inIt + " notes stay";
       const confirmed = await confirmDelete({
         what: "category",
         name,
         detail:
           inIt > 0
-            ? `Its ${inIt === 1 ? "note stays" : inIt + " notes stay"}, without a category.`
+            ? `Its ${staying}, without a category.`
             : undefined,
       });
       if (!confirmed) return;
@@ -832,15 +836,19 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     }
   }, []);
 
-  const backLabel = activeCategory
-    ? `Back to ${activeCategory === "__uncategorised" ? "Uncategorised" : activeCategory}`
-    : sidebarView === "favorites"
-      ? "Back to Favorites"
-      : sidebarView === "shared"
-        ? "Back to Shared"
-        : sidebarView === "trash"
-          ? "Back to Trash"
-          : "Back to all notes";
+  let backLabel: string;
+  if (activeCategory) {
+    const categoryLabel = activeCategory === "__uncategorised" ? "Uncategorised" : activeCategory;
+    backLabel = `Back to ${categoryLabel}`;
+  } else if (sidebarView === "favorites") {
+    backLabel = "Back to Favorites";
+  } else if (sidebarView === "shared") {
+    backLabel = "Back to Shared";
+  } else if (sidebarView === "trash") {
+    backLabel = "Back to Trash";
+  } else {
+    backLabel = "Back to all notes";
+  }
 
   // ─── Render ───────────────────────────────────────────────
   if (loading && allNotes.length === 0) {
