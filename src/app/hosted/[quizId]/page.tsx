@@ -445,7 +445,9 @@ export default function HostedQuizPage() {
     const left = Math.max(0, Math.min(1, limit > 0 ? currentQuestionTimeLeft / limit : 0));
     const urgent = isQuestionActive && currentQuestionTimeLeft <= 10;
     const soon = isQuestionActive && currentQuestionTimeLeft <= 30;
-    const ring = urgent ? "text-red-500" : soon ? "text-amber-500" : "text-gray-900 dark:text-white";
+    let ring = "text-gray-900 dark:text-white";
+    if (urgent) ring = "text-red-500";
+    else if (soon) ring = "text-amber-500";
     const R = 44;
     const C = 2 * Math.PI * R;
     const hasNext = currentIndex + 1 < questions.length;
@@ -593,44 +595,44 @@ export default function HostedQuizPage() {
     );
   }
 
+  let idle: React.ReactNode = lobby;
+  if (quizStatus === "ended") {
+    idle = stateCard(
+      <EmptyState
+        icon={CheckCircle2}
+        title="Quiz complete"
+        description="Every question is done. See the final standings on the leaderboard."
+        action={
+          <div className="flex flex-wrap justify-center gap-2">
+            <button type="button" onClick={handleViewLeaderboard} className={btnPrimary}>
+              View leaderboard
+            </button>
+            <button type="button" onClick={handleBackToPortal} className={btnSecondary}>
+              Back to portal
+            </button>
+          </div>
+        }
+      />,
+    );
+  } else if (!isActive) {
+    idle = stateCard(
+      <EmptyState
+        icon={Clock}
+        title="Quiz not started"
+        description="Start the quiz from the portal, then run it from here."
+        action={
+          <button type="button" onClick={handleBackToPortal} className={btnPrimary}>
+            Back to portal
+          </button>
+        }
+      />,
+    );
+  }
+
   return frame(
     <>
       {titleRow}
-      {inLobby
-        ? lobby
-        : live ??
-          (quizStatus === "ended"
-            ? stateCard(
-                <EmptyState
-                  icon={CheckCircle2}
-                  title="Quiz complete"
-                  description="Every question is done. See the final standings on the leaderboard."
-                  action={
-                    <div className="flex flex-wrap justify-center gap-2">
-                      <button type="button" onClick={handleViewLeaderboard} className={btnPrimary}>
-                        View leaderboard
-                      </button>
-                      <button type="button" onClick={handleBackToPortal} className={btnSecondary}>
-                        Back to portal
-                      </button>
-                    </div>
-                  }
-                />,
-              )
-            : !isActive
-              ? stateCard(
-                  <EmptyState
-                    icon={Clock}
-                    title="Quiz not started"
-                    description="Start the quiz from the portal, then run it from here."
-                    action={
-                      <button type="button" onClick={handleBackToPortal} className={btnPrimary}>
-                        Back to portal
-                      </button>
-                    }
-                  />,
-                )
-              : lobby)}
+      {inLobby ? lobby : live ?? idle}
     </>,
   );
 }

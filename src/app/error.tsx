@@ -17,6 +17,10 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
     if (chunk && reloadOnceForChunk()) setReloading(true);
   }, [error, chunk]);
 
+  let title = "Something went wrong";
+  if (reloading) title = "Reloading…";
+  else if (chunk) title = "This page didn't finish loading";
+
   return (
     <div className="flex min-h-[60vh] flex-1 items-center justify-center px-6 py-16">
       <div className="w-full max-w-sm text-center">
@@ -24,7 +28,7 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
           {reloading ? <RotateCw className="h-5 w-5 animate-spin" /> : <AlertTriangle className="h-5 w-5" />}
         </span>
         <h1 className="text-lg font-medium text-gray-900 dark:text-white">
-          {reloading ? "Reloading…" : chunk ? "This page didn't finish loading" : "Something went wrong"}
+          {title}
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
           {chunk
