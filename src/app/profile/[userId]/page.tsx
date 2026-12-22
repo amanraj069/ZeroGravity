@@ -9,6 +9,7 @@ import { InteractiveLink } from "@/components/InteractiveLink";
 import { ShoppingBag, Settings } from "lucide-react";
 import BadgeArt from "@/components/badges/BadgeArt";
 import { BackButton } from "@/components/BackButton";
+import { CurrencyIcon } from "@/components/CurrencyIcon";
 import ActivityGraph from "@/components/ActivityGraph";
 import ProfileSkeleton from "../ProfileSkeleton";
 import {
@@ -21,6 +22,7 @@ import {
   BadgeData,
 } from "@/services/badgeService";
 import { ProfileHero, BadgeShowcase, useAvatarSize } from "@/components/profile/ProfileCards";
+import { btnPrimary } from "@/lib/ui";
 
 export default function PublicProfile() {
   const { user: currentUser, isLoggedIn, isLoading: authLoading } = useAuth();
@@ -98,11 +100,18 @@ export default function PublicProfile() {
         <div className="mt-2 space-y-3 sm:mt-4 md:space-y-4">
           <div className="border border-gray-200 dark:border-white/10 p-4 sm:p-5 bg-white dark:bg-[#131313] rounded-xl">
             <h1 className="text-lg font-medium text-black dark:text-white mb-2">
-              Profile Not Found
+              {error && error !== "User not found" ? "Couldn't load this profile" : "Profile not found"}
             </h1>
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              {error || "The user profile you're looking for doesn't exist."}
+              {error && error !== "User not found"
+                ? "Check your connection and try again."
+                : "This account doesn't exist, or it was deleted."}
             </p>
+            {error && error !== "User not found" && (
+              <button type="button" onClick={fetchProfile} className={`${btnPrimary} mt-4`}>
+                Try again
+              </button>
+            )}
           </div>
         </div>
       </DashboardLayout>
@@ -110,12 +119,17 @@ export default function PublicProfile() {
   }
 
   const { user, streakInfo } = profileData;
+  // Private: the server leaves the streaks and badges out for everyone but the owner
+  const locked = user.isProfilePublic === false && currentUser?.userId !== user.userId;
 
   // Names come from the badge list when it has loaded, else from the id ("the-guardian" → "The Guardian")
   const badgeName = (id: string) =>
     badgeData?.badges.find((b) => b.id === id)?.name ||
     id.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
-  const titleBadgeId = user.highestBadgeId && BADGE_VISUALS[user.highestBadgeId] ? user.highestBadgeId : null;
+  // The title they picked, else their rarest badge
+  const titleBadgeId = locked
+    ? null
+    : [user.displayBadge, user.highestBadgeId].find((id) => id && BADGE_VISUALS[id]) || null;
 
   return (
     <DashboardLayout>
@@ -133,9 +147,7 @@ export default function PublicProfile() {
                   <span className="text-sm font-semibold text-black dark:text-white">
                     {(user.points || 0).toLocaleString()}
                   </span>
-                  <span className="text-xs text-gray-500 dark:text-gray-400">
-                    points
-                  </span>
+                  <CurrencyIcon size={12} className="ml-0.5" />
                 </div>
               </div>
             )}
@@ -169,10 +181,14 @@ export default function PublicProfile() {
               user={user}
               avatarSize={avatarSize}
               glowBadgeId={titleBadgeId}
-              stats={{
-                currentStreak: streakInfo?.currentStreak ?? 0,
-                longestStreak: streakInfo?.longestStreak ?? 0,
-              }}
+              stats={
+                locked
+                  ? null
+                  : {
+                      currentStreak: streakInfo?.currentStreak ?? 0,
+                      longestStreak: streakInfo?.longestStreak ?? 0,
+                    }
+              }
               onShare={handleShareProfile}
               copied={copied}
               title={
@@ -191,6 +207,7 @@ export default function PublicProfile() {
           </div>
           <div className="flex lg:col-span-2 [&>section]:flex-1">
             <BadgeShowcase
+              isPrivate={locked}
               slots={[0, 1, 2].map((slot) => {
                 const id = user.selectedBadges?.[slot];
                 return id && BADGE_VISUALS[id] ? { id, name: badgeName(id) } : null;
@@ -203,7 +220,7 @@ export default function PublicProfile() {
         <ActivityGraph
           joinedDate={user.createdAt}
           userId={user.userId}
-          isPrivate={!user.isProfilePublic && currentUser?.userId !== user.userId}
+          isPrivate={locked}
           yearPicker
         />
       </div>

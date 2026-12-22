@@ -84,6 +84,8 @@ export interface GenerateStudyPlanResponse {
   studyStyle?: string;
   /** The AI credits balance after this request */
   credits?: CreditBalance;
+  /** AI credits this plan cost */
+  creditsSpent?: number;
   /** "INSUFFICIENT_CREDITS" when the user couldn't pay */
   code?: string;
   message?: string;
@@ -232,7 +234,8 @@ class DailyTasksService {
   }
 
   // Delete a daily task
-  async deleteDailyTask(taskId: string): Promise<void> {
+  // Deleting the last unticked task can finish the day, which earns coins like ticking it would
+  async deleteDailyTask(taskId: string): Promise<{ pointsAwarded?: number; totalPoints?: number }> {
     const response = await apiCallWithAuth(
       API_ENDPOINTS.DAILY_TASKS.DELETE(taskId),
       {
@@ -251,6 +254,8 @@ class DailyTasksService {
     if (!data.success) {
       throw new Error(data.message || "Request was not successful");
     }
+
+    return data.data ?? {};
   }
 
   // Get streak information

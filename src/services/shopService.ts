@@ -13,110 +13,46 @@ export interface Border {
   equipped?: boolean;
 }
 
-// Border style configuration - defines how each border should be rendered
+// Border style configuration - defines how each border should be rendered. How wide a border is
+// drawn depends only on the picture's size (see frameWidth), never on which border it is.
 export interface BorderStyleConfig {
-  width: number; // Border width in pixels
-  color: string; // Border color
+  color: string; // Border color ("transparent" when the edge is painted by `extra` or a CSS class)
   glowIntensity?: number; // Box shadow blur radius (0 = no glow)
-  glowColor?: string; // Custom glow color (defaults to border color)
-  customStyle?: CSSProperties; // Override for special cases
+  extra?: CSSProperties; // Backgrounds and shadows for special cases
 }
 
 // Border configuration map - centralized definition of all border styles
 const BORDER_STYLES: Record<string, BorderStyleConfig> = {
-  default: {
-    width: 0,
-    color: "transparent",
-  },
-  bronze: {
-    width: 3,
-    color: "#CD7F32",
-  },
-  silver: {
-    width: 3,
-    color: "#C0C0C0",
-  },
-  gold: {
-    width: 4,
-    color: "#FFD700",
-    glowIntensity: 8,
-  },
-  crimson: {
-    width: 4,
-    color: "#DC143C",
-    glowIntensity: 6,
-  },
-  purple: {
-    width: 4,
-    color: "#9B59B6",
-    glowIntensity: 8,
-  },
-  emerald: {
-    width: 4,
-    color: "#50C878",
-    glowIntensity: 8,
-  },
-  sakura: {
-    width: 4,
-    color: "#FFB7C5",
-    glowIntensity: 10,
-  },
-  diamond: {
-    width: 4,
-    color: "#B9F2FF",
-    glowIntensity: 12,
-  },
-  aurora: {
-    width: 3,
-    color: "#00ff88",
-    // Aurora uses CSS animation, so minimal inline style
-    customStyle: {
-      border: "3px solid #00ff88",
-    },
-  },
-  quantum: {
-    width: 4,
-    color: "#001f3f",
-    // Quantum uses CSS animation with pseudo-elements
-    customStyle: {
-      border: "4px solid #001f3f",
-    },
-  },
+  bronze: { color: "#CD7F32" },
+  silver: { color: "#C0C0C0" },
+  gold: { color: "#FFD700", glowIntensity: 8 },
+  crimson: { color: "#DC143C", glowIntensity: 6 },
+  purple: { color: "#9B59B6", glowIntensity: 8 },
+  emerald: { color: "#50C878", glowIntensity: 8 },
+  sakura: { color: "#FFB7C5", glowIntensity: 10 },
+  diamond: { color: "#B9F2FF", glowIntensity: 12 },
   // Gradient-edge set: drawn with the padding-box / border-box trick
   platinum: {
-    width: 4,
-    color: "#e4e4e7",
-    customStyle: {
-      border: "4px solid transparent",
+    color: "transparent",
+    extra: {
       background:
         "linear-gradient(#131313, #131313) padding-box, linear-gradient(135deg, #ffffff, #71717a 25%, #f4f4f5 45%, #52525b 70%, #e4e4e7 90%, #a1a1aa) border-box",
       boxShadow: "0 0 0 1px rgba(113, 113, 122, 0.5), 0 0 12px rgba(255, 255, 255, 0.35), 0 0 24px rgba(212, 212, 216, 0.15)",
     },
   },
   midnight: {
-    width: 4,
-    color: "#6366f1",
-    customStyle: {
-      border: "4px solid transparent",
+    color: "transparent",
+    extra: {
       background:
         "linear-gradient(#0b0b14, #0b0b14) padding-box, linear-gradient(160deg, #c7d2fe, #6366f1 25%, #312e81 55%, #1e1b4b 75%, #818cf8) border-box",
       boxShadow: "0 0 10px rgba(99, 102, 241, 0.55), 0 0 26px rgba(79, 70, 229, 0.3)",
     },
   },
   // Animated ones are drawn by CSS classes (see ANIMATION_CLASSES / globals.css)
-  nebula: {
-    width: 4,
-    color: "#10b981",
-    customStyle: { border: "4px solid transparent" },
-  },
-  titan: {
-    width: 4,
-    color: "#c4b5fd",
-    // Galaxy border uses CSS animation
-    customStyle: {
-      border: "4px solid #c4b5fd",
-    },
-  },
+  aurora: { color: "#00ff88" },
+  quantum: { color: "#001f3f" },
+  nebula: { color: "transparent" },
+  titan: { color: "#c4b5fd" },
 };
 
 export interface ShopItemsResponse {
@@ -132,6 +68,7 @@ export interface PurchaseResponse {
   message: string;
   data?: {
     newPoints: number;
+    pointsDeducted?: number;
     unlockedBorders: string[];
   };
 }
@@ -273,7 +210,7 @@ export const getPowerUpInventory = async (): Promise<{
 
 export const buyPowerUp = async (
   type: "timeTravelTicket" | "futureVoyager"
-): Promise<{ success: boolean; message: string; data?: { newPoints: number; owned: number; monthlyPurchased?: number } } | null> => {
+): Promise<{ success: boolean; message: string; data?: { newPoints: number; pointsDeducted?: number; owned: number; monthlyPurchased?: number } } | null> => {
   try {
     const response = await apiCallWithAuth(API_ENDPOINTS.SHOP.BUY_POWERUP, {
       method: "POST",
@@ -290,7 +227,7 @@ export const buyPowerUp = async (
 export const consumeTimeTravelTicket = async (date: string): Promise<{
   success: boolean;
   message: string;
-  data?: { ticketsRemaining: number; currentStreak: number; remainingGap: number; bridgedDate: string; tasksMarked: number; };
+  data?: { ticketsRemaining: number; currentStreak: number; remainingGap: number; bridgedDate: string; tasksMarked: number; pointsAwarded?: number; };
 } | null> => {
   try {
     const response = await apiCallWithAuth(API_ENDPOINTS.SHOP.USE_TICKET, {
@@ -335,7 +272,7 @@ export const consumeFutureVoyager = async (
 ): Promise<{
   success: boolean;
   message: string;
-  data?: { voyagersRemaining: number; date: string; tasksMarked: number };
+  data?: { voyagersRemaining: number; date: string; tasksMarked: number; pointsAwarded?: number };
 } | null> => {
   try {
     const response = await apiCallWithAuth(API_ENDPOINTS.SHOP.USE_VOYAGER, {
@@ -351,67 +288,28 @@ export const consumeFutureVoyager = async (
 };
 
 
-/**
- * Get border style configuration for a given border ID
- * Uses a configuration-driven approach for maintainability
- */
-const RETIRED_BORDERS = new Set(["obsidian", "eclipse"]);
-
-export const getBorderStyleConfig = (
-  borderId: string
-): BorderStyleConfig | null => {
-  // Frames retired from the shop (Obsidian, Graphite/"eclipse") fall back to the plain default
-  if (RETIRED_BORDERS.has(borderId)) return BORDER_STYLES.default;
-  return BORDER_STYLES[borderId] || null;
-};
+/** How wide a border is drawn on a picture `size` pixels across: the same for every border */
+const frameWidth = (size: number) => (size <= 64 ? 2 : size < 128 ? 3 : 4);
 
 /**
- * Generate CSS properties for a border based on its configuration
- * This replaces the old getBorderStyle function with a cleaner, data-driven approach
- * @param borderId - The border ID
- * @param size - Optional size in pixels (default: 128px for standard profile pictures)
+ * CSS for a picture wearing a border. The default look, retired borders (Obsidian, Graphite) and
+ * unknown ids have no frame at all, so the picture fills the same outer box as a framed one.
+ * @param size - the picture's size in pixels (default: 128px for standard profile pictures)
  */
-export const getBorderStyle = (
-  borderId: string,
-  size: number = 128
-): CSSProperties => {
-  const config = getBorderStyleConfig(borderId);
+export const getBorderStyle = (borderId: string, size: number = 128): CSSProperties => {
+  const config = BORDER_STYLES[borderId];
+  if (!config) return {};
 
-  if (!config) {
-    // Fallback for unknown borders
-    return {
-      border: "3px solid transparent",
-    };
-  }
-
-  // Calculate star scale for galaxy border based on size
-  // Reference size is 128px (standard profile picture size)
-  const starScale = size / 128;
-
-  // If custom style is provided, use it (for animated borders)
-  if (config.customStyle) {
-    // Galaxy, Nebula and Quantum draw effects around the frame, scaled to its size
-    if (borderId === "titan" || borderId === "nebula" || borderId === "quantum") {
-      return {
-        ...config.customStyle,
-        ["--star-scale" as string]: starScale,
-      };
-    }
-    return config.customStyle;
-  }
-
-  // Build style from configuration
-  const style: CSSProperties = {
-    border: `${config.width}px solid ${config.color}`,
+  const width = `${frameWidth(size)}px`;
+  return {
+    border: `${width} solid ${config.color}`,
+    ...(config.glowIntensity ? { boxShadow: `0 0 ${config.glowIntensity}px ${config.color}` } : {}),
+    ...config.extra,
+    // Read by the animated borders' classes: their edge, and effects drawn around the frame
+    // (128px is the size those were designed at)
+    ["--frame-width" as string]: width,
+    ["--star-scale" as string]: size / 128,
   };
-
-  // Add glow effect if specified
-  if (config.glowIntensity && config.glowIntensity > 0) {
-    const glowColor = config.glowColor || config.color;
-    style.boxShadow = `0 0 ${config.glowIntensity}px ${glowColor}`;
-  }
-
-  return style;
 };
 
 // Animation class mapping for animated borders

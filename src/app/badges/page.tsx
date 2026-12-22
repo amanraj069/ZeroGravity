@@ -17,7 +17,8 @@ import {
   MYSTERY_HINT,
   REVEAL_AT,
 } from "@/services/badgeService";
-import { Lock, Check, ChevronDown } from "lucide-react";
+import { Award, Lock, Check, ChevronDown } from "lucide-react";
+import EmptyState from "@/components/ui/EmptyState";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import BadgeArt, { badgeRarity } from "@/components/badges/BadgeArt";
 import BadgeSparkles from "@/components/badges/BadgeSparkles";
@@ -220,15 +221,18 @@ export default function BadgesPage() {
   );
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
+  const [attempt, setAttempt] = useState(0);
+  const viewerId = user?.userId;
+
   useEffect(() => {
     if (authLoading) return;
-    if (isLoggedIn && !user) return;
+    if (isLoggedIn && !viewerId) return;
     setLoading(true);
     (isLoggedIn ? fetchBadgeProgress() : fetchBadgePreview()).then((data) => {
       setBadgeData(data);
       setLoading(false);
     });
-  }, [authLoading, isLoggedIn, user]);
+  }, [authLoading, isLoggedIn, viewerId, attempt]);
 
   // Once the grid shows, check the device keeps up with the badge effects; if not, lite mode kicks in
   const hasBadges = !!badgeData;
@@ -239,7 +243,23 @@ export default function BadgesPage() {
   if (authLoading || (!badgeData && loading)) return <BadgesSkeleton />;
 
   if (guest && !badgeData) return <GuestBadgesFallback />;
-  if (!badgeData || (!guest && !user)) return null;
+  if (!guest && !user) return null;
+  if (!badgeData) {
+    return (
+      <DashboardLayout>
+        <EmptyState
+          icon={Award}
+          title="Couldn't load your badges"
+          description="They're all still yours. Check your connection and try again."
+          action={
+            <button type="button" onClick={() => setAttempt((n) => n + 1)} className={btnPrimary}>
+              Try again
+            </button>
+          }
+        />
+      </DashboardLayout>
+    );
+  }
 
   const { badges } = badgeData;
 

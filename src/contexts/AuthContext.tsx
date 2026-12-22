@@ -1,8 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { API_ENDPOINTS, apiCall, apiCallWithAuth } from "@/config/api";
 import { useVisibleInterval } from "@/hooks/useVisibleInterval";
+import { showPointsPopup } from "@/components/PointsPopup";
+import { closeSocket, reconnectSocket } from "@/services/socketClient";
+import { unreadStore } from "@/lib/unreadStore";
 
 interface User {
   _id: string;
@@ -58,7 +62,7 @@ interface AuthContextType {
   userId: string | null;
   isLoggedIn: boolean;
   isLoading: boolean;
-  setUser: (user: User | null) => void;
+  setUser: React.Dispatch<React.SetStateAction<User | null>>;
   login: (
     email: string,
     password: string,
@@ -105,6 +109,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [userId, setUserId] = useState<string | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
+
+  // Someone signed out, or someone else signed in: drop what was loaded for the last person, and
+  // open the live connection again as the new one (the server reads who you are when it opens).
+  // undefined: the first session check hasn't answered yet, so there is nobody to clean up after.
+  const lastUserIdRef = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (isLoading) return;
+    const last = lastUserIdRef.current;
+    lastUserIdRef.current = userId;
+    if (last === undefined || last === userId) return;
+    if (last) {
+      queryClient.clear();
+      unreadStore.reset();
+    }
+    if (userId) reconnectSocket();
+    else closeSocket();
+  }, [isLoading, userId, queryClient]);
 
   // Function to get userId from cookies (client-side)
   // const getUserIdFromCookies = (): string | null => {
@@ -236,6 +258,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
             JSON.stringify(data.streakInfo),
           );
         }
+
+        // Coins for signing in today; the pop-up outlives the move to the dashboard
+        showPointsPopup(data.loginReward?.pointsAwarded);
 
         if (process.env.NODE_ENV === "development") {
           console.log("Login successful, user:", data.user);
@@ -414,6 +439,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           );
         }
 
+        showPointsPopup(data.loginReward?.pointsAwarded);
+
         if (process.env.NODE_ENV === "development") {
           console.log("Google login successful, user:", data.user);
         }
@@ -463,7 +490,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   // Refresh points from server
-  const refreshPoints = async () => {
+  const refreshPoints = useCallback(async () => {
     try {
       const token = localStorage.getItem("authToken");
       const response = await apiCall(API_ENDPOINTS.SHOP.POINTS, {
@@ -472,30 +499,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       });
 
       const data = await response.json();
-      if (data.success && user) {
-        setUser({
-          ...user,
-          points: data.data.points,
-          totalPointsEarned: data.data.totalPointsEarned,
-          equippedBorder: data.data.equippedBorder,
-        });
+      if (data.success) {
+        // From the latest user, not the one this call started with: a username or badge saved in
+        // the meantime must not come undone
+        setUser((now) =>
+          now && {
+            ...now,
+            points: data.data.points,
+            totalPointsEarned: data.data.totalPointsEarned,
+            equippedBorder: data.data.equippedBorder,
+          },
+        );
       }
       // Points change after tasks, quizzes, goals… which can also unlock badges
       window.dispatchEvent(new Event("zg:check-badges"));
     } catch (error) {
       console.error("Error refreshing points:", error);
     }
-  };
+  }, []);
 
   // Update user points locally (for optimistic updates)
-  const updateUserPoints = (newPoints: number) => {
-    if (user) {
-      setUser({
-        ...user,
-        points: newPoints,
-      });
-    }
-  };
+  const updateUserPoints = useCallback((newPoints: number) => {
+    setUser((now) => now && { ...now, points: newPoints });
+  }, []);
 
   // Check session on mount
   useEffect(() => {

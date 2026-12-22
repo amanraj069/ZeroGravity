@@ -44,7 +44,7 @@ function formatWeek(start: string, end: string) {
 function Avatar({ user }: { user: NonNullable<LeaderboardEntry["user"]> }) {
   return (
     <div
-      className={`h-9 w-9 shrink-0 overflow-hidden rounded-xl sm:h-11 sm:w-11 ${getAnimationClass(user.equippedBorder || "")} thin-border-override`}
+      className={`h-9 w-9 shrink-0 overflow-hidden rounded-xl sm:h-11 sm:w-11 ${getAnimationClass(user.equippedBorder || "")}`}
       style={getBorderStyle(user.equippedBorder || "default", 44)}
     >
       <div className="relative z-20 flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-white/10">
@@ -136,7 +136,8 @@ function Table({
                             +{reward.coins.toLocaleString()}
                             <CurrencyIcon size={13} />
                           </span>
-                          <span className="inline-flex items-center gap-1 text-gray-700 dark:text-gray-300">
+                          {/* Wide enough for two digits, so the gems line up down the column */}
+                          <span className="inline-flex min-w-[42px] items-center justify-end gap-1 text-gray-700 dark:text-gray-300">
                             +{reward.credits}
                             <CreditIcon size={14} />
                           </span>

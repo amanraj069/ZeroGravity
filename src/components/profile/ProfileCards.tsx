@@ -118,7 +118,8 @@ interface ProfileHeroProps {
   title?: ReactNode;
   /** Set into the photo's corner (change photo) */
   avatarAction?: ReactNode;
-  stats: ProfileStatValues;
+  /** null on a private profile: the streaks are left out */
+  stats: ProfileStatValues | null;
   statsLoading?: boolean;
   onShare: () => void;
   copied: boolean;
@@ -236,7 +237,7 @@ export function ProfileHero({
               </div>
             )}
           </div>
-          {!compact && <StreakIsland values={stats} loading={statsLoading} />}
+          {!compact && stats && <StreakIsland values={stats} loading={statsLoading} />}
         </div>
       </div>
 
@@ -244,9 +245,11 @@ export function ProfileHero({
       {compact && (
         <div className="relative flex flex-col gap-1.5 px-4 pb-4 text-[13px] text-gray-500 dark:text-gray-400">
           {details}
-          <div className="mt-3">
-            <StreakIsland values={stats} loading={statsLoading} />
-          </div>
+          {stats && (
+            <div className="mt-3">
+              <StreakIsland values={stats} loading={statsLoading} />
+            </div>
+          )}
         </div>
       )}
     </section>
@@ -268,11 +271,14 @@ export function BadgeShowcase({
   loading,
   onEdit,
   viewAllHref,
+  isPrivate,
 }: {
   slots: (ShowcaseSlot | null)[];
   loading?: boolean;
   onEdit?: (slot: number) => void;
   viewAllHref?: string;
+  /** Someone else's private profile: a lock instead of the slots */
+  isPrivate?: boolean;
 }) {
   const tile = "min-h-[150px] sm:min-h-[180px] rounded-xl";
 
@@ -293,6 +299,12 @@ export function BadgeShowcase({
         )}
       </div>
 
+      {isPrivate ? (
+        <div className="flex min-h-32 flex-1 select-none flex-col items-center justify-center gap-2">
+          <LockKeyhole className="h-5 w-5 text-gray-400 dark:text-gray-500" strokeWidth={1.5} />
+          <p className="text-xs text-gray-400 dark:text-gray-500">Badges are private</p>
+        </div>
+      ) : (
       <div className="grid flex-1 grid-cols-3 gap-2 sm:gap-3">
         {[0, 1, 2].map((slot) => {
           if (loading) return <div key={slot} className={`${tile} skeleton`} />;
@@ -375,6 +387,7 @@ export function BadgeShowcase({
           );
         })}
       </div>
+      )}
     </section>
   );
 }

@@ -7,7 +7,8 @@ export interface PublicUser {
   username: string;
   profilePicture?: string;
   equippedBorder?: string;
-  points: number;
+  /** Left out for visitors to a private profile, with the streaks and badges */
+  points?: number;
   role: string;
   subscription: string;
   createdAt: string;
@@ -27,7 +28,7 @@ export interface PublicProfileStreakInfo {
 
 export interface PublicProfileResponse {
   user: PublicUser;
-  streakInfo: PublicProfileStreakInfo;
+  streakInfo: PublicProfileStreakInfo | null;
 }
 
 export class PrivateProfileError extends Error {

@@ -10,8 +10,9 @@ import {
 } from "@/services/socketClient";
 import { Quiz, QuizLeaderboardEntry } from "@/types/quiz";
 import { useAuth } from "@/contexts/AuthContext";
-import { Activity, Hash, LayoutDashboard, MonitorPlay, Users } from "lucide-react";
+import { Activity, Hash, LayoutDashboard, MonitorPlay, Trophy, Users } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
+import EmptyState from "@/components/ui/EmptyState";
 import {
   ResultsList,
   ResultsSkeleton,
@@ -19,7 +20,7 @@ import {
   type ResultMark,
   type ResultRow,
 } from "@/components/quizzes/LiveQuizResults";
-import { btnSecondary, chip, chipTone, pageContainer, pageMain, sectionTitle } from "@/lib/ui";
+import { btnPrimary, btnSecondary, chip, chipTone, pageContainer, pageMain, sectionTitle } from "@/lib/ui";
 
 export default function LeaderboardPage() {
   const params = useParams();
@@ -30,6 +31,8 @@ export default function LeaderboardPage() {
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [board, setBoard] = useState<QuizLeaderboardEntry[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
 
   // Scroll to top on page load
@@ -53,6 +56,8 @@ export default function LeaderboardPage() {
     if (!quizId) return;
 
     (async () => {
+      setLoading(true);
+      setFailed(false);
       try {
         const [q, b] = await Promise.all([
           getQuiz(quizId),
@@ -63,11 +68,10 @@ export default function LeaderboardPage() {
           setQuiz(q.quiz);
         }
 
-        if (b?.success) {
-          setBoard(b.leaderboard);
-        }
-      } catch (error) {
-        console.error("Failed to load leaderboard data:", error);
+        if (b?.success) setBoard(b.leaderboard);
+        else setFailed(true);
+      } catch {
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -83,7 +87,7 @@ export default function LeaderboardPage() {
         clearInterval(pollingRef.current);
       }
     };
-  }, [quizId, fetchLeaderboard]);
+  }, [quizId, fetchLeaderboard, attempt]);
 
   useEffect(() => {
     if (!quizId) return;
@@ -193,6 +197,17 @@ export default function LeaderboardPage() {
 
           {loading ? (
             <ResultsSkeleton />
+          ) : failed ? (
+            <EmptyState
+              icon={Trophy}
+              title="Couldn't load the results"
+              description="Check your connection and try again."
+              action={
+                <button type="button" onClick={() => setAttempt((n) => n + 1)} className={btnPrimary}>
+                  Try again
+                </button>
+              }
+            />
           ) : (
             <>
               <ResultsSummary

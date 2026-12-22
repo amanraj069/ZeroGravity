@@ -213,7 +213,7 @@ export default function SemesterDetailPage() {
     setEditingCourse(course.courseId);
     setEditCourseName(course.name);
     setEditCourseGrade(course.grade || "");
-    setEditCourseCredits(course.credits || 4);
+    setEditCourseCredits(course.credits ?? 4);
     setEditCourseAdditionalInfo(course.additionalInfo || "");
     setEditCourseAbsents(course.absents || 0);
   };
@@ -571,7 +571,7 @@ Assignment: 8/10
                               Credits
                             </span>
                             <span className="text-sm text-gray-900 dark:text-gray-100 font-bold">
-                              {course.credits || 4}
+                              {course.credits ?? 4}
                             </span>
                           </div>
                           {course.absents > 0 && (

@@ -3,13 +3,19 @@ import { CreateGoalData, Goal, GoalDraft, UpdateGoalData } from "@/services/goal
 
 interface AddGoalFormProps {
   editingGoal?: Goal | null;
-  onAddGoal: (goal: CreateGoalData) => void;
-  onUpdateGoal?: (id: string, goal: UpdateGoalData) => void;
+  /** Saves the goal and closes the form; rejects when the save failed, and the form stays open */
+  onAddGoal: (goal: CreateGoalData) => Promise<void>;
+  onUpdateGoal?: (id: string, goal: UpdateGoalData) => Promise<void>;
   onCancel: () => void;
   initialCategory?: "weekly" | "monthly" | "quarterly" | "yearly";
   /** A goal the AI planner drafted: the form opens filled with it, to edit before saving */
   draft?: GoalDraft | null;
 }
+
+// YYYY-MM-DD of a local date. (toISOString converts to UTC first, which in India and anywhere
+// ahead of UTC turns local midnight into the previous day: month ends came out a day early.)
+const localDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 // Helper functions for date calculations
 const getWeeksInYear = (year: number) => {
@@ -29,8 +35,8 @@ const getWeeksInYear = (year: number) => {
     if (weekStart.getFullYear() === year || weekEnd.getFullYear() === year) {
       weeks.push({
         weekNum,
-        start: weekStart.toISOString().split("T")[0],
-        end: weekEnd.toISOString().split("T")[0],
+        start: localDay(weekStart),
+        end: localDay(weekEnd),
         label: `Week ${weekNum} (${weekStart.toLocaleDateString("en-US", {
           month: "short",
           day: "numeric",
@@ -47,10 +53,8 @@ const getWeeksInYear = (year: number) => {
   return weeks;
 };
 
-// YYYY-MM-DD of a local date. (toISOString converts to UTC first, which in India and anywhere
-// ahead of UTC turns local midnight into the previous day: month ends came out a day early.)
-const localDay = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/** The number of the week (as listed above) that `day` falls in; the next one for days before week 1 */
+const weekOf = (day: string, year: number) => getWeeksInYear(year).find((w) => day <= w.end)?.weekNum ?? 1;
 
 const getMonthEndDate = (year: number, month: number) => localDay(new Date(year, month + 1, 0));
 
@@ -86,7 +90,8 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
   // Category-specific date selection state
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
-  const [selectedWeek, setSelectedWeek] = useState(1);
+  const [selectedWeek, setSelectedWeek] = useState(() => weekOf(localDay(new Date()), currentYear));
+  const [saving, setSaving] = useState(false);
   const [selectedQuarter, setSelectedQuarter] = useState(currentQuarter);
 
   const [milestones, setMilestones] = useState<
@@ -107,6 +112,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
       setSelectedYear(targetDate.getFullYear());
       setSelectedMonth(targetDate.getMonth());
       setSelectedQuarter(Math.floor(targetDate.getMonth() / 3) + 1);
+      setSelectedWeek(weekOf(targetDate.toISOString().split("T")[0], targetDate.getFullYear()));
       setMilestones(
         editingGoal.milestones.map((milestone) => ({
           id: milestone.id,
@@ -129,8 +135,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
       setSelectedYear(target.getFullYear());
       setSelectedMonth(target.getMonth());
       setSelectedQuarter(Math.floor(target.getMonth() / 3) + 1);
-      const week = getWeeksInYear(target.getFullYear()).find((w) => w.start <= draft.targetDate && draft.targetDate <= w.end);
-      if (week) setSelectedWeek(week.weekNum);
+      setSelectedWeek(weekOf(draft.targetDate, target.getFullYear()));
       setMilestones(
         draft.milestones.map((m) => ({ title: m.title, description: m.description || "", targetDate: m.targetDate })),
       );
@@ -194,14 +199,27 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
     hasChangedDateSelectors,
   ]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
 
     // Validate milestones before submitting
     if (!validateMilestones(milestones)) {
       return;
     }
 
+    // The page closes the form once the goal is saved. If it wasn't, the page has said why, and
+    // everything typed is still here to try again.
+    setSaving(true);
+    try {
+      await save();
+    } catch {
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const save = async () => {
     if (isEditing && editingGoal && onUpdateGoal) {
       const updateData: UpdateGoalData = {
         title: formData.title,
@@ -216,7 +234,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
           targetDate: milestone.targetDate,
         })),
       };
-      onUpdateGoal(editingGoal._id, updateData);
+      await onUpdateGoal(editingGoal._id, updateData);
     } else {
       const newGoal: CreateGoalData = {
         title: formData.title,
@@ -230,9 +248,8 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
           targetDate: milestone.targetDate,
         })),
       };
-      onAddGoal(newGoal);
+      await onAddGoal(newGoal);
     }
-    onCancel();
   };
 
   const validateMilestones = (
@@ -653,9 +670,10 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
           </button>
           <button
             type="submit"
+            disabled={saving}
             className="h-9 px-3.5 text-sm font-medium bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 rounded-lg"
           >
-            {isEditing ? "Update Goal" : "Create Goal"}
+            {saving ? "Saving..." : isEditing ? "Update Goal" : "Create Goal"}
           </button>
         </div>
       </form>
