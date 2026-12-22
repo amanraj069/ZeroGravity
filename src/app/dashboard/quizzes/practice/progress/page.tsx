@@ -200,7 +200,7 @@ export default function PracticeProgressPage() {
     if (!authLoading && !isLoggedIn) {
       router.push("/login");
     } else if (isLoggedIn) {
-      fetchAnalytics();
+      void fetchAnalytics();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn, authLoading, router, showToast]);
@@ -235,7 +235,7 @@ export default function PracticeProgressPage() {
     };
 
     if (isLoggedIn) {
-      fetchInsight();
+      void fetchInsight();
     }
   }, [selectedCategory, isLoggedIn]);
 
