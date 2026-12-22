@@ -19,7 +19,7 @@ export default function AdminQuizzesPage() {
 
   useEffect(() => {
     if (!isAdmin) return;
-    (async () => {
+    void (async () => {
       setLoading(true);
       const res = await adminListPastQuizzes({ search, page, limit });
       if (res?.success) {
