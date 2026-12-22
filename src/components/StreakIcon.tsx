@@ -147,6 +147,7 @@ export default function StreakIcon() {
       <div className="relative">
       <Link
         href="/dashboard/goals"
+        data-tour="streak"
         className="streak-icon-btn relative flex items-center gap-1 p-2 rounded-lg transition-colors hover:bg-gray-100 dark:hover:bg-white/[0.04]"
         aria-label={`${currentStreak} day streak`}
         onClick={() => setShowTooltip(false)}

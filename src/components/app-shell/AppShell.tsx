@@ -12,7 +12,7 @@ import NotificationBell from "@/components/NotificationBell";
 import StreakIcon from "@/components/StreakIcon";
 import CreditsPill from "@/components/credits/CreditsPill";
 import BadgeUnlockWatcher from "@/components/badges/BadgeUnlockWatcher";
-import { NAV_GROUPS, isActive, sectionFor, type NavItem } from "./navigation";
+import { HELP_ITEM, NAV_GROUPS, isActive, sectionFor, type NavItem } from "./navigation";
 import { usePendingNavigation } from "./usePendingNavigation";
 import RouteSkeleton from "./RouteSkeleton";
 import { isGuestAppPath, isGuestLockedPath } from "./shellRoutes";
@@ -387,8 +387,12 @@ function SidebarContent({
         ))}
       </nav>
 
-      {/* You */}
-      <div className={`shrink-0 border-t border-gray-200 py-3 dark:border-white/[0.06] ${collapsed ? "px-2.5" : "px-3"}`}>
+      {/* Help, then you */}
+      <div className={`shrink-0 space-y-1.5 border-t border-gray-200 py-3 dark:border-white/[0.06] ${collapsed ? "px-2.5" : "px-3"}`}>
+        {/* data-tour: what the welcome tour points at (components/tour/WelcomeTour) */}
+        <div data-tour="help">
+          <NavLink item={HELP_ITEM} pathname={pathname} collapsed={collapsed} onNavigate={onNavigate} roomy={roomy} />
+        </div>
         {guest ? (
           <GuestAccount collapsed={collapsed} pathname={pathname} />
         ) : (
@@ -560,6 +564,7 @@ export default function AppShell({ children, fullScreen = false }: { children: R
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open menu"
+            data-tour="menu"
             className="-ml-1.5 rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/[0.06] dark:hover:text-white lg:hidden"
           >
             <Menu className="h-5 w-5" />

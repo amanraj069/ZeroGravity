@@ -11,6 +11,7 @@ import ProfileSkeleton from "@/app/profile/ProfileSkeleton";
 import BadgesSkeleton from "@/app/badges/BadgesSkeleton";
 import ShopSkeleton from "@/app/shop/ShopSkeleton";
 import SettingsSkeleton from "@/app/settings/SettingsSkeleton";
+import HelpSkeleton, { GuideSkeleton } from "@/components/help/HelpSkeleton";
 import { usePreferences } from "@/lib/preferences";
 
 /** Plain blocks for pages without a skeleton of their own */
@@ -44,6 +45,8 @@ export default function RouteSkeleton({ path }: { path: string }) {
       </DashboardLayout>
     );
   }
+
+  if (path.startsWith("/help/")) return <GuideSkeleton />;
 
   switch (path) {
     case "/dashboard":
@@ -82,6 +85,8 @@ export default function RouteSkeleton({ path }: { path: string }) {
           <SettingsSkeleton />
         </DashboardLayout>
       );
+    case "/help":
+      return <HelpSkeleton />;
     default:
       return <GenericSkeleton />;
   }

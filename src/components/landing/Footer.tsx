@@ -26,6 +26,7 @@ const COLUMNS: { title: string; links: { label: string; short?: string; href: st
   {
     title: "Contact",
     links: [
+      { label: "Help", href: "/help" },
       { label: "Contact us", href: "/contact" },
       { label: "LinkedIn", href: "https://www.linkedin.com/in/amanraj-iiits", external: true },
       { label: "Email", href: "mailto:amanraj3567@gmail.com", external: true },

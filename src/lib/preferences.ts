@@ -22,6 +22,8 @@ export interface Preferences {
   quizQuestions: 5 | 10 | 15;
   /** Show the AI credits balance in the top bar */
   creditsInTopBar: boolean;
+  /** The welcome tour: the server sets "pending" on new accounts only; finishing or skipping it says "done" */
+  intro: "pending" | "done";
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -35,6 +37,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   quizDifficulty: "medium",
   quizQuestions: 5,
   creditsInTopBar: true,
+  intro: "done",
 };
 
 export const START_PAGE_PATH: Record<Preferences["startPage"], string> = {

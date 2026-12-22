@@ -4,7 +4,13 @@ import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard";
 import { BackButton } from "@/components/BackButton";
-import { hubCard as card, hubCardArrow } from "@/components/studentsHub/styles";
+import {
+  hubCard as card,
+  hubCardArrow,
+  hubCardArrowIn as arrowIn,
+  hubIconTile as enamelTile,
+  hubTileSize as tileSize,
+} from "@/components/studentsHub/styles";
 import { sectionTitle } from "@/lib/ui";
 import {
   AppWindow,
@@ -118,12 +124,7 @@ const verificationPlatforms = [
   { name: "StudentBeans", domain: "studentbeans.com", href: "https://www.studentbeans.com/" },
 ];
 
-const tileSize =
-  "flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center overflow-hidden rounded-[10px]";
-
-// Dark enamel in a thin metal rim, the material of the badges and power-ups
-const enamel =
-  "bg-[linear-gradient(145deg,#34343a,#17171a_55%,#09090b)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),inset_0_0_0_1px_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.35)]";
+// The enamel of the icon tiles (studentsHub/styles), in dark mode only
 const enamelDark =
   "dark:bg-[linear-gradient(145deg,#34343a,#17171a_55%,#09090b)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),inset_0_0_0_1px_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.35)]";
 
@@ -133,15 +134,11 @@ const enamelDark =
 // The rim is drawn again on top (`after`), so a logo that fills the tile keeps it.
 const logoTile = `${tileSize} relative bg-white ring-1 ring-inset ring-black/10 dark:ring-0 ${enamelDark} dark:after:pointer-events-none dark:after:absolute dark:after:inset-0 dark:after:rounded-[10px] dark:after:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),inset_0_0_0_1px_rgba(255,255,255,0.08)] dark:after:content-['']`;
 
-// Category icons: enamel in both themes
-const enamelTile = `${tileSize} ${enamel} text-zinc-100`;
-
 // Hover stays quiet: the card border lightens (shared by every hub card) and
 // the arrow moves two pixels the way it points. Student packs and verification
 // links leave the app, so theirs moves up and out; categories open a page, so
 // theirs moves right.
 const arrowOut = `${hubCardArrow} !transition-all duration-200 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5`;
-const arrowIn = `${hubCardArrow} !transition-all duration-200 motion-safe:group-hover:translate-x-0.5`;
 
 // A logo that fills the tile covers it; other logos sit small in the middle
 const logoClass = (pack: { fill?: boolean; mono?: boolean }) => {
