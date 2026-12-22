@@ -123,7 +123,7 @@ function GeneratePracticeQuizContent() {
     if (!authLoading && !isLoggedIn) {
       router.push("/login");
     } else if (isLoggedIn) {
-      fetchExistingCategories();
+      void fetchExistingCategories();
     }
   }, [isLoggedIn, authLoading, router]);
 
