@@ -566,7 +566,7 @@ export default function CreateQuizContent({
                       maxMarks: 100,
                     },
                   ];
-                  navigator.clipboard.writeText(
+                  void navigator.clipboard.writeText(
                     JSON.stringify(format, null, 2),
                   );
                   showToast(
