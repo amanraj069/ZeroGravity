@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Note, NoteCategory } from "@/services/notesService";
+import { isSharedWithMe, Note, NoteCategory } from "@/services/notesService";
 import { SidebarView } from "./NotesApp";
 import {
   FileText,
@@ -19,6 +19,7 @@ import {
   Inbox,
   RotateCcw,
   Pin,
+  Users,
 } from "lucide-react";
 
 interface NotesSidebarProps {
@@ -128,16 +129,17 @@ export default function NotesSidebar({
     );
   }, [allNotes, searchQuery]);
 
-  // Categories always show non-trash notes, independent of the nav view
+  // Categories always show your own non-trash notes, independent of the nav view
   const categoryNotes = useMemo(() => {
-    return searchFiltered.filter((n) => !n.trash);
+    return searchFiltered.filter((n) => !n.trash && !isSharedWithMe(n));
   }, [searchFiltered]);
 
   const uncategorisedNotes = categoryNotes.filter((n) => !n.category);
   const getNotesForCategory = (name: string) =>
     categoryNotes.filter((n) => n.category === name);
 
-  const allCount = allNotes.filter((n) => !n.trash).length;
+  const allCount = allNotes.filter((n) => !n.trash && !isSharedWithMe(n)).length;
+  const sharedCount = allNotes.filter(isSharedWithMe).length;
   const favCount = allNotes.filter((n) => !n.trash && n.favorite).length;
   const trashCount = allNotes.filter((n) => n.trash).length;
 
@@ -164,6 +166,12 @@ export default function NotesSidebar({
       label: "Favorites",
       icon: Star,
       count: favCount,
+    },
+    {
+      id: "shared" as SidebarView,
+      label: "Shared with you",
+      icon: Users,
+      count: sharedCount,
     },
     {
       id: "trash" as SidebarView,

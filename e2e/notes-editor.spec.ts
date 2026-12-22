@@ -7,7 +7,9 @@ import { mockBackend, makeNote, MockNote } from "./notes-mock";
 // (one worker: the copy and paste tests share the system clipboard)
 // If Playwright's bundled browser isn't installed, point PW_CHROME at a Chromium binary.
 test.use({
-  launchOptions: process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {},
+  // slowMo: keys at typing speed. With no gap at all the next key lands before the browser has told
+  // the editor where the cursor went.
+  launchOptions: { slowMo: 25, ...(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {}) },
   permissions: ["clipboard-read", "clipboard-write"],
 });
 

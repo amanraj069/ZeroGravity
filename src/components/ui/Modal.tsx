@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import { X } from "lucide-react";
 
 /** Shared look for form dialogs, so every modal matches the app shell. */
@@ -36,6 +36,7 @@ export const useModalClose = () => useContext(ModalCloseContext);
  * (`.zg-dialog` in globals.css) and, when closed with the X or a click outside, fades out first.
  */
 export default function Modal({ title, onClose, children, size = "max-w-md", busy, closeOnBackdrop }: ModalProps) {
+  const titleId = useId();
   const [closing, setClosing] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onCloseRef = useRef(onClose);
@@ -59,10 +60,11 @@ export default function Modal({ title, onClose, children, size = "max-w-md", bus
       <div
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
         className={`zg-dialog flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#131313] ${size}`}
       >
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-gray-200 px-5 py-3.5 dark:border-white/10 sm:px-6">
-          <h2 className="min-w-0 text-lg font-medium text-gray-900 dark:text-white">{title}</h2>
+          <h2 id={titleId} className="min-w-0 text-lg font-medium text-gray-900 dark:text-white">{title}</h2>
           <button
             type="button"
             onClick={close}

@@ -1,30 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Note, NoteCategory, uploadNoteImage } from "@/services/notesService";
+import { isSharedWithMe, Note, NoteCategory, noteErrorText, uploadNoteImage } from "@/services/notesService";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import { TableMenu } from "./components/TableToolbar";
 import LinkBubble from "./components/LinkBubble";
 
-import StarterKit from "@tiptap/starter-kit";
-import Underline from "@tiptap/extension-underline";
-import TLink from "@tiptap/extension-link";
-import TImage from "./extensions/resizableImage";
-import TaskList from "@tiptap/extension-task-list";
-import TaskItem from "@tiptap/extension-task-item";
-import Placeholder from "@tiptap/extension-placeholder";
-import { Table as TTable } from "@tiptap/extension-table";
-import TableRow from "@tiptap/extension-table-row";
-import TableCell from "@tiptap/extension-table-cell";
-import TableHeader from "@tiptap/extension-table-header";
-import TextAlign from "@tiptap/extension-text-align";
-import Highlight from "@tiptap/extension-highlight";
-import Color from "@tiptap/extension-color";
-import { TextStyle, FontSize } from "@tiptap/extension-text-style";
-import { Superscript, Subscript } from "./extensions/scriptMarks";
+import PersonPicture from "./components/PersonPicture";
+import ShareNoteModal from "./ShareNoteModal";
+import { noteExtensions } from "./extensions";
+import { ownUploads } from "./extensions/ownUploads";
+import { useLiveNote } from "@/hooks/useLiveNote";
 import { useToast } from "@/contexts/ToastContext";
-import LineHeight from "./extensions/lineHeight";
-import CustomCodeBlock from "./extensions/customCodeBlock";
 import {
   Star,
   Trash2,
@@ -69,6 +56,9 @@ import {
   Redo2,
   Superscript as SuperscriptIcon,
   Subscript as SubscriptIcon,
+  RefreshCw,
+  LogOut,
+  UserPlus,
 } from "lucide-react";
 
 // ─── Line spacing options ───────────────────────────────────
@@ -134,7 +124,8 @@ function clearFormatting(ed: Editor) {
 }
 
 interface NoteEditorProps {
-  note: Note | null;
+  /** Mounted fresh for each note (keyed by its id) */
+  note: Note;
   onChange: (id: string, changes: Partial<Note>) => void;
   onToggleFavorite: (id: string) => void;
   onTrashNote: (id: string) => void;
@@ -142,6 +133,17 @@ interface NoteEditorProps {
   saving: boolean;
   /** The last save failed; it is retried automatically */
   saveFailed?: boolean;
+  /** The text changed in the live document, which saves itself. `mine`: typed in this tab. */
+  onLiveContent: (id: string, html: string, mine: boolean) => void;
+  /** Whether the live document (rather than the saved text) is what the editor shows */
+  onLiveChange: (id: string, live: boolean) => void;
+  /** True when every edit to the note made here has been saved */
+  isSaved: (id: string) => boolean;
+  /** Fetch the note again, after saving what is typed */
+  onRefresh: (id: string) => Promise<void>;
+  /** The note can't be opened any more: deleted, or no longer shared */
+  onGone: (id: string) => void;
+  onSharedCount: (id: string, count: number) => void;
   onToggleSidebar: () => void;
   sidebarOpen: boolean;
   /** Back to the list the note was opened from */
@@ -151,7 +153,8 @@ interface NoteEditorProps {
   categories: NoteCategory[];
   isTrash: boolean;
   allNotes: Note[];
-  onCreateCategory: (name: string) => void;
+  /** Resolves to false when it couldn't be made */
+  onCreateCategory: (name: string) => Promise<boolean>;
 }
 
 export default function NoteEditor({
@@ -161,6 +164,12 @@ export default function NoteEditor({
   onTrashNote,
   saving,
   saveFailed = false,
+  onLiveContent,
+  onLiveChange,
+  isSaved,
+  onRefresh,
+  onGone,
+  onSharedCount,
   onToggleSidebar,
   sidebarOpen,
   onBack,
@@ -212,85 +221,51 @@ export default function NoteEditor({
   const scrollRef = useRef<HTMLDivElement>(null);
   // Bumped to open the link form (toolbar button, ⌘K)
   const [linkEditRequest, setLinkEditRequest] = useState(0);
-  // Editor props are created once; they read the live editor through this ref
-  const editorRef = useRef<ReturnType<typeof useEditor>>(null);
+  // Editor props are created once; they read the current editor through this ref
+  const editorRef = useRef<Editor | null>(null);
+  const uploadRef = useRef<(file: File) => Promise<void>>(async () => {});
+  const [showShare, setShowShare] = useState(false);
+  const [refreshing, setRefreshing] = useState<"no" | "yes" | "done">("no");
+
+  // ─── Live editing ─────────────────────────────────────────
+  const sharedWithMe = isSharedWithMe(note);
+  const live = useLiveNote(note._id, !isTrash, {
+    onHtml: (html, mine) => onLiveContent(note._id, html, mine),
+    onError: (message) => showToast(message, "error"),
+    isIdle: () => isSaved(note._id),
+  });
+  const { doc, awareness, mode } = live;
+  const role = live.role ?? note.role ?? "owner";
+  const canEdit = !isTrash && role !== "viewer";
+  /** Typing waits a moment while the live document loads, so nothing is typed into a stale copy */
+  const canType = canEdit && (mode === "plain" || (mode === "live" && !!doc));
+  // A click into the note while it was still loading: the cursor goes there once it can
+  const focusWhenReady = useRef<number | "start" | null>(null);
+
+  useEffect(() => {
+    onLiveChange(note._id, !!doc);
+    return () => onLiveChange(note._id, false);
+  }, [note._id, doc, onLiveChange]);
+
+  useEffect(() => {
+    if (mode === "gone") onGone(note._id);
+  }, [mode, note._id, onGone]);
+
+  // Only worth saying when it lasts: a phone switching networks is back within a second or two
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    if (live.online) return setOffline(false);
+    const t = setTimeout(() => setOffline(true), 2500);
+    return () => clearTimeout(t);
+  }, [live.online]);
 
   const editor = useEditor({
-    extensions: [
-      StarterKit.configure({
-        heading: { levels: [1, 2, 3] },
-        codeBlock: false, // We use CustomCodeBlock instead
-        // Configured separately below; StarterKit's own copies would load twice, and its link
-        // opens the page on a plain click.
-        link: false,
-        underline: false,
-      }),
-      CustomCodeBlock,
-      Underline,
-      Highlight.configure({ multicolor: true }),
-      TextStyle,
-      Color,
-      FontSize,
-      Superscript,
-      Subscript,
-      TLink.configure({
-        // A click puts the cursor in the link and shows the link card (LinkBubble);
-        // ⌘/Ctrl-click opens it, as in Google Docs.
-        openOnClick: false,
-        autolink: true,
-        linkOnPaste: true,
-        defaultProtocol: "https",
-        HTMLAttributes: { class: "text-blue-500 underline cursor-pointer" },
-      }),
-      TImage.configure({ inline: false }),
-      TaskList,
-      TaskItem.configure({ nested: true }),
-      Placeholder.configure({ placeholder: "Start writing…" }),
-      TTable.configure({ resizable: true }),
-      TableRow,
-      TableCell.extend({
-        addAttributes() {
-          return {
-            ...this.parent?.(),
-            verticalAlign: {
-              default: "top",
-              parseHTML: (element) => element.style.verticalAlign || "top",
-              renderHTML: (attributes) => {
-                if (!attributes.verticalAlign) return {};
-                return {
-                  style: `vertical-align: ${attributes.verticalAlign}`,
-                };
-              },
-            },
-          };
-        },
-      }),
-      TableHeader.extend({
-        addAttributes() {
-          return {
-            ...this.parent?.(),
-            verticalAlign: {
-              default: "top",
-              parseHTML: (element) => element.style.verticalAlign || "top",
-              renderHTML: (attributes) => {
-                if (!attributes.verticalAlign) return {};
-                return {
-                  style: `vertical-align: ${attributes.verticalAlign}`,
-                };
-              },
-            },
-          };
-        },
-      }),
-      TextAlign.configure({ types: ["heading", "paragraph"] }),
-      LineHeight,
-    ],
-    editable: !isTrash,
-    content: note?.content || "",
+    extensions: noteExtensions(doc && awareness ? { doc, awareness, me: live.me } : undefined),
+    editable: canType,
+    // The live document brings its own text
+    ...(doc ? {} : { content: note.content }),
     onUpdate: ({ editor: ed }) => {
-      if (note) {
-        onChange(note._id, { content: ed.getHTML() });
-      }
+      if (mode === "plain" && canType) onChange(note._id, { content: ed.getHTML() });
     },
     editorProps: {
       attributes: {
@@ -381,7 +356,7 @@ export default function NoteEditor({
           if (item.type.startsWith("image/")) {
             event.preventDefault();
             const file = item.getAsFile();
-            if (file) handleImageUpload(file);
+            if (file) void uploadRef.current(file);
             return true;
           }
         }
@@ -395,7 +370,7 @@ export default function NoteEditor({
         );
         if (imageFile) {
           event.preventDefault();
-          handleImageUpload(imageFile);
+          void uploadRef.current(imageFile);
           return true;
         }
         return false;
@@ -404,42 +379,48 @@ export default function NoteEditor({
     immediatelyRender: false,
     // Re-render on every transaction so toolbar buttons follow the cursor (bold, lists, …)
     shouldRerenderOnTransaction: true,
-  });
+    // A new editor when the note turns live (or back): the document is part of how it is built
+  }, [doc]);
   editorRef.current = editor;
 
-  // Sync content when active note changes
   useEffect(() => {
-    if (editor && note) {
-      // Use setTimeout to defer the flushSync/update logic out of the current render cycle.
-      setTimeout(() => {
-        if (!editor || editor.isDestroyed) return;
-        const currentHTML = editor.getHTML();
-        if (currentHTML !== note.content) {
-          editor.commands.setContent(note.content || "", { emitUpdate: false });
-        }
-        editor.setEditable(!isTrash);
-      }, 0);
-    } else if (editor && !note) {
-      setTimeout(() => {
-        if (!editor || editor.isDestroyed) return;
-        editor.commands.setContent("", { emitUpdate: false });
-      }, 0);
+    if (!editor || editor.isDestroyed) return;
+    editor.setEditable(canType, false);
+    if (canType && focusWhenReady.current !== null) {
+      editor.commands.focus(focusWhenReady.current);
+      focusWhenReady.current = null;
     }
+  }, [editor, canType]);
+
+  // The saved text was fetched again and had changed somewhere else
+  useEffect(() => {
+    if (!note.loadedAt || doc || !editor || editor.isDestroyed) return;
+    editor.commands.setContent(note.content, { emitUpdate: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [note?._id, isTrash]);
+  }, [note.loadedAt]);
+
+  const refresh = async () => {
+    if (refreshing === "yes") return;
+    setRefreshing("yes");
+    try {
+      await Promise.all([doc ? live.refresh() : undefined, onRefresh(note._id)]);
+      setRefreshing("done");
+      setTimeout(() => setRefreshing("no"), 1400);
+    } catch {
+      setRefreshing("no");
+      showToast("Couldn't refresh. Check your connection.", "error");
+    }
+  };
 
   // Track previous title for duplicate detection
   useEffect(() => {
-    if (note) {
-      setPrevTitle(note.title);
-    }
+    setPrevTitle(note.title);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [note?._id]);
 
   // Handle title changes with duplicate detection
   const handleTitleChange = useCallback(
     (newTitle: string) => {
-      if (!note) return;
       // Allow typing freely - save optimistically
       onChange(note._id, { title: newTitle });
     },
@@ -448,12 +429,12 @@ export default function NoteEditor({
 
   // On blur: check for duplicates and revert if needed
   const handleTitleBlur = useCallback(() => {
-    if (!note) return;
     const trimmed = note.title.trim();
     if (trimmed === "") return; // Allow empty
-    const duplicate = allNotes.find(
-      (n) => n._id !== note._id && n.title.trim() === trimmed,
-    );
+    // Your own notes need different names; whose names someone else's note may clash with isn't known
+    const duplicate =
+      !sharedWithMe &&
+      allNotes.find((n) => n._id !== note._id && !isSharedWithMe(n) && n.title.trim() === trimmed);
     if (duplicate) {
       setTitleError("A note with this name already exists");
       if (titleErrorTimerRef.current) clearTimeout(titleErrorTimerRef.current);
@@ -462,7 +443,7 @@ export default function NoteEditor({
     } else {
       setPrevTitle(trimmed);
     }
-  }, [note, allNotes, prevTitle, onChange]);
+  }, [note, allNotes, prevTitle, onChange, sharedWithMe]);
 
   // Close pickers on outside click
   useEffect(() => {
@@ -509,84 +490,52 @@ export default function NoteEditor({
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  // Helper: upload an image file to Cloudinary, then insert into editor
+  // Shows the picture straight away from this device, then swaps in its address once uploaded.
+  // The note may turn live meanwhile, so the editor is looked up each time.
   const handleImageUpload = useCallback(
     async (file: File) => {
-      if (!editor) return;
-      // Validate file type
-      if (!file.type.startsWith("image/")) return;
-      // Validate file size (5MB limit)
+      if (!editorRef.current?.isEditable || !file.type.startsWith("image/")) return;
       if (file.size > 5 * 1024 * 1024) {
         showToast("Images must be smaller than 5 MB.", "error");
         return;
       }
 
-      let localUrl = "";
-      try {
-        localUrl = URL.createObjectURL(file);
-      } catch {
-        // Fallback to base64 reader if createObjectURL fails
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (typeof reader.result === "string") {
-            editor.chain().focus().setImage({ src: reader.result, uploading: true } as unknown as { src: string }).run();
-          }
-        };
-        reader.readAsDataURL(file);
-        return;
-      }
-
-      // 1. Immediately insert image with local blob URL and uploading: true
-      editor.chain().focus().setImage({ src: localUrl, uploading: true } as unknown as { src: string }).run();
+      const localUrl = URL.createObjectURL(file);
+      ownUploads.add(localUrl);
+      editorRef.current.chain().focus().setImage({ src: localUrl, uploading: true } as unknown as { src: string }).run();
       setUploadingImage(true);
 
-      // 2. Perform background upload to Cloudinary
-      uploadNoteImage(file)
-        .then((result) => {
-          if (!editor || editor.isDestroyed) return;
-
-          // 3. Swap out localUrl with Cloudinary URL and set uploading: false
-          editor.commands.command(({ tr }) => {
-            let found = false;
-            tr.doc.descendants((node, pos) => {
-              if (node.type.name === "image" && node.attrs.src === localUrl) {
-                tr.setNodeMarkup(pos, undefined, {
-                  ...node.attrs,
-                  src: result.url,
-                  uploading: false,
-                });
-                found = true;
-                return false; // stop iteration
-              }
-              return true;
-            });
-            return found;
+      // Change the picture's place in the note; not a step Undo should stop at
+      const replaceLocal = (url: string | null) =>
+        editorRef.current?.commands.command(({ tr }) => {
+          tr.setMeta("addToHistory", false);
+          let found = false;
+          tr.doc.descendants((node, pos) => {
+            if (found || node.type.name !== "image" || node.attrs.src !== localUrl) return !found;
+            if (url) tr.setNodeMarkup(pos, undefined, { ...node.attrs, src: url, uploading: false });
+            else tr.delete(pos, pos + node.nodeSize);
+            found = true;
+            return false;
           });
-        })
-        .catch((err) => {
-          console.error("Cloudinary background upload failed, removing image node:", err);
-          showToast(err?.message || "Couldn't upload the image. Please try again.", "error");
-          // Remove the image node from the editor to avoid broken placeholder
-          if (!editor || editor.isDestroyed) return;
-          editor.commands.command(({ tr }) => {
-            let found = false;
-            tr.doc.descendants((node, pos) => {
-              if (node.type.name === "image" && node.attrs.src === localUrl) {
-                tr.delete(pos, pos + node.nodeSize);
-                found = true;
-                return false;
-              }
-              return true;
-            });
-            return found;
-          });
-        })
-        .finally(() => {
-          setUploadingImage(false);
+          return found;
         });
+
+      try {
+        const { url } = await uploadNoteImage(file);
+        replaceLocal(url);
+      } catch (err) {
+        console.error("Couldn't upload an image:", err);
+        showToast(noteErrorText(err, "Couldn't upload the image. Please try again."), "error");
+        replaceLocal(null);
+      } finally {
+        setUploadingImage(false);
+        ownUploads.delete(localUrl);
+        URL.revokeObjectURL(localUrl);
+      }
     },
-    [editor, showToast],
+    [showToast],
   );
+  uploadRef.current = handleImageUpload;
 
   const addLink = useCallback(() => {
     setLinkEditRequest((n) => n + 1);
@@ -601,7 +550,7 @@ export default function NoteEditor({
   const handleImageFileSelect = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
-      if (file) handleImageUpload(file);
+      if (file) void handleImageUpload(file);
       // Reset input so same file can be re-selected
       e.target.value = "";
     },
@@ -796,10 +745,15 @@ export default function NoteEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor, editor?.state]);
 
-  // ─── Empty state ──────────────────────────────────────────
-  if (!note) {
-    return null;
-  }
+  const saveProblem = saveFailed || (offline && live.unsaved);
+  const createCategoryHere = async () => {
+    const name = newCatName.trim();
+    if (!name) return;
+    setNewCatName("");
+    setAddingCatInEditor(false);
+    setShowCategoryDropdown(false);
+    if (await onCreateCategory(name)) onChange(note._id, { category: name });
+  };
 
   // ─── Render ───────────────────────────────────────────────
   return (
@@ -839,7 +793,7 @@ export default function NoteEditor({
             </button>
           </div>
 
-          <div className="flex-1 min-w-0 relative">
+          <div className="relative min-w-0 flex-1 pr-2">
             <input
               type="text"
               value={note.title}
@@ -850,12 +804,15 @@ export default function NoteEditor({
                 // Enter or ↓ moves from the title into the note, like a document
                 if (e.key === "Enter" || e.key === "ArrowDown") {
                   e.preventDefault();
-                  editor?.commands.focus("start");
+                  if (canType) editor?.commands.focus("start");
+                  else focusWhenReady.current = "start";
                 }
               }}
-              className="text-sm font-medium bg-transparent text-gray-900 dark:text-white focus:outline-none border-none min-w-0 w-full"
+              className="text-sm font-medium bg-transparent text-gray-900 dark:text-white focus:outline-none border-none min-w-0 w-full text-ellipsis"
               placeholder="Untitled"
-              disabled={isTrash}
+              aria-label="Note title"
+              maxLength={500}
+              disabled={!canEdit}
             />
             {titleError && (
               <span className="absolute left-0 top-full mt-0.5 text-[11px] text-red-500 font-medium whitespace-nowrap animate-pulse">
@@ -869,26 +826,69 @@ export default function NoteEditor({
           {uploadingImage && (
             <span className="flex items-center gap-1 text-[11px] text-blue-400 mr-2">
               <Loader2 size={12} className="animate-spin" />
-              Uploading...
+              <span className="hidden sm:inline">Uploading...</span>
             </span>
           )}
-          {saveFailed ? (
+          {saveProblem ? (
             <span
-              className="mr-2 text-[11px] text-red-500 dark:text-red-400"
+              className="mr-1 text-[11px] text-red-500 dark:text-red-400 sm:mr-2"
               title="Your changes are kept here and will be saved when the connection is back"
             >
-              Not saved, retrying…
+              Not saved<span className="hidden sm:inline">, retrying…</span>
             </span>
-          ) : saving && (
-            <span className="flex items-center gap-1 text-[11px] text-gray-400 mr-2">
+          ) : offline ? (
+            <span className="mr-1 text-[11px] text-gray-400 sm:mr-2" title="Changes made elsewhere will show when the connection is back">
+              Reconnecting…
+            </span>
+          ) : (saving || live.unsaved) && (
+            <span className="mr-1 flex items-center gap-1 text-[11px] text-gray-400 sm:mr-2" title="Saving">
               <Loader2 size={12} className="animate-spin" />
-              Saving
+              <span className="hidden sm:inline">Saving</span>
             </span>
           )}
 
-
+          {/* Other people with this note open */}
+          {live.people.length > 0 && (
+            <div
+              className="mr-1 flex items-center -space-x-1.5"
+              title={`${live.people.map((p) => p.name).join(", ")} ${live.people.length === 1 ? "has" : "have"} this note open`}
+            >
+              {live.people.slice(0, 3).map((p) => (
+                <PersonPicture key={p.userId} picture={p.picture} color={p.color} size={24} />
+              ))}
+              {live.people.length > 3 && (
+                <span className="pl-2.5 text-[11px] tabular-nums text-gray-500 dark:text-gray-400">+{live.people.length - 3}</span>
+              )}
+            </div>
+          )}
 
           {!isTrash && (
+            <button
+              type="button"
+              onClick={() => void refresh()}
+              className="p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/[0.06] dark:hover:text-white rounded-md transition-colors"
+              title="Refresh this note"
+              aria-label="Refresh this note"
+            >
+              {refreshing === "done" ? <Check size={15} /> : <RefreshCw size={15} className={refreshing === "yes" ? "animate-spin" : ""} />}
+            </button>
+          )}
+
+          {!isTrash && !sharedWithMe && (
+            <button
+              type="button"
+              onClick={() => setShowShare(true)}
+              className="flex items-center gap-1.5 rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/[0.06] dark:hover:text-white"
+              title={note.sharedCount ? `Shared with ${note.sharedCount} ${note.sharedCount === 1 ? "person" : "people"}` : "Share this note"}
+              aria-label="Share this note"
+            >
+              <UserPlus size={15} />
+              <span className="hidden text-xs font-medium sm:inline">Share</span>
+              {!!note.sharedCount && <span className="text-xs tabular-nums">{note.sharedCount}</span>}
+            </button>
+          )}
+
+          {!isTrash && !sharedWithMe && (
             <div className="relative">
               <button
                 onClick={() => setShowCategoryDropdown((s) => !s)}
@@ -900,7 +900,7 @@ export default function NoteEditor({
                 title={note.category || "No category"}
               >
                 <FolderOpen size={11} />
-                <span className="max-w-[80px] truncate">
+                <span className="hidden max-w-[80px] truncate sm:inline">
                   {note.category || "—"}
                 </span>
               </button>
@@ -914,7 +914,7 @@ export default function NoteEditor({
                     <button
                       onClick={() => {
                         onChange(note._id, {
-                          category: null as unknown as string,
+                          category: null,
                         });
                         setShowCategoryDropdown(false);
                       }}
@@ -946,15 +946,7 @@ export default function NoteEditor({
                             value={newCatName}
                             onChange={(e) => setNewCatName(e.target.value)}
                             onKeyDown={(e) => {
-                              if (e.key === "Enter" && newCatName.trim()) {
-                                onCreateCategory(newCatName.trim());
-                                onChange(note._id, {
-                                  category: newCatName.trim(),
-                                });
-                                setNewCatName("");
-                                setAddingCatInEditor(false);
-                                setShowCategoryDropdown(false);
-                              }
+                              if (e.key === "Enter") void createCategoryHere();
                               if (e.key === "Escape") {
                                 setNewCatName("");
                                 setAddingCatInEditor(false);
@@ -965,17 +957,7 @@ export default function NoteEditor({
                             className="flex-1 min-w-0 text-xs px-2 py-1 bg-white dark:bg-[#1a1a1a] border border-gray-300 dark:border-gray-600 rounded text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-blue-500"
                           />
                           <button
-                            onClick={() => {
-                              if (newCatName.trim()) {
-                                onCreateCategory(newCatName.trim());
-                                onChange(note._id, {
-                                  category: newCatName.trim(),
-                                });
-                                setNewCatName("");
-                                setAddingCatInEditor(false);
-                                setShowCategoryDropdown(false);
-                              }
-                            }}
+                            onClick={() => void createCategoryHere()}
                             className="p-1 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                           >
                             <Check size={13} />
@@ -1059,18 +1041,18 @@ export default function NoteEditor({
             <button
               onClick={() => onTrashNote(note._id)}
               className="p-1.5 text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 rounded transition-colors"
-              title="Move to trash"
+              title={sharedWithMe ? "Remove from your notes" : "Move to trash"}
             >
-              <Trash2 size={15} />
+              {sharedWithMe ? <LogOut size={15} /> : <Trash2 size={15} />}
             </button>
           )}
         </div>
       </div>
 
       {/* Formatting toolbar */}
-      {!isTrash && (
+      {canEdit && (
         <div
-          className="flex items-center gap-0.5 px-3 min-h-[38px] border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#111111] flex-shrink-0 overflow-x-auto"
+          className={`flex items-center gap-0.5 px-3 min-h-[38px] border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#111111] flex-shrink-0 overflow-x-auto ${canType ? "" : "pointer-events-none"}`}
           // Like Google Docs: clicking a toolbar button (or a swatch in its menus) keeps the cursor
           // and selection in the note, so shortcuts right after a click still reach the note
           onMouseDown={(e) => {
@@ -1629,7 +1611,7 @@ export default function NoteEditor({
 
 
 
-      {editor && tableMenuAt && !isTrash && (
+      {editor && tableMenuAt && canType && (
         <TableMenu
           editor={editor}
           anchor={tableMenuAt}
@@ -1644,9 +1626,13 @@ export default function NoteEditor({
           <div
             ref={scrollRef}
             className="flex-1 overflow-y-auto relative"
+            onMouseDown={(e) => {
+              if (canType || !canEdit || !editor) return;
+              focusWhenReady.current = editor.view.posAtCoords({ left: e.clientX, top: e.clientY })?.pos ?? "start";
+            }}
             onContextMenu={(e) => {
               // Right-click in a table cell opens the table menu
-              if (!editor || isTrash) return;
+              if (!editor || !canType) return;
               const cell = (e.target as HTMLElement).closest("td, th");
               if (!cell || !editor.view.dom.contains(cell)) return;
               e.preventDefault();
@@ -1662,6 +1648,8 @@ export default function NoteEditor({
           >
             {editor && !isTrash && (
               <LinkBubble
+                // Follows its editor, which is a new one once the note turns live
+                key={doc ? "live" : "plain"}
                 editor={editor}
                 containerRef={scrollRef}
                 editRequest={linkEditRequest}
@@ -1674,12 +1662,21 @@ export default function NoteEditor({
 
       {/* Status bar */}
       <div className="flex items-center justify-between px-6 h-[33px] border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0a0a0a] text-[11px] text-gray-400 flex-shrink-0">
-        <div className="flex items-center gap-2">
-          <span>{charCount} chars</span>
+        <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+          <span className={sharedWithMe ? "hidden sm:inline" : ""}>{charCount} chars</span>
           <span className="text-gray-300 dark:text-gray-600">·</span>
           <span>{wordCount} words</span>
+          {sharedWithMe && (
+            <>
+              <span className="text-gray-300 dark:text-gray-600">·</span>
+              <span className="truncate">
+                {note.owner ? `Shared by ${note.owner.name}` : "Shared with you"}
+                {role === "viewer" && ", view only"}
+              </span>
+            </>
+          )}
         </div>
-        <span>
+        <span className="shrink-0 pl-3">
           {new Date(note.lastUpdatedDate).toLocaleString("en-US", {
             month: "short",
             day: "numeric",
@@ -1688,6 +1685,14 @@ export default function NoteEditor({
           })}
         </span>
       </div>
+
+      {showShare && (
+        <ShareNoteModal
+          note={note}
+          onClose={() => setShowShare(false)}
+          onCountChange={(count) => onSharedCount(note._id, count)}
+        />
+      )}
     </div>
   );
 }
