@@ -548,7 +548,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
         detail: note?.linkRole
           ? "Its link will stop working for everyone."
           : note?.sharedCount
-          ? `The ${note.sharedCount === 1 ? "person" : `${note.sharedCount} people`} it is shared with won't be able to open it.`
+          ? `The ${note.sharedCount === 1 ? "person" : note.sharedCount + " people"} it is shared with won't be able to open it.`
           : undefined,
       });
       if (!confirmed) return;
