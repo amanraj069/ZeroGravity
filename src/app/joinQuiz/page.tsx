@@ -362,7 +362,7 @@ function JoinQuizContent() {
     s.on("participant:left", onParticipantRemoved);
 
     // On mount, also fetch current state in case we refreshed mid-question
-    (async () => {
+    void (async () => {
       const invalidateLocalSession = () => {
         if (timerRef.current) {
           clearInterval(timerRef.current);

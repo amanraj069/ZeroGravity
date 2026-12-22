@@ -41,7 +41,7 @@ export default function SessionDetailPage() {
 
   useEffect(() => {
     if (!quizId || !sessionId) return;
-    (async () => {
+    void (async () => {
       try {
         const res = await getSessionDetails(quizId, sessionId);
         if (res?.success) {

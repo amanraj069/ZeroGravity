@@ -50,7 +50,7 @@ export default function HostedQuizPage() {
 
   useEffect(() => {
     if (!quizId) return;
-    (async () => {
+    void (async () => {
       const q = await getQuiz(quizId);
       if (q?.success) {
         setQuiz(q.quiz);
