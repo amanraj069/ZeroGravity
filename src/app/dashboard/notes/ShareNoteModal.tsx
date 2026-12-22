@@ -277,7 +277,7 @@ export default function ShareNoteModal({
                 className="self-stretch !rounded-none border-l border-gray-200 px-3 dark:border-white/10"
               />
             </div>
-            <button type="submit" disabled={sharing || !email.trim()} className={`${modalButtonPrimary} shrink-0 max-[419px]:w-full`}>
+            <button type="submit" disabled={sharing || !email.trim()} className={`${modalButtonPrimary} shrink-0 max-[419px]:ml-auto`}>
               {sharing && <Loader2 size={14} className="animate-spin" />}
               Share
             </button>

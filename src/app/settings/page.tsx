@@ -1,7 +1,7 @@
 "use client";
 
 import { dangerTint } from "@/lib/ui";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { isValidElement, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
@@ -65,12 +65,12 @@ const TABS: { id: Tab; label: string; short: string; icon: typeof UserIcon }[] =
   { id: "privacy", label: "Privacy & data", short: "Privacy", icon: Lock },
 ];
 
-// Buttons that sit in the page (card footers, rows): 36px, the header/form button height in lib/ui.ts.
-// Same colours as the dialog buttons from Modal, which stay 40px beside a 40px field.
+// Buttons that sit in the page (card footers, rows): 32px on phones, then 36px, the header/form button
+// height in lib/ui.ts. Same colours as the dialog buttons from Modal, which match the height of a field.
 const pageButtonPrimary =
-  "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gray-900 px-3.5 text-sm font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100";
+  "inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gray-900 px-3 text-[13px] font-medium sm:h-9 sm:px-3.5 sm:text-sm text-white transition-all hover:bg-gray-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100";
 const pageButtonSecondary =
-  "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-gray-200 px-3.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]";
+  "inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-gray-200 px-3 text-[13px] font-medium sm:h-9 sm:px-3.5 sm:text-sm text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]";
 
 const MAX_QUIZ_HOURS = 72;
 const EMPTY_OTP = ["", "", "", "", "", ""];
@@ -92,7 +92,7 @@ function Card({
 }) {
   return (
     <section
-      className={`overflow-hidden rounded-xl border bg-white shadow-sm dark:bg-[#131313] dark:shadow-none ${
+      className={`overflow-hidden rounded-xl border bg-white shadow-sm dark:bg-surface dark:shadow-none ${
         danger ? "border-red-200 dark:border-red-500/25" : "border-gray-200 dark:border-white/10"
       }`}
     >
@@ -104,7 +104,7 @@ function Card({
       </header>
       <div className="px-4 pb-4 sm:px-5 sm:pb-5">{children}</div>
       {footer && (
-        <footer className="flex flex-col-reverse gap-2 border-t border-gray-100 bg-gray-50/70 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-end sm:px-5">
+        <footer className="flex items-center justify-end gap-2 border-t border-gray-100 bg-gray-50/70 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.02] sm:px-5">
           {footer}
         </footer>
       )}
@@ -125,7 +125,7 @@ function Choice<T extends string>({
   return <SlidingTabs size="sm" tabs={options} active={value} onChange={onChange} className="sm:w-auto" />;
 }
 
-/** A setting: what it does on the left, its control on the right (stacked on phones) */
+/** A setting: what it does on the left, its control on the right. On phones a switch stays there; wider controls go under the text. */
 function Row({
   title,
   description,
@@ -138,8 +138,12 @@ function Row({
   /** Shown after the title, e.g. a Pro pill */
   badge?: React.ReactNode;
 }) {
+  const layout =
+    isValidElement(children) && children.type === Switch
+      ? "items-center justify-between gap-4"
+      : "flex-col gap-3 sm:flex-row sm:items-center sm:justify-between";
   return (
-    <div className="flex flex-col gap-3 border-t border-gray-100 py-4 first:border-t-0 dark:border-white/[0.06] sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+    <div className={`flex ${layout} border-t border-gray-100 py-4 first:border-t-0 dark:border-white/[0.06] sm:gap-6`}>
       <div className="min-w-0">
         <p className="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
           {title}
@@ -171,7 +175,7 @@ function Switch({
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-white dark:focus-visible:ring-offset-[#131313] ${
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-white dark:focus-visible:ring-offset-surface ${
         checked ? "bg-gray-900 dark:bg-white" : "bg-gray-200 dark:bg-white/15"
       }`}
     >
@@ -264,7 +268,7 @@ function HistoryRow({ h }: { h: CreditHistoryItem }) {
   const stripped =
     prefix && prefix[1].split(/[\s(]/)[0].toLowerCase() === firstWord ? h.reason!.slice(prefix[0].length) : h.reason;
   const detail = stripped && stripped !== src.label ? stripped : null;
-  const when = new Date(h.createdAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const when = new Date(h.createdAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   return (
     <li className="flex items-start gap-3 py-3.5">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-600 dark:bg-white/[0.06] dark:text-gray-300">
@@ -366,7 +370,7 @@ function CreditsSettings({
   };
 
   if (isLoading || !data) {
-    return <div className="h-64 animate-pulse rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#131313]" />;
+    return <div className="h-64 animate-pulse rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-surface" />;
   }
   const { daily, bank, settings, costs, rewards } = data;
   const limitId = settings.bankDailyLimit === null ? "none" : String(settings.bankDailyLimit);
@@ -787,7 +791,7 @@ export default function SettingsPage() {
           localStorage.setItem("authToken", data.token);
         } catch {}
       }
-      ok(otpFor === "email" ? "Email updated" : "Password updated. Other devices were signed out.");
+      ok(otpFor === "email" ? "Email updated" : "Password updated. Other devices were logged out.");
       cancelOtp();
       setNewEmail("");
       setNewPassword("");
@@ -878,10 +882,10 @@ export default function SettingsPage() {
             localStorage.setItem("authToken", data.token);
           } catch {}
         }
-        ok("Signed out of all other devices");
-      } else fail(data.message || "Couldn't sign out other devices");
+        ok("Logged out of all other devices");
+      } else fail(data.message || "Couldn't log out other devices");
     } catch {
-      fail("Couldn't sign out other devices");
+      fail("Couldn't log out other devices");
     } finally {
       setSigningOutOthers(false);
     }
@@ -987,6 +991,8 @@ export default function SettingsPage() {
             tabs={TABS.map((t) => ({ id: t.id, label: t.short }))}
             active={tab}
             onChange={(id) => setTab(id)}
+            // Six names across a phone: a touch smaller, so none of them is cut off
+            className="max-sm:[&>button]:!px-1 max-sm:[&>button]:!text-[11px]"
           />
         </div>
 
@@ -1159,17 +1165,17 @@ export default function SettingsPage() {
 
             {tab === "account" && (
               <>
-                <Card title="Email address" description={<>You sign in with <span className="font-medium text-gray-900 dark:text-white">{user.email}</span>.</>}>
+                <Card title="Email address" description={<>You log in with <span className="font-medium text-gray-900 dark:text-white">{user.email}</span>.</>}>
                   <div className="pt-4">
                     <label className={modalLabel}>New email</label>
-                    <div className="flex flex-col gap-2 sm:flex-row">
+                    <div className="flex gap-2">
                       <input
                         type="email"
                         value={newEmail}
                         onChange={(e) => setNewEmail(e.target.value.trim())}
                         placeholder="name@example.com"
                         disabled={otpFor === "email"}
-                        className={`${modalField} sm:flex-1`}
+                        className={`${modalField} min-w-0 flex-1`}
                       />
                       <button
                         type="button"
@@ -1197,7 +1203,7 @@ export default function SettingsPage() {
                           type="button"
                           onClick={() => sendCode("password")}
                           disabled={sendingOtp || !newPassword || !confirmPassword || otpFor !== "none"}
-                          className={`${pageButtonPrimary} w-full sm:w-auto`}
+                          className={pageButtonPrimary}
                         >
                           {sendingOtp ? "Sending..." : "Send code to my email"}
                         </button>
@@ -1208,10 +1214,10 @@ export default function SettingsPage() {
                 </Card>
 
                 <Card title="Sessions">
-                  <Row title="Sign out of other devices" description="Signs out every browser and phone except this one.">
-                    <button type="button" onClick={signOutOthers} disabled={signingOutOthers} className={`${pageButtonSecondary} w-full sm:w-auto`}>
+                  <Row title="Log out of other devices" description="Logs out every browser and phone except this one.">
+                    <button type="button" onClick={signOutOthers} disabled={signingOutOthers} className={pageButtonSecondary}>
                       <LogOut size={15} />
-                      {signingOutOthers ? "Signing out..." : "Sign out others"}
+                      {signingOutOthers ? "Logging out..." : "Log out others"}
                     </button>
                   </Row>
                 </Card>
@@ -1219,7 +1225,7 @@ export default function SettingsPage() {
                 <Card title="Delete account" danger>
                   <Row
                     title="Delete your account"
-                    description="Your profile, streak and leaderboard spot disappear and you're signed out everywhere. Download your data first if you want a copy."
+                    description="Your profile, streak and leaderboard spot disappear and you're logged out everywhere. Download your data first if you want a copy."
                   >
                     <button
                       type="button"
@@ -1227,7 +1233,7 @@ export default function SettingsPage() {
                         setDeleteText("");
                         setDeleteOpen(true);
                       }}
-                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-red-200 px-3.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10 sm:w-auto"
+                      className="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-red-200 px-3 text-[13px] font-medium sm:h-9 sm:px-3.5 sm:text-sm text-red-600 transition-colors hover:bg-red-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
                     >
                       <Trash2 size={15} />
                       Delete account
@@ -1277,7 +1283,7 @@ export default function SettingsPage() {
             {tab === "workspace" && (
               <>
                 <Card title="General">
-                  <Row title="Start page" description="Where you land after signing in.">
+                  <Row title="Start page" description="Where you land after logging in.">
                     <Choice
                       value={prefs.startPage}
                       onChange={(v) => setPref("startPage", v)}
@@ -1455,7 +1461,7 @@ export default function SettingsPage() {
                     title="Download your data"
                     description="A JSON file with your tasks, goals, notes, quizzes, academics and coin history."
                   >
-                    <button type="button" onClick={exportData} disabled={exporting} className={`${pageButtonSecondary} w-full sm:w-auto`}>
+                    <button type="button" onClick={exportData} disabled={exporting} className={pageButtonSecondary}>
                       <Download size={15} />
                       {exporting ? "Preparing..." : "Download"}
                     </button>
@@ -1471,7 +1477,7 @@ export default function SettingsPage() {
         <Modal title="Delete your account?" onClose={() => setDeleteOpen(false)} busy={deleting}>
           <div className="space-y-4 p-5 sm:p-6">
             <p className="text-sm text-gray-600 dark:text-gray-300">
-              You&apos;ll be signed out everywhere and your profile, streak and leaderboard spot will be removed. This
+              You&apos;ll be logged out everywhere and your profile, streak and leaderboard spot will be removed. This
               can&apos;t be undone from the app. Your notes and tasks stay stored but nobody can open them, and this
               email can&apos;t be used for a new account. Download your data first if you want to keep a copy.
             </p>
@@ -1487,7 +1493,7 @@ export default function SettingsPage() {
                 className={modalField}
               />
             </div>
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setDeleteOpen(false)} disabled={deleting} className={modalButtonSecondary}>
                 Cancel
               </button>
@@ -1495,7 +1501,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={deleteAccount}
                 disabled={deleting || deleteText.trim().replace(/^@/, "").toLowerCase() !== user.username.toLowerCase()}
-                className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${dangerTint}`}
+                className={`inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-[13px] font-medium transition-colors sm:h-10 sm:px-4 sm:text-sm disabled:cursor-not-allowed disabled:opacity-50 ${dangerTint}`}
               >
                 {deleting ? "Deleting..." : "Delete account"}
               </button>

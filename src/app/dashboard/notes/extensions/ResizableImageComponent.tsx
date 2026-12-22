@@ -265,7 +265,7 @@ export default function ResizableImageComponent({
                   onClick={() => void handleApplyCrop()}
                   disabled={savingCrop}
                   className="px-2 py-1 flex items-center gap-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition-colors disabled:opacity-60"
-                  title="Apply Crop"
+                  title="Apply crop"
                 >
                   {savingCrop ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
                   <span>Apply</span>
@@ -286,7 +286,7 @@ export default function ResizableImageComponent({
                   className={`p-1.5 rounded text-gray-400 hover:text-white hover:bg-gray-800 transition-colors ${
                     alignment === "left" ? "text-blue-400 bg-gray-800" : ""
                   }`}
-                  title="Align Left"
+                  title="Align left"
                 >
                   <AlignLeft size={14} />
                 </button>
@@ -295,7 +295,7 @@ export default function ResizableImageComponent({
                   className={`p-1.5 rounded text-gray-400 hover:text-white hover:bg-gray-800 transition-colors ${
                     alignment === "center" ? "text-blue-400 bg-gray-800" : ""
                   }`}
-                  title="Align Center"
+                  title="Align centre"
                 >
                   <AlignCenter size={14} />
                 </button>
@@ -304,7 +304,7 @@ export default function ResizableImageComponent({
                   className={`p-1.5 rounded text-gray-400 hover:text-white hover:bg-gray-800 transition-colors ${
                     alignment === "right" ? "text-blue-400 bg-gray-800" : ""
                   }`}
-                  title="Align Right"
+                  title="Align right"
                 >
                   <AlignRight size={14} />
                 </button>
@@ -312,7 +312,7 @@ export default function ResizableImageComponent({
                 <button
                   onClick={() => setIsCropping(true)}
                   className="p-1.5 rounded text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
-                  title="Crop Image"
+                  title="Crop image"
                 >
                   <CropIcon size={14} />
                 </button>
@@ -320,7 +320,7 @@ export default function ResizableImageComponent({
                 <button
                   onClick={deleteNode}
                   className="p-1.5 rounded text-red-400 hover:text-red-300 hover:bg-red-950/40 transition-colors"
-                  title="Delete Image"
+                  title="Delete image"
                 >
                   <Trash2 size={14} />
                 </button>

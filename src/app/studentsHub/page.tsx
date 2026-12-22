@@ -186,10 +186,10 @@ export default function StudentsHub() {
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-[15px] font-medium leading-snug text-gray-900 dark:text-white sm:text-base">
+                  <h3 className="text-[15px] font-medium leading-snug text-gray-900 dark:text-white sm:text-base">
                     {pack.name}
                   </h3>
-                  <p className="mt-0.5 truncate text-sm text-gray-500 dark:text-gray-400">
+                  <p className="mt-0.5 line-clamp-2 text-sm text-gray-500 dark:text-gray-400">
                     {pack.description}
                   </p>
                 </div>

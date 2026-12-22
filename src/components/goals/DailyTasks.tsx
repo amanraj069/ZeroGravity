@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePreferences } from "@/lib/preferences";
 import { showPointsPopup } from "@/components/PointsPopup";
 import {
+  CoveredDaysChoice,
   dailyTasksService,
   DailyTask,
   CreateDailyTaskData,
@@ -15,6 +16,7 @@ import {
   StudyPlanTaskInput,
 } from "@/services/dailyTasksService";
 import { useToast } from "@/contexts/ToastContext";
+import { useCoveredDays } from "@/hooks/useCoveredDays";
 
 import StudyPlannerModal from "./StudyPlannerModal";
 import AddTaskForm from "./AddTaskForm";
@@ -22,7 +24,7 @@ import DailyTaskItem from "./DailyTaskItem";
 import GoalsSkeleton from "./GoalsSkeleton";
 import PlannerEmpty from "./PlannerEmpty";
 import SlidingTabs from "@/components/ui/SlidingTabs";
-import { btnPrimary } from "@/lib/ui";
+import { btnPrimary, btnSm } from "@/lib/ui";
 
 // Helper function to get local date string in YYYY-MM-DD format
 const getLocalDateString = (date: Date = new Date()): string => {
@@ -67,7 +69,7 @@ interface DailyTasksProps {
   renderHeaderActions: (actions: React.ReactNode) => React.ReactNode;
 }
 
-// On phones, Give Quiz and AI Planner sit beside the date picker with their names showing
+// On phones, Give quiz and AI Planner sit beside the date picker with their names showing
 // (the header only has room for bare icons there); wider screens keep all three in the header
 const usePhone = () => {
   const [phone, setPhone] = useState(false);
@@ -105,6 +107,8 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
     setWeekOffset(offset);
   };
   const { showErrorToast, confirmDelete } = useToast();
+  const coveredDays = useCoveredDays(!authLoading && isLoggedIn);
+  const [finishingDay, setFinishingDay] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -166,8 +170,8 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
   // Saves the tasks picked in the AI planner. A failed save rejects, so the
   // planner keeps the plan on screen instead of losing it.
   const handleAddSelectedTasks = useCallback(
-    async (tasksToCreate: StudyPlanTaskInput[], planId?: string) => {
-      await dailyTasksService.bulkCreateStudyTasks(tasksToCreate, planId);
+    async (tasksToCreate: StudyPlanTaskInput[], planId?: string, onCovered?: CoveredDaysChoice) => {
+      await dailyTasksService.bulkCreateStudyTasks(tasksToCreate, planId, onCovered);
 
       // The tasks exist now. Refreshing the list is a separate step: if it
       // fails, the save still stands.
@@ -398,7 +402,22 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
     }
   };
 
-  // Give Quiz needs today's tasks; the topic picker needs at least two to choose from
+  // The day on screen is under a Future Voyager: what is left on it can be marked done for free
+  const isCovered = coveredDays.some((d) => d.date === selectedDate);
+  const openTasks = tasks.filter((t) => !t.isCompletedToday).length;
+  const finishCoveredDay = async () => {
+    setFinishingDay(true);
+    try {
+      await dailyTasksService.completeCoveredDay(selectedDate);
+      await reload();
+    } catch (error) {
+      showErrorToast(error);
+    } finally {
+      setFinishingDay(false);
+    }
+  };
+
+  // Give quiz needs today's tasks; the topic picker needs at least two to choose from
   const quizTopicCount = selectedQuizTasks === null ? tasks.length : selectedQuizTasks.length;
   const showQuizTopicPicker = !isLoading && tasks.length > 1;
   let quizDisabledReason: string | null = null;
@@ -418,7 +437,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
           {!quizDisabledReason && (
             <div className="ai-glow" aria-hidden />
           )}
-          <div className={`relative flex h-9 items-stretch rounded-lg bg-white dark:bg-[#0c0c0c]`}>
+          <div data-tour="give-quiz" className="relative flex h-9 items-stretch rounded-lg bg-white dark:bg-panel">
             <button
               onClick={() => {
                 if (!quizDisabledReason) handleGiveQuiz();
@@ -431,7 +450,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
                   ? "cursor-not-allowed border-gray-300 text-gray-400 dark:border-white/15 dark:text-gray-500"
                   : "border-black text-black hover:bg-black hover:text-white active:scale-[0.98] dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-black"
               }`}
-              aria-label="Give Quiz"
+              aria-label="Give quiz"
               aria-describedby={quizDisabledReason ? "give-quiz-hint" : undefined}
             >
               <Brain className="w-4 h-4" />
@@ -440,7 +459,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
                   <span className="hidden min-[400px]:inline">Give </span>Quiz
                 </span>
               ) : (
-                <span className="hidden md:inline">Give Quiz</span>
+                <span className="hidden md:inline">Give quiz</span>
               )}
             </button>
             {/* Topic picker only makes sense with 2+ tasks to choose between */}
@@ -458,25 +477,25 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
             )}
           </div>
 
-          {/* Why Give Quiz is off: shown on hover, or on tap/focus on touch screens */}
+          {/* Why Give quiz is off: shown on hover, or on tap/focus on touch screens */}
           {quizDisabledReason && !showQuizDropdown && (
             <div
               id="give-quiz-hint"
               role="tooltip"
-              className="pointer-events-none absolute right-0 top-full z-50 mt-2 w-max whitespace-nowrap rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs leading-snug text-gray-600 opacity-0 shadow-lg transition-opacity duration-150 group-hover/quiz:opacity-100 group-focus-within/quiz:opacity-100 dark:border-white/10 dark:bg-[#131313] dark:text-gray-300 md:left-0 md:right-auto"
+              className="pointer-events-none absolute right-0 top-full z-50 mt-2 w-max whitespace-nowrap rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs leading-snug text-gray-600 opacity-0 shadow-lg transition-opacity duration-150 group-hover/quiz:opacity-100 group-focus-within/quiz:opacity-100 dark:border-white/10 dark:bg-surface dark:text-gray-300 md:left-0 md:right-auto"
             >
               {quizDisabledReason}
             </div>
           )}
 
                 {showQuizDropdown && showQuizTopicPicker && (
-                  <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 rounded-xl shadow-xl z-50 p-2 backdrop-blur-xl">
+                  <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-surface border border-gray-200 dark:border-white/10 rounded-xl shadow-xl z-50 p-2 backdrop-blur-xl">
                     <div className="mb-2 px-2 flex items-center justify-between">
                       <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Select topics</span>
                       {selectedQuizTasks === null || selectedQuizTasks.length === tasks.length ? (
-                        <button onClick={() => setSelectedQuizTasks([])} className="text-xs text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300">Deselect All</button>
+                        <button onClick={() => setSelectedQuizTasks([])} className="text-xs text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300">Deselect all</button>
                       ) : (
-                        <button onClick={() => setSelectedQuizTasks(null)} className="text-xs text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300">Select All</button>
+                        <button onClick={() => setSelectedQuizTasks(null)} className="text-xs text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300">Select all</button>
                       )}
                     </div>
                     <div className="max-h-60 overflow-y-auto space-y-1 custom-scrollbar">
@@ -498,7 +517,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
                                 }
                               }
                             }}
-                            className="mt-0.5 rounded border-gray-300 text-black dark:text-white focus:ring-black dark:focus:ring-white bg-white dark:bg-[#1a1a1a] cursor-pointer"
+                            className="mt-0.5 rounded border-gray-300 text-black dark:text-white focus:ring-black dark:focus:ring-white bg-white dark:bg-raised cursor-pointer"
                           />
                           <span className="text-sm text-gray-700 dark:text-gray-200 line-clamp-2 leading-tight">{t.title}</span>
                         </label>
@@ -514,6 +533,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
           onClick={() => setShowStudyPlanner(true)}
           className={`relative flex ${labelled ? "h-9 w-auto px-3" : "h-9 w-9 md:w-auto md:px-3"} shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-black text-sm font-medium text-white transition-colors hover:bg-gray-900 dark:bg-white dark:text-black dark:hover:bg-gray-100`}
           title="AI Study Planner"
+          data-tour="ai-planner"
           aria-label="AI Planner"
         >
           <Sparkles className="w-4 h-4" />
@@ -532,11 +552,11 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
   const addTaskButton = (
       <button
         onClick={() => setShowAddTask(true)}
-        className="flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-[#1a1a1a] dark:hover:text-white md:w-auto md:px-3"
-        aria-label="Add Task"
+        className="flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-surface dark:text-gray-200 dark:hover:bg-raised dark:hover:text-white md:w-auto md:px-3"
+        aria-label="Add task"
       >
         <Plus size={14} />
-        <span className="hidden md:inline">Add Task</span>
+        <span className="hidden md:inline">Add task</span>
       </button>
   );
 
@@ -576,7 +596,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
                   href="/login"
                   className={btnPrimary}
                 >
-                  Go to Login
+                  Log in
                 </a>
               ) : (
                 <button
@@ -616,7 +636,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
                   }}
                   className={btnPrimary}
                 >
-                  Try Again
+                  Try again
                 </button>
               )}
             </div>
@@ -636,6 +656,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
       {(showAddTask || editingTask) && (
         <AddTaskForm
           editingTask={editingTask}
+          coveredDays={coveredDays}
           onAddTask={async (taskData) => {
             await addTask(taskData);
             setShowAddTask(false);
@@ -651,9 +672,9 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
         />
       )}
 
-      {/* Date picker + the next 7 days, in the same gliding switcher as Daily Tasks / Goals */}
+      {/* Date picker + the next 7 days, in the same gliding switcher as Daily tasks / Goals */}
       <div className="flex flex-col gap-2 md:flex-row md:items-center">
-        {/* Phone: date picker with Give Quiz / AI Planner beside it. Wider: just the picker (md:contents) */}
+        {/* Phone: date picker with Give quiz / AI Planner beside it. Wider: just the picker (md:contents) */}
         <div className="flex min-w-0 items-center gap-2 md:contents">
         <input
           type="date"
@@ -662,18 +683,18 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
           onChange={(e) => setSelectedDate(e.target.value)}
           onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
           aria-label="Pick a date"
-          className="h-9 min-w-0 flex-1 cursor-pointer rounded-lg border md:h-10 border-gray-200 bg-white px-3 text-sm text-gray-900 outline-none transition-colors focus:border-gray-400 dark:border-white/10 dark:bg-[#131313] dark:text-gray-100 dark:[color-scheme:dark] dark:focus:border-white/25 md:w-40 md:flex-none md:shrink-0"
+          className="h-9 min-w-0 flex-1 cursor-pointer rounded-lg border md:h-10 border-gray-200 bg-white px-3 text-sm text-gray-900 outline-none transition-colors focus:border-gray-400 dark:border-white/10 dark:bg-surface dark:text-gray-100 dark:[color-scheme:dark] dark:focus:border-white/25 md:w-40 md:flex-none md:shrink-0"
         />
         {phone && aiActions(true)}
         </div>
         {mounted ? (
           // One bar: ‹ previous week · the 7 days · next week ›
-          <div className="flex h-9 min-w-0 items-center gap-0.5 rounded-lg border md:h-10 border-gray-200/50 bg-gray-100/80 p-1 dark:border-white/5 dark:bg-[#131313]/80 md:flex-1">
+          <div className="flex h-9 min-w-0 items-center gap-0.5 rounded-lg border md:h-10 border-gray-200/50 bg-gray-200/60 p-1 dark:border-white/5 dark:bg-surface/80 md:flex-1">
             <button
               type="button"
               onClick={() => shiftWeek(-1)}
               aria-label="Previous week"
-              className="flex h-8 w-7 shrink-0 items-center justify-center rounded-md text-gray-500 transition-all hover:bg-white hover:text-gray-900 hover:shadow-sm active:scale-90 dark:text-gray-400 dark:hover:bg-[#1e1e1e] dark:hover:text-white sm:w-8"
+              className="flex h-8 w-7 shrink-0 items-center justify-center rounded-md text-gray-500 transition-all hover:bg-white hover:text-gray-900 hover:shadow-sm active:scale-90 dark:text-gray-400 dark:hover:bg-raised dark:hover:text-white sm:w-8"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -699,14 +720,14 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
                     if (dayLabelSize === "phone") {
                       label = (
                         <span className="flex flex-col items-center leading-none">
-                          <span className="text-[10px] font-normal opacity-70">{day.dayName}</span>
+                          <span className="text-[11px] font-normal opacity-70">{day.dayName}</span>
                           <span className="mt-0.5 text-[13px] font-semibold tabular-nums">{day.dayNumber}</span>
                         </span>
                       );
                     } else if (day.isToday) {
                       label = "Today";
                     } else if (dayLabelSize === "wide") {
-                      label = `${day.dayName}, ${day.dayNumber} ${month}`;
+                      label = `${day.dayName}, ${month} ${day.dayNumber}`;
                     }
                     return {
                       id: day.date,
@@ -721,18 +742,38 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
               type="button"
               onClick={() => shiftWeek(1)}
               aria-label="Next week"
-              className="flex h-8 w-7 shrink-0 items-center justify-center rounded-md text-gray-500 transition-all hover:bg-white hover:text-gray-900 hover:shadow-sm active:scale-90 dark:text-gray-400 dark:hover:bg-[#1e1e1e] dark:hover:text-white sm:w-8"
+              className="flex h-8 w-7 shrink-0 items-center justify-center rounded-md text-gray-500 transition-all hover:bg-white hover:text-gray-900 hover:shadow-sm active:scale-90 dark:text-gray-400 dark:hover:bg-raised dark:hover:text-white sm:w-8"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         ) : (
-          <div className="h-9 flex-1 rounded-lg border border-gray-200/50 md:h-10 bg-gray-100/80 dark:border-white/5 dark:bg-[#131313]/80" />
+          <div className="h-9 flex-1 rounded-lg border border-gray-200/50 md:h-10 bg-gray-200/60 dark:border-white/5 dark:bg-surface/80" />
         )}
       </div>
 
       {/* Read-only indicator for non-today dates */}
-      {mounted && !isToday && (
+      {mounted && isCovered && !isLoading && (
+        <div
+          className={`mt-2 flex items-center justify-between gap-3 rounded-xl border p-3 text-sm sm:mt-4 ${
+            openTasks > 0
+              ? "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-200"
+              : "border-gray-200 bg-white text-gray-600 dark:border-white/10 dark:bg-surface dark:text-gray-300"
+          }`}
+        >
+          <p className="min-w-0">
+            {openTasks > 0
+              ? `Your Future Voyager covers this day, but ${openTasks} task${openTasks === 1 ? " is" : "s are"} still to do. If ${openTasks === 1 ? "it stays" : "they stay"} unfinished, your streak will break.`
+              : "Your Future Voyager covers this day, so it is already done."}
+          </p>
+          {openTasks > 0 && (
+            <button type="button" onClick={finishCoveredDay} disabled={finishingDay} className={btnSm}>
+              {finishingDay ? "Marking..." : "Mark as done"}
+            </button>
+          )}
+        </div>
+      )}
+      {mounted && !isToday && !isCovered && (
         <div className="bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 p-3 flex items-center gap-2 mt-2 sm:mt-4 rounded-xl">
           <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
           <p className="text-sm text-amber-700 dark:text-amber-300">
@@ -755,35 +796,35 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
             {[1, 2].map((i) => (
               <div
                 key={i}
-                className="bg-white dark:bg-[#1a1a1a] p-4 sm:p-5 shadow-sm border border-gray-100 dark:border-white/10 flex items-stretch gap-3 sm:gap-4 animate-pulse min-h-[90px] sm:min-h-[110px] rounded-xl relative"
+                className="bg-white dark:bg-surface p-4 sm:p-5 shadow-sm border border-gray-100 dark:border-white/10 flex items-stretch gap-3 sm:gap-4 animate-pulse min-h-[90px] sm:min-h-[110px] rounded-xl relative"
               >
                 <div className="flex flex-col justify-between items-center shrink-0">
                   <div className="w-5 h-5 sm:w-6 sm:h-6 border-2 border-gray-300 dark:border-gray-600 mt-0.5 rounded-md" />
                   {/* Mobile Edit/Delete Buttons Skeleton */}
                   <div className="md:hidden flex flex-col gap-1 mt-auto pb-0.5">
-                    <div className="w-7 h-7 bg-gray-50/50 dark:bg-[#1a1a1a]/40 rounded-md" />
-                    <div className="w-7 h-7 bg-gray-50/50 dark:bg-[#1a1a1a]/40 rounded-md" />
+                    <div className="w-7 h-7 bg-gray-50/50 dark:bg-raised/40 rounded-md" />
+                    <div className="w-7 h-7 bg-gray-50/50 dark:bg-raised/40 rounded-md" />
                   </div>
                 </div>
                 <div className="flex-1 space-y-3 sm:space-y-4 py-0.5">
                   <div className="flex items-start justify-between">
                     <div className="space-y-1 sm:space-y-2.5 flex-1 min-w-0">
-                      <div className="h-3.5 sm:h-5 w-[60%] sm:w-[40%] bg-gray-200 dark:bg-[#252525] rounded" />
+                      <div className="h-3.5 sm:h-5 w-[60%] sm:w-[40%] bg-gray-200 dark:bg-high rounded" />
                       <div className="space-y-1 sm:space-y-1.5 mt-1">
-                        <div className="h-2.5 sm:h-4 w-[90%] sm:w-[85%] bg-gray-100 dark:bg-[#1a1a1a]/60 rounded" />
-                        <div className="h-2.5 sm:h-4 w-[75%] sm:w-[65%] bg-gray-100 dark:bg-[#1a1a1a]/60 rounded" />
+                        <div className="h-2.5 sm:h-4 w-[90%] sm:w-[85%] bg-gray-100 dark:bg-raised/60 rounded" />
+                        <div className="h-2.5 sm:h-4 w-[75%] sm:w-[65%] bg-gray-100 dark:bg-raised/60 rounded" />
                       </div>
                     </div>
                     {/* Desktop Edit/Delete Buttons Skeleton */}
                     <div className="hidden md:flex items-center gap-1 ml-2 shrink-0">
-                      <div className="w-8 h-8 bg-gray-50/50 dark:bg-[#1a1a1a]/40 rounded-lg" />
-                      <div className="w-8 h-8 bg-gray-50/50 dark:bg-[#1a1a1a]/40 rounded-lg" />
+                      <div className="w-8 h-8 bg-gray-50/50 dark:bg-raised/40 rounded-lg" />
+                      <div className="w-8 h-8 bg-gray-50/50 dark:bg-raised/40 rounded-lg" />
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-3 sm:gap-4">
-                      <div className="h-3 sm:h-3.5 w-32 sm:w-40 bg-gray-100 dark:bg-[#1a1a1a]/50 rounded" />
-                      <div className="absolute bottom-4 right-4 md:static md:bottom-auto md:right-auto h-4 sm:h-5 w-14 sm:w-20 bg-gray-100 dark:bg-[#1a1a1a]/30 border border-gray-200 dark:border-white/15 rounded-full" />
+                      <div className="h-3 sm:h-3.5 w-32 sm:w-40 bg-gray-100 dark:bg-raised/50 rounded" />
+                      <div className="absolute bottom-4 right-4 md:static md:bottom-auto md:right-auto h-4 sm:h-5 w-14 sm:w-20 bg-gray-100 dark:bg-raised/30 border border-gray-200 dark:border-white/15 rounded-full" />
                     </div>
                   </div>
                 </div>
@@ -795,7 +836,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
           <PlannerEmpty
             image="/goals/dTasks.png"
             title="No daily tasks for this date"
-            createLabel="Create Task"
+            createLabel="Create task"
             onCreate={() => setShowAddTask(true)}
             onPlan={() => setShowStudyPlanner(true)}
             formOpen={showAddTask}
@@ -820,6 +861,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
         onAddSelectedTasks={handleAddSelectedTasks}
         initialPrompt={initialPlannerPrompt}
         initialStyle={initialPlannerStyle}
+        coveredDays={coveredDays}
       />
     </>
   );

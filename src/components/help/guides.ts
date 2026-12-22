@@ -12,7 +12,7 @@ import {
 import type { SketchId } from "./Sketches";
 
 /*
- * The Help section's guides. Each step has a sketch of the screen it talks about (Sketches.tsx).
+ * The guides in Help & support. Each step has a sketch of the screen it talks about (Sketches.tsx).
  * Button names are written exactly as the app shows them, and the numbers are the server's:
  * coins in dailyTasksController and practiceQuizController, prices in shopController, AI credits in
  * config/credits.js. Change one there and it needs changing here.
@@ -27,11 +27,13 @@ export interface GuideStep {
 export interface Guide {
   slug: string;
   title: string;
-  /** One line, for the card on the Help page and for search results */
+  /** One line, for the card on the help page and for search results */
   summary: string;
   icon: LucideIcon;
   /** The page the guide is about, and what its button says */
   open: { href: string; label: string };
+  /** The section whose tour shows the same things on the real page (components/tour/tours.ts) */
+  tour?: string;
   steps: GuideStep[];
   /** Short facts people ask about afterwards */
   notes: string[];
@@ -44,10 +46,11 @@ export const GUIDES: Guide[] = [
     summary: "Plan your day and tick things off",
     icon: ListChecks,
     open: { href: "/dashboard/goals?tab=daily", label: "Open tasks" },
+    tour: "goals",
     steps: [
       {
         title: "Add a task",
-        text: "Press Add Task. Give it a name, a priority and the days it runs. It shows up on each of those days, ready to tick.",
+        text: "Press Add task. Give it a name, a priority and the days it runs. It shows up on each of those days, ready to tick.",
         sketch: "task-add",
       },
       {
@@ -62,7 +65,7 @@ export const GUIDES: Guide[] = [
       },
       {
         title: "Check what stuck",
-        text: "Give Quiz turns today's tasks into a short practice quiz. With more than one task, you can choose which ones to be asked about.",
+        text: "Give quiz turns today's tasks into a short practice quiz. With more than one task, you can choose which ones to be asked about.",
         sketch: "task-quiz",
       },
     ],
@@ -81,7 +84,7 @@ export const GUIDES: Guide[] = [
     steps: [
       {
         title: "Set a goal",
-        text: "On the Goals tab, press Add Goal. Choose how long it should take: a week, a month, a quarter or a year.",
+        text: "On the Goals tab, press Add goal. Choose how long it should take: a week, a month, a quarter or a year.",
         sketch: "goal-add",
       },
       {
@@ -106,6 +109,7 @@ export const GUIDES: Guide[] = [
     summary: "Write, organise and share",
     icon: FileText,
     open: { href: "/dashboard/notes", label: "Open notes" },
+    tour: "notes",
     steps: [
       {
         title: "Start a note",
@@ -135,6 +139,7 @@ export const GUIDES: Guide[] = [
     summary: "Turn any topic into a quiz",
     icon: BrainCircuit,
     open: { href: "/dashboard/quizzes?type=practice", label: "Open quizzes" },
+    tour: "quizzes",
     steps: [
       {
         title: "Name a topic",
@@ -153,7 +158,7 @@ export const GUIDES: Guide[] = [
       },
       {
         title: "Watch yourself improve",
-        text: "AI Progress shows your scores by category and tells you what to work on next.",
+        text: "AI progress shows your scores by category and tells you what to work on next.",
         sketch: "practice-progress",
       },
     ],
@@ -169,15 +174,16 @@ export const GUIDES: Guide[] = [
     summary: "Host a quiz for friends or a class",
     icon: Radio,
     open: { href: "/dashboard/quizzes?type=host", label: "Open live quizzes" },
+    tour: "quizzes",
     steps: [
       {
         title: "Write the questions",
-        text: "On Hosted Quizzes, create a quiz. Add questions by hand, or have AI write a set for you to edit.",
+        text: "On Hosted quizzes, create a quiz. Add questions by hand, or have AI write a set for you to edit.",
         sketch: "live-create",
       },
       {
         title: "Share the code",
-        text: "Publish it to get a six-letter code and a QR code. Players enter the code under Join Quiz. They don't need an account.",
+        text: "Publish it to get a six-letter code and a QR code. Players enter the code under Join quiz. They don't need an account.",
         sketch: "live-code",
       },
       {
@@ -198,6 +204,7 @@ export const GUIDES: Guide[] = [
     summary: "Grades, credits and attendance",
     icon: GraduationCap,
     open: { href: "/dashboard/academia", label: "Open Academia" },
+    tour: "academia",
     steps: [
       {
         title: "Add a semester",
@@ -251,6 +258,7 @@ export const GUIDES: Guide[] = [
     notes: [
       "A day with no tasks ends a streak too, so set at least one small task every day.",
       "A Time Travel Ticket costs 500 coins and a Future Voyager 400. You can buy five of each a month.",
+      "A Future Voyager covers the whole day. Tasks you add to that day later are marked done too, unless you choose to keep them to do.",
       "The leaderboard starts again every week, and its top 10 get coins and AI credits. Claim them within five days, before they expire.",
     ],
   },

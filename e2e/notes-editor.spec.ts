@@ -204,11 +204,11 @@ test.describe("formatting toolbar", () => {
   test("highlight and text colour apply to the selection", async ({ page }) => {
     await open(page, "<p>colour me</p>");
     await ed(page).locator("p").dblclick({ position: { x: 5, y: 5 } });
-    await tb(page, "Highlight color").click();
+    await tb(page, "Highlight colour").click();
     await page.locator('button[title="Green"]').first().click();
     await expect(ed(page).locator("mark")).toHaveCount(1);
     await ed(page).locator("p").dblclick({ position: { x: 5, y: 5 } });
-    await tb(page, "Text color").click();
+    await tb(page, "Text colour").click();
     await page.locator('button[title="Red"]').click();
     await expect(ed(page).locator('span[style*="color"]')).toHaveCount(1);
   });

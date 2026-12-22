@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/config/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Reset Password",
+  title: "Reset password",
   description: "Reset your zeroGravity password.",
   path: "/forgot-password",
 });

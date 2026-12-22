@@ -1,21 +1,20 @@
 "use client";
 
 import React from "react";
-import { cardPad, pageContainer, pageMain } from "@/lib/ui";
+import { pageContainer, pageMain, quizCard, quizGrid } from "@/lib/ui";
 import { QuizListHeaderSkeleton } from "./QuizzesSkeleton";
 
 export function DeletedQuizCardsSkeleton() {
   return (
-    <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className={`${quizGrid} w-full`}>
       {[1, 2, 3, 4].map((i) => (
         <div
           key={i}
-          className={`${cardPad} flex flex-col rounded-xl border border-gray-100 bg-white shadow-sm dark:border-white/10 dark:bg-[#151515]`}
-          style={{ minHeight: "192px" }}
+          className={`${quizCard} flex flex-col rounded-xl border border-gray-100 bg-white shadow-sm dark:border-white/10 dark:bg-surface`}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="h-5 w-3/5 rounded-md skeleton" />
-            <div className="-mr-1.5 -mt-1.5 flex shrink-0 items-center gap-0.5">
+            <div className="-mr-1.5 -mt-1.5 flex shrink-0 items-center gap-0.5 max-sm:hidden">
               <div className="h-8 w-8 rounded-lg skeleton" />
               <div className="h-8 w-8 rounded-lg skeleton" />
             </div>
@@ -29,7 +28,7 @@ export function DeletedQuizCardsSkeleton() {
           <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 dark:border-white/10">
             <div className="flex items-center gap-4">
               <div className="h-4 w-12 rounded skeleton" />
-              <div className="h-4 w-16 rounded skeleton" />
+              <div className="h-4 w-16 rounded skeleton max-sm:hidden" />
             </div>
             <div className="h-5 w-16 shrink-0 rounded-md bg-red-100 dark:bg-red-900/20" />
           </div>

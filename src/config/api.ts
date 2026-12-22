@@ -61,7 +61,7 @@ export const API_ENDPOINTS = {
     BY_CATEGORY: (category: string) =>
       `${API_BASE_URL}/api/goals/category/${category}`,
   },
-  // Daily Tasks endpoints
+  // Daily tasks endpoints
   DAILY_TASKS: {
     LIST: `${API_BASE_URL}/api/daily-tasks`,
     CREATE: `${API_BASE_URL}/api/daily-tasks`,
@@ -71,6 +71,8 @@ export const API_ENDPOINTS = {
     TOGGLE_COMPLETION: (id: string) =>
       `${API_BASE_URL}/api/daily-tasks/${id}/toggle-completion`,
     STREAK_INFO: `${API_BASE_URL}/api/daily-tasks/streak/info`,
+    COVERED_DAYS: `${API_BASE_URL}/api/daily-tasks/covered-days`,
+    COMPLETE_COVERED_DAY: `${API_BASE_URL}/api/daily-tasks/covered-days/done`,
     COMPLETION_HISTORY: `${API_BASE_URL}/api/daily-tasks/stats/history`,
     ACTIVITY_GRAPH: `${API_BASE_URL}/api/daily-tasks/activity/graph`,
   },

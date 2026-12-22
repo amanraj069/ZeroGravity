@@ -118,7 +118,7 @@ test("a note opened by its link stays open through a reload of the lists, and is
   await expect(page.locator(".tiptap")).toHaveText("from ana");
   await expect(page.locator(".tiptap")).toHaveAttribute("contenteditable", "false");
   await expect(page.getByText("Shared by Ana, view only")).toBeVisible();
-  await expect(page.getByTitle("Add to favorites")).toHaveCount(0);
+  await expect(page.getByTitle("Add to favourites")).toHaveCount(0);
   await expect(page.getByTitle("Remove from your notes")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Refresh this note" }).click();

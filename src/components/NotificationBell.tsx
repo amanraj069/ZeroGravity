@@ -12,6 +12,7 @@ import { useClaimReward } from "@/hooks/useClaimReward";
 import { announcePopover, topbarPopoverArrow, topbarPopoverPlacement, useClosesWithOtherPopovers } from "@/lib/topbarPopover";
 import NotificationRow from "@/components/inbox/NotificationRow";
 import { useHasUnreadNotifications } from "@/hooks/useUnreadNotifications";
+import { shortDate } from "@/lib/dates";
 
 /** The bell shows the newest few; the Inbox pages through the rest. */
 const BELL_LIMIT = 10;
@@ -141,11 +142,10 @@ export default function NotificationBell() {
           }`}
           aria-label="Notifications"
           aria-expanded={isOpen}
-          data-tour="bell"
         >
           <Bell className="h-5 w-5" />
           {hasNewNotifications && (
-            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-[#fafafa] dark:ring-[#0c0c0c]" aria-label="Unread notifications" />
+            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-panel" aria-label="Unread notifications" />
           )}
         </button>
 
@@ -176,7 +176,7 @@ export default function NotificationBell() {
               style={{ transformOrigin: "top right" }}
               className={`w-[min(22rem,80vw)] ${topbarPopoverPlacement}`}
             >
-              <div className="flex max-h-[min(28rem,calc(100dvh-6rem))] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#131313]">
+              <div className="flex max-h-[min(28rem,calc(100dvh-6rem))] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-white/10 dark:bg-surface">
               <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2 dark:border-white/[0.06]">
                 <h3 className="text-[15px] font-medium text-gray-900 dark:text-white">Notifications</h3>
                 <div className="flex items-center gap-1.5">
@@ -217,7 +217,7 @@ export default function NotificationBell() {
                           key={notification._id}
                           n={notification}
                           compact
-                          time={new Date(notification.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                          time={shortDate(notification.createdAt)}
                           claiming={claiming}
                           onRead={handleMarkAsRead}
                           onClaim={handleClaimPoints}

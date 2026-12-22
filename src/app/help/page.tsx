@@ -1,41 +1,39 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Compass } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardLayout } from "@/components/dashboard";
 import PageHeader from "@/components/PageHeader";
 import FirstSteps from "@/components/help/FirstSteps";
 import Questions from "@/components/help/Questions";
+import Tours from "@/components/help/Tours";
 import { GUIDES } from "@/components/help/guides";
-import { TOUR_PATH } from "@/components/tour/WelcomeTour";
 import { hubCard, hubCardArrowIn, hubIconTile } from "@/components/studentsHub/styles";
-import { btnSecondary, cardTitle, sectionTitle } from "@/lib/ui";
+import { bodyText, btnSecondary, cardTitle, sectionTitle } from "@/lib/ui";
 
-/** Help: first steps for new members, a guide per section, and common questions. Open to everyone. */
+/**
+ * Help & support: first steps for new members, quick tours on the real pages, guides to
+ * read, common questions and a way to write to us. Open to everyone; what needs an account hides.
+ */
 export default function HelpPage() {
   const { isLoggedIn } = useAuth();
   return (
     <DashboardLayout>
       <div className="mt-2 sm:mt-4">
         <PageHeader
-          title="Help"
+          title="Help & support"
           backHref={isLoggedIn ? undefined : "/"}
-          actions={
-            // The tour points at things on the dashboard, so it needs an account
-            isLoggedIn ? (
-              <Link href={TOUR_PATH} className={btnSecondary}>
-                <Compass className="h-4 w-4" /> Take the tour
-              </Link>
-            ) : undefined
-          }
+          actions={<Link href="/contact" className={btnSecondary}>Contact us</Link>}
         />
 
         <div className="space-y-8 sm:space-y-10">
           <FirstSteps />
+          {isLoggedIn && <Tours />}
 
           <section aria-labelledby="guides-title">
-            <h2 id="guides-title" className={sectionTitle}>Guides</h2>
+            <h2 id="guides-title" className={sectionTitle}>See how it works</h2>
+            <p className={`mt-1 ${bodyText}`}>Short guides with pictures, to read at your own pace.</p>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:mt-4 md:grid-cols-2">
               {GUIDES.map(({ slug, title, summary, icon: Icon }) => (
                 <Link key={slug} href={`/help/${slug}`} className={hubCard}>

@@ -7,7 +7,7 @@ import { mockApp, watchErrors, semester, course } from "./app-mock";
 
 const cgpaButton = (page: Page) => page.getByRole("button", { name: /^CGPA/ });
 const semesterCard = (page: Page, name: string) =>
-  page.locator("div").filter({ has: page.getByRole("heading", { name, exact: true }) }).filter({ hasText: "View Details" }).last();
+  page.locator("div").filter({ has: page.getByRole("heading", { name, exact: true }) }).filter({ hasText: "View details" }).last();
 const courseCard = (page: Page, name: string) =>
   page.locator("div").filter({ has: page.getByRole("heading", { name, exact: true }) }).filter({ has: page.getByTitle("Edit course") }).last();
 
@@ -64,7 +64,7 @@ test("adding a semester skips a number that is already taken", async ({ page }) 
 test("opening a semester lists its courses with grade and credits", async ({ page }) => {
   await mockApp(page);
   await page.goto("/dashboard/academia");
-  await semesterCard(page, "Semester 2").getByText("View Details").click();
+  await semesterCard(page, "Semester 2").getByText("View details").click();
   await expect(page).toHaveURL(/\/dashboard\/academia\/s2$/);
   await expect(page.getByRole("heading", { level: 1, name: "Semester 2" })).toBeVisible();
   await expect(courseCard(page, "Computer Networks")).toContainText("Grade");
@@ -79,7 +79,7 @@ test("adding a course sends its details and lists it", async ({ page }) => {
   const api = await mockApp(page);
   await page.goto("/dashboard/academia/s2");
   await page.getByRole("button", { name: /Add course/ }).first().click();
-  await expect(page.getByRole("heading", { name: "Add New Course" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Add new course" })).toBeVisible();
   await page.getByPlaceholder("Enter course name").fill("  Machine Learning  ");
   await page.getByRole("combobox").selectOption("A");
   await page.getByRole("spinbutton").nth(0).fill("3");
@@ -88,7 +88,7 @@ test("adding a course sends its details and lists it", async ({ page }) => {
 
   const req = await api.waitForRequest("POST", "/api/academia/semesters/s2/courses");
   expect(req.body).toEqual({ name: "Machine Learning", grade: "A", credits: 3, absents: 2 });
-  await expect(page.getByRole("heading", { name: "Add New Course" })).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Add new course" })).toBeHidden();
   await expect(courseCard(page, "Machine Learning")).toContainText("Absents");
   watch.expectClean();
 });
@@ -102,7 +102,7 @@ test("a course needs a name before it is added", async ({ page }) => {
   expect(api.sent("POST", /\/courses$/)).toEqual([]);
   // Cancel closes the form without saving
   await page.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.getByRole("heading", { name: "Add New Course" })).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Add new course" })).toBeHidden();
 });
 
 test("grading the last course of a semester brings it into the CGPA", async ({ page }) => {

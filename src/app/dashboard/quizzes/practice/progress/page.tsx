@@ -30,6 +30,7 @@ import { useNavigateTo } from "@/lib/useNavigateTo";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import AiButton from "@/components/ui/AiButton";
 import { btnIcon, btnPrimary, card, cardPad, field, metaText, pageContainer, pageMain, sectionTitle } from "@/lib/ui";
+import { shortDate } from "@/lib/dates";
 
 /**
  * Practice progress for one category at a time (tabs in the title row), as one bento grid laid
@@ -302,7 +303,7 @@ export default function PracticeProgressPage() {
 
   const chartData = sortedAttempts.map((attempt, index) => ({
     name: `Trial ${index + 1}`,
-    date: new Date(attempt.completedAt).toLocaleDateString(),
+    date: shortDate(attempt.completedAt),
     accuracy: Math.round(attempt.accuracy),
     score: attempt.score,
     missed: attempt.totalQuestions - attempt.score,

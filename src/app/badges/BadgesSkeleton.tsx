@@ -6,7 +6,7 @@ export default function BadgesSkeleton() {
   return (
     <DashboardLayout>
       <div className="mt-2 pb-12 sm:mt-4" aria-busy="true">
-        <PageHeader title="Badges" actions={<div className="h-9 w-[88px] rounded-lg skeleton" />} />
+        <PageHeader title="Badges" actions={<div className="h-8 w-[84px] rounded-lg skeleton sm:h-9 sm:w-[88px]" />} />
         <div className="space-y-4">
         {/* The tab bar: 40px, as SlidingTabs */}
         <div className="h-10 rounded-lg skeleton" />

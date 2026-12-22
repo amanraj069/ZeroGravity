@@ -80,14 +80,14 @@ export default function SlidingTabs<T extends string>({
     <div
       ref={listRef}
       role="tablist"
-      className={`relative z-0 flex w-full overflow-x-auto border border-gray-200/50 bg-gray-100/80 backdrop-blur-xl dark:border-white/5 dark:bg-[#131313]/80 ${
+      className={`relative z-0 flex w-full overflow-x-auto border border-gray-200/50 bg-gray-200/60 backdrop-blur-xl dark:border-white/5 dark:bg-surface/80 ${
         lg ? "rounded-xl p-1 sm:p-1.5" : `${barHeight} shrink-0 rounded-lg p-1`
       } ${className}`}
     >
       {pill && (
         <div
           aria-hidden
-          className={`pointer-events-none absolute left-0 top-0 ${lg ? "rounded-xl" : "rounded-md"} border border-gray-200/50 bg-white shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-[#1e1e1e] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] ${
+          className={`pointer-events-none absolute left-0 top-0 ${lg ? "rounded-xl" : "rounded-md"} border border-gray-200/50 bg-white shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-raised dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)] ${
             glide ? "transition-[transform,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none" : ""
           }`}
           // Behind every label, so text stays visible mid-glide
@@ -101,6 +101,7 @@ export default function SlidingTabs<T extends string>({
             key={tab.id}
             type="button"
             role="tab"
+            data-tab={tab.id}
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
             className={`press-none relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors ${tabShape} ${

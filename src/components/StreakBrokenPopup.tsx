@@ -7,7 +7,6 @@ import { showPointsPopup } from "@/components/PointsPopup";
 import { consumeTimeTravelTicket, StreakStatus } from "@/services/shopService";
 import { motion, AnimatePresence } from "framer-motion";
 import { StarField } from "@/components/space/SpaceScene";
-import { useHoldOverlay } from "@/lib/overlayLock";
 
 interface StreakBrokenPopupProps {
   streakStatus: StreakStatus;
@@ -30,8 +29,6 @@ export default function StreakBrokenPopup({
   onClose,
   onRestoreSuccess,
 }: StreakBrokenPopupProps) {
-  // One auto pop-up at a time
-  useHoldOverlay("streak-broken");
   const [isRestoring, setIsRestoring] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [restored, setRestored] = useState(false);
@@ -74,7 +71,7 @@ export default function StreakBrokenPopup({
     missedDays === 1 ? "You missed yesterday" : `You missed the last ${missedDays} days`;
 
   return (
-    <div className="fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm px-[10vw] py-4 sm:p-4">
+    <div className="fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-[100] flex items-center justify-center bg-scrim backdrop-blur-sm px-[10vw] py-4 sm:p-4">
       {/* Backdrop click closes */}
       <div className="absolute inset-0" onClick={onClose} aria-hidden />
 
@@ -85,7 +82,7 @@ export default function StreakBrokenPopup({
         role="dialog"
         aria-modal="true"
         aria-labelledby="streak-risk-title"
-        className="relative w-full max-w-md max-h-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#0c0c0c]"
+        className="relative w-full max-w-md max-h-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-surface"
       >
         {/* Header: the same night sky as the daily bonus popup */}
         <div className="relative overflow-hidden bg-[#07080c] px-6 pt-7 pb-6 text-white dark:border-b dark:border-white/10">
@@ -151,7 +148,7 @@ export default function StreakBrokenPopup({
                           className="h-10 w-full cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white pl-10 pr-10 text-sm text-gray-900 outline-none transition-colors focus:border-gray-400 dark:border-white/10 dark:bg-white/[0.03] dark:text-white dark:focus:border-white/30"
                         >
                           {missedDates.map((date) => (
-                            <option key={date} value={date} className="bg-white dark:bg-[#0c0c0c]">
+                            <option key={date} value={date} className="bg-white dark:bg-surface">
                               {formatDate(date)}
                             </option>
                           ))}

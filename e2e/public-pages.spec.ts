@@ -99,7 +99,7 @@ test.describe("log in", () => {
     await email(page).fill("asha@example.com");
     await password(page).fill("S3cret!pass");
     await page.getByRole("button", { name: "Log in" }).click();
-    await expect(formAlert(page, "Signin is currently disabled")).toBeVisible();
+    await expect(formAlert(page, "Logging in is currently disabled")).toBeVisible();
     expect(api.sent("POST", "/api/auth/login")).toEqual([]);
   });
 
@@ -254,5 +254,39 @@ test.describe("contact and join a quiz", () => {
     await page.getByRole("link", { name: /^log in$/i }).first().click();
     await expect(page).toHaveURL(/\/login/);
     await expect(page.getByRole("heading", { level: 1, name: "Welcome back" })).toBeVisible();
+  });
+});
+
+test.describe("landing page features", () => {
+  const TABS = ["AI planner", "Practice quizzes", "Live quizzes", "Streaks and badges"];
+  const LINKS = ["Open the planner", "Try a practice quiz", "Host a quiz", "See the badges"];
+
+  for (const [who, signedIn, href, landsOn] of [
+    ["signed out, they go to log in", false, "/login", "Welcome back"],
+    ["signed in, they go to the dashboard", true, "/dashboard", "Dashboard"],
+  ] as const) {
+    test(`the links beside the features: ${who}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await mockApp(page, { signedIn });
+      await page.goto("/");
+      const features = page.locator("#features");
+      for (const [i, tab] of TABS.entries()) {
+        await features.getByRole("tab", { name: tab, exact: true }).click();
+        await expect(features.getByRole("link", { name: LINKS[i] })).toHaveAttribute("href", href);
+      }
+      await features.getByRole("link", { name: LINKS[3] }).click();
+      await expect(page).toHaveURL(new RegExp(`${href}$`), { timeout: 20000 });
+      await expect(page.getByRole("heading", { level: 1, name: landsOn })).toBeVisible({ timeout: 20000 });
+    });
+  }
+
+  test("phones show each feature's title and description, without a link", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await mockApp(page, { signedIn: false });
+    await page.goto("/");
+    const features = page.locator("#features");
+    await expect(features.getByRole("heading", { name: "Say the goal. Get the plan." })).toBeVisible();
+    await expect(features.getByText(/Describe what you want to get done/)).toBeVisible();
+    for (const name of LINKS) await expect(features.getByRole("link", { name })).toBeHidden();
   });
 });

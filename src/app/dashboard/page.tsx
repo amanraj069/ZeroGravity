@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { showPointsPopup } from "@/components/PointsPopup";
-import { claimOverlay, overlayBusy, useOverlayFree } from "@/lib/overlayLock";
+import { claimOverlay, overlayBusy, useOverlayTurn } from "@/lib/overlayLock";
 import { DashboardLayout } from "@/components/dashboard";
 import DashboardSkeleton from "./DashboardSkeleton";
 import { useNavigateTo } from "@/lib/useNavigateTo";
@@ -56,7 +56,7 @@ export default function Dashboard() {
 
   const navigationItems = [
     {
-      name: "Daily Tasks & Goals",
+      name: "Daily tasks & goals",
       url: "/dashboard/goals",
       description: "Set and track your daily tasks and goals",
       icon: <Target className="w-5 h-5" />,
@@ -79,7 +79,7 @@ export default function Dashboard() {
     {
       name: "Notes",
       url: "/dashboard/notes",
-      description: "Write, organize, and manage your notes",
+      description: "Write, organise, and manage your notes",
       icon: <FileText className="w-5 h-5" />,
       id: "notes-card",
     },
@@ -130,7 +130,7 @@ export default function Dashboard() {
     user.loginStreakClaimed === false;
   const bonusUserId = user?.userId || "";
   // The broken-streak notice also waits its turn behind other pop-ups
-  const brokenFree = useOverlayFree("streak-broken");
+  const brokenTurn = useOverlayTurn("streak-broken", showStreakBroken && !!streakStatus && !showStreakBonus);
   useEffect(() => {
     if (!bonusDue) return;
     const streakSeenKey = `streakBonusSeen_${bonusUserId}`;
@@ -214,7 +214,7 @@ export default function Dashboard() {
       </AnimatePresence>
 
       {/* Streak Broken Popup */}
-      {showStreakBroken && streakStatus && !showStreakBonus && brokenFree && (
+      {brokenTurn && streakStatus && (
         <StreakBrokenPopup
           streakStatus={streakStatus}
           ticketCount={ticketCount}
@@ -254,7 +254,7 @@ export default function Dashboard() {
         {/* Header Section */}
         <div className="flex items-center justify-between gap-4 pb-4 border-b border-gray-200 dark:border-white/[0.06] mb-5 space-x-2">
           <div className="flex items-center gap-4 min-w-0">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-light text-black dark:text-white leading-none tracking-tight shrink-0">
+            <h1 className="text-[26px] sm:text-4xl md:text-5xl lg:text-6xl font-light text-black dark:text-white leading-none tracking-tight shrink-0">
               Dash<span className="font-normal italic">board</span>
             </h1>
           </div>
@@ -275,7 +275,7 @@ export default function Dashboard() {
             <button
               onClick={() => handleNavigate("/shop")}
               onMouseEnter={() => router.prefetch("/shop")}
-              className="group relative inline-flex h-9 items-center justify-center gap-1.5 px-3.5 font-medium tracking-wide text-white dark:text-black transition-all duration-300 rounded-lg overflow-hidden disabled:opacity-80 cursor-pointer"
+              className="group relative inline-flex h-8 items-center justify-center gap-1.5 px-3 font-medium sm:h-9 sm:px-3.5 text-white dark:text-black transition-all duration-300 rounded-lg overflow-hidden disabled:opacity-80 cursor-pointer"
             >
               <div className="absolute inset-0 bg-black dark:bg-white transition-all duration-300 group-hover:opacity-90" />
               {navigatingTo === "/shop" ? (
@@ -283,7 +283,7 @@ export default function Dashboard() {
               ) : (
                 <ShoppingBag className="w-4 h-4 relative" />
               )}
-              <span className="relative text-xs font-bold uppercase tracking-widest">
+              <span className="relative text-[13px] sm:text-sm">
                 {navigatingTo === "/shop" ? "Loading..." : "Shop"}
               </span>
             </button>
@@ -386,7 +386,7 @@ export default function Dashboard() {
 
             <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-10">
               <div className="text-center md:text-left">
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-black dark:text-white mb-3 tracking-tight leading-none">
+                <h2 className="text-[22px] sm:text-3xl md:text-4xl font-light text-black dark:text-white mb-3 tracking-tight leading-none">
                   Global <span className="font-normal italic text-amber-600 dark:text-amber-400">Rankings</span>
                 </h2>
                 <p className="text-[13px] sm:text-base text-gray-500 dark:text-gray-400 font-light max-w-xl mx-auto md:mx-0 leading-relaxed">
@@ -398,12 +398,12 @@ export default function Dashboard() {
                 <div className="text-4xl sm:text-5xl md:text-6xl group-hover:scale-110 transition-transform duration-500 group-hover:-rotate-12">
                   🏆
                 </div>
-                <div className="flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-[0.3em] font-bold text-gray-600 dark:text-gray-500 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                <div className="flex items-center gap-2 text-[13px] sm:text-sm font-medium text-gray-600 dark:text-gray-500 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
                   {navigatingTo === "/leaderboard" ? (
                     <div className="w-4 h-4 border-2 border-amber-500 dark:border-amber-400 border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>
-                      <span>View Top</span>
+                      <span>View top</span>
                       <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
                     </>
                   )}
@@ -452,7 +452,7 @@ export default function Dashboard() {
 
             <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-10">
               <div className="text-center md:text-left">
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-black dark:text-white mb-3 tracking-tight leading-none">
+                <h2 className="text-[22px] sm:text-3xl md:text-4xl font-light text-black dark:text-white mb-3 tracking-tight leading-none">
                   Students <span className="font-normal italic">Hub</span>
                 </h2>
                 <p className="text-[13px] sm:text-base text-gray-500 dark:text-gray-400 font-light max-w-xl mx-auto md:mx-0 leading-relaxed">
@@ -464,12 +464,12 @@ export default function Dashboard() {
                 <div className="text-4xl sm:text-5xl md:text-6xl group-hover:scale-110 transition-transform duration-500 rotate-12 group-hover:rotate-0">
                   🚀
                 </div>
-                <div className="flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-[0.3em] font-bold text-gray-600 dark:text-gray-600 group-hover:text-black dark:group-hover:text-white transition-colors">
+                <div className="flex items-center gap-2 text-[13px] sm:text-sm font-medium text-gray-600 dark:text-gray-600 group-hover:text-black dark:group-hover:text-white transition-colors">
                   {navigatingTo === "/studentsHub" ? (
                     <div className="w-4 h-4 border-2 border-gray-600 dark:border-white border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>
-                      <span>Enter Orbit</span>
+                      <span>Enter orbit</span>
                       <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
                     </>
                   )}

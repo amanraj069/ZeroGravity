@@ -286,7 +286,7 @@ export default function LinkBubble({ editor, containerRef, editRequest }: LinkBu
   const iconBtn =
     "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white";
   const input =
-    "h-9 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-gray-400 dark:border-white/10 dark:bg-[#131313] dark:text-white dark:focus:border-white/25";
+    "h-9 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-gray-400 dark:border-white/10 dark:bg-surface dark:text-white dark:focus:border-white/25";
 
   return (
     <div
@@ -300,7 +300,7 @@ export default function LinkBubble({ editor, containerRef, editRequest }: LinkBu
           close();
         }
       }}
-      className="absolute z-40 rounded-xl border border-gray-200 bg-white shadow-lg dark:border-white/10 dark:bg-[#161616]"
+      className="absolute z-40 rounded-xl border border-gray-200 bg-white shadow-lg dark:border-white/10 dark:bg-surface"
       style={{
         top: pos?.top ?? 0,
         left: pos?.left ?? 0,

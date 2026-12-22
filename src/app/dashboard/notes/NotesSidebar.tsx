@@ -21,6 +21,7 @@ import {
   Pin,
   Users,
 } from "lucide-react";
+import { shortDate } from "@/lib/dates";
 
 interface NotesSidebarProps {
   view: SidebarView;
@@ -56,7 +57,7 @@ function formatTimeAgo(date: string) {
   if (hours < 24) return `${hours}h`;
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}d`;
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return shortDate(d, now);
 }
 
 export default function NotesSidebar({
@@ -157,13 +158,13 @@ export default function NotesSidebar({
   const navItems = [
     {
       id: "notes" as SidebarView,
-      label: "All Notes",
+      label: "All notes",
       icon: FileText,
       count: allCount,
     },
     {
       id: "favorites" as SidebarView,
-      label: "Favorites",
+      label: "Favourites",
       icon: Star,
       count: favCount,
     },
@@ -183,7 +184,7 @@ export default function NotesSidebar({
 
   // ─── Render ──────────────────────────────────────────────
   return (
-    <div className="w-full h-full bg-white dark:bg-[#0f0f0f] flex flex-col select-none">
+    <div className="w-full h-full bg-white dark:bg-surface flex flex-col select-none">
       {/* ── Header ───────────────────────────────────────── */}
       <div className="px-4 min-h-[42px] border-b border-gray-200 dark:border-white/[0.06] flex items-center justify-between flex-shrink-0">
         <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
@@ -261,7 +262,7 @@ export default function NotesSidebar({
         <div className="flex-1 overflow-y-auto border-t border-gray-200 dark:border-white/[0.06]">
           <div
             onClick={() => setCategoriesExpanded((e) => !e)}
-            className="sticky top-0 z-10 bg-white dark:bg-[#0f0f0f] w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 cursor-pointer"
+            className="sticky top-0 z-10 bg-white dark:bg-surface w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 cursor-pointer"
           >
             <span className="flex items-center gap-2">
               <FolderOpen size={13} />
@@ -602,7 +603,7 @@ export default function NotesSidebar({
 
       {/* ── Bottom section: Recent (~40%) ────────────────── */}
       <div className="flex-[4] flex flex-col min-h-0 border-t border-gray-200 dark:border-white/[0.06]">
-        <div className="px-4 py-2 flex items-center gap-2 bg-white dark:bg-[#0f0f0f] flex-shrink-0">
+        <div className="px-4 py-2 flex items-center gap-2 bg-white dark:bg-surface flex-shrink-0">
           <Clock size={13} className="text-gray-400 dark:text-gray-500" />
           <span className="text-xs font-medium text-gray-400 dark:text-gray-500">
             Recent

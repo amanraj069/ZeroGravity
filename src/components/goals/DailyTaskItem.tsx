@@ -4,6 +4,7 @@ import { chip, chipTone, priorityChip } from "@/lib/ui";
 import React from "react";
 import { CheckCircle, Pencil, Trash2, Calendar } from "lucide-react";
 import { DailyTask } from "@/services/dailyTasksService";
+import { shortDate } from "@/lib/dates";
 
 interface DailyTaskItemProps {
   task: DailyTask;
@@ -35,10 +36,11 @@ const DailyTaskItem: React.FC<DailyTaskItemProps> = ({
 
   return (
     <div
+      data-tour="task"
       className={`rounded-xl shadow-sm border p-4 transition-all duration-200 relative ${toneClass}`}
     >
-      <div className="flex items-stretch gap-3">
-        <div className="flex flex-col justify-between items-center shrink-0">
+      <div className="flex items-start gap-3">
+        <div className="shrink-0">
           <button
             onClick={() => isToday && onToggleCompletion(task._id)}
             disabled={!isToday}
@@ -46,29 +48,11 @@ const DailyTaskItem: React.FC<DailyTaskItemProps> = ({
             className={`rounded-md w-6 h-6 border-2 flex items-center justify-center mt-0.5 transition-all duration-200 relative ${
               task.isCompletedToday
                 ? "bg-green-600 dark:bg-green-700 border-green-600 dark:border-green-700 text-white shadow-sm"
-                : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-[#252525]"
+                : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-high"
             } ${!isToday ? "opacity-70 cursor-not-allowed" : "cursor-pointer"}`}
           >
             {task.isCompletedToday && <CheckCircle className="w-4 h-4" />}
           </button>
-
-          {/* Mobile Edit and Delete buttons */}
-          <div className="md:hidden flex flex-col gap-1 mt-auto pb-0.5">
-            <button
-              onClick={() => onEdit(task)}
-              className="p-1.5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-              title="Edit task"
-            >
-              <Pencil className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => onDelete(task._id)}
-              className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 transition-colors"
-              title="Delete task"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
-          </div>
         </div>
 
         <div className="flex-1 min-w-0 py-0.5">
@@ -84,7 +68,7 @@ const DailyTaskItem: React.FC<DailyTaskItemProps> = ({
                 {task.title}
               </h3>
 
-              <div className="hidden md:flex items-center gap-1 ml-2 flex-shrink-0">
+              <div className="flex items-center gap-1 ml-2 flex-shrink-0">
                 <button
                   onClick={() => onEdit(task)}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
@@ -121,8 +105,7 @@ const DailyTaskItem: React.FC<DailyTaskItemProps> = ({
               <div className="flex items-center gap-1">
                 <Calendar className="w-3 h-3" />
                 <span>
-                  {new Date(task.dateStarted).toLocaleDateString()} -{" "}
-                  {new Date(task.dateEnded).toLocaleDateString()}
+                  {shortDate(task.dateStarted)} - {shortDate(task.dateEnded)}
                 </span>
               </div>
               {/* Desktop priority tag - original position and text */}
@@ -145,7 +128,7 @@ const DailyTaskItem: React.FC<DailyTaskItemProps> = ({
             {task.lastCompletedDate && (
               <span className="hidden md:inline text-green-600 dark:text-green-400">
                 Last completed:{" "}
-                {new Date(task.lastCompletedDate).toLocaleDateString()}
+                {shortDate(task.lastCompletedDate)}
               </span>
             )}
           </div>

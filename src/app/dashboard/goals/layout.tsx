@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/config/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Tasks & Goals",
+  title: "Tasks & goals",
   description: "Plan daily tasks and long-term goals.",
   path: "/dashboard/goals",
 });

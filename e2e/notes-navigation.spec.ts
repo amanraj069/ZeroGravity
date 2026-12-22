@@ -65,11 +65,11 @@ test("the sidebar's Notes link works from a note opened by its address", async (
 
 test("back returns to the list the note came from, like the browser's Back", async ({ page }) => {
   await setup(page, "/dashboard/notes");
-  await page.getByRole("tab", { name: /Favorites/ }).click();
+  await page.getByRole("tab", { name: /Favourites/ }).click();
   await expect.poll(() => path(page)).toBe("/dashboard/notes?tab=favorites");
   await openFromList(page, "Second", "n2");
 
-  await expect(back(page)).toHaveAttribute("title", "Back to Favorites");
+  await expect(back(page)).toHaveAttribute("title", "Back to Favourites");
   await back(page).click();
   await expect(card(page, "Second")).toBeVisible();
   await expect(card(page, "First")).toHaveCount(0);

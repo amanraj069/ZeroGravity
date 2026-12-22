@@ -113,7 +113,7 @@ export default function NotificationRow({ n, time, claiming = null, onRead, onCl
   const deadline =
     canClaim && n.expiresAt ? (
       <span
-        title={`Claim by ${new Date(n.expiresAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`}
+        title={`Claim by ${new Date(n.expiresAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`}
         className="whitespace-nowrap text-xs font-normal text-gray-400 dark:text-gray-500"
       >
         {" "}({expiresLabel(n.expiresAt)})
@@ -154,7 +154,7 @@ export default function NotificationRow({ n, time, claiming = null, onRead, onCl
         <Icon size={compact ? 15 : 17} strokeWidth={1.75} className={compact ? "" : "max-sm:h-[15px] max-sm:w-[15px]"} />
         {!n.isRead && (
           <span
-            className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#131313]"
+            className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-surface"
             aria-label="Unread"
           />
         )}

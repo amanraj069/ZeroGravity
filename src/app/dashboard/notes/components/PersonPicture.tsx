@@ -12,7 +12,7 @@ export default function PersonPicture({
 }) {
   return (
     <span
-      className="block shrink-0 overflow-hidden rounded-full bg-gray-200 dark:bg-[#2a2a2a]"
+      className="block shrink-0 overflow-hidden rounded-full bg-gray-200 dark:bg-high"
       style={{ width: size, height: size, ...(color ? { border: `2px solid ${color}` } : {}) }}
     >
       {picture ? (

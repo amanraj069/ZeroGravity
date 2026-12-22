@@ -272,7 +272,7 @@ export default function InboxPage() {
               <button
                 type="button"
                 onClick={markAllRead}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-[13px] font-medium sm:h-9 sm:px-3.5 sm:text-sm text-gray-700 transition-all hover:bg-gray-50 active:scale-[0.98] dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-[#1a1a1a]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-[13px] font-medium sm:h-9 sm:px-3.5 sm:text-sm text-gray-700 transition-all hover:bg-gray-50 active:scale-[0.98] dark:border-white/10 dark:bg-surface dark:text-gray-200 dark:hover:bg-raised"
               >
                 <CheckCheck size={15} /> Mark all read
               </button>
@@ -339,7 +339,7 @@ export default function InboxPage() {
         {/* List */}
         <div className="mt-4">
           {loading || (items.length === 0 && (loadingMore || (nextCursor && !moreError))) ? (
-            <div className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white dark:divide-white/[0.06] dark:border-white/[0.07] dark:bg-[#131313]">
+            <div className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white dark:divide-white/[0.06] dark:border-white/[0.07] dark:bg-surface">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="flex gap-3.5 px-5 py-4">
                   <div className="h-9 w-9 rounded-lg skeleton" />
@@ -351,7 +351,7 @@ export default function InboxPage() {
               ))}
             </div>
           ) : error && items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-gray-200 bg-white px-6 py-16 text-center dark:border-white/[0.07] dark:bg-[#131313]">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-gray-200 bg-white px-6 py-16 text-center dark:border-white/[0.07] dark:bg-surface">
               <AlertCircle className="h-7 w-7 text-red-500 dark:text-red-400" />
               <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>
               <button
@@ -377,7 +377,7 @@ export default function InboxPage() {
               {groups.map((g) => (
                 <section key={g.label}>
                   <h2 className="mb-2 px-1 text-xs font-medium text-gray-500 dark:text-gray-400">{g.label}</h2>
-                  <ul className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white dark:divide-white/[0.06] dark:border-white/[0.07] dark:bg-[#131313]">
+                  <ul className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white dark:divide-white/[0.06] dark:border-white/[0.07] dark:bg-surface">
                     <AnimatePresence initial={false}>
                       {g.items.map((n) => (
                         <NotificationRow

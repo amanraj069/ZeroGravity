@@ -26,7 +26,7 @@ const rgbOf = (id: string) =>
   BADGE_VISUALS[id]?.glow.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/)?.slice(1, 4).join(",") ?? "148,163,184";
 
 const longDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
 /** How long it has been held: "Less than a day", "3 days", "2 months", "1 year" */
 const heldFor = (iso: string) => {
@@ -79,7 +79,7 @@ export default function BadgeDetailModal({
       {badge && (
         <motion.div
           key={badge.id ?? "hidden"}
-          className="fixed bottom-0 left-[var(--shell-left)] right-0 top-14 z-[110] flex items-center justify-center bg-black/60 px-[10vw] py-4 sm:p-4 sm:top-[64px]"
+          className="fixed bottom-0 left-[var(--shell-left)] right-0 top-14 z-[110] flex items-center justify-center bg-scrim px-[10vw] py-4 sm:p-4 sm:top-[64px]"
           initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
           animate={{ opacity: 1, backdropFilter: "blur(8px)" }}
           exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
@@ -126,7 +126,7 @@ function Content({
       role="dialog"
       aria-modal="true"
       aria-labelledby="badge-detail-title"
-      className="relative grid max-h-full w-full max-w-3xl overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#131313] md:grid-cols-[1.05fr_1fr] md:overflow-hidden"
+      className="relative grid max-h-full w-full max-w-3xl overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-surface md:grid-cols-[1.05fr_1fr] md:overflow-hidden"
       initial={{ opacity: 0, y: 20, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.15 } }}

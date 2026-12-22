@@ -17,11 +17,11 @@ const SIGNED_IN: Array<[string, string | RegExp]> = [
   ["/dashboard", "Dashboard"],
   ["/dashboard/inbox", "Inbox"],
   ["/dashboard/goals", "Tasks & goals"],
-  ["/dashboard/notes", "All Notes"],
-  ["/dashboard/quizzes", "My Quizzes"],
+  ["/dashboard/notes", "All notes"],
+  ["/dashboard/quizzes", "My quizzes"],
   ["/dashboard/quizzes/deleted", "Trash"],
   ["/dashboard/quizzes/practice/progress", "Practice Progress"],
-  ["/dashboard/quizzes/practice/generate", "Generate AI Quiz"],
+  ["/dashboard/quizzes/practice/generate", "Generate AI quiz"],
   ["/dashboard/quizzes/practice/pq1", "Graph algorithms"],
   ["/dashboard/academia", "Academia"],
   ["/dashboard/academia/s1", "Semester 1"],
@@ -32,7 +32,7 @@ const SIGNED_IN: Array<[string, string | RegExp]> = [
   ["/profile", "Profile"],
   ["/profileVisitors", "Profile visitors"],
   ["/settings", "Settings"],
-  ["/help", "Help"],
+  ["/help", "Help & support"],
   ["/help/daily-tasks", "Daily tasks"],
 ];
 
@@ -47,7 +47,7 @@ const PUBLIC: Array<[string, string | RegExp]> = [
   ["/login", "Welcome back"],
   ["/signup", "Create your account"],
   ["/forgot-password", "Reset your password"],
-  ["/joinQuiz", "Join Quiz"],
+  ["/joinQuiz", "Join quiz"],
   ["/this-page-does-not-exist", "This page drifted out of orbit"],
 ];
 
@@ -97,8 +97,8 @@ test.describe("signed in, every app page", () => {
       await page.goto("/dashboard");
       const height = async (name: string) =>
         (await page.getByRole("main").getByRole("link").filter({ hasText: name }).first().boundingBox())!.height;
-      await expect(page.getByRole("main").getByText("Write, organize, and manage your notes")).toBeVisible();
-      expect(await height("Create and take quizzes")).toBeCloseTo(await height("Write, organize, and manage"), 0);
+      await expect(page.getByRole("main").getByText("Write, organise, and manage your notes")).toBeVisible();
+      expect(await height("Create and take quizzes")).toBeCloseTo(await height("Write, organise, and manage"), 0);
     }
   });
 
@@ -186,6 +186,39 @@ test.describe("phone width (360px) has no sideways scroll", () => {
       await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: 20000 });
       await page.waitForLoadState("networkidle");
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("a locked page's two buttons share a row and are only as wide as their words", async ({ page }) => {
+    await mockApp(page, { signedIn: false });
+    await page.goto("/dashboard/academia");
+    const signUp = page.getByRole("link", { name: "Create a free account" });
+    const logIn = signUp.locator("xpath=..").getByRole("link", { name: "Log in" });
+    await expect(signUp).toBeVisible({ timeout: 20000 });
+    await expect(logIn).toBeVisible();
+    // Both in one go: the page may still be easing in, so a moment later they are somewhere else
+    const [a, b] = await signUp.evaluate((el) =>
+      [...el.parentElement!.querySelectorAll("a")].map((link) => link.getBoundingClientRect()).map(({ y, width, height }) => ({ y, width, height })),
+    );
+    expect(Math.round(a.y)).toBe(Math.round(b.y));
+    expect(Math.round(a.height)).toBe(Math.round(b.height));
+    expect(a.width).toBeLessThan(200);
+    expect(b.width).toBeLessThan(100);
+  });
+
+  for (const [path, name] of [
+    ["/dashboard/goals", "Tasks & goals"],
+    ["/studentsHub", "Students Hub"],
+    ["/help", "Help & support"],
+    ["/profileVisitors", "Profile visitors"],
+  ]) {
+    test(`the top bar shows all of "${name}"`, async ({ page }) => {
+      await mockApp(page);
+      await page.goto(path);
+      const label = page.getByRole("navigation", { name: "Breadcrumb" }).getByText(name, { exact: true });
+      await expect(label).toBeVisible({ timeout: 20000 });
+      await expect(page.getByRole("button", { name: /credits/i }).first()).toBeVisible({ timeout: 20000 });
+      expect(await label.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
     });
   }
 });

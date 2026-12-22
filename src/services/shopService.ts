@@ -251,6 +251,8 @@ export interface VoyagerDay {
   completed: number;
   /** Every task on it is already done, so there is nothing for a voyager to do */
   done: boolean;
+  /** A voyager was used on it already; tasks added since are marked done from Tasks & goals */
+  covered?: boolean;
 }
 
 export const getVoyagerDays = async (): Promise<{

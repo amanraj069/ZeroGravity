@@ -24,10 +24,14 @@ const format = (date: string, options: Intl.DateTimeFormatOptions) => {
 
 const taskLabel = (day: VoyagerDay) => {
   if (day.done) return "Done";
+  if (day.covered) return "Covered";
   if (day.tasks === 0) return "No tasks";
   const left = day.tasks - day.completed;
   return `${left} task${left !== 1 ? "s" : ""}`;
 };
+
+// A day takes one pass, and only while something on it is left to do
+const isOpen = (day: VoyagerDay) => !day.done && !day.covered;
 
 export default function FutureVoyagerModal({ passesOwned, using, result, onClose, onUse }: FutureVoyagerModalProps) {
   const [days, setDays] = useState<VoyagerDay[] | null>(null);
@@ -44,7 +48,7 @@ export default function FutureVoyagerModal({ passesOwned, using, result, onClose
     }
     setDays(loaded);
     // Start on the nearest day that still has something to do
-    const first = loaded.find((d) => !d.done);
+    const first = loaded.find(isOpen);
     setSelected((prev) => (prev.length === 0 && first ? [first.date] : prev));
   }, []);
 
@@ -52,7 +56,7 @@ export default function FutureVoyagerModal({ passesOwned, using, result, onClose
     load();
   }, [load]);
 
-  const open = days?.filter((d) => !d.done) ?? [];
+  const open = days?.filter(isOpen) ?? [];
   const atLimit = selected.length >= passesOwned;
   // "Select next N": as many of the nearest open days as there are passes
   const nextFew = open.slice(0, passesOwned).map((d) => d.date);
@@ -114,11 +118,12 @@ export default function FutureVoyagerModal({ passesOwned, using, result, onClose
                 {days
                   ? days.map((day, i) => {
                       const isSelected = selected.includes(day.date);
-                      const blocked = day.done || (!isSelected && atLimit && passesOwned > 1);
+                      const blocked = !isOpen(day) || (!isSelected && atLimit && passesOwned > 1);
                       const muted = isSelected ? "opacity-70" : "text-gray-500 dark:text-gray-400";
                       const idle = blocked ? "opacity-45" : "hover:border-gray-400 hover:bg-gray-50 dark:hover:border-white/30 dark:hover:bg-white/[0.05]";
                       let status = taskLabel(day) + " left";
                       if (day.done) status = "already done";
+                      else if (day.covered) status = "already covered by a Future Voyager";
                       else if (day.tasks === 0) status = "no tasks";
                       return (
                         <button
@@ -159,7 +164,7 @@ export default function FutureVoyagerModal({ passesOwned, using, result, onClose
 
           {days && open.length === 0 && (
             <p className="text-center text-sm text-gray-500 dark:text-gray-400">
-              Every task in the next {days.length} days is already done.
+              The next {days.length} days are all done or covered already.
             </p>
           )}
 

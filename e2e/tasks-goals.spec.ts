@@ -1,5 +1,5 @@
 import { test, expect, Page } from "@playwright/test";
-import { mockApp, watchErrors, dailyTask, goal, localDate } from "./app-mock";
+import { mockApp, watchErrors, dailyTask, goal, localDate, type AppState } from "./app-mock";
 
 // Tasks & goals: daily tasks (create, complete, delete) and goals (create, complete, delete,
 // filters). Backend mocked; the app's requests are checked as well as the screen.
@@ -23,8 +23,8 @@ test.describe("daily tasks", () => {
     await mockApp(page);
     await page.goto("/dashboard/goals?tab=daily");
     await expect(page.getByRole("heading", { name: "No daily tasks for this date" })).toBeVisible();
-    await page.getByRole("button", { name: "Create Task" }).click();
-    await expect(page.getByRole("heading", { name: "Add Daily Task" })).toBeVisible();
+    await page.getByRole("button", { name: "Create task" }).click();
+    await expect(page.getByRole("heading", { name: "Add daily task" })).toBeVisible();
     watch.expectClean();
   });
 
@@ -39,8 +39,8 @@ test.describe("daily tasks", () => {
       const panel = byHand.locator("xpath=ancestor::div[contains(@class,'rounded-xl')][1]");
       return { height: (await panel.boundingBox())!.height, withAi };
     };
-    const goals = await start("all", "Create Goal");
-    const tasks = await start("daily", "Create Task");
+    const goals = await start("all", "Create goal");
+    const tasks = await start("daily", "Create task");
     expect(tasks.height).toBeCloseTo(goals.height, 1);
     await tasks.withAi.click();
     await expect(page.getByRole("dialog", { name: /planner/i })).toBeVisible();
@@ -50,10 +50,10 @@ test.describe("daily tasks", () => {
     const watch = watchErrors(page);
     const api = await mockApp(page);
     await page.goto("/dashboard/goals?tab=daily");
-    await page.getByRole("button", { name: "Add Task" }).first().click();
+    await page.getByRole("button", { name: "Add task" }).first().click();
     await page.getByLabel(/Title/).fill("  Revise DP patterns  ");
     await page.getByLabel("Priority").selectOption("high");
-    await taskForm(page).getByRole("button", { name: "Add Task" }).click();
+    await taskForm(page).getByRole("button", { name: "Add task" }).click();
 
     const req = await api.waitForRequest("POST", "/api/daily-tasks");
     // Trimmed title; by default it runs from today for a week
@@ -63,7 +63,7 @@ test.describe("daily tasks", () => {
       dateStarted: localDate(),
       dateEnded: daysAhead(7),
     });
-    await expect(page.getByRole("heading", { name: "Add Daily Task" })).toBeHidden();
+    await expect(page.getByRole("heading", { name: "Add daily task" })).toBeHidden();
     await expect(taskCard(page, "Revise DP patterns")).toBeVisible();
     watch.expectClean();
   });
@@ -75,10 +75,10 @@ test.describe("daily tasks", () => {
       },
     });
     await page.goto("/dashboard/goals?tab=daily");
-    await page.getByRole("button", { name: "Create Task" }).click();
+    await page.getByRole("button", { name: "Create task" }).click();
     await expect(page.getByLabel("Priority")).toHaveValue("low");
     await page.getByLabel(/Title/).fill("Read a system design chapter");
-    await taskForm(page).getByRole("button", { name: "Add Task" }).click();
+    await taskForm(page).getByRole("button", { name: "Add task" }).click();
     const req = await api.waitForRequest("POST", "/api/daily-tasks");
     expect(req.body).toMatchObject({ priority: "low", dateEnded: daysAhead(30) });
   });
@@ -86,13 +86,13 @@ test.describe("daily tasks", () => {
   test("a task needs a title", async ({ page }) => {
     const api = await mockApp(page);
     await page.goto("/dashboard/goals?tab=daily");
-    await page.getByRole("button", { name: "Create Task" }).click();
-    await taskForm(page).getByRole("button", { name: "Add Task" }).click();
+    await page.getByRole("button", { name: "Create task" }).click();
+    await taskForm(page).getByRole("button", { name: "Add task" }).click();
     await expect(page.getByText("Title is required")).toBeVisible();
     expect(api.sent("POST", "/api/daily-tasks")).toEqual([]);
     // Closing the form leaves the list untouched
     await page.getByRole("button", { name: "Cancel" }).first().click();
-    await expect(page.getByRole("heading", { name: "Add Daily Task" })).toBeHidden();
+    await expect(page.getByRole("heading", { name: "Add daily task" })).toBeHidden();
   });
 
   test("ticking a task completes it for today once, and shows the points earned", async ({ page }) => {
@@ -128,6 +128,150 @@ test.describe("daily tasks", () => {
   });
 });
 
+// Days a Future Voyager was used on: what is added to them later counts as done too, unless the
+// user keeps it to do
+test.describe("days a Future Voyager covers", () => {
+  const cover = (...days: [number, number?][]) => (s: AppState) => {
+    s.coveredDays = days.map(([n, open = 0]) => ({ date: daysAhead(n), tasks: 2, open }));
+  };
+  const choice = (page: Page) => page.getByRole("group", { name: "Days covered by a Future Voyager" });
+
+  test("a new task landing on them asks what to do, and marks them done by default", async ({ page }) => {
+    const watch = watchErrors(page);
+    const api = await mockApp(page, { state: cover([1], [2]) });
+    await page.goto("/dashboard/goals?tab=daily");
+    await page.getByRole("button", { name: "Create task" }).click();
+    await expect(choice(page)).toContainText("are covered by your Future Voyagers");
+    await expect(choice(page)).toContainText("your streak carries on");
+    await expect(choice(page).getByRole("tab", { name: "Mark as done" })).toHaveAttribute("aria-selected", "true");
+
+    // It follows the dates: gone when the task stays clear of those days
+    await page.locator("#dateEnded").fill(daysAhead(0));
+    await expect(choice(page)).toBeHidden();
+    await page.locator("#dateEnded").fill(daysAhead(1));
+    await expect(choice(page)).toContainText("is covered by your Future Voyager");
+
+    await page.getByLabel(/Title/).fill("Write the migration script");
+    await taskForm(page).getByRole("button", { name: "Add task" }).click();
+    const req = await api.waitForRequest("POST", "/api/daily-tasks");
+    expect(req.body).toMatchObject({ dateEnded: daysAhead(1), coveredDays: "done" });
+    watch.expectClean();
+  });
+
+  test("keeping it to do says what that risks", async ({ page }) => {
+    const api = await mockApp(page, { state: cover([1]) });
+    await page.goto("/dashboard/goals?tab=daily");
+    await page.getByRole("button", { name: "Create task" }).click();
+    await choice(page).getByRole("tab", { name: "Keep to do" }).click();
+    await expect(choice(page)).toContainText("If you don't finish it on that day, your streak will break.");
+    await page.getByLabel(/Title/).fill("Write the migration script");
+    await taskForm(page).getByRole("button", { name: "Add task" }).click();
+    expect((await api.waitForRequest("POST", "/api/daily-tasks")).body).toMatchObject({ coveredDays: "open" });
+  });
+
+  test("with no covered days nothing is asked or sent", async ({ page }) => {
+    const api = await mockApp(page);
+    await page.goto("/dashboard/goals?tab=daily");
+    await page.getByRole("button", { name: "Create task" }).click();
+    await page.getByLabel(/Title/).fill("Write the migration script");
+    await taskForm(page).getByRole("button", { name: "Add task" }).click();
+    expect((await api.waitForRequest("POST", "/api/daily-tasks")).body).not.toHaveProperty("coveredDays");
+  });
+
+  test("a longer end date asks only about the days it adds", async ({ page }) => {
+    const at = (n: number) => `${daysAhead(n)}T00:00:00.000Z`;
+    const api = await mockApp(page, {
+      state: (s) => {
+        cover([1], [3])(s);
+        s.tasks.push(dailyTask("t1", "Review the PR queue", { dateStarted: at(0), dateEnded: at(2) }));
+      },
+    });
+    await page.goto("/dashboard/goals?tab=daily");
+    await taskCard(page, "Review the PR queue").getByTitle("Edit task").locator("visible=true").click();
+    await expect(choice(page)).toBeHidden();
+    await page.locator("#dateEnded").fill(daysAhead(3));
+    await expect(choice(page)).toContainText("is covered by your Future Voyager");
+    await taskForm(page).getByRole("button", { name: "Update task" }).click();
+    expect((await api.waitForRequest("PUT", "/api/daily-tasks/t1")).body).toMatchObject({ dateEnded: daysAhead(3), coveredDays: "done" });
+  });
+
+  test("an AI plan asks about the picked tasks on those days", async ({ page }) => {
+    const api = await mockApp(page, { state: cover([1], [2]) });
+    const task = (n: number) => ({
+      date: daysAhead(n), title: `System design: part ${n}`, description: "Read, then sketch it.", priority: "medium",
+      selected: true, estimatedMinutes: 60, key: `d${n + 1}b1`,
+    });
+    api.override("/api/study-planner/generate", () => ({
+      body: { success: true, planId: "7b0f9a4e-8b3c-4b7e-9d53-0d1f3c1c2a11", plan: [0, 1, 2, 3].map(task), tasksPerDay: 1 },
+    }));
+    let saved: Record<string, unknown> = {};
+    api.override("/api/study-planner/bulk-create", (body) => {
+      saved = body ?? {};
+      return { body: { success: true, data: [], count: 3 } };
+    });
+    await page.goto("/dashboard/goals?tab=daily&aiPlanner=true&prompt=System%20design");
+    const planner = page.getByRole("dialog", { name: "AI Planner" });
+    await planner.getByRole("button", { name: /^Generate plan/ }).click();
+    await expect(choice(page)).toContainText("The 2 tasks on those days will be marked done");
+    // Unpicking one leaves one task on one day
+    await planner.getByText("System design: part 2").click();
+    await expect(choice(page)).toContainText("The task on that day will be marked done");
+    await choice(page).getByRole("tab", { name: "Keep to do" }).click();
+    await planner.getByRole("button", { name: "Add 3 tasks" }).click();
+    await expect.poll(() => saved.coveredDays).toBe("open");
+    await expect(planner).toBeHidden();
+  });
+
+  test("tasks still open on a covered day can be marked done there, without another pass", async ({ page }) => {
+    const watch = watchErrors(page);
+    const api = await mockApp(page, {
+      state: (s) => {
+        cover([0, 1])(s);
+        s.tasks.push(dailyTask("t1", "Future Voyager: Deep work block", { isCompletedToday: true }), dailyTask("t2", "Ship the release notes"));
+      },
+    });
+    await page.goto("/dashboard/goals?tab=daily");
+    await expect(page.getByText("1 task is still to do")).toBeVisible();
+    await page.getByRole("button", { name: "Mark as done" }).click();
+    expect((await api.waitForRequest("POST", "/api/daily-tasks/covered-days/done")).body).toEqual({ date: daysAhead(0) });
+    await expect(page.getByText("Your Future Voyager covers this day, so it is already done.")).toBeVisible();
+    await expect(taskCard(page, "Ship the release notes").getByRole("button").first().locator("svg")).toHaveCount(1);
+    watch.expectClean();
+  });
+
+  test("the shop doesn't take a second pass for a covered day", async ({ page }) => {
+    const api = await mockApp(page, { state: (s) => (s.powerups.futureVoyagers.owned = 2) });
+    api.override("/api/shop/powerups/voyager-days", () => ({
+      body: {
+        success: true,
+        data: {
+          days: [1, 2, 3, 4, 5, 6, 7].map((n) => ({
+            date: daysAhead(n), daysAhead: n, tasks: 3, completed: n === 1 ? 2 : 0, done: false, covered: n === 1,
+          })),
+        },
+      },
+    }));
+    await page.goto("/shop");
+    await page.getByRole("button", { name: "View & use" }).last().click();
+    const picker = page.getByRole("dialog");
+    const first = picker.getByRole("button", { name: /already covered by a Future Voyager/ });
+    await expect(first).toBeDisabled();
+    await expect(first).toContainText("Covered");
+    // The nearest day a pass can still go to is picked instead
+    await expect(picker.locator('[aria-pressed="true"]')).toHaveCount(1);
+  });
+
+  test("the flame is lit on a covered day with no tasks", async ({ page }) => {
+    const api = await mockApp(page);
+    api.override("/api/daily-tasks/streak/info", () => ({
+      body: { success: true, data: { currentStreak: 5, longestStreak: 9, streakLast: null, totalActiveTasks: 0, completedToday: 0, coveredToday: true } },
+    }));
+    await page.goto("/dashboard/goals?tab=daily");
+    await page.getByRole("link", { name: "5 day streak" }).hover();
+    await expect(page.getByText("Covered", { exact: true })).toBeVisible();
+  });
+});
+
 test.describe("goals", () => {
   test("the Goals tab shows an empty state and offers to create one", async ({ page }) => {
     const watch = watchErrors(page);
@@ -144,9 +288,9 @@ test.describe("goals", () => {
     const watch = watchErrors(page);
     const api = await mockApp(page);
     await page.goto("/dashboard/goals?tab=all");
-    await page.getByRole("button", { name: "Create Goal" }).click();
+    await page.getByRole("button", { name: "Create goal" }).click();
     await page.getByPlaceholder("Enter goal title").fill("Finish the OS course");
-    await page.getByRole("button", { name: "Create Goal" }).click();
+    await page.getByRole("button", { name: "Create goal" }).click();
 
     const req = await api.waitForRequest("POST", "/api/goals");
     expect(req.body).toMatchObject({ title: "Finish the OS course", category: "monthly", priority: "medium", milestones: [] });
@@ -208,7 +352,7 @@ test.describe("goals", () => {
     const title = page.getByPlaceholder("Enter goal title");
     await expect(title).toHaveValue("Master graphs");
     await title.fill("Master graph algorithms");
-    await page.getByRole("button", { name: "Create Goal" }).click();
+    await page.getByRole("button", { name: "Create goal" }).click();
 
     const saved = await api.waitForRequest("POST", "/api/goals");
     // The drafted dates are kept: the goal's target and its three milestones
@@ -238,9 +382,9 @@ test.describe("goals", () => {
     test("a monthly goal is due on the last day of the month", async ({ page }) => {
       const api = await mockApp(page);
       await page.goto("/dashboard/goals?tab=all");
-      await page.getByRole("button", { name: "Create Goal" }).click();
+      await page.getByRole("button", { name: "Create goal" }).click();
       await page.getByPlaceholder("Enter goal title").fill("Finish the OS course");
-      await page.getByRole("button", { name: "Create Goal" }).click();
+      await page.getByRole("button", { name: "Create goal" }).click();
       const req = await api.waitForRequest("POST", "/api/goals");
       const now = await page.evaluate(() => ({ y: new Date().getFullYear(), m: new Date().getMonth() }));
       const last = new Date(now.y, now.m + 1, 0).getDate();
@@ -297,4 +441,19 @@ test.describe("goals", () => {
     await expect(page.getByRole("tab", { name: "Goals" })).toHaveAttribute("aria-selected", "true");
     await expect(page.getByRole("heading", { name: "No current goals" })).toBeVisible();
   });
+});
+
+test("on a phone, a task's edit and delete sit beside its title, as they do on a goal", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await mockApp(page, { state: (s) => s.tasks.push(dailyTask("t1", "Ship the auth refactor")) });
+  await page.goto("/dashboard/goals?tab=daily");
+  const card = taskCard(page, "Ship the auth refactor");
+  const title = (await card.getByText("Ship the auth refactor").boundingBox())!;
+  const edit = (await card.getByTitle("Edit task").boundingBox())!;
+  const del = (await card.getByTitle("Delete task").boundingBox())!;
+  const box = (await card.boundingBox())!;
+  expect(edit.x).toBeGreaterThan(title.x);
+  expect(Math.round(edit.y)).toBe(Math.round(del.y));
+  expect(edit.y).toBeLessThan(title.y + title.height);
+  expect(del.x + del.width).toBeLessThanOrEqual(box.x + box.width);
 });

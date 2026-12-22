@@ -4,13 +4,18 @@ import React, { useState, useEffect } from "react";
 import { Calendar } from "lucide-react";
 import { usePreferences } from "@/lib/preferences";
 import {
+  CoveredDay,
+  CoveredDaysChoice as CoveredDaysChoiceValue,
   DailyTask,
   CreateDailyTaskData,
   UpdateDailyTaskData,
 } from "@/services/dailyTasksService";
+import CoveredDaysChoice from "./CoveredDaysChoice";
 
 interface AddTaskFormProps {
   editingTask: DailyTask | null;
+  /** Days a Future Voyager covers */
+  coveredDays?: CoveredDay[];
   onAddTask: (taskData: CreateDailyTaskData) => Promise<void>;
   onUpdateTask?: (
     taskId: string,
@@ -29,6 +34,7 @@ const getLocalDateString = (date: Date = new Date()): string => {
 
 const AddTaskForm: React.FC<AddTaskFormProps> = ({
   editingTask,
+  coveredDays = [],
   onAddTask,
   onUpdateTask,
   onCancel,
@@ -43,6 +49,7 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
     dateEnded: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [onCovered, setOnCovered] = useState<CoveredDaysChoiceValue>("done");
   const [errors, setErrors] = useState<
     Partial<Record<keyof CreateDailyTaskData, string>>
   >({});
@@ -72,6 +79,12 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
     setErrors({});
     setIsSubmitting(false);
   }, [editingTask, defaultTaskPriority, defaultTaskLength]);
+
+  // The covered days this task newly lands on: all of its days, or the ones a longer end date adds
+  const oldEnd = editingTask ? getLocalDateString(new Date(editingTask.dateEnded)) : "";
+  const newlyCovered = coveredDays.filter(
+    ({ date }) => date >= formData.dateStarted && date <= formData.dateEnded && date > oldEnd,
+  );
 
   const handleInputChange = (
     e: React.ChangeEvent<
@@ -116,7 +129,7 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
       }
 
       // When editing, a new end date must be after today. A task on its last day keeps its own.
-      if (editingTask && formData.dateEnded !== getLocalDateString(new Date(editingTask.dateEnded))) {
+      if (editingTask && formData.dateEnded !== oldEnd) {
         const today = new Date(getLocalDateString());
         if (endDate <= today) {
           newErrors.dateEnded = "End date must be after today";
@@ -142,11 +155,12 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
         ...formData,
         title: formData.title.trim(),
         description: formData.description?.trim(),
+        ...(newlyCovered.length > 0 && { coveredDays: onCovered }),
       };
 
       if (editingTask && onUpdateTask) {
         const { dateEnded, ...rest } = taskData;
-        const moved = dateEnded !== getLocalDateString(new Date(editingTask.dateEnded));
+        const moved = dateEnded !== oldEnd;
         await onUpdateTask(editingTask._id, moved ? { ...rest, dateEnded } : rest);
       } else {
         await onAddTask(taskData);
@@ -158,21 +172,21 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
     }
   };
 
-  let submitLabel = "Add Task";
+  let submitLabel = "Add task";
   if (isSubmitting) {
     submitLabel = "Saving...";
   } else if (editingTask) {
-    submitLabel = "Update Task";
+    submitLabel = "Update task";
   }
 
   return (
     <div
-      className="bg-white dark:bg-[#1a1a1a] p-4 sm:p-5 shadow-sm border border-gray-200 dark:border-white/15 rounded-xl mt-4"
+      className="bg-white dark:bg-surface p-4 sm:p-5 shadow-sm border border-gray-200 dark:border-white/15 rounded-xl mt-4"
       style={{ position: "relative" }}
     >
       <div className="mb-4 flex justify-between items-center">
         <h3 className="text-[15px] sm:text-base font-medium leading-snug text-gray-900 dark:text-white">
-          {editingTask ? "Edit Daily Task" : "Add Daily Task"}
+          {editingTask ? "Edit daily task" : "Add daily task"}
         </h3>
         <button
           type="button"
@@ -207,7 +221,7 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
                 name="title"
                 value={formData.title}
                 onChange={handleInputChange}
-                className={`w-full h-10 px-3 border rounded-lg text-sm bg-transparent text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 transition-colors focus:outline-none ${
+                className={`w-full h-9 sm:h-10 px-3 border rounded-lg text-sm bg-transparent text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 transition-colors focus:outline-none ${
                   errors.title
                     ? "border-red-300 dark:border-red-700 focus:border-red-500 dark:focus:border-red-400 focus:ring-1 focus:ring-red-500 dark:focus:ring-red-400"
                     : "border-gray-200 dark:border-white/15 focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white"
@@ -235,7 +249,7 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
                 name="priority"
                 value={formData.priority}
                 onChange={handleInputChange}
-                className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                className="w-full h-9 sm:h-10 px-3 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
                 disabled={isSubmitting}
               >
                 <option value="low">Low</option>
@@ -261,7 +275,7 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
                 name="description"
                 value={formData.description}
                 onChange={handleInputChange}
-                className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                className="w-full h-9 sm:h-10 px-3 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
                 placeholder="Enter task description (optional)"
                 disabled={isSubmitting}
               />
@@ -275,7 +289,7 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
                   className="flex items-center text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                 >
                   <Calendar className="w-4 h-4 mr-1.5" />
-                  Start Date *
+                  Start date *
                 </label>
                 <input
                   type="date"
@@ -287,13 +301,13 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
                     !editingTask &&
                     (e.target as HTMLInputElement).showPicker?.()
                   }
-                  className={`w-full h-10 px-3 border rounded-lg text-sm bg-transparent text-black dark:text-white transition-colors focus:outline-none dark:[color-scheme:dark] ${
+                  className={`w-full h-9 sm:h-10 px-3 border rounded-lg text-sm bg-transparent text-black dark:text-white transition-colors focus:outline-none dark:[color-scheme:dark] ${
                     errors.dateStarted
                       ? "border-red-300 dark:border-red-700 focus:border-red-500 dark:focus:border-red-400 focus:ring-1 focus:ring-red-500 dark:focus:ring-red-400"
                       : "border-gray-200 dark:border-white/15 focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white"
                   } ${
                     editingTask
-                      ? "opacity-60 cursor-not-allowed bg-gray-100 dark:bg-[#1a1a1a]"
+                      ? "opacity-60 cursor-not-allowed bg-gray-100 dark:bg-raised"
                       : "cursor-pointer"
                   }`}
                   disabled={isSubmitting || !!editingTask}
@@ -319,7 +333,7 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
                   className="flex items-center text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                 >
                   <Calendar className="w-4 h-4 mr-1.5" />
-                  End Date *
+                  End date *
                 </label>
                 <input
                   type="date"
@@ -337,7 +351,7 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
                         })()
                       : undefined
                   }
-                  className={`w-full h-10 px-3 border rounded-lg text-sm bg-transparent text-black dark:text-white transition-colors focus:outline-none cursor-pointer dark:[color-scheme:dark] ${
+                  className={`w-full h-9 sm:h-10 px-3 border rounded-lg text-sm bg-transparent text-black dark:text-white transition-colors focus:outline-none cursor-pointer dark:[color-scheme:dark] ${
                     errors.dateEnded
                       ? "border-red-300 dark:border-red-700 focus:border-red-500 dark:focus:border-red-400 focus:ring-1 focus:ring-red-500 dark:focus:ring-red-400"
                       : "border-gray-200 dark:border-white/15 focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white"
@@ -359,19 +373,23 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
           </div>
         </div>
 
+        {newlyCovered.length > 0 && (
+          <CoveredDaysChoice days={newlyCovered} value={onCovered} onChange={setOnCovered} />
+        )}
+
         {/* Submit Button */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 sm:gap-4">
+        <div className="flex justify-end gap-2 pt-2 sm:grid sm:grid-cols-2 sm:gap-4">
           <button
             type="button"
             onClick={onCancel}
-            className="h-9 px-3.5 text-sm font-medium border-2 border-red-500 dark:border-red-500 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors disabled:opacity-50 rounded-lg"
+            className="h-9 px-4 text-[13px] sm:text-sm font-medium border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-200 bg-white dark:bg-surface hover:bg-gray-50 dark:hover:bg-raised hover:text-gray-900 dark:hover:text-white transition-colors disabled:opacity-50 rounded-lg"
             disabled={isSubmitting}
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="h-9 px-3.5 text-sm font-medium bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 rounded-lg"
+            className="h-9 px-4 text-[13px] sm:text-sm font-medium bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 rounded-lg"
             disabled={isSubmitting}
           >
             {submitLabel}

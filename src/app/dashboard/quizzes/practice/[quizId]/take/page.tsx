@@ -308,7 +308,7 @@ export default function TakePracticeQuizPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [hasStarted, isFinished, submitFailed, quiz, currentQuestionIndex, userAnswers, handleSelectOption, handleNext]);
 
-  if (authLoading || loading) return <ZeroGravityLoading title="Loading Quiz" showNavigation={false} />;
+  if (authLoading || loading) return <ZeroGravityLoading title="Loading quiz" showNavigation={false} />;
 
   if (!quiz || !quiz.questions || quiz.questions.length === 0) {
     return (
@@ -435,7 +435,7 @@ function StartView({
       <div className="m-auto w-full max-w-md px-4 py-8">
         <div className="relative">
           <QuizProps layout="start" />
-          <div className="zg-dialog relative z-10 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#131313]">
+          <div className="zg-dialog relative z-10 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-surface">
             <div className="p-5 sm:p-6">
               <div className="flex items-start gap-3.5">
                 <div className="zg-dialog-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-200/70 dark:bg-white/[0.06] dark:text-gray-300 dark:ring-white/10">
@@ -503,7 +503,7 @@ function StartView({
               <button
                 type="button"
                 onClick={onBack}
-                className="inline-flex h-11 flex-1 items-center justify-center rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#1a1a1a] dark:text-gray-300 dark:hover:border-white/20 dark:hover:bg-[#202020] dark:hover:text-white"
+                className="inline-flex h-10 flex-1 sm:h-11 items-center justify-center rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-raised dark:text-gray-300 dark:hover:border-white/20 dark:hover:bg-raised dark:hover:text-white"
               >
                 Go back
               </button>
@@ -511,7 +511,7 @@ function StartView({
                 type="button"
                 autoFocus
                 onClick={onStart}
-                className="group inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-gray-900 text-sm font-medium text-white shadow-sm transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
+                className="group inline-flex h-10 flex-1 sm:h-11 items-center justify-center gap-2 rounded-lg bg-gray-900 text-sm font-medium text-white shadow-sm transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
               >
                 <Play className="h-4 w-4 fill-current transition-transform duration-200 group-hover:translate-x-0.5" />
                 Start quiz
@@ -700,17 +700,17 @@ function QuestionView({
             <p className="min-w-0 text-sm text-gray-600 dark:text-gray-300">
               Your answers haven&apos;t been submitted. They&apos;re safe here, so check your connection and try again.
             </p>
-            <button type="button" onClick={onRetry} className={`${btnPrimary} h-11 shrink-0 px-5`}>
+            <button type="button" onClick={onRetry} className={`${btnPrimary} !h-10 px-5 sm:!h-11`}>
               Try again
             </button>
           </div>
         ) : (
-        <div className="mx-auto flex h-[72px] w-full max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 w-full sm:h-[72px] max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
           <button
             type="button"
             onClick={onNext}
             disabled={isSubmitting}
-            className="inline-flex h-11 items-center rounded-lg px-3 text-sm font-medium text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white sm:px-4"
+            className="inline-flex h-10 items-center rounded-lg px-3 sm:h-11 text-sm font-medium text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white sm:px-4"
           >
             {isLast ? "Skip and finish" : "Skip"}
           </button>
@@ -728,7 +728,7 @@ function QuestionView({
             type="button"
             onClick={onNext}
             disabled={!answer || isSubmitting}
-            className="inline-flex h-11 min-w-[9.5rem] [&:enabled:hover_svg]:translate-x-0.5 items-center justify-center gap-2 rounded-lg bg-gray-900 px-5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 disabled:shadow-none dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 dark:disabled:bg-white/[0.06] dark:disabled:text-gray-500"
+            className="inline-flex h-10 min-w-[8rem] sm:h-11 sm:min-w-[9.5rem] [&:enabled:hover_svg]:translate-x-0.5 items-center justify-center gap-2 rounded-lg bg-gray-900 px-5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 disabled:shadow-none dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 dark:disabled:bg-white/[0.06] dark:disabled:text-gray-500"
           >
             {isSubmitting ? (
               <>
@@ -772,7 +772,7 @@ function OptionButton({
       aria-keyshortcuts={optionKey}
       disabled={disabled}
       onClick={onSelect}
-      className={`group relative flex h-full min-h-16 w-full items-center gap-3.5 rounded-xl border bg-white px-4 py-3.5 text-left transition-[border-color,background-color,transform] duration-200 dark:bg-[#131313] sm:px-5 sm:py-4 [@media(hover:hover)]:hover:-translate-y-0.5 ${
+      className={`group relative flex h-full min-h-16 w-full items-center gap-3.5 rounded-xl border bg-white px-4 py-3.5 text-left transition-[border-color,background-color,transform] duration-200 dark:bg-surface sm:px-5 sm:py-4 [@media(hover:hover)]:hover:-translate-y-0.5 ${
         selected
           ? "border-transparent"
           : "border-gray-200 dark:border-white/10 [@media(hover:hover)]:hover:border-gray-400 dark:[@media(hover:hover)]:hover:border-white/25"
@@ -1036,7 +1036,7 @@ function ResultView({
       <div className="m-auto w-full max-w-md px-4 py-8">
         <div className="relative">
           <QuizProps layout="result" />
-          <div className="zg-dialog relative z-10 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#131313]">
+          <div className="zg-dialog relative z-10 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-surface">
             <div className="flex flex-col items-center px-5 pb-5 pt-7 text-center sm:px-6 sm:pt-8">
               <div className={`relative h-32 w-32 ${tone}`}>
                 <svg viewBox="0 0 128 128" className="absolute inset-0 -rotate-90" aria-hidden="true">
@@ -1126,7 +1126,7 @@ function ResultView({
               <button
                 type="button"
                 onClick={onDetails}
-                className="group inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#1a1a1a] dark:text-gray-300 dark:hover:border-white/20 dark:hover:bg-[#202020] dark:hover:text-white"
+                className="group inline-flex h-10 flex-1 sm:h-11 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-raised dark:text-gray-300 dark:hover:border-white/20 dark:hover:bg-raised dark:hover:text-white"
               >
                 <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
                 All quizzes
@@ -1135,7 +1135,7 @@ function ResultView({
                 type="button"
                 autoFocus
                 onClick={onInsights}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-gray-900 text-sm font-medium text-white shadow-sm transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
+                className="inline-flex h-10 flex-1 sm:h-11 items-center justify-center gap-2 rounded-lg bg-gray-900 text-sm font-medium text-white shadow-sm transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
               >
                 <BarChart2 className="h-4 w-4" />
                 See results

@@ -114,7 +114,7 @@ export default function CategoryPage() {
           {/* Wide screens: the count sits on the right, before the search box */}
           <p className="hidden min-w-0 flex-1 truncate text-right text-sm text-gray-500 dark:text-gray-400 md:block">{offerCount}</p>
 
-          <label className="flex h-10 w-full shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-[#131313] dark:focus-within:border-white/25 md:w-72">
+          <label className="flex h-10 w-full shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-surface dark:focus-within:border-white/25 md:w-72">
             <Search size={15} className="shrink-0 text-gray-400" />
             <input
               type="text"

@@ -321,7 +321,7 @@ export default function ShopPage() {
   const buyLabel = (type: PowerUpType, item: typeof tt) => {
     if (buying === type) return "...";
     if ((item?.owned || 0) >= (item?.max || 7)) return `Max (${item?.max})`;
-    return (item?.monthlyPurchased || 0) >= (item?.monthlyLimit || 5) ? "Limit Reached" : "Buy";
+    return (item?.monthlyPurchased || 0) >= (item?.monthlyLimit || 5) ? "Limit reached" : "Buy";
   };
   const purchaseLabel = (border: Border) => {
     if (purchasing === border.id) return "...";
@@ -340,9 +340,9 @@ export default function ShopPage() {
           title="Shop"
           actions={
             loading ? (
-              <div className="h-9 w-20 rounded-lg skeleton" />
+              <div className="h-8 w-20 rounded-lg skeleton sm:h-9" />
             ) : failed ? undefined : (
-              <div className="flex h-9 items-center px-3 border border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#131313] rounded-lg">
+              <div className="flex h-8 items-center px-3 border sm:h-9 border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-surface rounded-lg">
                 <span className="text-sm font-semibold text-black dark:text-white">{userPoints.toLocaleString()}</span>
                 <CurrencyIcon size={12} className="text-gray-500 dark:text-gray-400" />
               </div>
@@ -370,13 +370,13 @@ export default function ShopPage() {
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 {/* <Zap className="w-4 h-4 text-amber-500" /> */}
-                <h2 className="text-base font-medium text-gray-900 dark:text-white">Power-Ups</h2>
+                <h2 className="text-base font-medium text-gray-900 dark:text-white">Power-ups</h2>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 md:gap-5">
 
                 {/* ── Time Travel Ticket ── */}
-                <div className="powerup-card bg-white dark:bg-[#131313] rounded-xl border border-gray-200 dark:border-white/10 overflow-hidden hover:border-gray-300 dark:hover:border-white/20 transition-colors">
+                <div className="powerup-card bg-white dark:bg-surface rounded-xl border border-gray-200 dark:border-white/10 overflow-hidden hover:border-gray-300 dark:hover:border-white/20 transition-colors">
                   {/* Card inner — dark area with icon and description */}
                   <div className="mx-3 mt-3 rounded-lg border border-gray-100 bg-gray-50 dark:border-white/[0.06] dark:bg-white/[0.03] px-5 pb-5 pt-9 md:px-6 md:pb-6 text-center relative overflow-hidden">
                     {/* Artwork; the top padding leaves the corner chips a row of their own */}
@@ -399,11 +399,11 @@ export default function ShopPage() {
                     </div>
                   </div>
                   {/* Card footer — name, price, actions */}
-                  <div className="px-3 py-3 space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <div>
+                  <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2.5 px-3 py-3">
+                    <div className="contents">
+                      <div className="max-sm:col-span-2">
                         <h3 className="text-[15px] sm:text-base font-medium leading-snug text-black dark:text-white">Time Travel Ticket</h3>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">For Daily Task Streak</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">For daily task streak</p>
                       </div>
                       <div className="flex items-center">
                         <span className="text-sm font-bold text-black dark:text-white">{tt?.price || 500}</span>
@@ -411,18 +411,18 @@ export default function ShopPage() {
                       </div>
                     </div>
 
-                    {/* Actions */}
-                    <div className="flex gap-2">
+                    {/* Actions: beside the price on phones, a row of their own from there up */}
+                    <div className="flex gap-2 sm:col-span-2">
                       <button
                         onClick={() => handleBuy("timeTravelTicket")}
                         disabled={buying === "timeTravelTicket" || (tt?.owned || 0) >= (tt?.max || 7) || userPoints < (tt?.price || 500) || (tt?.monthlyPurchased || 0) >= (tt?.monthlyLimit || 5)}
-                        className="flex-1 h-8 px-3 text-[13px] font-medium rounded-lg border border-gray-200 dark:border-white/10 text-black dark:text-white hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="flex-1 h-8 px-3 max-sm:min-w-20 whitespace-nowrap text-[13px] font-medium rounded-lg border border-gray-200 dark:border-white/10 text-black dark:text-white hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         {buyLabel("timeTravelTicket", tt)}
                       </button>
                       {(tt?.owned || 0) > 0 && (
-                        <button onClick={() => setShowCalendar(true)} className="flex-1 h-8 px-3 text-[13px] font-medium rounded-lg bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-colors">
-                          View & Use
+                        <button onClick={() => setShowCalendar(true)} className="flex-1 h-8 px-3 max-sm:min-w-20 whitespace-nowrap text-[13px] font-medium rounded-lg bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-colors">
+                          View & use
                         </button>
                       )}
                     </div>
@@ -431,7 +431,7 @@ export default function ShopPage() {
                 </div>
 
                 {/* ── Future Voyager ── */}
-                <div className="powerup-card bg-white dark:bg-[#131313] rounded-xl border border-gray-200 dark:border-white/10 overflow-hidden hover:border-gray-300 dark:hover:border-white/20 transition-colors">
+                <div className="powerup-card bg-white dark:bg-surface rounded-xl border border-gray-200 dark:border-white/10 overflow-hidden hover:border-gray-300 dark:hover:border-white/20 transition-colors">
                   <div className="mx-3 mt-3 rounded-lg border border-gray-100 bg-gray-50 dark:border-white/[0.06] dark:bg-white/[0.03] px-5 pb-5 pt-9 md:px-6 md:pb-6 text-center relative overflow-hidden">
                     <div ref={(el) => { artRefs.current.futureVoyager = el; }} className={`mx-auto mb-2 w-[230px] max-w-full md:w-[280px] ${bought === "futureVoyager" ? "pu-bought" : ""}`}>
                       <FutureVoyagerArt className="h-auto w-full" />
@@ -450,29 +450,29 @@ export default function ShopPage() {
                       <OwnedCount value={ownedShown("futureVoyager")} roll={received === "futureVoyager"} />/{fv?.max || 7}
                     </div>
                   </div>
-                  <div className="px-3 py-3 space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <div>
+                  <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2.5 px-3 py-3">
+                    <div className="contents">
+                      <div className="max-sm:col-span-2">
                         <h3 className="text-[15px] sm:text-base font-medium leading-snug text-black dark:text-white">Future Voyager</h3>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">For Daily Tasks · Up to {fv?.daysAhead || 7} days ahead</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">For daily tasks · Up to {fv?.daysAhead || 7} days ahead</p>
                       </div>
                       <div className="flex items-center">
                         <span className="text-sm font-bold text-black dark:text-white">{fv?.price || 400}</span>
                         <CurrencyIcon size={8} />
                       </div>
                     </div>
-                    {/* Actions */}
-                      <div className="flex gap-2">
+                    {/* Actions: beside the price on phones, a row of their own from there up */}
+                      <div className="flex gap-2 sm:col-span-2">
                         <button
                           onClick={() => handleBuy("futureVoyager")}
                           disabled={buying === "futureVoyager" || (fv?.owned || 0) >= (fv?.max || 7) || userPoints < (fv?.price || 400) || (fv?.monthlyPurchased || 0) >= (fv?.monthlyLimit || 5)}
-                          className="flex-1 h-8 px-3 text-[13px] font-medium rounded-lg border border-gray-200 dark:border-white/10 text-black dark:text-white hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="flex-1 h-8 px-3 max-sm:min-w-20 whitespace-nowrap text-[13px] font-medium rounded-lg border border-gray-200 dark:border-white/10 text-black dark:text-white hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           {buyLabel("futureVoyager", fv)}
                         </button>
                         {(fv?.owned || 0) > 0 && (
-                          <button onClick={() => setShowVoyager(true)} className="flex-1 h-8 px-3 text-[13px] font-medium rounded-lg bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-colors">
-                            View & Use
+                          <button onClick={() => setShowVoyager(true)} className="flex-1 h-8 px-3 max-sm:min-w-20 whitespace-nowrap text-[13px] font-medium rounded-lg bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-colors">
+                            View & use
                           </button>
                         )}
                       </div>
@@ -484,10 +484,10 @@ export default function ShopPage() {
 
             {/* ─── PROFILE BORDERS ─── */}
             <div className="space-y-3">
-              <h2 className="text-base font-medium text-gray-900 dark:text-white">Profile Borders</h2>
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+              <h2 className="text-base font-medium text-gray-900 dark:text-white">Profile borders</h2>
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 {borders.map(border => (
-                  <div key={border.id} className={`relative border p-4 sm:p-5 bg-white dark:bg-[#131313] flex flex-col min-h-[260px] md:min-h-[360px] rounded-xl transition-all hover:shadow-lg hover:-translate-y-0.5 ${purchasedBorderId === border.id ? "animate-purchase-premium" : ""} ${border.equipped ? "border-green-500 dark:border-green-400 shadow-md shadow-green-500/20" : "border-gray-200 dark:border-white/10"}`}>
+                  <div key={border.id} className={`relative border p-4 sm:p-5 bg-white dark:bg-surface flex flex-col min-h-[260px] md:min-h-[360px] rounded-xl transition-all hover:shadow-lg hover:-translate-y-0.5 ${purchasedBorderId === border.id ? "animate-purchase-premium" : ""} ${border.equipped ? "border-green-500 dark:border-green-400 shadow-md shadow-green-500/20" : "border-gray-200 dark:border-white/10"}`}>
                     <div className="absolute top-2.5 right-2.5 md:hidden flex items-center">
                       <span className="text-xs font-medium text-gray-600 dark:text-gray-400">{border.price.toLocaleString()}</span>
                       <CurrencyIcon size={8} className="text-gray-500" />

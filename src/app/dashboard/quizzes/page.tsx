@@ -15,12 +15,13 @@ import EmptyState from "@/components/ui/EmptyState";
 import { motion, AnimatePresence } from "framer-motion";
 import PageHeader from "@/components/PageHeader";
 import SlidingTabs from "@/components/ui/SlidingTabs";
-import { btnSize, btnSecondary, btnPrimary, btnIconDanger, cardPad, cardTitle, chip, emptyText, emptyTitle, metaText, pageContainerPaged, pageMainPaged, searchBox, searchInput, toolbarRow, toolbarTall } from "@/lib/ui";
+import { btnSize, btnSecondary, btnPrimary, btnIconDanger, cardTitle, chip, emptyText, emptyTitle, metaText, pageContainerPaged, pageMainPaged, quizCard, quizCardAction, quizCardFoot, quizGrid, searchBox, searchInput, toolbarRow, toolbarTall } from "@/lib/ui";
 import QuizzesSkeleton, {
   QuizCardsSkeleton,
 } from "@/components/quizzes/QuizzesSkeleton";
 import PracticeQuizzesTab from "./PracticeQuizzesTab";
 import { useNavigateTo } from "@/lib/useNavigateTo";
+import { shortDate } from "@/lib/dates";
 
 /** Hosted quizzes per page: with the "New quiz" tile, 6 cards fill whole rows in every grid */
 const PAGE_SIZE = 5;
@@ -82,7 +83,7 @@ function QuizzesContent() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "draft":
-        return "bg-gray-100 dark:bg-[#252525] text-gray-700 dark:text-gray-300";
+        return "bg-gray-100 dark:bg-high text-gray-700 dark:text-gray-300";
       case "published":
         return "bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300";
       case "ended":
@@ -90,7 +91,7 @@ function QuizzesContent() {
       case "active":
         return "bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300";
       default:
-        return "bg-gray-100 dark:bg-[#252525] text-gray-700 dark:text-gray-300";
+        return "bg-gray-100 dark:bg-high text-gray-700 dark:text-gray-300";
     }
   };
 
@@ -181,20 +182,20 @@ function QuizzesContent() {
       <main className={pageMainPaged}>
         <div className={pageContainerPaged}>
           <PageHeader
-            title="My Quizzes"
+            title="My quizzes"
             actions={
               <>
                 <button
                   onClick={() => handleNavigate("/joinQuiz")}
                   onMouseEnter={() => router.prefetch("/joinQuiz")}
-                  className={`${btnSize} max-sm:px-2.5 border border-black bg-white text-black hover:bg-black hover:text-white dark:border-white dark:bg-[#1a1a1a] dark:text-white dark:hover:bg-white dark:hover:text-black`}
+                  className={`${btnSize} max-sm:px-2.5 border border-black bg-white text-black hover:bg-black hover:text-white dark:border-white dark:bg-surface dark:text-white dark:hover:bg-white dark:hover:text-black`}
                 >
                   {navigatingTo === "/joinQuiz" ? (
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                   ) : (
                     <>
                       <span className="sm:hidden">Join</span>
-                      <span className="hidden sm:inline">Join Quiz</span>
+                      <span className="hidden sm:inline">Join quiz</span>
                     </>
                   )}
                 </button>
@@ -209,10 +210,10 @@ function QuizzesContent() {
                       {navigatingTo === "/dashboard/quizzes/practice/progress" ? (
                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                       ) : (
-                        <BarChart2 className="h-4 w-4" />
+                        <BarChart2 className="h-4 w-4 max-[345px]:hidden" />
                       )}
                       <span className="sm:hidden">Progress</span>
-                      <span className="hidden sm:inline">AI Progress</span>
+                      <span className="hidden sm:inline">AI progress</span>
                     </button>
                   </div>
                 )}
@@ -220,7 +221,7 @@ function QuizzesContent() {
                 <button
                   onClick={() => handleNavigate(trashPath)}
                   onMouseEnter={() => router.prefetch(trashPath)}
-                  className={`${btnSize} max-sm:hidden border border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50 dark:border-white/15 dark:bg-[#1a1a1a] dark:text-gray-300 dark:hover:border-gray-600`}
+                  className={`${btnSize} max-sm:hidden border border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50 dark:border-white/15 dark:bg-surface dark:text-gray-300 dark:hover:border-gray-600`}
                 >
                   {navigatingTo?.startsWith("/dashboard/quizzes/deleted") ? (
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
@@ -238,7 +239,7 @@ function QuizzesContent() {
             <div className="flex items-center gap-2 md:w-full md:max-w-md">
               <SlidingTabs
                 size="md"
-                className="min-w-0 flex-1"
+                className="min-w-0 flex-1 max-[345px]:[&>button]:!px-2 max-[345px]:[&>button]:!text-xs"
                 active={activeTab}
                 onChange={(tab) => {
                   setActiveTab(tab);
@@ -246,13 +247,13 @@ function QuizzesContent() {
                   router.push(`/dashboard/quizzes?type=${tab === "hosted" ? "host" : "practice"}`);
                 }}
                 tabs={[
-                  { id: "practice", label: "Practice Quizzes" },
-                  { id: "hosted", label: "Hosted Quizzes" },
+                  { id: "practice", label: "Practice quizzes" },
+                  { id: "hosted", label: "Hosted quizzes" },
                 ]}
               />
               <button
                 onClick={() => handleNavigate(trashPath)}
-                className="flex h-10 w-10 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-lg border border-gray-200/50 bg-gray-100/80 transition-colors hover:border-red-200 hover:bg-red-50 dark:border-white/5 dark:bg-[#131313]/80 dark:hover:border-red-900/50 dark:hover:bg-red-900/20 sm:hidden"
+                className="flex h-10 w-10 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-lg border border-gray-200/50 bg-gray-200/60 transition-colors hover:border-red-200 hover:bg-red-50 dark:border-white/5 dark:bg-surface/80 dark:hover:border-red-900/50 dark:hover:bg-red-900/20 sm:hidden"
                 aria-label="View deleted quizzes"
                 title="View deleted quizzes"
               >
@@ -296,7 +297,7 @@ function QuizzesContent() {
               <button
                 type="button"
                 onClick={hosted.reload}
-                className="inline-flex h-9 items-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-[#1a1a1a]"
+                className="inline-flex h-9 items-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:bg-surface dark:text-gray-200 dark:hover:bg-raised"
               >
                 Try again
               </button>
@@ -366,6 +367,7 @@ function QuizzesContent() {
                           <div className="pt-2">
                             <motion.button
                               onClick={() => handleNavigate("/createQuiz")}
+                              data-tour="quiz-host"
                               onMouseEnter={() => router.prefetch("/createQuiz")}
                               className={btnPrimary}
                             >
@@ -403,17 +405,17 @@ function QuizzesContent() {
             <div
               ref={hostedTop}
               aria-busy={hosted.pageLoading}
-              className={`grid scroll-mt-24 grid-cols-1 gap-4 transition-opacity md:grid-cols-2 xl:grid-cols-3 ${hosted.pageLoading ? "opacity-60" : ""}`}
+              className={`${quizGrid} scroll-mt-24 transition-opacity ${hosted.pageLoading ? "opacity-60" : ""}`}
             >
               <motion.button
                 onClick={() => handleNavigate("/createQuiz")}
+                data-tour="quiz-host"
                 onMouseEnter={() => router.prefetch("/createQuiz")}
                 whileHover={{ y: -2 }}
-                className="relative flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-white/10 bg-white dark:bg-[#151515]/40 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] shadow-sm hover:shadow-md transition-all duration-200 p-5 rounded-xl group/add disabled:opacity-70"
-                style={{ minHeight: "192px" }}
+                className="relative flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-white/10 bg-white dark:bg-surface/40 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-raised shadow-sm hover:shadow-md transition-all duration-200 min-h-[160px] p-4 rounded-xl sm:min-h-[192px] sm:p-5 group/add disabled:opacity-70"
               >
                 {/* Actual button content */}
-                <div className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-gray-50 transition-colors group-hover/add:border-gray-400 dark:border-white/15 dark:bg-[#1a1a1a]">
+                <div className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-gray-50 transition-colors group-hover/add:border-gray-400 dark:border-white/15 dark:bg-raised">
                   {navigatingTo === "/createQuiz" ? (
                     <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-400 border-t-transparent dark:border-gray-500" />
                   ) : (
@@ -442,8 +444,7 @@ function QuizzesContent() {
                         : `/dashboard/quizzes/create?quizId=${quiz.quizId}&edit=true`;
                       router.prefetch(path);
                     }}
-                    className={`${cardPad} relative flex flex-col h-full bg-white dark:bg-[#151515] shadow-sm transition-all duration-300 ease-out cursor-pointer border border-gray-100 dark:border-white/10 hover:shadow-xl dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.8)] hover:border-gray-200 dark:hover:border-white/15 group rounded-xl`}
-                    style={{ minHeight: "192px" }}
+                    className={`${quizCard} relative flex flex-col h-full bg-white dark:bg-surface shadow-sm transition-all duration-300 ease-out cursor-pointer border border-gray-100 dark:border-white/10 hover:shadow-xl dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.8)] hover:border-gray-200 dark:hover:border-white/15 group rounded-xl`}
                   >
                     {/* Loading overlay */}
                     {navigatingTo !== null && (
@@ -454,7 +455,7 @@ function QuizzesContent() {
                           ? `/dashboard/quizzes/host/${quiz.quizId}${quiz.joinCode ? "?code=" + quiz.joinCode : ""}`
                           : `/dashboard/quizzes/create?quizId=${quiz.quizId}&edit=true`;
                         return navigatingTo === path ? (
-                          <div className="absolute inset-0 bg-white/50 dark:bg-[#151515]/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-10 transition-all">
+                          <div className="absolute inset-0 bg-white/50 dark:bg-surface/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-10 transition-all">
                             <div className="h-5 w-5 animate-spin rounded-full border-2 border-black border-t-transparent dark:border-white" />
                           </div>
                         ) : null;
@@ -462,10 +463,10 @@ function QuizzesContent() {
                     )}
                     {/* Header with Title and Actions */}
                     <div className="mb-auto flex items-start justify-between gap-3">
-                      <h3 className={`${cardTitle} line-clamp-2`}>
+                      <h3 className={`${cardTitle} min-w-0 line-clamp-2 break-words`}>
                         {quiz.title}
                       </h3>
-                      <div className="-mr-1.5 -mt-1.5 flex shrink-0 flex-col items-end gap-2">
+                      <div className={`${quizCardAction} flex-col gap-2`}>
                         <button
                           onClick={(e) =>
                             handleDeleteQuiz(quiz.quizId, e, quiz.status)
@@ -491,35 +492,35 @@ function QuizzesContent() {
                     </div>
 
                     <div className={`${metaText} mb-3 mt-1.5 flex items-center justify-between gap-2`}>
-                      <span className="truncate">
-                        Created {new Date(quiz.createdAt).toLocaleDateString()}
+                      <span className="truncate max-sm:hidden">
+                        Created {shortDate(quiz.createdAt)}
                       </span>
-                      <span className="shrink-0">
-                        Updated {new Date(quiz.updatedAt).toLocaleDateString()}
+                      <span className="truncate sm:shrink-0">
+                        Updated {shortDate(quiz.updatedAt)}
                       </span>
                     </div>
 
                     {/* Quiz Description */}
                     {quiz.description && (
-                      <p className="hidden sm:block text-gray-600 dark:text-gray-400 text-sm mb-3 line-clamp-2">
+                      <p className="max-sm:hidden text-gray-600 dark:text-gray-400 text-sm mb-3 line-clamp-2">
                         {quiz.description}
                       </p>
                     )}
 
                     {/* Quiz Stats */}
-                    <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-3 dark:border-white/10">
-                      <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
+                    <div className={`${quizCardFoot} mt-auto pr-6 sm:pr-0`}>
+                      <div className="flex items-center gap-4 whitespace-nowrap text-xs text-gray-600 sm:text-sm dark:text-gray-400">
                         <div className="flex items-center gap-1.5">
                           <span className="font-semibold text-black dark:text-white">
                             {quiz.questionCount ?? quiz.questions?.length ?? 0}
                           </span>
-                          <span>Qs</span>
+                          <span>{(quiz.questionCount ?? quiz.questions?.length ?? 0) === 1 ? "Q" : "Qs"}</span>
                         </div>
                       </div>
                       
                       <div className="flex items-center shrink-0">
                         <span
-                          className={`${chip} ${getStatusColor(
+                          className={`${chip} max-sm:px-1.5 max-[345px]:px-1 max-sm:text-[11px] ${getStatusColor(
                             quiz.status,
                           )}`}
                         >

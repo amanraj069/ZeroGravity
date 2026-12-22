@@ -32,7 +32,7 @@ const REWARDS: Record<number, { coins: number; credits: number }> = {
 const MEDALS: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
 const card =
-  "overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#131313] dark:shadow-none";
+  "overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-surface dark:shadow-none";
 const th = "px-3 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5";
 
 function formatWeek(start: string, end: string) {

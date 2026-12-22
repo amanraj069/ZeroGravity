@@ -204,7 +204,7 @@ export default function GoalPlannerModal({ isOpen, onClose, initialCategory, onA
 
   return createPortal(
     <div
-      className={`fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-40 flex items-center justify-center overflow-hidden bg-black/60 px-6 py-4 transition-all duration-300 ease-out sm:p-4 ${
+      className={`fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-40 flex items-center justify-center overflow-hidden bg-scrim px-6 py-4 transition-all duration-300 ease-out sm:p-4 ${
         isOpen && isAnimating ? "opacity-100 backdrop-blur-sm" : "pointer-events-none opacity-0 backdrop-blur-none"
       }`}
       onClick={() => !busy && onClose()}
@@ -213,7 +213,7 @@ export default function GoalPlannerModal({ isOpen, onClose, initialCategory, onA
         role="dialog"
         aria-modal="true"
         aria-label="AI goal planner"
-        className={`relative flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl transition-all duration-300 ease-out dark:border-white/10 dark:bg-[#131313] ${
+        className={`relative flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl transition-all duration-300 ease-out dark:border-white/10 dark:bg-surface ${
           isOpen && isAnimating ? "translate-y-0 scale-100 opacity-100" : "translate-y-4 scale-[0.97] opacity-0"
         }`}
         onClick={(e) => e.stopPropagation()}
@@ -461,7 +461,7 @@ function DraftView({ draft }: { draft: GoalDraft }) {
             {i < draft.milestones.length - 1 && (
               <span aria-hidden className="absolute bottom-0 left-[11px] top-6 w-px bg-gray-200 dark:bg-white/10" />
             )}
-            <span className="relative z-10 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-[11px] font-semibold tabular-nums text-gray-600 dark:border-white/15 dark:bg-[#131313] dark:text-gray-300">
+            <span className="relative z-10 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-[11px] font-semibold tabular-nums text-gray-600 dark:border-white/15 dark:bg-surface dark:text-gray-300">
               {i + 1}
             </span>
             <div className="min-w-0 flex-1 pt-0.5">

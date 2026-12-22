@@ -5,16 +5,16 @@ import PageHeader from "@/components/PageHeader";
 import { pageMain, pageContainer } from "@/lib/ui";
 
 // Same frame as the practice quiz generator: the prompt card, then the settings card with Generate
-const fieldBox = "w-full rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-[#131313]";
+const fieldBox = "w-full rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-surface";
 const label = "mb-1.5 h-4 rounded skeleton";
-const card = "rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#131313] dark:shadow-none";
+const card = "rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-surface dark:shadow-none";
 
 export function PracticeGenerateSkeleton() {
   return (
     <div className="flex-1 flex flex-col bg-transparent">
       <main className={pageMain}>
         <div className={pageContainer}>
-          <PageHeader title="Generate AI Quiz" subtitle="Turn any topic into a practice quiz" />
+          <PageHeader title="Generate AI quiz" subtitle="Turn any topic into a practice quiz" />
           <div className="space-y-4">
             {/* The prompt */}
             <div className={`${card} p-4 sm:p-5`}>

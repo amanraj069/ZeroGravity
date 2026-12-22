@@ -1,10 +1,10 @@
 "use client";
 
-const card = "rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#131313]";
+const card = "rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-surface";
 
 /**
  * Loading state shaped like the profile page, inside the app frame (render it in DashboardLayout).
- * `own`: your profile (points + History/Shop/Edit Card/Settings); otherwise someone else's (back arrow + title).
+ * `own`: your profile (points + History/Shop/Edit card/Settings); otherwise someone else's (back arrow + title).
  */
 export default function ProfileSkeleton({ own = true }: { own?: boolean }) {
   return (

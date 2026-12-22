@@ -24,6 +24,7 @@ import {
   Users,
 } from "lucide-react";
 import { btnIcon, btnPrimary } from "@/lib/ui";
+import { shortDate } from "@/lib/dates";
 
 type SortOption = "recent" | "title" | "oldest";
 
@@ -61,7 +62,7 @@ function formatDate(date: string) {
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}d ago`;
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return shortDate(d, now);
 }
 
 function getPreview(content: string) {
@@ -143,14 +144,14 @@ export default function NotesGrid({
     view === "trash"
       ? "Trash"
       : view === "favorites"
-        ? "Favorites"
+        ? "Favourites"
         : view === "shared"
           ? "Shared with you"
           : activeCategory && activeCategory !== "__uncategorised"
             ? activeCategory
             : activeCategory === "__uncategorised"
               ? "Uncategorised"
-              : "All Notes";
+              : "All notes";
 
   const sortLabel =
     sortBy === "recent"
@@ -298,7 +299,8 @@ export default function NotesGrid({
                   <button
                     onClick={onCreateNote}
                     aria-label="New note"
-                    className="flex h-9 items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white px-3.5 rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-[#131313] hover:bg-gray-50 dark:hover:bg-[#1a1a1a] transition-colors"
+                    data-tour="note-new"
+                    className="flex h-9 items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white px-3.5 rounded-lg border border-gray-200 bg-white dark:border-white/10 dark:bg-surface hover:bg-gray-50 dark:hover:bg-raised transition-colors"
                   >
                     <Plus size={16} />
                     <span className="hidden sm:inline">New note</span>
@@ -308,7 +310,8 @@ export default function NotesGrid({
             }
           />
 
-          <div className="flex flex-col gap-2 md:flex-row md:items-center">
+          {/* One row while the search box keeps a usable width, else it moves to a second one */}
+          <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
             {/* Views: the same gliding switcher as Goals and Inbox */}
             <SlidingTabs
               size="sm"
@@ -319,7 +322,7 @@ export default function NotesGrid({
               onChange={onChangeView}
               tabs={[
                 { id: "notes", label: "All", icon: <FileText className={tabIcon} />, badge: <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.notes}</span> },
-                { id: "favorites", label: "Favorites", icon: <Star className={tabIcon} />, badge: counts.favorites ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.favorites}</span> : undefined },
+                { id: "favorites", label: "Favourites", icon: <Star className={tabIcon} />, badge: counts.favorites ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.favorites}</span> : undefined },
                 { id: "shared", label: "Shared", icon: <Users className={tabIcon} />, badge: counts.shared ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.shared}</span> : undefined },
                 { id: "trash", label: "Trash", icon: <Trash2 className={`${tabIcon} text-red-500 dark:text-red-400`} />, badge: counts.trash ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.trash}</span> : undefined },
               ]}
@@ -327,14 +330,14 @@ export default function NotesGrid({
 
             <div className="flex flex-1 items-center gap-2">
               {/* Search */}
-              <label className="flex h-9 min-w-0 sm:h-10 flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-[#131313] dark:focus-within:border-white/25">
+              <label className="flex h-9 min-w-0 md:min-w-[8.75rem] sm:h-10 flex-1 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 transition-colors focus-within:border-gray-400 dark:border-white/10 dark:bg-surface dark:focus-within:border-white/25">
                 <Search size={15} className="shrink-0 text-gray-400" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder="Search notes…"
-                  className="min-w-0 flex-1 !bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-white"
+                  className="w-0 min-w-0 flex-1 !bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-white"
                 />
               </label>
 
@@ -347,7 +350,7 @@ export default function NotesGrid({
                     className={`flex h-9 items-center gap-1.5 rounded-lg border px-3 sm:h-10 text-sm transition-colors ${
                       activeCategory
                         ? "border-gray-300 bg-gray-100 text-gray-900 dark:border-white/20 dark:bg-white/[0.08] dark:text-white"
-                        : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-white/10 dark:bg-[#131313] dark:text-gray-300 dark:hover:bg-[#1a1a1a]"
+                        : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-white/10 dark:bg-surface dark:text-gray-300 dark:hover:bg-raised"
                     }`}
                   >
                     <FolderOpen size={15} className="shrink-0 text-gray-400" />
@@ -357,7 +360,7 @@ export default function NotesGrid({
                   {showCategoryMenu && (
                     <>
                       <div className="fixed inset-0 left-[var(--shell-left)] z-10" onClick={() => setShowCategoryMenu(false)} />
-                      <div className="absolute right-0 top-full z-20 mt-1.5 max-h-80 w-60 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#131313]">
+                      <div className="absolute right-0 top-full z-20 mt-1.5 max-h-80 w-60 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-surface">
                         {[
                           { key: null as string | null, label: "All categories", count: counts.notes },
                           ...(counts.uncategorised ? [{ key: "__uncategorised", label: "Uncategorised", count: counts.uncategorised }] : []),
@@ -434,7 +437,7 @@ export default function NotesGrid({
             ) : view === "favorites" ? (
               <EmptyState
                 icon={Star}
-                title="No favorite notes"
+                title="No favourite notes"
                 description="Star a note to keep it here."
               />
             ) : (
@@ -443,7 +446,7 @@ export default function NotesGrid({
                 title={activeCategory ? "No notes in this category" : "No notes yet"}
                 description={"Write down ideas, links and to\u2011dos. Notes save as you type."}
                 action={
-                  <button onClick={onCreateNote} className={btnPrimary}>
+                  <button onClick={onCreateNote} data-tour="notes-empty" className={btnPrimary}>
                     <Plus className="h-4 w-4" />
                     New note
                   </button>
@@ -477,8 +480,9 @@ export default function NotesGrid({
                 return (
                   <div
                     key={note._id}
+                    data-tour="note"
                     onClick={() => onSelectNote(note._id)}
-                    className="group relative flex flex-col h-48 rounded-xl border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-[#141414] shadow-sm dark:shadow-none hover:border-gray-400 dark:hover:border-gray-600 hover:shadow-md hover:shadow-gray-200/80 dark:hover:shadow-black/30 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer overflow-hidden"
+                    className="group relative flex flex-col h-48 rounded-xl border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-surface shadow-sm dark:shadow-none hover:border-gray-400 dark:hover:border-gray-600 hover:shadow-md hover:shadow-gray-200/80 dark:hover:shadow-black/30 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer overflow-hidden"
                   >
                     {/* Document icon header */}
                     <div className="flex items-center gap-2.5 px-4 pt-4 pb-2 flex-shrink-0">
@@ -572,8 +576,8 @@ export default function NotesGrid({
                                 className="p-1 text-gray-400 hover:text-yellow-500 rounded transition-colors"
                                 title={
                                   note.favorite
-                                    ? "Remove from favorites"
-                                    : "Add to favorites"
+                                    ? "Remove from favourites"
+                                    : "Add to favourites"
                                 }
                               >
                                 <Star
@@ -612,8 +616,8 @@ export default function NotesGrid({
                           className="p-1 text-gray-400 hover:text-yellow-500 rounded transition-colors"
                           title={
                             note.favorite
-                              ? "Remove from favorites"
-                              : "Add to favorites"
+                              ? "Remove from favourites"
+                              : "Add to favourites"
                           }
                         >
                           <Star

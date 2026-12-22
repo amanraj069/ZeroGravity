@@ -31,12 +31,12 @@ export default function LoginCTASection() {
           </motion.div>
 
           <div className={`${landingContainer} relative z-10 max-w-2xl`}>
-            <h2 className="text-[30px] font-light tracking-tight sm:text-5xl md:text-6xl">Ready to break free?</h2>
+            <h2 className="text-[26px] font-light tracking-tight sm:text-5xl md:text-6xl">Ready to break free?</h2>
             <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-white/60 sm:mt-5 sm:text-lg">
               Your first streak is one task away. Make an account, plan today and tick something off.
             </p>
 
-            <div className="mt-10 flex items-center justify-center gap-4">
+            <div className="mt-7 flex items-center sm:mt-10 justify-center gap-4">
               {promo.available && <PromoGiftButton onClick={() => setShowPromo(true)} className="h-9 w-9 text-white" />}
               <Link href="/signup" className={primaryButton}>
                 Start for free

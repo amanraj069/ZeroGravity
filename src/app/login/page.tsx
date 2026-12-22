@@ -52,7 +52,7 @@ function LoginForm() {
       const signinStatusData = await signinStatusResponse.json();
 
       if (!signinStatusData.success || !signinStatusData.enabled) {
-        setError("Signin is currently disabled");
+        setError("Logging in is currently disabled");
         setIsLoading(false);
         return;
       }
@@ -123,7 +123,7 @@ function LoginForm() {
         const signinStatusData = await signinStatusResponse.json();
 
         if (!signinStatusData.success || !signinStatusData.enabled) {
-          setError("Signin is currently disabled");
+          setError("Logging in is currently disabled");
           setIsGoogleLoading(false);
           return;
         }

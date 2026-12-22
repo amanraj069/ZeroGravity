@@ -22,7 +22,7 @@ import { Brain, Clock, Folder, Trash2, RotateCcw, Search } from "lucide-react";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/PageHeader";
 import SlidingTabs from "@/components/ui/SlidingTabs";
-import { btnSecondary, cardPad, cardTitle, chip, pageContainerPaged, pageMainPaged, searchBox, searchInput, toolbarRow, toolbarTall } from "@/lib/ui";
+import { btnSecondary, cardTitle, chip, pageContainerPaged, pageMainPaged, quizCard, quizCardAction, quizCardFoot, quizGrid, searchBox, searchInput, toolbarRow, toolbarTall } from "@/lib/ui";
 import DeletedQuizzesSkeleton, {
   DeletedQuizCardsSkeleton,
 } from "@/components/quizzes/DeletedQuizzesSkeleton";
@@ -212,7 +212,7 @@ function DeletedQuizzesContent() {
   const getQuestionsCount = (quiz: DeletedQuizCard) =>
     quiz.questionCount ?? quiz.questions?.length ?? quiz.numberOfQuestions ?? 0;
   const getStatus = (quiz: DeletedQuizCard) =>
-    quiz.status || (quiz.isGivenUp ? "Given Up" : "Practice");
+    quiz.status || (quiz.isGivenUp ? "Given up" : "Practice");
 
   if (authLoading) {
     return <DeletedQuizzesSkeleton />;
@@ -250,8 +250,8 @@ function DeletedQuizzesContent() {
                 router.push(`/dashboard/quizzes/deleted?type=${tab === "hosted" ? "host" : "practice"}`);
               }}
               tabs={[
-                { id: "practice", label: "Practice Quizzes" },
-                { id: "hosted", label: "Hosted Quizzes" },
+                { id: "practice", label: "Practice quizzes" },
+                { id: "hosted", label: "Hosted quizzes" },
               ]}
             />
             <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -331,7 +331,7 @@ function DeletedQuizzesContent() {
             <div
               ref={listTop}
               aria-busy={trash.pageLoading}
-              className={`grid scroll-mt-24 grid-cols-1 gap-4 transition-opacity md:grid-cols-2 xl:grid-cols-3 ${trash.pageLoading ? "opacity-60" : ""}`}
+              className={`${quizGrid} scroll-mt-24 transition-opacity ${trash.pageLoading ? "opacity-60" : ""}`}
             >
               <AnimatePresence initial={false} mode="popLayout">
                 {displayedQuizzes.map((quiz) => (
@@ -341,15 +341,14 @@ function DeletedQuizzesContent() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, transition: { duration: 0.15 } }}
                     transition={{ duration: 0.25, ease: "easeOut" }}
-                    className={`${cardPad} flex flex-col h-full bg-white dark:bg-[#151515] shadow-sm transition-all duration-200 border border-gray-100 dark:border-white/10 hover:border-gray-300 dark:hover:border-gray-600 hover:shadow-md rounded-xl`}
-                    style={{ minHeight: "192px" }}
+                    className={`${quizCard} relative flex flex-col h-full bg-white dark:bg-surface shadow-sm transition-all duration-200 border border-gray-100 dark:border-white/10 hover:border-gray-300 dark:hover:border-gray-600 hover:shadow-md rounded-xl`}
                   >
                     {/* Header: Title and Actions */}
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className={`${cardTitle} line-clamp-2`}>
+                      <h3 className={`${cardTitle} min-w-0 line-clamp-2 break-words`}>
                         {getQuizTitle(quiz)}
                       </h3>
-                      <div className="-mr-1.5 -mt-1.5 flex shrink-0 items-center gap-0.5">
+                      <div className={`${quizCardAction} gap-0.5`}>
                         <button
                           onClick={(e) => handleRestoreQuiz(quiz.quizId, e)}
                           disabled={processingQuizId === quiz.quizId}
@@ -388,33 +387,33 @@ function DeletedQuizzesContent() {
                         {quiz.categories.slice(0, 3).map((cat, idx) => (
                           <div
                             key={idx}
-                            className={`${chip} border border-gray-100 bg-gray-50 text-gray-500 dark:border-white/10 dark:bg-[#1a1a1a]/50 dark:text-gray-400`}
+                            className={`${chip} max-w-full max-sm:px-1.5 max-sm:text-[11px] ${idx > 1 ? "max-sm:hidden" : ""} border border-gray-100 bg-gray-50 text-gray-500 dark:border-white/10 dark:bg-raised/50 dark:text-gray-400`}
                           >
-                            <Folder className="w-3 h-3" />
-                            {cat}
+                            <Folder className="h-3 w-3 shrink-0 max-sm:hidden" />
+                            <span className="truncate">{cat}</span>
                           </div>
                         ))}
                       </div>
                     ) : (
                       <div className="mb-auto mt-2 flex flex-row flex-wrap items-center gap-1.5">
-                        <div className={`${chip} border border-gray-100 bg-gray-50 text-gray-500 dark:border-white/10 dark:bg-[#1a1a1a]/50 dark:text-gray-400`}>
-                          <Folder className="w-3 h-3" />
-                          {quiz.topic || "General"}
+                        <div className={`${chip} max-w-full max-sm:px-1.5 max-sm:text-[11px] border border-gray-100 bg-gray-50 text-gray-500 dark:border-white/10 dark:bg-raised/50 dark:text-gray-400`}>
+                          <Folder className="h-3 w-3 shrink-0 max-sm:hidden" />
+                          <span className="truncate">{quiz.topic || "General"}</span>
                         </div>
                       </div>
                     )}
 
                     {/* Bottom: Stats and Badges */}
-                    <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 dark:border-white/10">
-                      <div className="flex items-center gap-4 text-[13px] text-gray-600 dark:text-gray-400">
+                    <div className={`${quizCardFoot} mt-4 pr-14 sm:pr-0`}>
+                      <div className="flex items-center gap-4 whitespace-nowrap text-xs text-gray-600 sm:text-[13px] dark:text-gray-400">
                         <div className="flex items-center gap-1.5">
-                          <Brain className="w-4 h-4 text-gray-400" />
+                          <Brain className="h-4 w-4 text-gray-400 max-sm:hidden" />
                           <span>
-                            {getQuestionsCount(quiz)} Qs
+                            {getQuestionsCount(quiz)} {getQuestionsCount(quiz) === 1 ? "Q" : "Qs"}
                           </span>
                         </div>
                         {quiz.timePerQuestion != null && quiz.timePerQuestion > 0 && (
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1.5 max-sm:hidden">
                             <Clock className="w-4 h-4 text-gray-400" />
                             <span>
                               {quiz.timePerQuestion}s / Q
@@ -422,7 +421,8 @@ function DeletedQuizzesContent() {
                           </div>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
+                      {/* Phones: the actions take this corner; the tab already names the kind */}
+                      <div className="flex items-center gap-2 shrink-0 max-sm:hidden">
                         <span className={`${chip} bg-red-100 capitalize text-red-700 dark:bg-red-900/30 dark:text-red-400`}>
                           {getStatus(quiz)}
                         </span>

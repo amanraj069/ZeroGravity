@@ -299,7 +299,7 @@ export default function ActivityGraph({
   if (isPrivate) {
     return (
       <div
-        className={`border border-gray-200 dark:border-white/10 p-4 bg-white dark:bg-[#131313] rounded-xl ${className}`}
+        className={`border border-gray-200 dark:border-white/10 p-4 bg-white dark:bg-surface rounded-xl ${className}`}
       >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -332,7 +332,7 @@ export default function ActivityGraph({
     return (
       <div
         aria-busy="true"
-        className={`border border-gray-200 dark:border-white/10 p-3 md:p-4 bg-white dark:bg-[#131313] rounded-xl ${className}`}
+        className={`border border-gray-200 dark:border-white/10 p-3 md:p-4 bg-white dark:bg-surface rounded-xl ${className}`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-0 mb-3">
           <div className="h-3.5 w-52 rounded skeleton sm:h-4" />
@@ -366,7 +366,7 @@ export default function ActivityGraph({
   if (!activityData) {
     return (
       <div
-        className={`border border-gray-200 dark:border-white/10 p-4 bg-white dark:bg-[#131313] rounded-xl ${className}`}
+        className={`border border-gray-200 dark:border-white/10 p-4 bg-white dark:bg-surface rounded-xl ${className}`}
       >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -381,7 +381,7 @@ export default function ActivityGraph({
   }
 
   const legend = (
-    <div className="flex items-center gap-1 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
+    <div className="flex items-center gap-1 text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
       <span>Less</span>
       <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-gray-200 dark:bg-white/10"></div>
       <div className="w-2 h-2 sm:w-[10px] sm:h-[10px] bg-green-200 dark:bg-green-900"></div>
@@ -421,7 +421,7 @@ export default function ActivityGraph({
 
   return (
     <div
-      className={`border border-gray-200 dark:border-white/10 p-3 md:p-4 bg-white dark:bg-[#131313] rounded-xl ${className}`}
+      className={`border border-gray-200 dark:border-white/10 p-3 md:p-4 bg-white dark:bg-surface rounded-xl ${className}`}
     >
       {/* Header: the count, the legend and the year picker */}
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-3">
@@ -448,7 +448,7 @@ export default function ActivityGraph({
           {/* Day labels: pinned to the left edge, so they stay readable when the
               graph is scrolled sideways (it opens scrolled to the latest month).
               The background matches the card so day cells slide under it. */}
-          <div className="sticky left-0 z-20 flex flex-col gap-[2px] sm:gap-[3px] pr-2 sm:pr-4 lg:pr-8 text-[9px] sm:text-xs text-gray-500 dark:text-gray-400 flex-shrink-0 pt-0 bg-white dark:bg-[#131313]">
+          <div className="sticky left-0 z-20 flex flex-col gap-[2px] sm:gap-[3px] pr-2 sm:pr-4 lg:pr-8 text-[11px] leading-none sm:text-xs text-gray-500 dark:text-gray-400 flex-shrink-0 pt-0 bg-white dark:bg-surface">
             <div className="h-[9px] sm:h-[11px]"></div>
             <div className="h-[9px] sm:h-[11px] flex items-center">Mon</div>
             <div className="h-[9px] sm:h-[11px]"></div>
@@ -495,7 +495,7 @@ export default function ActivityGraph({
                   ))}
                 </div>
                 {/* Month Label */}
-                <div className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-1 text-center font-medium">
+                <div className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 mt-1 text-center font-medium">
                   {month.name}
                 </div>
               </div>
@@ -564,7 +564,7 @@ function YearPicker({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Contribution year: ${yearLabel(value)}`}
-        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 bg-white pl-3 pr-2 text-[13px] font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-white/[0.06]"
+        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 bg-white pl-3 pr-2 text-[13px] font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:bg-surface dark:text-gray-200 dark:hover:bg-raised/60"
       >
         {busy && <Loader2 className="h-3.5 w-3.5 animate-spin text-gray-400" />}
         <span className="tabular-nums">{yearLabel(value)}</span>
@@ -576,7 +576,7 @@ function YearPicker({
         <div
           role="menu"
           aria-label="Contribution year"
-          className="absolute right-0 top-full z-30 mt-1.5 min-w-[136px] overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-xl animate-in fade-in slide-in-from-top-1 duration-150 dark:border-white/10 dark:bg-[#171717]"
+          className="absolute right-0 top-full z-30 mt-1.5 min-w-[136px] overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-xl animate-in fade-in slide-in-from-top-1 duration-150 dark:border-white/10 dark:bg-surface"
         >
           {options.map((y) => {
             const selected = y === value;

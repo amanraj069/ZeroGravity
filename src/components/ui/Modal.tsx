@@ -5,13 +5,13 @@ import { X } from "lucide-react";
 
 /** Shared look for form dialogs, so every modal matches the app shell. */
 export const modalField =
-  "min-h-10 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 outline-none transition-colors focus:border-gray-400 disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.03] dark:text-white dark:placeholder-gray-500 dark:[color-scheme:dark] dark:focus:border-white/30";
+  "min-h-9 w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm sm:min-h-10 sm:py-2 text-gray-900 placeholder-gray-400 outline-none transition-colors focus:border-gray-400 disabled:opacity-60 dark:border-white/10 dark:bg-panel dark:text-white dark:placeholder-gray-500 dark:[color-scheme:dark] dark:focus:border-white/30";
 export const modalFieldError = "!border-red-400 dark:!border-red-500/60";
 export const modalLabel = "mb-1.5 flex items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300";
 export const modalButtonPrimary =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gray-900 px-4 text-sm font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100";
+  "inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-gray-900 px-3.5 text-[13px] font-medium sm:h-10 sm:px-4 sm:text-sm text-white transition-all hover:bg-gray-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100";
 export const modalButtonSecondary =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]";
+  "inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-gray-200 px-3.5 text-[13px] font-medium sm:h-10 sm:px-4 sm:text-sm text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]";
 
 interface ModalProps {
   title: React.ReactNode;
@@ -54,7 +54,7 @@ export default function Modal({ title, onClose, children, size = "max-w-md", bus
 
   return (
     <div
-      className={`zg-dialog-backdrop fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-black/60 px-6 py-4 sm:p-4 backdrop-blur-sm ${closing ? "zg-dialog-closing" : ""}`}
+      className={`zg-dialog-backdrop fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-scrim px-6 py-4 sm:p-4 backdrop-blur-sm ${closing ? "zg-dialog-closing" : ""}`}
       onMouseDown={(e) => {
         if (closeOnBackdrop && e.target === e.currentTarget) close();
       }}
@@ -63,10 +63,10 @@ export default function Modal({ title, onClose, children, size = "max-w-md", bus
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`zg-dialog flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#131313] ${size}`}
+        className={`zg-dialog flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-surface ${size}`}
       >
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-gray-200 px-5 py-3.5 dark:border-white/10 sm:px-6">
-          <h2 id={titleId} className="min-w-0 text-lg font-medium text-gray-900 dark:text-white">{title}</h2>
+          <h2 id={titleId} className="min-w-0 text-base font-medium text-gray-900 dark:text-white sm:text-lg">{title}</h2>
           <button
             type="button"
             onClick={close}

@@ -94,17 +94,17 @@ export default function StreakIcon() {
 
   const currentStreak = analytics.currentStreak;
   const allCompletedToday =
-    analytics.totalActiveTasks > 0 &&
+    (analytics.totalActiveTasks > 0 || !!analytics.coveredToday) &&
     analytics.completedToday >= analytics.totalActiveTasks;
   const hasActiveTasks = analytics.totalActiveTasks > 0;
   const someCompletedToday = analytics.completedToday > 0;
 
   // Determine fire state:
-  // 1. All tasks completed today → full fire (filled with gradient)
+  // 1. All tasks completed today, or a Future Voyager covers it → full fire (filled with gradient)
   // 2. Some tasks completed but not all → partial fire (warm outline)
   // 3. No tasks completed today → cold fire (gray outline)
   // 4. No active tasks → neutral fire (gray outline, no urgency)
-  const isFireActive = allCompletedToday && hasActiveTasks;
+  const isFireActive = allCompletedToday;
   const isPartiallyActive = someCompletedToday && !allCompletedToday && hasActiveTasks;
 
   let flameState: "active" | "partial" | "inactive" = "inactive";
@@ -177,7 +177,7 @@ export default function StreakIcon() {
       {/* Tooltip */}
       {showTooltip && (
         <div
-          className={`w-52 max-sm:w-[min(18rem,60vw)] bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 shadow-xl p-3 rounded-xl streak-tooltip-enter ${topbarPopoverPlacement}`}
+          className={`w-52 max-sm:w-[min(18rem,60vw)] bg-white dark:bg-surface border border-gray-200 dark:border-white/10 shadow-xl p-3 rounded-xl streak-tooltip-enter ${topbarPopoverPlacement}`}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
@@ -202,12 +202,14 @@ export default function StreakIcon() {
                 >
                   {hasActiveTasks
                     ? `${analytics.completedToday}/${analytics.totalActiveTasks} tasks`
-                    : "No tasks set"}
+                    : allCompletedToday
+                      ? "Covered"
+                      : "No tasks set"}
                 </span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-gray-500 dark:text-gray-400">
-                  Best Streak
+                  Best streak
                 </span>
                 <span className="font-medium text-gray-700 dark:text-gray-300">
                   {analytics.longestStreak} days

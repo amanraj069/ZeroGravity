@@ -35,4 +35,4 @@ export const topbarPopoverPlacement = "absolute right-0 top-full z-50 mt-2 max-s
  * the popover's top edge. The icon needs a `relative` wrapper of its own that leaves the popover out.
  */
 export const topbarPopoverArrow =
-  "pointer-events-none absolute left-1/2 top-[calc(50%+20px)] z-[51] h-3 w-3 -translate-x-1/2 rotate-45 border-l border-t border-gray-200 bg-white dark:border-white/10 dark:bg-[#131313] max-sm:top-[calc(50%+28px)]";
+  "pointer-events-none absolute left-1/2 top-[calc(50%+20px)] z-[51] h-3 w-3 -translate-x-1/2 rotate-45 border-l border-t border-gray-200 bg-white dark:border-white/10 dark:bg-surface max-sm:top-[calc(50%+28px)]";

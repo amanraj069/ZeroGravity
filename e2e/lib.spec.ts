@@ -6,6 +6,7 @@ import { pageFromResponse } from "@/hooks/usePagination";
 import { isBadgeHidden, getDefaultSelectedBadges, getHighestBadge, type BadgeProgress } from "@/services/badgeService";
 import { getBorderStyle, getAnimationClass, getTierColor } from "@/services/shopService";
 import { unreadStore } from "@/lib/unreadStore";
+import { shortDate } from "@/lib/dates";
 import { isGuestLockedPath, isShellPath, isGuestAppPath } from "@/components/app-shell/shellRoutes";
 import { isActive, sectionFor, NAV_GROUPS } from "@/components/app-shell/navigation";
 import { displayMessage, displayTitle, isReward, kindOf } from "@/components/inbox/notificationKinds";
@@ -323,4 +324,18 @@ test("only one automatic pop-up holds the screen at a time (overlayLock)", () =>
   claimOverlay("badge");
   releaseOverlay("badge");
   expect(overlayBusy("streak")).toBe(false);
+});
+
+test.describe("dates", () => {
+  const now = new Date(2026, 11, 22);
+  test("a day this year has no year; any other year says which", () => {
+    expect(shortDate(new Date(2026, 11, 19), now)).toBe("Dec 19");
+    expect(shortDate(new Date(2027, 0, 1), now)).toBe("Jan 1, 2027");
+    expect(shortDate(new Date(2025, 11, 31), now)).toBe("Dec 31, 2025");
+  });
+  test("it takes what the server sends: an ISO string or a timestamp", () => {
+    const day = new Date(2026, 4, 7, 12);
+    expect(shortDate(day.toISOString(), now)).toBe("May 7");
+    expect(shortDate(day.getTime(), now)).toBe("May 7");
+  });
 });

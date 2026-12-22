@@ -98,7 +98,7 @@ export default function PublicProfile() {
     return (
       <DashboardLayout>
         <div className="mt-2 space-y-3 sm:mt-4 md:space-y-4">
-          <div className="border border-gray-200 dark:border-white/10 p-4 sm:p-5 bg-white dark:bg-[#131313] rounded-xl">
+          <div className="border border-gray-200 dark:border-white/10 p-4 sm:p-5 bg-white dark:bg-surface rounded-xl">
             <h1 className="text-lg font-medium text-black dark:text-white mb-2">
               {error && error !== "User not found" ? "Couldn't load this profile" : "Profile not found"}
             </h1>
@@ -138,12 +138,12 @@ export default function PublicProfile() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-1 sm:mb-4">
           <div className="flex items-center gap-3">
             <BackButton className="text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors" />
-            <h1 className="text-2xl sm:text-3xl font-light text-black dark:text-white">
+            <h1 className="text-[22px] sm:text-3xl font-light text-black dark:text-white">
               Profile
             </h1>
             {currentUser?.userId === user.userId && (
               <div className="flex items-center gap-2">
-                <div className="flex h-8 items-center gap-1.5 px-3 border border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#131313] rounded-lg">
+                <div className="flex h-8 items-center gap-1.5 px-3 border border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-surface rounded-lg">
                   <span className="text-sm font-semibold text-black dark:text-white">
                     {(user.points || 0).toLocaleString()}
                   </span>

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
 import AppShell from "@/components/app-shell/AppShell";
+import PageSlot from "@/components/PageSlot";
 import { useAuth } from "@/contexts/AuthContext";
 import { isGuestAppPath, isGuestLockedPath, isPrivateAppPath, isPublicAppPath, isTakeQuizPath } from "@/components/app-shell/shellRoutes";
 
@@ -55,7 +56,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
       <main
         className={`flex-grow flex flex-col ${!hideNavigation ? "pt-16" : ""} ${isFullScreenPage ? "overflow-hidden min-h-0" : ""}`}
       >
-        {children}
+        <PageSlot>{children}</PageSlot>
       </main>
 
       {isFullScreenPage || hideNavigation ? null : (

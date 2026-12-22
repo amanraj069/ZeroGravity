@@ -30,6 +30,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AnimatedSection } from "@/components/AnimatedSection";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   type CursorApi,
   QuizzesFrame,
@@ -62,7 +63,6 @@ type Feature = {
   title: string;
   body: string;
   details: Detail[];
-  href: string;
   cta: string;
   page: string;
   nav: string;
@@ -95,7 +95,6 @@ const FEATURES: Feature[] = [
         text: "Finish the day's tasks to keep it going.",
       },
     ],
-    href: "/dashboard/goals?tab=daily",
     cta: "Open the planner",
     page: "Tasks & goals",
     nav: "goals",
@@ -124,7 +123,6 @@ const FEATURES: Feature[] = [
         text: "See which topics are getting better.",
       },
     ],
-    href: "/dashboard/quizzes",
     cta: "Try a practice quiz",
     page: "Quizzes",
     nav: "quizzes",
@@ -154,7 +152,6 @@ const FEATURES: Feature[] = [
         text: "Scores move as the answers come in.",
       },
     ],
-    href: "/dashboard/quizzes",
     cta: "Host a quiz",
     page: "Quizzes",
     nav: "quizzes",
@@ -184,7 +181,6 @@ const FEATURES: Feature[] = [
         text: "From bronze to cosmic, for the milestones.",
       },
     ],
-    href: "/badges",
     cta: "See the badges",
     page: "Dashboard",
     nav: "dashboard",
@@ -203,6 +199,23 @@ function Header() {
       <h2 className={`${sectionHeading} text-balance`}>Everything a focused day needs</h2>
       <p className={`${sectionLead} mx-auto text-balance`}>Planning, practice and progress, in one place.</p>
     </div>
+  );
+}
+
+/**
+ * The call to action under a feature ("Open the planner"): members go to their dashboard, everyone
+ * else to log in. Until the session is known it points to the login page, which sends members on.
+ */
+function FeatureLink({ f, className = "" }: { f: Feature; className?: string }) {
+  const { isLoggedIn } = useAuth();
+  return (
+    <Link
+      href={isLoggedIn ? "/dashboard" : "/login"}
+      className={`group inline-flex items-center gap-1.5 text-sm font-medium text-gray-900 dark:text-white ${className}`}
+    >
+      {f.cta}
+      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+    </Link>
   );
 }
 
@@ -232,13 +245,7 @@ function Copy({ f }: { f: Feature }) {
           </motion.li>
         ))}
       </ul>
-      <Link
-        href={f.href}
-        className="group mt-7 inline-flex items-center gap-1.5 text-sm font-medium text-gray-900 dark:text-white"
-      >
-        {f.cta}
-        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-      </Link>
+      <FeatureLink f={f} className="mt-7" />
     </div>
   );
 }
@@ -520,10 +527,10 @@ function Pinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTheme: 
               role="tablist"
               aria-label="Features"
               // Looks exactly like SlidingTabs (the platform's switcher); only the pill is driven by the scroll here
-              className="relative z-0 flex h-10 rounded-lg border border-gray-200/50 bg-gray-100/80 p-1 backdrop-blur-xl dark:border-white/5 dark:bg-[#131313]/80"
+              className="relative z-0 flex h-10 rounded-lg border border-gray-200/50 bg-gray-200/60 p-1 backdrop-blur-xl dark:border-white/5 dark:bg-surface/80"
             >
               <motion.span
-                className="absolute bottom-1 left-0 top-1 -z-10 rounded-md border border-gray-200/50 bg-white shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-[#1e1e1e] dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)]"
+                className="absolute bottom-1 left-0 top-1 -z-10 rounded-md border border-gray-200/50 bg-white shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:border-white/10 dark:bg-raised dark:shadow-[0_4px_12px_rgba(0,0,0,0.2)]"
                 style={{ x: pillX, width: pillW }}
                 aria-hidden
               />
@@ -645,6 +652,9 @@ function LazyMock({ f, theme, onToggleTheme }: { f: Feature; theme: PreviewTheme
   );
 }
 
+/** The tab bar on phones: a step smaller than the app's switcher (32px high, 11px labels) */
+const phoneTabs = "mx-auto max-w-xl max-sm:!h-8 max-sm:[&>button]:!text-[11px]";
+
 /** Short tab labels for the phone tab bar */
 const SHORT: Record<string, string> = {
   planner: "Planner",
@@ -653,22 +663,9 @@ const SHORT: Record<string, string> = {
   streaks: "Streaks",
 };
 
-/** The call to action under a feature ("Open the planner") */
-function FeatureLink({ f, className = "" }: { f: Feature; className?: string }) {
-  return (
-    <Link
-      href={f.href}
-      className={`group inline-flex items-center gap-1.5 text-sm font-medium text-gray-900 dark:text-white ${className}`}
-    >
-      {f.cta}
-      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-    </Link>
-  );
-}
-
 /**
  * Tabbed: phones, tablets and short screens. One feature at a time (like the pinned layout) so
- * the page stays short: a tab bar, the pitch, the preview, then its link.
+ * the page stays short: a tab bar, the pitch, then the preview.
  */
 function Tabbed({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTheme: () => void }) {
   const [active, setActive] = useState(0);
@@ -696,7 +693,7 @@ function Tabbed({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTheme: 
             )
           }
           dense
-          className="mx-auto max-w-xl"
+          className={phoneTabs}
         />
 
         <AnimatePresence mode="wait" initial={false}>
@@ -708,20 +705,19 @@ function Tabbed({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTheme: 
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.22, ease }}
-            className="mt-8 grid grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14"
+            className="mt-8 grid grid-cols-[minmax(0,1fr)] items-center gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14"
           >
             <div>
               <h3 className="text-balance text-xl font-light tracking-tight text-gray-900 dark:text-white sm:text-[1.75rem] sm:leading-tight">
                 {f.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400 sm:mt-3 sm:text-[15px]">
+              <p className="mt-1 text-xs leading-normal text-gray-600 dark:text-gray-400 sm:mt-3 sm:text-[15px] sm:leading-relaxed">
                 {f.body}
               </p>
-              {/* Beside the text on wide screens; below the demo on phones and tablets */}
+              {/* Wide screens only: phones and tablets have the top bar's button */}
               <FeatureLink f={f} className="mt-4 max-lg:hidden" />
             </div>
             <LazyMock f={f} theme={theme} onToggleTheme={onToggleTheme} />
-            <FeatureLink f={f} className="-mt-1 justify-self-start lg:hidden" />
           </motion.div>
         </AnimatePresence>
       </AnimatedSection>
@@ -835,10 +831,9 @@ function PhonePinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTh
     };
   }, [reduce, stepTop]);
 
-  // The space left for the demo once the words and the link have theirs
+  // The space left for the demo once the tabs and the words have theirs
   const region = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLDivElement>(null);
-  const link = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const [avail, setAvail] = useState(0);
   // Centring leaves space above the tabs; the track is pulled up by that much so that, before the
@@ -859,9 +854,9 @@ function PhonePinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTh
     const r = region.current;
     if (!r) return;
     const measure = () => {
-      const used = [tabsRef, words, link].reduce((sum, el) => sum + (el.current?.offsetHeight ?? 0), 0);
-      // 28px under the tabs (mb-7), 20px under the words (mb-5), 16px above the link (mt-4), 16px to spare
-      setAvail(r.clientHeight - used - 28 - 20 - 16 - 16);
+      const used = [tabsRef, words].reduce((sum, el) => sum + (el.current?.offsetHeight ?? 0), 0);
+      // 28px under the tabs (mb-7), 16px under the words (mb-4), 16px to spare
+      setAvail(r.clientHeight - used - 28 - 16 - 16);
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -884,7 +879,7 @@ function PhonePinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTh
       >
         <div className="sticky flex h-[calc(100dvh-3.5rem)] flex-col pb-4 pt-3" style={{ top: BAR }}>
           <div className={`${landingContainer} flex min-h-0 flex-1 flex-col`}>
-            {/* Tabs, words, demo and link sit together in the middle of the screen */}
+            {/* Tabs, words and demo sit together in the middle of the screen */}
             <div ref={region} className="flex min-h-0 flex-1 flex-col justify-center">
               <div ref={tabsRef} className="mb-7 shrink-0">
                 <SlidingTabs
@@ -899,11 +894,12 @@ function PhonePinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTh
                     )
                   }
                   dense
-                  className="mx-auto max-w-xl"
+                  className={phoneTabs}
                 />
               </div>
-              {/* A fixed height for the words, so the demo below doesn't jump between features */}
-              <div ref={words} className="relative mb-5 h-[96px] shrink-0">
+              {/* A fixed height for the words, so the demo below doesn't jump between features: a
+                  title and two lines (very narrow phones wrap once more in each) */}
+              <div ref={words} className="relative mb-4 h-[65px] shrink-0 max-[345px]:h-[108px] sm:h-[72px]">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={f.id}
@@ -917,7 +913,7 @@ function PhonePinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTh
                     <h3 className="text-balance text-lg font-light leading-snug tracking-tight text-gray-900 dark:text-white">
                       {f.title}
                     </h3>
-                    <p className="mt-1.5 line-clamp-3 text-[13px] leading-relaxed text-gray-600 dark:text-gray-400">
+                    <p className="mt-1 text-xs leading-normal text-gray-600 dark:text-gray-400 sm:text-[13px] sm:leading-relaxed">
                       {f.body}
                     </p>
                   </motion.div>
@@ -940,9 +936,6 @@ function PhonePinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTh
                   <div className="h-[422px] rounded-2xl border border-white/10 bg-[#070707]" />
                 )}
               </FitMock>
-              <div ref={link} className="mt-4 shrink-0">
-                <FeatureLink f={f} />
-              </div>
             </div>
           </div>
         </div>

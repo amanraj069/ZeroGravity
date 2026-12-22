@@ -105,7 +105,7 @@ export default function SessionDetailPage() {
 
   const endedDate = session.endedAt ? new Date(session.endedAt) : null;
   const formattedDate = endedDate
-    ? endedDate.toLocaleDateString(undefined, {
+    ? endedDate.toLocaleDateString("en-US", {
         weekday: "short",
         month: "short",
         day: "numeric",

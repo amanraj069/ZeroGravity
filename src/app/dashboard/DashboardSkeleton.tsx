@@ -22,7 +22,7 @@ export default function DashboardSkeleton() {
           </div>
 
           {/* Shop Button Skeleton */}
-          <div className="h-9 w-20 rounded-lg skeleton" />
+          <div className="h-8 w-20 rounded-lg skeleton sm:h-9" />
         </div>
       </div>
 

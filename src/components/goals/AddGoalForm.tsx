@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { CreateGoalData, Goal, GoalDraft, UpdateGoalData } from "@/services/goalsService";
+import { shortDate } from "@/lib/dates";
 
 interface AddGoalFormProps {
   editingGoal?: Goal | null;
@@ -313,13 +314,13 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
     return prevMilestone.targetDate || undefined;
   };
 
-  let formTitle = "Create Goal";
-  if (isEditing) formTitle = "Edit Goal";
+  let formTitle = "Create goal";
+  if (isEditing) formTitle = "Edit goal";
   else if (draft) formTitle = "Review AI goal";
 
   return (
     <div
-      className="bg-white dark:bg-[#1a1a1a] p-4 sm:p-5 shadow-sm border border-gray-200 dark:border-white/15 rounded-xl mt-4"
+      className="bg-white dark:bg-surface p-4 sm:p-5 shadow-sm border border-gray-200 dark:border-white/15 rounded-xl mt-4"
       style={{ position: "relative" }}
     >
       <div className="mb-4 flex justify-between items-center">
@@ -348,7 +349,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                 htmlFor="title"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
               >
-                Goal Title *
+                Goal title *
               </label>
               <input
                 type="text"
@@ -358,7 +359,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, title: e.target.value }))
                 }
-                className="w-full h-10 px-3 border rounded-lg text-sm bg-transparent text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 transition-colors focus:outline-none border-gray-200 dark:border-white/15 focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white"
+                className="w-full h-9 sm:h-10 px-3 border rounded-lg text-sm bg-transparent text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 transition-colors focus:outline-none border-gray-200 dark:border-white/15 focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white"
                 placeholder="Enter goal title"
                 required
               />
@@ -409,7 +410,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                   }));
                   setHasChangedDateSelectors(true);
                 }}
-                className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                className="w-full h-9 sm:h-10 px-3 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
               >
                 <option value="weekly">Weekly</option>
                 <option value="monthly">Monthly</option>
@@ -434,7 +435,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                     priority: e.target.value as "low" | "medium" | "high",
                   }))
                 }
-                className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                className="w-full h-9 sm:h-10 px-3 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -443,7 +444,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                Target Date
+                Target date
               </label>
               {/* Category-specific date pickers */}
               <div className="space-y-2">
@@ -454,7 +455,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                       setSelectedYear(parseInt(e.target.value));
                       setHasChangedDateSelectors(true);
                     }}
-                    className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
+                    className="w-full h-9 sm:h-10 px-3 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors"
                   >
                     {Array.from({ length: 5 }, (_, i) => currentYear + i).map(
                       (year) => (
@@ -584,7 +585,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                 )}
 
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  Target: {new Date(formData.targetDate).toLocaleDateString()}
+                  Target: {shortDate(formData.targetDate)}
                 </p>
               </div>
             </div>
@@ -592,7 +593,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
         </div>
         {/* Milestones Section */}
         {milestones.length > 0 && (
-          <div className="space-y-4 border border-gray-200 dark:border-white/15 bg-gray-50 dark:bg-[#131313] p-4 rounded-xl">
+          <div className="space-y-4 border border-gray-200 dark:border-white/15 bg-gray-50 dark:bg-surface p-4 rounded-xl">
             <div className="flex items-center justify-between">
               <div className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Milestones
@@ -642,7 +643,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                   onChange={(e) =>
                     updateMilestone(idx, "targetDate", e.target.value)
                   }
-                  className={`w-full h-10 px-3 border rounded-lg text-sm bg-transparent text-black dark:text-white focus:outline-none focus:ring-1 ${
+                  className={`w-full h-9 sm:h-10 px-3 border rounded-lg text-sm bg-transparent text-black dark:text-white focus:outline-none focus:ring-1 ${
                     milestoneErrors[idx]
                       ? "border-red-400 dark:border-red-600 focus:border-red-500 focus:ring-red-500"
                       : "border-gray-200 dark:border-white/15 focus:border-black dark:focus:border-gray-500 focus:ring-black dark:focus:ring-white"
@@ -662,22 +663,22 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
           onClick={addMilestone}
           className="w-full h-9 border border-dashed border-gray-400 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 rounded-lg"
         >
-          + Add Milestone
+          + Add milestone
         </button>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 sm:gap-4">
+        <div className="flex justify-end gap-2 pt-2 sm:grid sm:grid-cols-2 sm:gap-4">
           <button
             type="button"
             onClick={onCancel}
-            className="h-9 px-3.5 text-sm font-medium border-2 border-red-500 dark:border-red-500 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors disabled:opacity-50 rounded-lg"
+            className="h-9 px-4 text-[13px] sm:text-sm font-medium border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-200 bg-white dark:bg-surface hover:bg-gray-50 dark:hover:bg-raised hover:text-gray-900 dark:hover:text-white transition-colors disabled:opacity-50 rounded-lg"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="h-9 px-3.5 text-sm font-medium bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 rounded-lg"
+            className="h-9 px-4 text-[13px] sm:text-sm font-medium bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 rounded-lg"
           >
-            {saving ? "Saving..." : isEditing ? "Update Goal" : "Create Goal"}
+            {saving ? "Saving..." : isEditing ? "Update goal" : "Create goal"}
           </button>
         </div>
       </form>

@@ -11,7 +11,7 @@ import BadgeSparkles from "@/components/badges/BadgeSparkles";
 import Badge3D from "@/components/badges/Badge3D";
 import BadgeSlotPicker, { profileSlots } from "@/components/badges/BadgeSlotPicker";
 import MysteryBadge from "@/components/badges/MysteryBadge";
-import { useHoldOverlay, useOverlayFree } from "@/lib/overlayLock";
+import { useOverlayTurn } from "@/lib/overlayLock";
 import {
   BADGE_VISUALS,
   BadgeProgress,
@@ -177,10 +177,9 @@ export default function BadgeUnlockWatcher() {
     };
   }, [check]);
 
-  // Never on top of another auto pop-up (login bonus, broken streak): wait for it to close
-  const overlayFree = useOverlayFree("badge");
-  const moment = overlayFree ? queue[0] : undefined;
-  useHoldOverlay("badge", !!moment);
+  // Never on top of another auto pop-up (a tour, login bonus, broken streak): waits for its turn
+  const turn = useOverlayTurn("badge", queue.length > 0);
+  const moment = turn ? queue[0] : undefined;
   const current = moment?.badge;
   const isReveal = moment?.kind === "reveal";
 
@@ -214,7 +213,7 @@ export default function BadgeUnlockWatcher() {
       {moment && current && (
         <motion.div
           key={`${moment.kind}-${current.id}`}
-          className="fixed bottom-0 left-[var(--shell-left)] right-0 top-14 z-[120] flex items-center justify-center bg-black/60 px-[10vw] py-4 sm:p-4 backdrop-blur-sm sm:top-[64px]"
+          className="fixed bottom-0 left-[var(--shell-left)] right-0 top-14 z-[120] flex items-center justify-center bg-scrim px-[10vw] py-4 sm:p-4 backdrop-blur-sm sm:top-[64px]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -224,7 +223,7 @@ export default function BadgeUnlockWatcher() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="badge-moment-title"
-            className="relative w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white px-6 pb-7 pt-10 sm:px-8 text-center shadow-2xl dark:border-white/10 dark:bg-[#131313]"
+            className="relative w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white px-6 pb-7 pt-10 sm:px-8 text-center shadow-2xl dark:border-white/10 dark:bg-surface"
             initial={{ y: 24, scale: 0.96, opacity: 0 }}
             animate={{ y: 0, scale: 1, opacity: 1 }}
             exit={{ y: 12, scale: 0.98, opacity: 0 }}
@@ -324,10 +323,10 @@ export default function BadgeUnlockWatcher() {
                 {isReveal ? "Badge revealed" : `${TIER_LABEL[tier]} badge`} ·{" "}
                 {isReveal ? TIER_LABEL[tier] : categoryLabel}
               </p>
-              <h2 id="badge-moment-title" className="mt-1.5 text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
+              <h2 id="badge-moment-title" className="mt-1.5 text-xl font-semibold tracking-tight sm:text-2xl text-gray-900 dark:text-white">
                 {isReveal ? current.name : `You earned ${current.name}`}
               </h2>
-              <p className="mt-1.5 text-base text-gray-500 dark:text-gray-400">{current.description}</p>
+              <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400 sm:text-base">{current.description}</p>
 
               {isReveal && (
                 <div className="mx-auto mt-5 max-w-[300px]">
@@ -361,13 +360,13 @@ export default function BadgeUnlockWatcher() {
                 <Link
                   href="/badges"
                   onClick={dismiss}
-                  className="flex h-11 flex-1 items-center justify-center rounded-xl border border-gray-200 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]"
+                  className="flex h-10 flex-auto whitespace-nowrap px-3 max-[345px]:px-2 sm:h-11 items-center justify-center rounded-lg border border-gray-200 text-[13px] max-[345px]:text-xs font-medium sm:text-sm text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]"
                 >
                   View badges
                 </Link>
                 <button
                   onClick={dismiss}
-                  className="flex h-11 flex-1 items-center justify-center rounded-xl bg-gray-900 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
+                  className="flex h-10 flex-auto whitespace-nowrap px-3 max-[345px]:px-2 sm:h-11 items-center justify-center rounded-lg bg-gray-900 text-[13px] max-[345px]:text-xs font-medium sm:text-sm text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
                 >
                   Keep going
                 </button>
@@ -378,13 +377,13 @@ export default function BadgeUnlockWatcher() {
                 <Link
                   href="/badges"
                   onClick={dismiss}
-                  className="flex h-11 flex-1 items-center justify-center rounded-xl border border-gray-200 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]"
+                  className="flex h-10 flex-auto whitespace-nowrap px-3 max-[345px]:px-2 sm:h-11 items-center justify-center rounded-lg border border-gray-200 text-[13px] max-[345px]:text-xs font-medium sm:text-sm text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/[0.05]"
                 >
                   View badges
                 </Link>
                 <button
                   onClick={() => (alreadyEquipped ? dismiss() : setPicking(true))}
-                  className="flex h-11 flex-1 items-center justify-center rounded-xl bg-gray-900 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
+                  className="flex h-10 flex-auto whitespace-nowrap px-3 max-[345px]:px-2 sm:h-11 items-center justify-center rounded-lg bg-gray-900 text-[13px] max-[345px]:text-xs font-medium sm:text-sm text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
                 >
                   {alreadyEquipped ? "Done" : "Show on profile"}
                 </button>

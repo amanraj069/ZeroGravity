@@ -25,7 +25,7 @@ export default function PlannerEmpty({
   children?: ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-[calc(100dvh-320px)] flex-col items-center justify-center rounded-xl bg-white px-4 py-12 text-center shadow-sm dark:bg-[#1a1a1a]">
+    <div className="relative flex min-h-[calc(100dvh-320px)] flex-col items-center justify-center rounded-xl bg-white px-4 py-12 text-center shadow-sm dark:bg-surface">
       {children}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -36,7 +36,7 @@ export default function PlannerEmpty({
       />
       <h3 className={emptyTitle}>{title}</h3>
       {!formOpen && (
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <div data-tour="empty-actions" className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <button onClick={onCreate} className={btnPrimary}>
             {createLabel}
           </button>

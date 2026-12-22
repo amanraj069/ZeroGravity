@@ -17,7 +17,7 @@ export default function StartCreateQuizPage() {
 
   return (
     <ZeroGravityLoading
-      title="Creating Quiz"
+      title="Creating quiz"
       subtitle="Setting up your new quiz..."
     />
   );

@@ -15,19 +15,28 @@ module.exports = {
       colors: {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
-        // 50-200 are Tailwind's greys (light surfaces). 300-950 are neutral, with no
-        // blue cast: they are the text, borders and hovers of dark mode, and 700-950
-        // line up with its surfaces (#131313 cards on #0c0c0c)
+        // What the app is built from, back to front: the frame and sidebar, the page, the cards
+        // and pop-ups on it, a control or hover on a card, and the strongest fill. Each theme sets
+        // its own values (globals.css), a clear step apart, so sections can be told from each other.
+        canvas: "rgb(var(--canvas) / <alpha-value>)",
+        panel: "rgb(var(--panel) / <alpha-value>)",
+        surface: "rgb(var(--surface) / <alpha-value>)",
+        raised: "rgb(var(--raised) / <alpha-value>)",
+        high: "rgb(var(--high) / <alpha-value>)",
+        // The dim behind a pop-up
+        scrim: "var(--scrim)",
+        // 50-200 are the light fills and lines. 300-950 are neutral, with no blue cast: they
+        // are the text, borders and hovers of dark mode.
         gray: {
-          50: "#f9fafb",
-          100: "#f3f4f6",
-          200: "#e5e7eb",
+          50: "#f7f8fa",
+          100: "#eff0f3",
+          200: "#e0e2e7",
           300: "#d4d4d4",
           400: "#a3a3a3",
           500: "#737373",
           600: "#525252",
-          700: "#252525",
-          800: "#1a1a1a",
+          700: "#333333",
+          800: "#262626",
           900: "#131313",
           950: "#0c0c0c",
         },
@@ -85,6 +94,11 @@ module.exports = {
           4: "hsl(var(--chart-4))",
           5: "hsl(var(--chart-5))",
         },
+      },
+      // Menus and pop-ups. Deeper in dark mode, where a light shadow can't be seen (globals.css).
+      boxShadow: {
+        xl: "var(--shadow-menu)",
+        "2xl": "var(--shadow-dialog)",
       },
       borderRadius: {
         lg: "var(--radius)",

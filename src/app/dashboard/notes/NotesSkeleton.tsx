@@ -15,7 +15,7 @@ export default function NotesSkeleton({ isDocumentView = false }: { isDocumentVi
               <div className="mt-2 sm:mt-4">
                 {/* Same header and toolbar as the notes page */}
                 <PageHeader
-                  title="All Notes"
+                  title="All notes"
                   subtitle={<span className="inline-block h-4 w-16 rounded align-middle skeleton md:w-32" />}
                   actions={
                     <>
@@ -52,7 +52,7 @@ export default function NotesSkeleton({ isDocumentView = false }: { isDocumentVi
                   ].map((card, i) => (
                     <div
                       key={i}
-                      className="flex flex-col h-48 rounded-xl border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-[#141414] overflow-hidden"
+                      className="flex flex-col h-48 rounded-xl border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-surface overflow-hidden"
                     >
                       <div className="flex items-center gap-2.5 px-4 pt-4 pb-2 flex-shrink-0">
                         <div className="w-8 h-9 rounded flex-shrink-0 skeleton" />
@@ -124,7 +124,7 @@ export default function NotesSkeleton({ isDocumentView = false }: { isDocumentVi
                   <div className="h-3 w-[85%] rounded skeleton" />
                 </div>
 
-                <div className="my-8 h-48 w-full bg-gray-50 dark:bg-[#111111] border border-gray-100 dark:border-white/[0.07] rounded-lg" />
+                <div className="my-8 h-48 w-full bg-gray-50 dark:bg-surface border border-gray-100 dark:border-white/[0.07] rounded-lg" />
 
                 <div className="space-y-3">
                   <div className="h-3 w-[90%] rounded skeleton" />

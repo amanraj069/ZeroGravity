@@ -150,7 +150,7 @@ interface NoteEditorProps {
   sidebarOpen: boolean;
   /** Back to the list the note was opened from */
   onBack: () => void;
-  /** Says where back goes, e.g. "Back to Favorites" */
+  /** Says where back goes, e.g. "Back to Favourites" */
   backLabel: string;
   categories: NoteCategory[];
   isTrash: boolean;
@@ -731,7 +731,7 @@ export default function NoteEditor({
       {
         icon: AlignCenter,
         action: () => editor.chain().focus().setTextAlign("center").run(),
-        title: "Align center — Center-align text",
+        title: "Align centre — Centre-align text",
         isActive: editor.isActive({ textAlign: "center" }),
       },
       {
@@ -773,7 +773,7 @@ export default function NoteEditor({
         className="hidden"
       />
       {/* Top toolbar */}
-      <div className="flex items-center justify-between px-3 min-h-[42px] border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0a0a0a] flex-shrink-0">
+      <div className="flex items-center justify-between px-3 min-h-[42px] border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-panel flex-shrink-0">
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
           {/* Back to the list, then the notes panel: a tight pair, apart from the title */}
           {!guest && <div className="flex items-center flex-shrink-0">
@@ -961,7 +961,7 @@ export default function NoteEditor({
                             }}
                             autoFocus
                             placeholder="Category name"
-                            className="flex-1 min-w-0 text-xs px-2 py-1 bg-white dark:bg-[#1a1a1a] border border-gray-300 dark:border-gray-600 rounded text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-blue-500"
+                            className="flex-1 min-w-0 text-xs px-2 py-1 bg-white dark:bg-raised border border-gray-300 dark:border-gray-600 rounded text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-blue-500"
                           />
                           <button
                             onClick={() => void createCategoryHere()}
@@ -1001,7 +1001,7 @@ export default function NoteEditor({
               onClick={() => onToggleFavorite(note._id)}
               className="p-1.5 text-gray-400 hover:text-yellow-500 rounded transition-colors"
               title={
-                note.favorite ? "Remove from favorites" : "Add to favorites"
+                note.favorite ? "Remove from favourites" : "Add to favourites"
               }
             >
               <Star
@@ -1017,7 +1017,7 @@ export default function NoteEditor({
             <button
               onClick={() => setShowDownloadDropdown((s) => !s)}
               className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-white rounded transition-colors"
-              title="Download Note"
+              title="Download note"
             >
               <Download size={15} />
             </button>
@@ -1060,7 +1060,7 @@ export default function NoteEditor({
       {/* Formatting toolbar */}
       {canEdit && (
         <div
-          className={`flex items-center gap-0.5 px-3 min-h-[38px] border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#111111] flex-shrink-0 overflow-x-auto ${canType ? "" : "pointer-events-none"}`}
+          className={`flex items-center gap-0.5 px-3 min-h-[38px] border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-surface flex-shrink-0 overflow-x-auto ${canType ? "" : "pointer-events-none"}`}
           // Like Google Docs: clicking a toolbar button (or a swatch in its menus) keeps the cursor
           // and selection in the note, so shortcuts right after a click still reach the note
           onMouseDown={(e) => {
@@ -1264,7 +1264,7 @@ export default function NoteEditor({
                         ? "text-blue-500 bg-blue-50 dark:bg-blue-900/20"
                         : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-800"
                     }`}
-                    title="Highlight color — Add background color to text"
+                    title="Highlight colour — Add background colour to text"
                   >
                     <Highlighter size={14} />
                     <ChevronDown size={10} />
@@ -1352,7 +1352,7 @@ export default function NoteEditor({
                         ? "text-blue-500 bg-blue-50 dark:bg-blue-900/20"
                         : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-800"
                     }`}
-                    title="Text color — Change text color"
+                    title="Text colour — Change text colour"
                   >
                     <Palette size={14} />
                     <ChevronDown size={10} />
@@ -1478,9 +1478,9 @@ export default function NoteEditor({
                           Vertical alignment
                         </p>
                         {[
-                          { label: "Align Top", value: "top", icon: AlignStartVertical },
-                          { label: "Align Middle", value: "middle", icon: AlignCenterVertical },
-                          { label: "Align Bottom", value: "bottom", icon: AlignEndVertical },
+                          { label: "Align top", value: "top", icon: AlignStartVertical },
+                          { label: "Align middle", value: "middle", icon: AlignCenterVertical },
+                          { label: "Align bottom", value: "bottom", icon: AlignEndVertical },
                         ].map((opt) => {
                           const Icon = opt.icon;
                           return (
@@ -1676,7 +1676,7 @@ export default function NoteEditor({
       </div>
 
       {/* Status bar */}
-      <div className="flex items-center justify-between px-6 h-[33px] border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0a0a0a] text-[11px] text-gray-400 flex-shrink-0">
+      <div className="flex items-center justify-between px-6 h-[33px] border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-panel text-[11px] text-gray-400 flex-shrink-0">
         <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
           {/* Phones: whose note it is matters more than its length */}
           <span className={`items-center gap-2 ${sharedWithMe ? "hidden sm:flex" : "flex"}`}>

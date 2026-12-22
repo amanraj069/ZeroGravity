@@ -47,7 +47,7 @@ const idle =
   "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white";
 const current = "font-medium text-white dark:text-gray-900";
 const arrow =
-  "border border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:border-white/20 dark:hover:bg-[#1a1a1a] dark:hover:text-white";
+  "border border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-surface dark:text-gray-200 dark:hover:border-white/20 dark:hover:bg-raised dark:hover:text-white";
 // The arrow inside slides 2px toward where it goes, on hover only
 const nudge = "transition-transform duration-150 ease-out";
 

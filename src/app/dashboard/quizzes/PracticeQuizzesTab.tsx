@@ -1,9 +1,9 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Pagination from "@/components/ui/Pagination";
-import { btnIconDanger, btnPrimary, btnSecondary, cardPad, cardTitle, chip } from "@/lib/ui";
+import { btnIconDanger, btnPrimary, btnSecondary, cardTitle, chip, quizCard, quizCardAction, quizCardFoot, quizGrid } from "@/lib/ui";
 import { pageFromResponse, usePagination } from "@/hooks/usePagination";
 import { useRouter } from "next/navigation";
-import { getPracticeQuizzes, deletePracticeQuiz, PracticeQuiz } from "@/services/practiceQuizService";
+import { getPracticeQuizzes, deletePracticeQuiz, PracticeQuiz, QUIZ_READY_EVENT } from "@/services/practiceQuizService";
 import { Plus, Brain, Clock, Folder, Trash2, Search } from "lucide-react";
 import EmptyState from "@/components/ui/EmptyState";
 import { useToast } from "@/contexts/ToastContext";
@@ -48,6 +48,12 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
           (quiz.name || "").toLowerCase().includes(term) || (quiz.topic || "").toLowerCase().includes(term),
       ),
   });
+  // A quiz left generating in the background just finished
+  const { reload } = list;
+  useEffect(() => {
+    window.addEventListener(QUIZ_READY_EVENT, reload);
+    return () => window.removeEventListener(QUIZ_READY_EVENT, reload);
+  }, [reload]);
   const quizzes = list.items;
   const filteredQuizzes = list.items;
   // Also while a page is refilled after its last quiz was deleted
@@ -113,6 +119,7 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
               action={
                 <button
                   onClick={() => handleNavigate("/dashboard/quizzes/practice/generate")}
+                  data-tour="quiz-new"
                   onMouseEnter={() => router.prefetch("/dashboard/quizzes/practice/generate")}
                   className={btnPrimary}
                 >
@@ -140,16 +147,16 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
       {!loading && filteredQuizzes.length > 0 && (
         <div
           aria-busy={list.pageLoading}
-          className={`grid grid-cols-1 gap-4 transition-opacity md:grid-cols-2 xl:grid-cols-3 ${list.pageLoading ? "opacity-60" : ""}`}
+          className={`${quizGrid} transition-opacity ${list.pageLoading ? "opacity-60" : ""}`}
         >
           <motion.button
             onClick={() => handleNavigate("/dashboard/quizzes/practice/generate")}
+            data-tour="quiz-new"
             onMouseEnter={() => router.prefetch("/dashboard/quizzes/practice/generate")}
             whileHover={{ y: -2 }}
-            className="relative flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-white/10 bg-white dark:bg-[#151515]/40 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] shadow-sm hover:shadow-md transition-all duration-200 p-5 rounded-xl group"
-            style={{ minHeight: "192px" }}
+            className="relative flex flex-col items-center justify-center border-2 border-dashed border-gray-200 dark:border-white/10 bg-white dark:bg-surface/40 hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-raised shadow-sm hover:shadow-md transition-all duration-200 min-h-[160px] p-4 rounded-xl sm:min-h-[192px] sm:p-5 group"
           >
-            <div className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-gray-50 transition-colors group-hover:border-gray-400 dark:border-white/15 dark:bg-[#1a1a1a]">
+            <div className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-gray-50 transition-colors group-hover:border-gray-400 dark:border-white/15 dark:bg-raised">
               {navigatingTo === "/dashboard/quizzes/practice/generate" ? (
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-400 border-t-transparent dark:border-gray-500"></div>
               ) : (
@@ -172,17 +179,16 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
                 whileHover={{ y: -2 }}
                 onClick={() => handleNavigate(`/dashboard/quizzes/practice/${quiz.quizId}`)}
                 onMouseEnter={() => router.prefetch(`/dashboard/quizzes/practice/${quiz.quizId}`)}
-                className={`${cardPad} relative flex flex-col h-full bg-white dark:bg-[#151515] shadow-sm transition-all duration-300 ease-out cursor-pointer border border-gray-100 dark:border-white/10 hover:shadow-xl dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.8)] hover:border-gray-200 dark:hover:border-white/15 group rounded-xl`}
-                style={{ minHeight: "192px" }}
+                className={`${quizCard} relative flex flex-col h-full bg-white dark:bg-surface shadow-sm transition-all duration-300 ease-out cursor-pointer border border-gray-100 dark:border-white/10 hover:shadow-xl dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.8)] hover:border-gray-200 dark:hover:border-white/15 group rounded-xl`}
               >
                 {/* Header: Title and Actions */}
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className={`${cardTitle} line-clamp-2`}>
+                  <h3 className={`${cardTitle} min-w-0 line-clamp-2 break-words`}>
                     {quiz.name || quiz.topic}
                   </h3>
-                  <div className="-mr-1.5 -mt-1.5 flex shrink-0 flex-col items-end gap-2">
+                  <div className={`${quizCardAction} flex-col gap-2`}>
                     {navigatingTo === `/dashboard/quizzes/practice/${quiz.quizId}` && (
-                      <div className="absolute inset-0 bg-white/50 dark:bg-[#151515]/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-10 transition-all">
+                      <div className="absolute inset-0 bg-white/50 dark:bg-surface/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-10 transition-all">
                         <div className="h-5 w-5 animate-spin rounded-full border-2 border-black border-t-transparent dark:border-white"></div>
                       </div>
                     )}
@@ -205,29 +211,29 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
                 {quiz.categories && quiz.categories.length > 0 && (
                   <div className="mb-auto mt-2 flex flex-row flex-wrap items-center gap-1.5">
                     {quiz.categories.slice(0, 3).map((cat, idx) => (
-                      <div key={idx} className={`${chip} border border-gray-100 bg-gray-50 text-gray-500 dark:border-white/10 dark:bg-[#1a1a1a]/50 dark:text-gray-400`}>
-                        <Folder className="w-3 h-3" />
-                        {cat}
+                      <div key={idx} className={`${chip} max-w-full max-sm:px-1.5 max-sm:text-[11px] ${idx > 1 ? "max-sm:hidden" : ""} border border-gray-100 bg-gray-50 text-gray-500 dark:border-white/10 dark:bg-raised/50 dark:text-gray-400`}>
+                        <Folder className="h-3 w-3 shrink-0 max-sm:hidden" />
+                        <span className="truncate">{cat}</span>
                       </div>
                     ))}
                   </div>
                 )}
 
                 {/* Bottom: Stats and Badges */}
-                <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 dark:border-white/10">
-                  <div className="flex items-center gap-4 text-[13px] text-gray-600 dark:text-gray-400">
+                <div className={`${quizCardFoot} mt-4 pr-6 sm:pr-0`}>
+                  <div className="flex items-center gap-4 whitespace-nowrap text-xs text-gray-600 sm:text-[13px] dark:text-gray-400">
                     <div className="flex items-center gap-1.5">
-                      <Brain className="w-4 h-4 text-gray-400" />
-                      <span>{quiz.numberOfQuestions} Qs</span>
+                      <Brain className="h-4 w-4 text-gray-400 max-sm:hidden" />
+                      <span>{quiz.numberOfQuestions} {quiz.numberOfQuestions === 1 ? "Q" : "Qs"}</span>
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 max-sm:hidden">
                       <Clock className="w-4 h-4 text-gray-400" />
                       {/* Hard and god quizzes time each question on its own */}
                       <span>{quiz.timePerQuestion ? `${quiz.timePerQuestion}s / Q` : "Timed"}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className={`${chip} border border-transparent capitalize ${difficultyClass(quiz.difficulty)}`}>
+                    <span className={`${chip} max-sm:px-1.5 max-sm:text-[11px] border border-transparent capitalize ${difficultyClass(quiz.difficulty)}`}>
                       {quiz.difficulty}
                     </span>
                   </div>

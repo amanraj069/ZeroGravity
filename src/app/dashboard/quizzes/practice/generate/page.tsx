@@ -9,7 +9,11 @@ import { useToast } from "@/contexts/ToastContext";
 import {
   generatePracticeQuiz,
   getPracticeAnalytics,
+  getPracticeQuizById,
+  type QuizProgress,
 } from "@/services/practiceQuizService";
+import QuizGeneration from "@/components/quizzes/QuizGeneration";
+import { handOffQuiz } from "@/lib/quizHandoff";
 import { CreditIcon } from "@/components/credits/CreditIcon";
 import { useCredits, useRefreshCredits } from "@/hooks/useCredits";
 import PageHeader from "@/components/PageHeader";
@@ -54,6 +58,9 @@ const fitTopic = (el: HTMLTextAreaElement | null) => {
   el.style.overflowY = el.scrollHeight + 2 > TOPIC_MAX_PX ? "auto" : "hidden";
 };
 
+// How long "Your quiz is ready" stays before its page opens: long enough to read
+const READY_MS = 1800;
+
 export default function GeneratePracticeQuizPage() {
   return (
     <Suspense fallback={<PracticeGenerateSkeleton />}>
@@ -72,6 +79,12 @@ function GeneratePracticeQuizContent() {
   const [topic, setTopic] = useState(searchParams.get("topic") || "");
   const topicRef = useRef<HTMLTextAreaElement>(null);
 
+  // While set, the generating screen takes the form's place; the form's fields stay in state, so a
+  // failed attempt comes back to them as they were
+  const [progress, setProgress] = useState<QuizProgress | null>(null);
+  const [ready, setReady] = useState(false);
+  const generating = progress !== null;
+
   useEffect(() => {
     const fit = () => fitTopic(topicRef.current);
     fit();
@@ -82,7 +95,7 @@ function GeneratePracticeQuizContent() {
       clearTimeout(t);
       window.removeEventListener("resize", fit);
     };
-  }, [topic]);
+  }, [topic, generating]);
   const urlCategories = searchParams.getAll("category");
   const [categories, setCategories] = useState<string[]>(
     urlCategories.length > 0 ? Array.from(new Set(urlCategories)) : ["General"],
@@ -106,7 +119,14 @@ function GeneratePracticeQuizContent() {
     if (!urlNumQuestions) setNumberOfQuestions(prefs.quizQuestions);
   }, [prefsReady, prefs.quizDifficulty, prefs.quizQuestions, urlNumQuestions]);
 
-  const [loading, setLoading] = useState(false);
+  // Leaving doesn't stop the quiz: it is finished and saved without this page
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
   // A quiz costs AI credits (more in agent mode); the balance is shared with the top bar
   const { data: credits, isLoading: creditsLoading } = useCredits();
   const refreshCredits = useRefreshCredits();
@@ -189,7 +209,10 @@ function GeneratePracticeQuizContent() {
       return;
     }
 
-    setLoading(true);
+    const name = quizName.trim();
+    setProgress({ stage: useAgent ? "plan" : "write", done: 0, total: numberOfQuestions });
+    window.scrollTo({ top: 0 });
+    let opening = false;
     try {
       const effectiveTime = difficulty === "hard" || difficulty === "god" ? 0 : timePerQuestion;
       const response = await generatePracticeQuiz(
@@ -200,18 +223,35 @@ function GeneratePracticeQuizContent() {
         numberOfQuestions,
         quizName,
         useAgent,
+        setProgress,
       );
       refreshCredits(response.credits, response.creditsSpent);
-      if (response.success) {
-        showToast("Practice quiz generated successfully!", "success");
-        router.push(`/dashboard/quizzes/practice/${response.quizId}`);
+      if (response.success && response.quizId) {
+        if (!here.current) {
+          showToast(`${name} is ready in Quizzes`, "success");
+          return;
+        }
+        // Show that it's ready while its page and questions load, so the page opens complete
+        opening = true;
+        setReady(true);
+        const url = `/dashboard/quizzes/practice/${response.quizId}`;
+        router.prefetch(url);
+        await Promise.all([
+          getPracticeQuizById(response.quizId)
+            .then((quiz) => quiz.success && quiz.data && handOffQuiz(quiz.data))
+            .catch(() => {}), // the page fetches it itself then
+          new Promise((resolve) => setTimeout(resolve, READY_MS)),
+        ]);
+        // Gone somewhere else meanwhile: don't pull them back
+        if (here.current) router.push(url);
       } else {
         showToast(response.message || "Failed to generate quiz", "error");
       }
     } catch (error) {
       showToast((error as Error).message || "Something went wrong", "error");
     } finally {
-      setLoading(false);
+      // The ready screen stays up until the quiz's page replaces it
+      if (!opening) setProgress(null);
     }
   };
 
@@ -222,22 +262,33 @@ function GeneratePracticeQuizContent() {
     return <PracticeGenerateSkeleton />;
   }
 
-  // Fields lock while generating, or when not even a standard quiz is affordable
-  const isDisabled = loading || outOfCredits;
+  // Fields lock when not even a standard quiz is affordable
+  const isDisabled = outOfCredits;
   const timed = difficulty !== "hard" && difficulty !== "god";
   const timePct = ((timePerQuestion - 10) / 110) * 100;
-  let submitLabel = useAgent ? "Generate with agent" : "Generate quiz";
-  if (loading) submitLabel = useAgent ? "Agent is writing" : "Generating";
+
+  if (progress) {
+    return (
+      <QuizGeneration
+        name={quizName.trim()}
+        difficulty={difficulty}
+        questions={numberOfQuestions}
+        agent={useAgent}
+        progress={progress}
+        ready={ready}
+      />
+    );
+  }
 
   return (
     <div className="flex-1 flex flex-col bg-transparent">
       <main className={pageMain}>
         <div className={pageContainer}>
-          <PageHeader title="Generate AI Quiz" subtitle="Turn any topic into a practice quiz" />
+          <PageHeader title="Generate AI quiz" subtitle="Turn any topic into a practice quiz" />
 
           <form onSubmit={handleGenerate} className="space-y-4">
               {outOfCredits && (
-                <div className="flex items-start gap-2.5 rounded-xl border border-gray-200 bg-white p-3.5 dark:border-white/10 dark:bg-[#131313] text-gray-700 dark:text-gray-300">
+                <div className="flex items-start gap-2.5 rounded-xl border border-gray-200 bg-white p-3.5 dark:border-white/10 dark:bg-surface text-gray-700 dark:text-gray-300">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <p className="text-sm">
                     You&apos;re out of AI credits for now. Today&apos;s allowance resets at midnight UTC, and rewards
@@ -247,9 +298,9 @@ function GeneratePracticeQuizContent() {
               )}
 
             {/* 1. The prompt: what to practice, and how hard the AI works on it */}
-            <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#131313] dark:shadow-none sm:p-5">
+            <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-surface dark:shadow-none sm:p-5">
               <label htmlFor="practice-topic" className="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
-                What do you want to practice?
+                What do you want to practise?
               </label>
               <textarea
                 id="practice-topic"
@@ -268,7 +319,7 @@ function GeneratePracticeQuizContent() {
               />
               <div className="mt-3 flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5">
-                {/* The platform's gliding switcher, as for Difficulty and Daily Tasks / Goals */}
+                {/* The platform's gliding switcher, as for Difficulty and Daily tasks / Goals */}
                 <div className={`w-[220px] ${isDisabled ? "pointer-events-none opacity-60" : ""}`}>
                   <SlidingTabs
                     dense
@@ -295,7 +346,7 @@ function GeneratePracticeQuizContent() {
             </section>
 
             {/* 2. The quiz itself, and the action */}
-            <section className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#131313] dark:shadow-none">
+            <section className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-surface dark:shadow-none">
               <h2 className="px-4 pt-4 text-sm font-medium text-gray-900 dark:text-white sm:px-5">Quiz settings</h2>
               <div className="grid grid-cols-1 gap-5 p-4 sm:p-5 md:grid-cols-2">
                 <div>
@@ -327,7 +378,7 @@ function GeneratePracticeQuizContent() {
                       <div className="absolute left-0 h-1.5 rounded-full bg-gray-900 dark:bg-white" style={{ width: `${timePct}%` }} />
                       <div
                         aria-hidden
-                        className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 rounded-full border-2 border-gray-900 bg-white shadow-sm dark:border-white dark:bg-[#131313]"
+                        className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 rounded-full border-2 border-gray-900 bg-white shadow-sm dark:border-white dark:bg-surface"
                         style={{ left: `${timePct}%` }}
                       />
                       <input
@@ -432,8 +483,7 @@ function GeneratePracticeQuizContent() {
                         autoFocus
                         placeholder="New category"
                         aria-label="New category"
-                        className="h-8 w-36 rounded-lg border border-gray-300 bg-white px-2.5 text-[13px] text-gray-900 outline-none focus:border-gray-500 dark:border-white/15 dark:bg-[#131313] dark:text-white dark:focus:border-white/40"
-                        disabled={loading}
+                        className="h-8 w-36 rounded-lg border border-gray-300 bg-white px-2.5 text-[13px] text-gray-900 outline-none focus:border-gray-500 dark:border-white/15 dark:bg-surface dark:text-white dark:focus:border-white/40"
                       />
                       <button
                         type="button"
@@ -447,7 +497,6 @@ function GeneratePracticeQuizContent() {
                     <button
                       type="button"
                       onClick={() => setIsAddingCategory(true)}
-                      disabled={loading}
                       className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-[13px] font-medium text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
                     >
                       <Plus className="h-3.5 w-3.5" />
@@ -457,26 +506,25 @@ function GeneratePracticeQuizContent() {
                 </div>
               </div>
               </div>
-              <div className="flex flex-col gap-3 rounded-b-xl border-t border-gray-100 bg-gray-50/60 px-4 py-3.5 dark:border-white/[0.06] dark:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-end sm:px-5">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+              <div className="rounded-b-xl border-t border-gray-100 bg-gray-50/60 px-4 py-3.5 dark:border-white/[0.06] dark:bg-white/[0.02] sm:px-5">
+                <div className="flex items-center justify-between gap-3 sm:justify-end">
                 {credits && (
-                  <span className="flex items-center gap-1.5 self-end whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 sm:self-auto">
+                  <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-gray-500 dark:text-gray-400 sm:text-sm">
                     Costs
                     <strong className="inline-flex items-center gap-1 font-medium tabular-nums text-gray-900 dark:text-white">
                       <CreditIcon size={14} />
                       {creditCost}
                     </strong>
-                    <span className="text-gray-400 dark:text-gray-500">· {credits.spendable} available</span>
+                    {/* Phones: the top bar already shows the balance */}
+                    <span className="text-gray-400 dark:text-gray-500 max-sm:hidden">· {credits.spendable} available</span>
                   </span>
                 )}
                 <AiButton
                   type="submit"
-                  busy={loading}
-                  wrapperClassName="w-full sm:w-auto"
-                  className="h-10 sm:h-9"
-                  disabled={loading || !topic.trim() || !quizName.trim() || categories.length === 0 || cantAfford}
+                  wrapperClassName="ml-auto sm:ml-0"
+                  disabled={!topic.trim() || !quizName.trim() || categories.length === 0 || cantAfford}
                 >
-                  {submitLabel}
+                  {useAgent ? "Generate with agent" : "Generate quiz"}
                 </AiButton>
                 </div>
               </div>
@@ -545,7 +593,7 @@ function AgentModeInfo({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          className="fixed inset-0 left-[var(--shell-left)] z-50 flex items-center justify-center bg-black/50 px-[10vw] pb-4 pt-[88px] backdrop-blur-sm sm:px-4 sm:pt-[80px]"
+          className="fixed inset-0 left-[var(--shell-left)] z-50 flex items-center justify-center bg-scrim px-[10vw] pb-4 pt-[88px] backdrop-blur-sm sm:px-4 sm:pt-[80px]"
           onClick={onClose}
         >
           <motion.div
@@ -557,7 +605,7 @@ function AgentModeInfo({
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#131313]"
+            className="w-full max-w-md overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-white/10 dark:bg-surface"
           >
             <div className="flex items-start gap-3 px-5 pt-5">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-700 ring-1 ring-gray-200/70 dark:bg-white/[0.06] dark:text-gray-200 dark:ring-white/10">
@@ -603,7 +651,7 @@ function AgentModeInfo({
                   <p className="text-xs text-gray-500 dark:text-gray-400">{c.title}</p>
                   <p className="mt-1 inline-flex items-center gap-1 text-sm font-semibold tabular-nums text-gray-900 dark:text-white">
                     <CreditIcon size={13} />
-                    {c.cost} AI credits
+                    {c.cost} <span className="max-sm:hidden">AI</span> credits
                   </p>
                   <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                     {c.time}
@@ -618,7 +666,7 @@ function AgentModeInfo({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-9 items-center justify-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:bg-[#1a1a1a] dark:text-gray-300 dark:hover:bg-[#202020]"
+                className="inline-flex h-9 items-center justify-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:bg-raised dark:text-gray-300 dark:hover:bg-raised"
               >
                 Close
               </button>

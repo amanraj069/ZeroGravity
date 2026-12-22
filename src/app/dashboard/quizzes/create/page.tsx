@@ -562,7 +562,7 @@ function CreateQuizContent() {
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
-                    className={`min-w-0 text-2xl sm:text-3xl font-light text-black dark:text-white !bg-transparent outline-none w-full placeholder-gray-300 dark:placeholder-gray-400 border-b-2 pb-1 transition-colors duration-300 ${titleError
+                    className={`min-w-0 text-[22px] sm:text-3xl font-light text-black dark:text-white !bg-transparent outline-none w-full placeholder-gray-300 dark:placeholder-gray-400 border-b-2 pb-1 transition-colors duration-300 ${titleError
                       ? "border-red-500 shake-animation"
                       : title.trim()
                         ? "border-transparent"
@@ -616,7 +616,7 @@ function CreateQuizContent() {
             </div>
             <div className="hidden sm:flex sm:ml-4 items-center gap-2">
               <button
-                className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap px-3.5 w-full sm:w-auto bg-white dark:bg-[#131313] border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors text-sm font-medium rounded-lg"
+                className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap px-3.5 w-full sm:w-auto bg-white dark:bg-surface border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-raised/60 transition-colors text-sm font-medium rounded-lg"
                 onClick={saveCurrent}
                 disabled={busy}
               >
@@ -637,7 +637,7 @@ function CreateQuizContent() {
       <main className="flex-1 pb-24 sm:pb-8">
         <div className={`${pageContainer} grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6`}>
           <aside className="hidden md:block order-2 md:order-1 md:col-span-3 lg:col-span-3">
-            <div className="bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 flex flex-col h-auto md:h-[600px] rounded-xl">
+            <div className="bg-white dark:bg-surface border border-gray-200 dark:border-white/10 flex flex-col h-auto md:h-[600px] rounded-xl">
               <div className="p-4 sm:p-5 pb-3 sm:pb-4 border-b border-gray-100 dark:border-white/10 flex-shrink-0">
                 <span className="text-sm font-medium text-gray-900 dark:text-white">
                   Questions
@@ -667,7 +667,7 @@ function CreateQuizContent() {
               {/* Add Question Button at Bottom */}
               <div className="p-4 border-t border-gray-100 dark:border-white/10 flex-shrink-0 flex flex-col gap-2">
                 <button
-                  className="w-full h-9 shrink-0 border border-dashed border-gray-300 dark:border-white/10 px-3 text-sm bg-white dark:bg-[#131313] hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-all text-gray-600 dark:text-gray-300 flex items-center justify-center gap-2 rounded-lg"
+                  className="w-full h-9 shrink-0 border border-dashed border-gray-300 dark:border-white/10 px-3 text-sm bg-white dark:bg-surface hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-raised/60 transition-all text-gray-600 dark:text-gray-300 flex items-center justify-center gap-2 rounded-lg"
                   onClick={addQuestion}
                   disabled={questions.length >= 100}
                   title="Add question"
@@ -688,7 +688,7 @@ function CreateQuizContent() {
                   Add question
                 </button>
                 <button
-                  className="w-full h-9 shrink-0 border border-gray-200 dark:border-white/10 px-3 text-sm bg-white dark:bg-[#131313] text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-all font-medium flex items-center justify-center rounded-lg"
+                  className="w-full h-9 shrink-0 border border-gray-200 dark:border-white/10 px-3 text-sm bg-white dark:bg-surface text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-raised/60 transition-all font-medium flex items-center justify-center rounded-lg"
                   onClick={() => {
                     setJsonInput(JSON.stringify(questions, null, 2));
                     setShowJsonModal(true);
@@ -702,9 +702,9 @@ function CreateQuizContent() {
           </aside>
 
           <section className="order-1 md:order-2 md:col-span-9 lg:col-span-9">
-            <div className="bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 overflow-hidden h-[calc(100dvh-180px)] md:min-h-[600px] md:h-[580px] flex flex-col rounded-xl relative">
+            <div className="bg-white dark:bg-surface border border-gray-200 dark:border-white/10 overflow-hidden h-[calc(100dvh-180px)] md:min-h-[600px] md:h-[580px] flex flex-col rounded-xl relative">
               {/* Question Header */}
-              <div className="border-b border-gray-100 dark:border-white/10 bg-gray-50 dark:bg-[#131313] px-3 sm:px-5 py-2.5 sm:py-3">
+              <div className="border-b border-gray-100 dark:border-white/10 bg-gray-50 dark:bg-surface px-3 sm:px-5 py-2.5 sm:py-3">
                 <div className="flex items-center justify-between gap-2 sm:gap-4">
                   <div className="min-w-0">
                     <span className="text-[15px] sm:text-base font-medium text-gray-900 dark:text-white whitespace-nowrap">
@@ -779,8 +779,8 @@ function CreateQuizContent() {
 
               {/* Question Content */}
               <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-                {/* Sticky Question Text Input */}
-                <div className="p-4 sm:p-5 pb-3 sm:pb-4 flex-shrink-0 bg-white dark:bg-[#131313]">
+                {/* Sticky Question text Input */}
+                <div className="p-4 sm:p-5 pb-3 sm:pb-4 flex-shrink-0 bg-white dark:bg-surface">
                   <label className="block text-sm font-medium text-gray-900 dark:text-white mb-1.5">
                     Question
                   </label>
@@ -794,8 +794,8 @@ function CreateQuizContent() {
                   />
                 </div>
 
-                {/* Sticky Answer Options Label */}
-                <div className="px-4 sm:px-5 pb-2 flex-shrink-0 bg-white dark:bg-[#131313]">
+                {/* Sticky Answer options Label */}
+                <div className="px-4 sm:px-5 pb-2 flex-shrink-0 bg-white dark:bg-surface">
                   <label className="block text-sm font-medium text-gray-900 dark:text-white">
                     Answer options
                   </label>
@@ -879,9 +879,9 @@ function CreateQuizContent() {
                 </div>
 
                 {/* Sticky Action Buttons at Bottom */}
-                <div className="p-4 pb-[76px] md:pb-4 lg:px-5 border-t border-gray-100 dark:border-white/10 flex-shrink-0 bg-white dark:bg-[#131313]">
-                  <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end sm:gap-2">
-                    <div className="relative group col-span-2 sm:col-span-1 min-w-[140px] sm:mr-auto">
+                <div className="p-4 pb-[76px] md:pb-4 lg:px-5 border-t border-gray-100 dark:border-white/10 flex-shrink-0 bg-white dark:bg-surface">
+                  <div className="flex items-center justify-end gap-2">
+                    <div className="relative group mr-auto sm:min-w-[140px]">
                       <div className="ai-glow" aria-hidden />
                       <button
                         className="relative w-full h-9 border border-gray-900 dark:border-gray-100 px-2.5 sm:px-3.5 text-xs sm:text-sm whitespace-nowrap bg-black dark:bg-white text-white dark:text-black hover:bg-gray-900 dark:hover:bg-gray-100 transition-all font-medium flex items-center justify-center gap-1.5 rounded-lg"
@@ -889,11 +889,11 @@ function CreateQuizContent() {
                         title="Generate with AI"
                       >
                         <Sparkles className="w-4 h-4 shrink-0" />
-                        <span>Generate with AI</span>
+                        <span>Generate<span className="max-sm:hidden"> with AI</span></span>
                       </button>
                     </div>
                     <button
-                      className="w-full sm:w-auto h-9 px-2.5 sm:px-3.5 whitespace-nowrap bg-white dark:bg-[#131313] border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors text-xs sm:text-sm font-medium rounded-lg"
+                      className="h-9 px-2.5 sm:px-3.5 whitespace-nowrap bg-white dark:bg-surface border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-raised/60 transition-colors text-xs sm:text-sm font-medium rounded-lg"
                       onClick={addQuestion}
                       disabled={questions.length >= 100}
                       title="Add question"
@@ -906,7 +906,7 @@ function CreateQuizContent() {
                       </span>
                     </button>
                     <button
-                      className="w-full sm:w-auto h-9 px-2.5 sm:px-3.5 whitespace-nowrap bg-white dark:bg-[#131313] border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors text-xs sm:text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
+                      className="h-9 px-2.5 sm:px-3.5 whitespace-nowrap bg-white dark:bg-surface border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-raised/60 transition-colors text-xs sm:text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
                       onClick={saveCurrent}
                       disabled={busy || !q?.options?.some((o) => o.isCorrect)}
                       title={
@@ -928,7 +928,7 @@ function CreateQuizContent() {
 
               {/* Mobile Question Panel - Bottom Sheet inside the container */}
               <div
-                className={`block md:hidden absolute bottom-0 left-0 right-0 bg-white/80 dark:bg-[#131313]/80 backdrop-blur-xl border-t border-gray-200 dark:border-white/10 flex flex-col transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] rounded-xl shadow-[0_-12px_40px_rgba(0,0,0,0.1)] dark:shadow-[0_-12px_40px_rgba(0,0,0,0.5)] z-20 ${isQuestionPanelOpen ? 'h-[60%]' : 'h-[60px]'
+                className={`block md:hidden absolute bottom-0 left-0 right-0 bg-white/80 dark:bg-surface/80 backdrop-blur-xl border-t border-gray-200 dark:border-white/10 flex flex-col transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] rounded-xl shadow-[0_-12px_40px_rgba(0,0,0,0.1)] dark:shadow-[0_-12px_40px_rgba(0,0,0,0.5)] z-20 ${isQuestionPanelOpen ? 'h-[60%]' : 'h-[60px]'
                   }`}
               >
                 <div className="p-4 flex flex-col h-full">
@@ -991,7 +991,7 @@ function CreateQuizContent() {
                         Add question
                       </button>
                       <button
-                        className="w-full h-9 shrink-0 border border-gray-200 dark:border-white/10 px-3 text-sm bg-gray-50 dark:bg-[#131313] text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-all font-medium flex items-center justify-center rounded-lg"
+                        className="w-full h-9 shrink-0 border border-gray-200 dark:border-white/10 px-3 text-sm bg-gray-50 dark:bg-surface text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-raised/60 transition-all font-medium flex items-center justify-center rounded-lg"
                         onClick={() => {
                           setJsonInput(JSON.stringify(questions, null, 2));
                           setIsQuestionPanelOpen(false);
@@ -1015,7 +1015,7 @@ function CreateQuizContent() {
           <div className="flex flex-col gap-4 p-4 sm:p-5">
             <div className="flex gap-2">
               <button
-                className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap px-3.5 border border-gray-300 dark:border-white/10 text-sm font-medium bg-gray-50 dark:bg-[#131313] text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors rounded-lg"
+                className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap px-3.5 border border-gray-300 dark:border-white/10 text-sm font-medium bg-gray-50 dark:bg-surface text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-raised/60 transition-colors rounded-lg"
                 onClick={() => {
                   const prompt = `Here is the current set of questions in my quiz format. 
 Please generate new questions and add them to this array, maintaining the exact same JSON structure.
@@ -1107,7 +1107,7 @@ Give me the final combined JSON array with the new questions added:`;
                   }
                 }}
               >
-                Replace & Apply JSON
+                Replace & apply JSON
               </button>
             </div>
           </div>
@@ -1467,7 +1467,7 @@ Give me the final combined JSON array with the new questions added:`;
 
             {/* Modal Footer */}
             {generatedQuestions.length > 0 && !isGenerating && (
-              <div className="sticky bottom-0 border-t border-gray-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-[#131313] sm:px-5">
+              <div className="sticky bottom-0 border-t border-gray-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-surface sm:px-5">
                 <div className="flex items-center gap-2">
                   {/* Generate New */}
                   <button
