@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
 import { showPointsPopup } from "@/components/PointsPopup";
@@ -14,18 +14,34 @@ import {
 
 export type ClaimOutcome = "claimed" | "cancelled" | "expired" | "failed";
 
+const CLAIMED_EVENT = "zg:reward-claimed";
+
 /**
  * Claim a reward from the inbox, the same way from the bell and the Inbox page. When the credits
  * won't all fit in the bank it asks first, saying how many fit and how many are lost; an expired
- * reward says so. What was added shows in the "+N" pop-up, and both balances refresh.
+ * reward says so.
+ *
+ * `claiming` is the reward being claimed, until both balances on screen include it; only then does
+ * the "+N" pop-up show and `onClaimed` run. `onClaimed` also runs for rewards claimed elsewhere on
+ * the page (the bell, while the Inbox is open), so no list keeps offering one that is gone.
  */
-export function useClaimReward() {
+export function useClaimReward(onClaimed: (id: string) => void) {
   const { refreshPoints } = useAuth();
   const { showToast, showDialog, showErrorToast } = useToast();
   const refreshCredits = useRefreshCredits();
+  const [claiming, setClaiming] = useState<string | null>(null);
 
-  return useCallback(
+  const latest = useRef(onClaimed);
+  latest.current = onClaimed;
+  useEffect(() => {
+    const listener = (e: Event) => latest.current((e as CustomEvent<string>).detail);
+    window.addEventListener(CLAIMED_EVENT, listener);
+    return () => window.removeEventListener(CLAIMED_EVENT, listener);
+  }, []);
+
+  const claim = useCallback(
     async (n: Pick<Notification, "_id" | "points" | "credits">): Promise<ClaimOutcome> => {
+      setClaiming(n._id);
       const run = (acceptOverflow: boolean) => notificationService.claimPoints(n._id, { acceptOverflow });
       try {
         let res;
@@ -47,12 +63,12 @@ export function useClaimReward() {
           res = await run(true);
         }
 
+        await Promise.all([refreshCredits(), refreshPoints()]);
         showPointsPopup(res.pointsAdded, { credits: res.creditsAdded });
+        window.dispatchEvent(new CustomEvent(CLAIMED_EVENT, { detail: n._id }));
         if ((n.credits ?? 0) > 0 && !(res.creditsAdded > 0)) {
           showToast("Your bank was full, so no AI credits were added", "info");
         }
-        refreshCredits();
-        await refreshPoints();
         return "claimed";
       } catch (e) {
         if (e instanceof RewardExpiredError) {
@@ -61,8 +77,12 @@ export function useClaimReward() {
         }
         showErrorToast(e);
         return "failed";
+      } finally {
+        setClaiming(null);
       }
     },
     [refreshPoints, showDialog, showToast, showErrorToast, refreshCredits],
   );
+
+  return { claim, claiming };
 }

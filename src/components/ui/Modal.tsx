@@ -23,6 +23,8 @@ interface ModalProps {
   busy?: boolean;
   /** Close on a click outside the panel. Off by default so forms don't lose input. */
   closeOnBackdrop?: boolean;
+  /** Buttons along the bottom, always in view: the first at the left edge, the last at the right */
+  footer?: React.ReactNode;
 }
 
 const CLOSE_MS = 150; // matches zg-dialog-out in globals.css
@@ -35,7 +37,7 @@ export const useModalClose = () => useContext(ModalCloseContext);
  * Centred dialog over the page content (below the top bar, right of the sidebar). It pops in
  * (`.zg-dialog` in globals.css) and, when closed with the X or a click outside, fades out first.
  */
-export default function Modal({ title, onClose, children, size = "max-w-md", busy, closeOnBackdrop }: ModalProps) {
+export default function Modal({ title, onClose, children, size = "max-w-md", busy, closeOnBackdrop, footer }: ModalProps) {
   const titleId = useId();
   const [closing, setClosing] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -75,9 +77,14 @@ export default function Modal({ title, onClose, children, size = "max-w-md", bus
             <X size={16} />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <ModalCloseContext.Provider value={close}>{children}</ModalCloseContext.Provider>
-        </div>
+        <ModalCloseContext.Provider value={close}>
+          <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+          {footer && (
+            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-gray-100 bg-gray-50/70 px-5 py-3 dark:border-white/[0.06] dark:bg-white/[0.02] sm:px-6">
+              {footer}
+            </div>
+          )}
+        </ModalCloseContext.Provider>
       </div>
     </div>
   );

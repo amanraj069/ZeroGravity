@@ -6,6 +6,7 @@ interface CreditIconProps {
   inverted?: boolean;
   /** Rendered size in px */
   size?: number;
+  /** Its name, also shown on hover. Pass "" where the text beside it already says it */
   title?: string;
 }
 
@@ -23,11 +24,10 @@ export function CreditIcon({ className = "", size = 16, title = "AI credits", in
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      role="img"
-      aria-label={title}
+      {...(title ? { role: "img", "aria-label": title } : { "aria-hidden": true })}
       className={`inline-block shrink-0 ${className}`}
     >
-      <title>{title}</title>
+      {title && <title>{title}</title>}
       {/* Token: a rim, then the face */}
       <circle cx="12" cy="12" r="11" className={c.rim} />
       <circle cx="12" cy="12" r="9.25" className={c.face} />

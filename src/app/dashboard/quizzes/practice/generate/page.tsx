@@ -545,7 +545,7 @@ function AgentModeInfo({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          className="fixed inset-0 left-[var(--shell-left)] z-50 flex items-center justify-center bg-black/50 px-6 pb-4 pt-[88px] backdrop-blur-sm sm:px-4 sm:pt-[80px]"
+          className="fixed inset-0 left-[var(--shell-left)] z-50 flex items-center justify-center bg-black/50 px-[10vw] pb-4 pt-[88px] backdrop-blur-sm sm:px-4 sm:pt-[80px]"
           onClick={onClose}
         >
           <motion.div

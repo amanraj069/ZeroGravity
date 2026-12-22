@@ -6,6 +6,7 @@ import {
   ArrowRight,
   ArrowUpDown,
   BarChart3,
+  Bold,
   Brain,
   Calendar,
   Check,
@@ -19,10 +20,19 @@ import {
   Flame,
   Folder,
   FolderOpen,
+  Heading1,
+  Heading2,
+  Image as ImageIcon,
   Info,
+  Italic,
+  Link2,
+  List,
+  ListChecks,
+  ListOrdered,
   Lock,
   Palette,
   Pencil,
+  Quote,
   Search,
   Settings,
   Share2,
@@ -32,9 +42,11 @@ import {
   SlidersHorizontal,
   Sparkles,
   Star,
+  Table,
   Target,
   Trash2,
   Trophy,
+  Underline,
   User,
   X,
   type LucideIcon,
@@ -818,6 +830,48 @@ function VisitorsArt() {
   );
 }
 
+/** One open note: its title row, the editor's toolbar and a page of text. No words: it stands for someone's own note. */
+function NoteArt() {
+  const tools = [Bold, Italic, Underline, null, Heading1, Heading2, null, List, ListOrdered, ListChecks, null, Quote, Link2, ImageIcon, Table];
+  const bullet = <i className="h-1.5 w-1.5 shrink-0 rounded-full bg-gray-300 dark:bg-white/20" />;
+  return (
+    <div>
+      <div className="flex h-8 items-center gap-3 pb-3">
+        <ChevronLeft className="h-4 w-4 shrink-0 text-gray-400 dark:text-white/40" />
+        <Line w="9rem" h="h-2.5" />
+        <span className="ml-auto flex items-center gap-2.5">
+          <span className="h-5 w-5 rounded-full bg-gray-200 dark:bg-white/[0.12]" />
+          <Btn>
+            <Share2 className={icon} /> Share
+          </Btn>
+          <Star className="h-3.5 w-3.5 text-gray-400 dark:text-white/35" />
+        </span>
+      </div>
+      <div className="-mx-7 flex h-9 items-center gap-3.5 border-y border-gray-200 px-7 text-gray-400 dark:border-white/[0.07] dark:text-white/35">
+        {tools.map((Tool, i) =>
+          Tool ? <Tool key={i} className="h-3.5 w-3.5 shrink-0" /> : <i key={i} className="h-3.5 w-px bg-gray-200 dark:bg-white/10" />,
+        )}
+      </div>
+      <div className="space-y-3.5 pt-6">
+        <Line w="38%" h="h-3.5" />
+        <Line w="94%" />
+        <Line w="88%" />
+        <Line w="61%" />
+        <div className="space-y-3.5 pt-2">
+          {["46%", "57%", "39%"].map((w) => (
+            <span key={w} className="flex items-center gap-3 pl-1">
+              {bullet}
+              <Line w={w} soft />
+            </span>
+          ))}
+        </div>
+        <Line w="91%" />
+        <Line w="72%" />
+      </div>
+    </div>
+  );
+}
+
 interface LockedSection {
   match: string;
   title: string;
@@ -839,6 +893,8 @@ const SECTIONS: LockedSection[] = [
   { match: "/settings", title: "Make it yours", blurb: "Themes, start page, privacy and more, saved to your account.", Art: SettingsArt },
 ];
 
+const ONE_NOTE = /^\/dashboard\/notes\/[^/]+\/?$/;
+
 const sectionFor = (pathname: string) =>
   SECTIONS.find((s) => pathname === s.match || pathname.startsWith(`${s.match}/`)) ?? SECTIONS[5];
 
@@ -855,9 +911,23 @@ const FADE = {
   WebkitMaskImage: "linear-gradient(to bottom, #000 38%, rgba(0,0,0,0.55) 66%, transparent 94%)",
 } as const;
 
-/** The content area for a locked section when signed out */
-export default function LockedPage({ pathname }: { pathname: string }) {
-  const { title, blurb, Art } = sectionFor(pathname);
+/**
+ * The content area for a locked section when signed out. `title`, `blurb` and `actions` (the
+ * buttons) replace the section's own, for a page only some people can open.
+ */
+export default function LockedPage({
+  pathname,
+  title,
+  blurb,
+  actions,
+}: {
+  pathname: string;
+  title?: string;
+  blurb?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  const section = sectionFor(pathname);
+  const Art = ONE_NOTE.test(pathname) ? NoteArt : section.Art;
   const frameRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
 
@@ -901,17 +971,21 @@ export default function LockedPage({ pathname }: { pathname: string }) {
           </div>
 
           <div className="mt-10 text-center">
-            <h1 className="text-[22px] font-light text-black dark:text-white sm:text-3xl">{title}</h1>
+            <h1 className="text-balance text-[22px] font-light text-black dark:text-white sm:text-3xl">{title ?? section.title}</h1>
             <p className="mx-auto mt-2 max-w-md text-balance text-sm leading-relaxed text-gray-500 dark:text-gray-400 sm:text-base">
-              {blurb}
+              {blurb ?? section.blurb}
             </p>
             <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
-              <Link href={withNext("/signup", pathname)} className={`${modalButtonPrimary} sm:min-w-[11rem]`}>
-                Create a free account
-              </Link>
-              <Link href={withNext("/login", pathname)} className={`${modalButtonSecondary} sm:min-w-[7rem]`}>
-                Log in
-              </Link>
+              {actions ?? (
+                <>
+                  <Link href={withNext("/signup", pathname)} className={`${modalButtonPrimary} sm:min-w-[11rem]`}>
+                    Create a free account
+                  </Link>
+                  <Link href={withNext("/login", pathname)} className={`${modalButtonSecondary} sm:min-w-[7rem]`}>
+                    Log in
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

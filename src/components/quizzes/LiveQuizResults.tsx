@@ -395,7 +395,8 @@ function AnswerReport({ row, questions, onClose }: { row: ResultRow; questions: 
           return (
             <div
               key={q.questionId || idx}
-              className="rounded-lg border border-gray-200 bg-white p-3 dark:border-white/10 dark:bg-[#131313] sm:p-4"
+              // An odd last question takes the whole row
+              className="flex flex-col rounded-lg border border-gray-200 bg-white p-3 dark:border-white/10 dark:bg-[#131313] sm:p-4 md:last:odd:col-span-2"
             >
               <div className="flex items-start gap-2.5">
                 <span
@@ -435,7 +436,7 @@ function AnswerReport({ row, questions, onClose }: { row: ResultRow; questions: 
                 })}
               </ul>
 
-              <p className={`${metaText} mt-2.5 flex items-center gap-3 pl-0.5`}>
+              <p className={`${metaText} mt-auto flex items-center gap-3 pl-0.5 pt-2.5`}>
                 <span className={MARK_TEXT[state]}>
                   {MARK_LABEL[state]}
                 </span>

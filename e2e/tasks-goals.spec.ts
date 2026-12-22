@@ -28,6 +28,24 @@ test.describe("daily tasks", () => {
     watch.expectClean();
   });
 
+  test("with nothing yet, tasks and goals offer the same two ways to start, in the same place", async ({ page }) => {
+    await mockApp(page);
+    const start = async (tab: string, create: string) => {
+      await page.goto(`/dashboard/goals?tab=${tab}`);
+      const byHand = page.getByRole("button", { name: create });
+      const withAi = page.getByRole("button", { name: "Plan with AI" });
+      await expect(byHand).toBeVisible();
+      await expect(withAi).toBeVisible();
+      const panel = byHand.locator("xpath=ancestor::div[contains(@class,'rounded-xl')][1]");
+      return { height: (await panel.boundingBox())!.height, withAi };
+    };
+    const goals = await start("all", "Create Goal");
+    const tasks = await start("daily", "Create Task");
+    expect(tasks.height).toBe(goals.height);
+    await tasks.withAi.click();
+    await expect(page.getByRole("dialog", { name: /planner/i })).toBeVisible();
+  });
+
   test("creating a task sends it and shows it in today's list", async ({ page }) => {
     const watch = watchErrors(page);
     const api = await mockApp(page);

@@ -193,6 +193,10 @@ export const API_ENDPOINTS = {
     /** Who a note is shared with */
     PEOPLE: (id: string) => `${API_BASE_URL}/api/notes/${id}/people`,
     LEAVE: (id: string) => `${API_BASE_URL}/api/notes/${id}/people/me`,
+    /** What anyone with a note's link may do */
+    LINK: (id: string) => `${API_BASE_URL}/api/notes/${id}/link`,
+    /** A note open to anyone with its link, read without an account */
+    PUBLIC: (id: string) => `${API_BASE_URL}/api/notes/${id}/public`,
     GET: (id: string) => `${API_BASE_URL}/api/notes/${id}`,
     CREATE: `${API_BASE_URL}/api/notes`,
     UPDATE: (id: string) => `${API_BASE_URL}/api/notes/${id}`,

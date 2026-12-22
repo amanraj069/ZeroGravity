@@ -10,7 +10,7 @@ import {
 import Link from "next/link";
 import { useVisibleInterval } from "@/hooks/useVisibleInterval";
 import StreakFlame from "@/components/StreakFlame";
-import { announcePopover, topbarPopoverPlacement, useClosesWithOtherPopovers } from "@/lib/topbarPopover";
+import { announcePopover, topbarPopoverArrow, topbarPopoverPlacement, useClosesWithOtherPopovers } from "@/lib/topbarPopover";
 
 export default function StreakIcon() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
@@ -140,11 +140,11 @@ export default function StreakIcon() {
 
   return (
     <div
-      className="relative"
       ref={tooltipRef}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
+      <div className="relative">
       <Link
         href="/dashboard/goals"
         className="streak-icon-btn relative flex items-center gap-1 p-2 rounded-lg transition-colors hover:bg-gray-100 dark:hover:bg-white/[0.04]"
@@ -170,16 +170,16 @@ export default function StreakIcon() {
         </span>
       </Link>
 
+      {showTooltip && <div aria-hidden className={`streak-tooltip-enter ${topbarPopoverArrow}`} />}
+      </div>
+
       {/* Tooltip */}
       {showTooltip && (
         <div
-          className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 w-52 bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 shadow-lg z-50 p-3 rounded-xl streak-tooltip-enter max-sm:translate-x-0 ${topbarPopoverPlacement}`}
+          className={`w-52 max-sm:w-[min(18rem,60vw)] bg-white dark:bg-[#131313] border border-gray-200 dark:border-white/10 shadow-xl p-3 rounded-xl streak-tooltip-enter ${topbarPopoverPlacement}`}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
-          {/* Arrow */}
-          <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 bg-white dark:bg-[#131313] border-l border-t border-gray-200 dark:border-white/10 max-sm:hidden" />
-
           <div className="relative">
             {/* Streak Header */}
             <div className="flex items-center gap-2 mb-2.5">

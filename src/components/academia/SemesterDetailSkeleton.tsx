@@ -8,9 +8,9 @@ export function CoursesListSkeleton() {
       {[...Array(4)].map((_, i) => (
         <div
           key={i}
-          className="border border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010] shadow-sm rounded-xl p-4 sm:p-5"
+          className="border border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010] shadow-sm rounded-xl px-4 py-5 sm:px-5 sm:py-6"
         >
-          <div className="flex items-start justify-between mb-3 sm:mb-4">
+          <div className="flex items-start justify-between">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3 mb-3">
                 {/* Course Name Skeleton */}

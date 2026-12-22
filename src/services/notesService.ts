@@ -2,6 +2,8 @@ import { API_ENDPOINTS, apiCallWithAuth } from "@/config/api";
 
 /** What someone may do with a note. A viewer reads; an editor changes its title and text. */
 export type NoteRole = "owner" | "editor" | "viewer";
+/** What anyone with a note's link may do; null means the link only works for people added to it */
+export type LinkRole = "editor" | "viewer" | null;
 
 /** Someone as shown beside a note they own or can open */
 export interface NoteUser {
@@ -25,14 +27,27 @@ export interface Note {
   role?: NoteRole;
   /** Your own notes: how many people it is shared with */
   sharedCount?: number;
+  /** Your own notes: what anyone with the link may do */
+  linkRole?: LinkRole;
   /** Notes shared with you: whose it is */
-  owner?: NoteUser | null;
+  owner?: Pick<NoteUser, "name" | "profilePicture"> | null;
+  /** Someone else's note you weren't added to: opened by its link, so it isn't in your lists */
+  viaLink?: boolean;
   /** Set on this device when a fetch brought text that differs from what was here */
   loadedAt?: number;
 }
 
 /** Someone else's note, shared with you */
 export const isSharedWithMe = (note: Pick<Note, "role">) => !!note.role && note.role !== "owner";
+
+/** Who else can open one of your notes, in a few words ("" when nobody can) */
+export const sharingSummary = ({ sharedCount, linkRole }: Pick<Note, "sharedCount" | "linkRole">) =>
+  [
+    sharedCount ? `Shared with ${sharedCount} ${sharedCount === 1 ? "person" : "people"}` : "",
+    linkRole ? `${sharedCount ? "anyone" : "Anyone"} with the link can ${linkRole === "editor" ? "edit" : "view"}` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
 
 /** Someone a note is shared with. `pending`: invited, but has no account with that email yet. */
 export interface NoteAccess extends Partial<NoteUser> {
@@ -214,7 +229,7 @@ export async function emptyTrash(): Promise<number> {
 
 // ─── Sharing ─────────────────────────────────────────────────
 
-type PeopleAnswer = { success: boolean; data: NoteAccess[]; invited?: boolean; emailed?: boolean };
+type PeopleAnswer = { success: boolean; data: NoteAccess[]; linkRole?: LinkRole; invited?: boolean; emailed?: boolean };
 
 async function changePeople(id: string, method: string, body?: { email: string; role?: string }): Promise<PeopleAnswer> {
   const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.PEOPLE(id), {
@@ -224,7 +239,8 @@ async function changePeople(id: string, method: string, body?: { email: string; 
   return answer<PeopleAnswer>(res);
 }
 
-export const fetchNotePeople = async (id: string) => (await changePeople(id, "GET")).data;
+/** Who can open a note: `data`, the people added to it, and `linkRole`, anyone with the link */
+export const fetchNoteAccess = (id: string) => changePeople(id, "GET");
 
 /** `invited`: they have no account yet, so they were sent an email (`emailed` says if it went out) */
 export const shareNote = (id: string, email: string, role: NoteAccess["role"]) =>
@@ -234,6 +250,18 @@ export const changeNoteRole = async (id: string, email: string, role: NoteAccess
   (await changePeople(id, "PATCH", { email, role })).data;
 
 export const unshareNote = async (id: string, email: string) => (await changePeople(id, "DELETE", { email })).data;
+
+export async function setNoteLinkRole(id: string, role: LinkRole): Promise<void> {
+  const res = await apiCallWithAuth(fromThisTab(API_ENDPOINTS.NOTES.LINK(id)), { method: "PATCH", body: JSON.stringify({ role }) });
+  await answer(res);
+}
+
+/** A note its owner opened to anyone with the link, for someone who isn't signed in */
+export async function fetchPublicNote(id: string): Promise<Note> {
+  const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.PUBLIC(id));
+  const { data } = await answer<{ success: boolean; data: Omit<Note, "category" | "favorite" | "trash" | "createdAt" | "updatedAt"> }>(res);
+  return { category: null, favorite: false, trash: false, createdAt: data.lastUpdatedDate, updatedAt: data.lastUpdatedDate, ...data };
+}
 
 /** Take someone else's note off your list */
 export async function leaveNote(id: string): Promise<void> {

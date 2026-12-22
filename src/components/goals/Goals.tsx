@@ -26,8 +26,9 @@ import { useToast } from "@/contexts/ToastContext";
 import { useGoals, useToggleGoalCompletion, useToggleMilestoneCompletion, useDeleteGoal, useCreateGoal, useUpdateGoal } from "@/hooks/useGoals";
 import { Goal, CreateGoalData, GoalDraft, UpdateGoalData } from "@/services/goalsService";
 import GoalsSkeleton from "./GoalsSkeleton";
+import PlannerEmpty from "./PlannerEmpty";
 import SlidingTabs from "@/components/ui/SlidingTabs";
-import { btnPrimary, emptyTitle, chip, chipTone, priorityChip } from "@/lib/ui";
+import { btnPrimary, chip, chipTone, priorityChip } from "@/lib/ui";
 
 type FilterType =
   | "current"
@@ -386,47 +387,25 @@ const Goals: React.FC = () => {
         {/* Mobile-optimized Goals Display */}
         <div className="space-y-4">
           {filteredGoals.length === 0 ? (
-            <div className="bg-white dark:bg-[#1a1a1a] flex flex-col items-center justify-center min-h-[calc(100dvh-300px)] py-12 pb-16 px-4 text-center shadow-sm relative mt-4 rounded-xl">
-              {/* Dark mode hint - only show in light mode */}
+            <PlannerEmpty
+              image="/goals/dGoals.png"
+              title={activeFilter === "current" ? "No current goals" : "No goals created yet"}
+              createLabel="Create Goal"
+              onCreate={() => {
+                setGoalDraft(null);
+                setShowAddGoal(true);
+              }}
+              onPlan={openGoalPlanner}
+              formOpen={showAddGoal}
+            >
+              {/* The picture's clouds are white: they only show on the dark background */}
               {theme === "light" && (
-                <div className="absolute top-4 right-4 text-xs text-gray-400 flex items-center gap-1">
+                <div className="absolute right-4 top-4 flex items-center gap-1 text-xs text-gray-400">
                   <span>🌙</span>
                   <span>Turn on dark mode to see the clouds</span>
                 </div>
               )}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/goals/dGoals.png"
-                alt="No goals yet"
-                className="w-full max-w-[240px] sm:max-w-[320px] h-auto object-contain mx-auto mb-4"
-                draggable={false}
-              />
-              <h3 className={`${emptyTitle} mb-4`}>
-                {activeFilter === "current"
-                  ? "No current goals"
-                  : "No goals created yet"}
-              </h3>
-              {!showAddGoal && (
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <button
-                    onClick={() => {
-                      setGoalDraft(null);
-                      setShowAddGoal(true);
-                    }}
-                    className={btnPrimary}
-                  >
-                    Create Goal
-                  </button>
-                  <button
-                    onClick={openGoalPlanner}
-                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-white/10 dark:text-gray-200 dark:hover:bg-white/[0.05]"
-                  >
-                    <Sparkles className="h-4 w-4" />
-                    Plan with AI
-                  </button>
-                </div>
-              )}
-            </div>
+            </PlannerEmpty>
           ) : (
             filteredGoals.map((goal) => (
               <div

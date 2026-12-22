@@ -33,7 +33,8 @@ interface NotificationRowProps {
   n: Notification;
   /** Already formatted ("2h ago", "May 25"). */
   time: string;
-  claiming?: boolean;
+  /** The reward being claimed right now, in this row or another; one at a time */
+  claiming?: string | null;
   onRead: (id: string) => void;
   onClaim: (id: string) => void;
   /** "Open" was followed to the page this is about (the bell closes its popover) */
@@ -46,7 +47,7 @@ interface NotificationRowProps {
  * One notification: kind icon (with a red dot while unread), title and message, and on the
  * right the time with the action under it. Shared by the Inbox page and the bell popover.
  */
-export default function NotificationRow({ n, time, claiming = false, onRead, onClaim, onOpen, compact = false }: NotificationRowProps) {
+export default function NotificationRow({ n, time, claiming = null, onRead, onClaim, onOpen, compact = false }: NotificationRowProps) {
   const kind = kindOf(n);
   const Icon = kind.icon;
   const credits = n.credits ?? 0;
@@ -54,6 +55,7 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
   const expired = hasReward && !n.isClaimed && isExpired(n);
   const canClaim = hasReward && !n.isClaimed && !expired;
   const claimed = hasReward && n.isClaimed;
+  const claimingThis = claiming === n._id;
   // The page this is about, e.g. a note someone shared with you. Only ever a page of this app.
   const link = typeof n.metadata?.link === "string" && /^\/(?!\/)/.test(n.metadata.link) ? n.metadata.link : null;
 
@@ -65,13 +67,14 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
         e.stopPropagation();
         onClaim(n._id);
       }}
-      disabled={claiming}
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-gray-900 font-medium text-white transition-all hover:bg-gray-800 active:scale-[0.98] disabled:opacity-60 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100 ${
-        compact ? "h-7 px-2.5 text-xs" : "h-8 px-3 text-xs"
-      }`}
+      disabled={!!claiming}
+      aria-busy={claimingThis}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-gray-900 font-medium text-white transition-all enabled:hover:bg-gray-800 enabled:active:scale-[0.98] dark:bg-white dark:text-gray-900 dark:enabled:hover:bg-gray-100 ${
+        claimingThis ? "cursor-progress" : "disabled:opacity-50"
+      } ${compact ? "h-7 px-2.5 text-xs" : "h-8 px-3 text-xs"}`}
     >
-      {claiming && <Loader2 size={13} className="animate-spin" />}
-      Claim
+      {claimingThis && <Loader2 size={13} className="animate-spin" />}
+      {claimingThis ? "Claiming" : "Claim"}
       <RewardAmounts points={n.points} credits={credits} inverted />
     </button>
   ) : null;

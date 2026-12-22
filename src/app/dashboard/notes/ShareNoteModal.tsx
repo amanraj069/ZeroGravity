@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Link2, Loader2, X } from "lucide-react";
-import Modal, { modalButtonPrimary, modalButtonSecondary, modalField, modalFieldError } from "@/components/ui/Modal";
-import { btnIcon, emptyText, metaText } from "@/lib/ui";
+import { Check, ChevronDown, Globe, Link2, Loader2, Lock } from "lucide-react";
+import Modal, { modalButtonPrimary, modalButtonSecondary, modalField, modalFieldError, useModalClose } from "@/components/ui/Modal";
+import { emptyText, metaText } from "@/lib/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
 import {
   changeNoteRole,
-  fetchNotePeople,
+  fetchNoteAccess,
   noteErrorText,
+  setNoteLinkRole,
   shareNote,
   unshareNote,
+  type LinkRole,
   type Note,
   type NoteAccess,
 } from "@/services/notesService";
@@ -19,47 +21,110 @@ import PersonPicture from "./components/PersonPicture";
 
 type Role = NoteAccess["role"];
 
+/** The heading over each of the dialog's three parts */
+const sectionLabel = "text-sm font-medium text-gray-900 dark:text-white";
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function RolePicker({
+const ROLES = { editor: "Can edit", viewer: "Can view" };
+
+/**
+ * A dropdown that reads as plain words with an arrow right after them, whatever its longest choice
+ * is, so every one in the dialog lines up. The real select lies on top, unseen.
+ */
+function Picker<T extends string>({
   value,
+  options,
   onChange,
   label,
   disabled,
   className = "",
 }: {
-  value: Role;
-  onChange: (role: Role) => void;
+  value: T;
+  options: Partial<Record<T, string>>;
+  onChange: (value: T) => void;
   label: string;
   disabled?: boolean;
   className?: string;
 }) {
   return (
-    <span className={`relative inline-flex shrink-0 items-center ${className}`}>
+    <span
+      className={`relative inline-flex shrink-0 items-center gap-1 rounded text-sm text-gray-900 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gray-400 dark:text-gray-100 dark:has-[:focus-visible]:ring-white/40 ${className}`}
+    >
+      <span aria-hidden>{options[value]}</span>
+      {/* The arrow is drawn 3px inside its box; this puts it on the dialog's right edge */}
+      <ChevronDown aria-hidden size={14} className="-mr-[3px] shrink-0 text-gray-400" />
       <select
         value={value}
-        onChange={(e) => onChange(e.target.value as Role)}
+        onChange={(e) => onChange(e.target.value as T)}
         aria-label={label}
         disabled={disabled}
-        className="h-full w-full cursor-pointer appearance-none !bg-transparent pl-3 pr-7 text-sm text-gray-700 outline-none disabled:opacity-60 dark:text-gray-200 dark:[color-scheme:dark]"
+        className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0 disabled:cursor-default dark:[color-scheme:dark]"
       >
-        <option value="editor">Can edit</option>
-        <option value="viewer">Can view</option>
+        {(Object.keys(options) as T[]).map((option) => (
+          <option key={option} value={option}>
+            {options[option]}
+          </option>
+        ))}
       </select>
-      <ChevronDown size={14} className="pointer-events-none absolute right-2 text-gray-400" />
     </span>
   );
 }
 
-/** Share one of your notes with people by email, and manage who can open it */
+/** What each link setting means, said under it */
+const LINK_MEANS = {
+  restricted: "Only people added here can open the link.",
+  viewer: "Anyone on the internet with the link can read it.",
+  editor: "Anyone with the link can read it, and edit it once logged in.",
+};
+
+/** Whether the note's link works for everyone or only the people added, as in Google Docs */
+function LinkAccess({ role, onChange }: { role: LinkRole; onChange: (role: LinkRole) => void }) {
+  const Icon = role ? Globe : Lock;
+  return (
+    <div className="flex items-start gap-3 py-2.5">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500 dark:bg-white/[0.06] dark:text-gray-300">
+        <Icon size={15} />
+      </span>
+      <div className="min-w-0 flex-1">
+        {/* The smallest phones can't fit both side by side */}
+        <div className="flex min-h-5 items-center justify-between gap-x-3 max-[379px]:flex-col max-[379px]:items-start max-[379px]:gap-y-1">
+          <Picker
+            value={role ? "anyone" : "restricted"}
+            options={{ restricted: "Restricted", anyone: "Anyone with the link" }}
+            onChange={(who) => onChange(who === "anyone" ? "viewer" : null)}
+            label="Who the link works for"
+          />
+          {role && <Picker value={role} options={ROLES} onChange={onChange} label="What anyone with the link can do" />}
+        </div>
+        <p className={`mt-0.5 text-balance ${metaText}`} aria-live="polite">
+          {LINK_MEANS[role ?? "restricted"]}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Closes the dialog. Steps back while an address is typed, so it isn't taken for "Share". */
+function DoneButton({ quiet }: { quiet: boolean }) {
+  const close = useModalClose();
+  return (
+    <button type="button" onClick={() => close?.()} className={`${quiet ? modalButtonSecondary : modalButtonPrimary} !h-9`}>
+      Done
+    </button>
+  );
+}
+
+/** Share one of your notes with people by email or by its link, and manage who can open it */
 export default function ShareNoteModal({
   note,
   onClose,
-  onCountChange,
+  onChange,
 }: {
-  note: Pick<Note, "_id" | "title">;
+  note: Pick<Note, "_id" | "title" | "linkRole">;
   onClose: () => void;
-  onCountChange: (count: number) => void;
+  /** Who can open the note changed: the note itself keeps the count and the link setting */
+  onChange: (sharing: Pick<Note, "sharedCount" | "linkRole">) => void;
 }) {
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -73,18 +138,43 @@ export default function ShareNoteModal({
   const [changing, setChanging] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const linkSaves = useRef<Promise<void>>(Promise.resolve());
+  const linkPicks = useRef(0);
+  /** What the server last had, to go back to if a change fails */
+  const savedLinkRole = useRef<LinkRole>(note.linkRole ?? null);
 
   const load = () => {
     setLoadError(false);
-    fetchNotePeople(note._id)
-      .then(setPeople)
+    fetchNoteAccess(note._id)
+      .then(({ data, linkRole }) => {
+        setPeople(data);
+        onChange({ sharedCount: data.length });
+        if (linkRole === undefined || linkPicks.current) return;
+        savedLinkRole.current = linkRole;
+        onChange({ linkRole });
+      })
       .catch(() => setLoadError(true));
   };
-  useEffect(load, [note._id]);
+  useEffect(load, [note._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const show = (next: NoteAccess[]) => {
     setPeople(next);
-    onCountChange(next.length);
+    onChange({ sharedCount: next.length });
+  };
+
+  // Shown at once. Changes are sent one after another, so the last one picked is the one that stays.
+  const changeLink = (linkRole: LinkRole) => {
+    const pick = ++linkPicks.current;
+    onChange({ linkRole });
+    linkSaves.current = linkSaves.current.then(async () => {
+      try {
+        await setNoteLinkRole(note._id, linkRole);
+        savedLinkRole.current = linkRole;
+      } catch (err) {
+        if (pick === linkPicks.current) onChange({ linkRole: savedLinkRole.current });
+        showToast(noteErrorText(err, "Couldn't change who the link works for. Please try again."), "error");
+      }
+    });
   };
 
   const share = async (e: React.FormEvent) => {
@@ -139,13 +229,27 @@ export default function ShareNoteModal({
   };
 
   return (
-    <Modal title="Share note" onClose={onClose} closeOnBackdrop={!email}>
-      <div className="px-5 pb-5 pt-4 sm:px-6">
+    <Modal
+      title="Share note"
+      onClose={onClose}
+      closeOnBackdrop={!email}
+      footer={
+        <>
+          {/* Wide enough for both labels, so it doesn't change size when clicked */}
+          <button type="button" onClick={() => void copyLink()} className={`${modalButtonSecondary} !h-9 min-w-[7.5rem]`}>
+            {copied ? <Check size={15} /> : <Link2 size={15} />}
+            {copied ? "Copied" : "Copy link"}
+          </button>
+          <DoneButton quiet={!!email.trim()} />
+        </>
+      }
+    >
+      <div className="px-5 pb-4 pt-4 sm:px-6">
         <form onSubmit={share} noValidate>
-          <label htmlFor="share-email" className={emptyText}>
-            Add people by email. Everyone sees changes as they are typed.
+          <label htmlFor="share-email" className={sectionLabel}>
+            Add people by email
           </label>
-          <div className="mt-3 flex flex-wrap gap-2 min-[420px]:flex-nowrap">
+          <div className="mt-2.5 flex flex-wrap gap-2 min-[420px]:flex-nowrap">
             <div
               className={`${modalField} flex min-w-0 !p-0 focus-within:border-gray-400 dark:focus-within:border-white/30 ${error ? modalFieldError : ""}`}
             >
@@ -165,11 +269,12 @@ export default function ShareNoteModal({
                 aria-describedby={error ? "share-error" : undefined}
                 className="min-w-0 flex-1 !bg-transparent px-3 text-sm outline-none"
               />
-              <RolePicker
+              <Picker
                 value={role}
+                options={ROLES}
                 onChange={setRole}
                 label="What they can do"
-                className="border-l border-gray-200 dark:border-white/10"
+                className="self-stretch !rounded-none border-l border-gray-200 px-3 dark:border-white/10"
               />
             </div>
             <button type="submit" disabled={sharing || !email.trim()} className={`${modalButtonPrimary} shrink-0 max-[419px]:w-full`}>
@@ -184,7 +289,7 @@ export default function ShareNoteModal({
           )}
         </form>
 
-        <h3 className="mb-1 mt-5 text-sm font-medium text-gray-900 dark:text-white">Who can open it</h3>
+        <h3 className={`mb-1 mt-5 ${sectionLabel}`}>Who can open it</h3>
         <ul className="divide-y divide-gray-100 dark:divide-white/[0.06]">
           <li className="flex items-center gap-3 py-2.5">
             <PersonPicture picture={user?.profilePicture} />
@@ -196,35 +301,32 @@ export default function ShareNoteModal({
           {people?.map((person) => (
             <li
               key={person.email}
-              className={`flex items-center gap-3 py-2.5 max-[419px]:items-start ${changing === person.email ? "opacity-60" : ""}`}
+              className={`flex items-center gap-3 py-2.5 ${changing === person.email ? "opacity-60" : ""}`}
             >
               <PersonPicture picture={person.profilePicture} />
-              {/* Small phones: what they can do goes under the name, so the address has room */}
-              <span className="flex min-w-0 flex-1 items-center gap-3 max-[419px]:flex-col max-[419px]:items-start max-[419px]:gap-0.5">
-                <span className="min-w-0 flex-1 max-[419px]:w-full max-[419px]:flex-none">
-                  <span className="block truncate text-sm text-gray-900 dark:text-white">{person.name || person.email}</span>
-                  <span className={`block truncate ${metaText}`}>
-                    {person.pending ? "Invited, hasn't joined yet" : person.email}
-                  </span>
+              {/* A long address takes a second line, from its @, so it can always be read in full */}
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                <span className="line-clamp-2 text-sm text-gray-900 dark:text-white">
+                  {person.name || (
+                    <>
+                      {person.email.split("@")[0]}
+                      <wbr />@{person.email.split("@")[1]}
+                    </>
+                  )}
                 </span>
-                <RolePicker
-                  value={person.role}
-                  disabled={changing !== null}
-                  onChange={(next) => void change(person, () => changeNoteRole(note._id, person.email, next))}
-                  label={`What ${person.name || person.email} can do`}
-                  className="h-8 max-[419px]:-ml-3 max-[419px]:h-7"
-                />
+                <span className={`line-clamp-2 ${metaText}`}>{person.pending ? "Hasn't joined yet" : person.email}</span>
               </span>
-              <button
-                type="button"
+              <Picker<Role | "remove">
+                value={person.role}
+                options={{ ...ROLES, remove: "Remove access" }}
                 disabled={changing !== null}
-                onClick={() => void change(person, () => unshareNote(note._id, person.email))}
-                aria-label={`Remove ${person.name || person.email}`}
-                title="Remove access"
-                className={`${btnIcon} -ml-2`}
-              >
-                <X size={16} />
-              </button>
+                onChange={(next) =>
+                  void change(person, () =>
+                    next === "remove" ? unshareNote(note._id, person.email) : changeNoteRole(note._id, person.email, next),
+                  )
+                }
+                label={`What ${person.name || person.email} can do`}
+              />
             </li>
           ))}
           {!people && !loadError && (
@@ -243,13 +345,13 @@ export default function ShareNoteModal({
           </p>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onClick={() => void copyLink()} className={modalButtonSecondary}>
-            {copied ? <Check size={15} /> : <Link2 size={15} />}
-            {copied ? "Copied" : "Copy link"}
-          </button>
-          <p className={`${metaText} min-w-0 flex-1`}>The link only works for people added here.</p>
-        </div>
+        {/* Undefined: a server from before links could be opened to anyone */}
+        {note.linkRole !== undefined && (
+          <>
+            <h3 className={`mb-1 mt-5 ${sectionLabel}`}>General access</h3>
+            <LinkAccess role={note.linkRole} onChange={changeLink} />
+          </>
+        )}
       </div>
     </Modal>
   );

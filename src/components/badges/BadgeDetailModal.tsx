@@ -79,7 +79,7 @@ export default function BadgeDetailModal({
       {badge && (
         <motion.div
           key={badge.id ?? "hidden"}
-          className="fixed bottom-0 left-[var(--shell-left)] right-0 top-14 z-[110] flex items-center justify-center bg-black/60 px-6 py-4 sm:p-4 sm:top-[64px]"
+          className="fixed bottom-0 left-[var(--shell-left)] right-0 top-14 z-[110] flex items-center justify-center bg-black/60 px-[10vw] py-4 sm:p-4 sm:top-[64px]"
           initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
           animate={{ opacity: 1, backdropFilter: "blur(8px)" }}
           exit={{ opacity: 0, backdropFilter: "blur(0px)" }}

@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { usePreferences } from "@/lib/preferences";
-import { isSharedWithMe, Note, NoteCategory } from "@/services/notesService";
+import { isSharedWithMe, Note, NoteCategory, sharingSummary } from "@/services/notesService";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import { SidebarView } from "./NotesApp";
 import PageHeader from "@/components/PageHeader";
@@ -17,6 +17,7 @@ import {
   ChevronDown,
   Search,
   FolderOpen,
+  Globe,
   Check,
   LogOut,
   RefreshCw,
@@ -512,17 +513,19 @@ export default function NotesGrid({
                             {note.category}
                           </span>
                         )}
-                        {(shared || !!note.sharedCount) && !isTrash && (
+                        {(shared || !!note.sharedCount || !!note.linkRole) && !isTrash && (
                           <span
                             className="flex min-w-0 items-center gap-1 text-[11px] text-gray-400 dark:text-gray-500"
                             title={
                               shared
                                 ? `Shared by ${note.owner?.name || "someone"}${note.role === "viewer" ? ", view only" : ""}`
-                                : `Shared with ${note.sharedCount} ${note.sharedCount === 1 ? "person" : "people"}`
+                                : sharingSummary(note)
                             }
                           >
-                            <Users size={12} className="shrink-0" />
-                            <span className="truncate tabular-nums">{shared ? note.owner?.name || "Shared" : note.sharedCount}</span>
+                            {!shared && note.linkRole ? <Globe size={12} className="shrink-0" /> : <Users size={12} className="shrink-0" />}
+                            <span className="truncate tabular-nums">
+                              {shared ? note.owner?.name || "Shared" : note.sharedCount || "Anyone"}
+                            </span>
                           </span>
                         )}
                       </div>

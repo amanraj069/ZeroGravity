@@ -16,6 +16,7 @@ import {
   calculateCGPA,
 } from "@/services/academiaService";
 import AcademiaSkeleton, { AcademiaGridSkeleton } from "@/components/academia/AcademiaSkeleton";
+import AddTile from "@/components/academia/AddTile";
 import { useNavigateTo } from "@/lib/useNavigateTo";
 import { btnSmSize } from "@/lib/ui";
 
@@ -564,7 +565,7 @@ export default function AcademiaPage() {
                               </p>
                             );
                           })()}
-                          <div className="flex items-center text-gray-400 dark:text-gray-500 group-hover:text-black dark:group-hover:text-white transition-colors text-xs">
+                          <div className="mt-auto flex items-center text-gray-400 dark:text-gray-500 group-hover:text-black dark:group-hover:text-white transition-colors text-xs">
                             <span className="mr-2">View Details</span>
                             <span className="transform group-hover:translate-x-1 transition-transform duration-300">
                               →
@@ -577,30 +578,13 @@ export default function AcademiaPage() {
                 ))}
               </AnimatePresence>
 
-              {/* Add Semester Button */}
-              <button
+              {/* Beside the last semester, or across the row when there is none beside it */}
+              <AddTile
+                label="Add semester"
                 onClick={handleAddSemester}
-                disabled={addingSemester}
-                className="border-2 border-dashed border-gray-200 dark:border-white/10 bg-white dark:bg-[#101010]/40 hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-[#1a1a1a] shadow-sm transition-all duration-300 press-soft hover:-translate-y-0.5 p-4 sm:p-5 flex items-center justify-center min-h-[111px] sm:min-h-[120px] disabled:opacity-50 disabled:cursor-not-allowed rounded-xl group/add"
-              >
-                {addingSemester ? (
-                  <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
-                    <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                    <span className="text-sm font-medium">Adding...</span>
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="w-10 h-10 rounded-full bg-gray-50 dark:bg-[#1a1a1a] flex items-center justify-center transition-colors border border-gray-200 dark:border-white/15 group-hover/add:border-gray-400 dark:group-hover/add:border-white/30">
-                      <span className="text-2xl text-gray-400 dark:text-gray-500 group-hover/add:text-black dark:group-hover/add:text-white transition-colors">
-                        +
-                      </span>
-                    </div>
-                    <span className="text-sm font-medium text-gray-400 dark:text-gray-500 group-hover/add:text-black dark:group-hover/add:text-white transition-colors">
-                      Add semester
-                    </span>
-                  </div>
-                )}
-              </button>
+                busy={addingSemester}
+                className={`min-h-[111px] sm:min-h-[120px] ${semesters.length % 2 === 0 ? "md:col-span-2 md:h-14 md:min-h-0" : ""}`}
+              />
             </div>
           </>
         )}

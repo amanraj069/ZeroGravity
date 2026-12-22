@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   Note,
@@ -32,6 +32,7 @@ import NotesSidebar from "./NotesSidebar";
 import NoteEditor from "./NoteEditor";
 import NotesGrid from "./NotesGrid";
 import NotesSkeleton from "./NotesSkeleton";
+import NoteUnavailable, { problemFrom, type NoteProblem } from "./NoteUnavailable";
 import { cleanNoteHtml } from "./extensions";
 import { useToast } from "@/contexts/ToastContext";
 import { getSocket } from "@/services/socketClient";
@@ -101,6 +102,12 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
   );
   const activeNoteIdRef = useRef(activeNoteId);
   activeNoteIdRef.current = activeNoteId;
+  // Why the note in the address isn't on screen, once that is known
+  const [blocked, setBlocked] = useState<{ id: string; problem: NoteProblem } | null>(null);
+  // Raised to ask for that note again
+  const [openAttempt, setOpenAttempt] = useState(0);
+  // Shared notes being taken off this list right here, which isn't news when the server says so
+  const leavingRef = useRef(new Set<string>());
   const [sidebarView, setSidebarView] = useState<SidebarView>(() => {
     const tab = searchParams.get("tab");
     return (tab && TAB_MAP[tab]) || "notes";
@@ -124,6 +131,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
 
   // ─── Derived ──────────────────────────────────────────────
   const activeNote = allNotes.find((n) => n._id === activeNoteId) ?? null;
+  const listedNotes = useMemo(() => allNotes.filter((n) => !n.viaLink), [allNotes]);
 
   // ─── Data loading ─────────────────────────────────────────
   /** A fetched note, keeping whatever is newer here: edits not saved yet, and the live text */
@@ -147,7 +155,10 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
       ]);
       setAllNotes((prev) => {
         const here = new Map(prev.map((n) => [n._id, n]));
-        return [...own, ...trashed, ...shared].map((n) => withLocalEdits(n, here.get(n._id)));
+        const listed = [...own, ...trashed, ...shared].map((n) => withLocalEdits(n, here.get(n._id)));
+        // A note opened by its link is in none of the lists, but stays on screen
+        const open = here.get(activeNoteIdRef.current ?? "");
+        return open?.viaLink && !listed.some((n) => n._id === open._id) ? [open, ...listed] : listed;
       });
       setCategories(cats);
       setLoadFailed(false);
@@ -191,6 +202,13 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     setActiveNoteId((open) => (open === id ? null : open));
   }, []);
 
+  /** Someone else's note can't be opened any more. If it is open, its place says so. */
+  const loseNote = useCallback((id: string) => {
+    pendingChangesRef.current.delete(id);
+    setAllNotes((prev) => prev.filter((n) => n._id !== id));
+    if (activeNoteIdRef.current === id) setBlocked({ id, problem: "ended" });
+  }, []);
+
   // ─── Changes made elsewhere (another tab or device, someone a note is shared with) ───
   useEffect(() => {
     const socket = getSocket();
@@ -224,8 +242,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
         setTimeout(() => void notificationService.getNotificationCount().catch(() => {}), 1500);
         return;
       }
-      if (activeNoteIdRef.current === noteId) showToast("This note isn't shared with you any more.", "info");
-      dropNote(noteId);
+      if (!leavingRef.current.has(noteId)) loseNote(noteId);
     };
     const onRefresh = ({ origin }: { origin?: string } = {}) => {
       if (origin !== TAB_ID) void reloadQuietly();
@@ -248,7 +265,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
       document.removeEventListener("visibilitychange", catchUp);
       previewTimers.forEach(clearTimeout);
     };
-  }, [dropNote, refetchNote, reloadQuietly, showToast]);
+  }, [dropNote, loseNote, refetchNote, reloadQuietly]);
 
   // ─── URL sync ─────────────────────────────────────────────
   // The open note's history entry sits right after the list it was opened from, so the back
@@ -305,13 +322,13 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
   }, [pathname, searchParams]);
 
   // Opening a note by its address: a trashed one opens from Trash and a shared one from Shared (so
-  // going back lands there). One that isn't listed yet may have just been shared, so it is asked for;
-  // if it no longer exists (deleted, or an old link) the list shows instead, replacing the dead
-  // address so Back doesn't keep returning to it.
+  // going back lands there). One that isn't listed yet may have just been shared, or be open to anyone
+  // with the link, so it is asked for; if it can't be opened, the page says why (NoteUnavailable).
   useEffect(() => {
     if (loading || !activeNoteId) return;
     const place = (note: Note) => {
       if (note.trash) setSidebarView("trash");
+      else if (note.viaLink) return;
       else if (isSharedWithMe(note)) setSidebarView((v) => (v === "favorites" ? v : "shared"));
     };
     const note = allNotesRef.current.find((n) => n._id === activeNoteId);
@@ -321,19 +338,20 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
       .then((found) => {
         if (left) return;
         setAllNotes((prev) => [found, ...prev.filter((n) => n._id !== found._id)]);
+        setBlocked(null);
         place(found);
       })
       .catch((err) => {
         if (left) return;
-        const missing = err instanceof NotesApiError && err.status < 500;
-        showToast(missing ? "That note doesn't exist or isn't shared with you." : "Couldn't open the note. Check your connection.", "error");
-        window.history.replaceState(null, "", listUrl(sidebarView, activeCategory));
-        setActiveNoteId(null);
+        setBlocked((before) => ({
+          id: activeNoteId,
+          problem: problemFrom(err, before?.id === activeNoteId ? before.problem : null),
+        }));
       });
     return () => {
       left = true;
     };
-  }, [loading, activeNoteId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [loading, activeNoteId, openAttempt]);
 
   // ─── Note actions ─────────────────────────────────────────
   const handleCreateNoteInCategory = useCallback(
@@ -477,14 +495,16 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     (id: string) => {
       refetchNote(id).catch((err) => {
         if (!(err instanceof NotesApiError) || err.status !== 404) return;
-        if (activeNoteIdRef.current === id) showToast("This note was deleted or isn't shared with you any more.", "info");
+        const note = allNotesRef.current.find((n) => n._id === id);
+        if (note && isSharedWithMe(note)) return loseNote(id);
+        if (activeNoteIdRef.current === id) showToast("This note was deleted.", "info");
         dropNote(id);
       });
     },
-    [refetchNote, dropNote, showToast],
+    [refetchNote, dropNote, loseNote, showToast],
   );
-  const handleSharedCount = useCallback((id: string, sharedCount: number) => {
-    setAllNotes((prev) => prev.map((n) => (n._id === id ? { ...n, sharedCount } : n)));
+  const handleSharing = useCallback((id: string, sharing: Pick<Note, "sharedCount" | "linkRole">) => {
+    setAllNotes((prev) => prev.map((n) => (n._id === id ? { ...n, ...sharing } : n)));
   }, []);
 
   // ─── Moving, deleting, starring ───────────────────────────
@@ -509,12 +529,15 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
           variant: "danger",
         });
         if (!confirmed) return;
+        leavingRef.current.add(id);
         try {
           await flushSaves();
           await leaveNote(id);
           dropNote(id);
         } catch (err) {
           actionFailed("remove the note", err);
+        } finally {
+          leavingRef.current.delete(id);
         }
         return;
       }
@@ -522,7 +545,9 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
         what: "note",
         name: noteTitle(id),
         toTrash: true,
-        detail: note?.sharedCount
+        detail: note?.linkRole
+          ? "Its link will stop working for everyone."
+          : note?.sharedCount
           ? `The ${note.sharedCount === 1 ? "person" : `${note.sharedCount} people`} it is shared with won't be able to open it.`
           : undefined,
       });
@@ -822,6 +847,30 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     return <NotesSkeleton isDocumentView={!!initialDocId} />;
   }
 
+  // The address names a note that isn't here: it is on its way, or can't be opened
+  if (activeNoteId && !activeNote) {
+    if (blocked?.id !== activeNoteId) return <NotesSkeleton isDocumentView />;
+    const askAgain = () => setOpenAttempt((n) => n + 1);
+    return (
+      <NoteUnavailable
+        noteId={activeNoteId}
+        problem={blocked.problem}
+        onRetry={() => {
+          setBlocked(null);
+          askAgain();
+          if (loadFailed) void reloadQuietly();
+        }}
+        onRecheck={askAgain}
+        onBack={() => {
+          // The list takes this address's place, so Back doesn't return to a note that won't open
+          window.history.replaceState(null, "", listUrl(sidebarView, activeCategory));
+          setActiveNoteId(null);
+          setBlocked(null);
+        }}
+      />
+    );
+  }
+
   const refreshLists = async () => {
     await flushSaves();
     try {
@@ -877,7 +926,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
                 onUpdateCategory={handleUpdateCategory}
                 onDeleteCategory={handleDeleteCategory}
                 onTogglePinCategory={handleTogglePinCategory}
-                allNotes={allNotes}
+                allNotes={listedNotes}
                 activeNoteId={activeNoteId}
                 onSelectNote={(id: string) => {
                   setActiveNoteId(id);
@@ -920,7 +969,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
             isSaved={isSaved}
             onRefresh={handleRefreshNote}
             onGone={handleGone}
-            onSharedCount={handleSharedCount}
+            onSharing={handleSharing}
             onToggleSidebar={() => setSidebarOpen((o) => !o)}
             sidebarOpen={sidebarOpen}
             onBack={handleBack}
@@ -932,7 +981,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
           />
         ) : (
           <NotesGrid
-            allNotes={allNotes}
+            allNotes={listedNotes}
             loadFailed={loadFailed}
             onRefresh={refreshLists}
             view={sidebarView}

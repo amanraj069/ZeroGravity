@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { isSharedWithMe, Note, NoteCategory, noteErrorText, uploadNoteImage } from "@/services/notesService";
+import { isSharedWithMe, Note, NoteCategory, noteErrorText, NotesApiError, sharingSummary, uploadNoteImage } from "@/services/notesService";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import { TableMenu } from "./components/TableToolbar";
 import LinkBubble from "./components/LinkBubble";
@@ -52,6 +52,7 @@ import {
   Plus,
   X,
   FolderOpen,
+  Globe,
   Undo2,
   Redo2,
   Superscript as SuperscriptIcon,
@@ -143,7 +144,8 @@ interface NoteEditorProps {
   onRefresh: (id: string) => Promise<void>;
   /** The note can't be opened any more: deleted, or no longer shared */
   onGone: (id: string) => void;
-  onSharedCount: (id: string, count: number) => void;
+  /** Who can open the note was changed here */
+  onSharing: (id: string, sharing: Pick<Note, "sharedCount" | "linkRole">) => void;
   onToggleSidebar: () => void;
   sidebarOpen: boolean;
   /** Back to the list the note was opened from */
@@ -155,6 +157,8 @@ interface NoteEditorProps {
   allNotes: Note[];
   /** Resolves to false when it couldn't be made */
   onCreateCategory: (name: string) => Promise<boolean>;
+  /** Signed out, reading a note by its link: there are no lists to go back to */
+  guest?: boolean;
 }
 
 export default function NoteEditor({
@@ -169,7 +173,7 @@ export default function NoteEditor({
   isSaved,
   onRefresh,
   onGone,
-  onSharedCount,
+  onSharing,
   onToggleSidebar,
   sidebarOpen,
   onBack,
@@ -178,6 +182,7 @@ export default function NoteEditor({
   isTrash,
   allNotes,
   onCreateCategory,
+  guest = false,
 }: NoteEditorProps) {
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const [newCatName, setNewCatName] = useState("");
@@ -407,8 +412,9 @@ export default function NoteEditor({
       await Promise.all([doc ? live.refresh() : undefined, onRefresh(note._id)]);
       setRefreshing("done");
       setTimeout(() => setRefreshing("no"), 1400);
-    } catch {
+    } catch (err) {
       setRefreshing("no");
+      if (err instanceof NotesApiError && err.status === 404) return onGone(note._id);
       showToast("Couldn't refresh. Check your connection.", "error");
     }
   };
@@ -770,7 +776,7 @@ export default function NoteEditor({
       <div className="flex items-center justify-between px-3 min-h-[42px] border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0a0a0a] flex-shrink-0">
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
           {/* Back to the list, then the notes panel: a tight pair, apart from the title */}
-          <div className="flex items-center flex-shrink-0">
+          {!guest && <div className="flex items-center flex-shrink-0">
             <button
               type="button"
               onClick={onBack}
@@ -792,7 +798,7 @@ export default function NoteEditor({
             >
               {sidebarOpen ? <PanelLeftClose size={16} /> : <PanelLeft size={16} />}
             </button>
-          </div>
+          </div>}
 
           <div className="relative min-w-0 flex-1 pr-2">
             <input
@@ -880,10 +886,10 @@ export default function NoteEditor({
               type="button"
               onClick={() => setShowShare(true)}
               className="flex items-center gap-1.5 rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/[0.06] dark:hover:text-white"
-              title={note.sharedCount ? `Shared with ${note.sharedCount} ${note.sharedCount === 1 ? "person" : "people"}` : "Share this note"}
+              title={sharingSummary(note) || "Share this note"}
               aria-label="Share this note"
             >
-              <UserPlus size={15} />
+              {note.linkRole ? <Globe size={15} /> : <UserPlus size={15} />}
               <span className="hidden text-xs font-medium sm:inline">Share</span>
               {!!note.sharedCount && <span className="text-xs tabular-nums">{note.sharedCount}</span>}
             </button>
@@ -989,7 +995,8 @@ export default function NoteEditor({
             </div>
           )}
 
-          {!isTrash && (
+          {/* Not on a note opened by its link: that one isn't in your lists */}
+          {!isTrash && !note.viaLink && (
             <button
               onClick={() => onToggleFavorite(note._id)}
               className="p-1.5 text-gray-400 hover:text-yellow-500 rounded transition-colors"
@@ -1038,7 +1045,7 @@ export default function NoteEditor({
             )}
           </div> */}
 
-          {!isTrash && (
+          {!isTrash && !note.viaLink && (
             <button
               onClick={() => onTrashNote(note._id)}
               className="p-1.5 text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 rounded transition-colors"
@@ -1671,15 +1678,18 @@ export default function NoteEditor({
       {/* Status bar */}
       <div className="flex items-center justify-between px-6 h-[33px] border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0a0a0a] text-[11px] text-gray-400 flex-shrink-0">
         <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
-          <span className={sharedWithMe ? "hidden sm:inline" : ""}>{charCount} chars</span>
-          <span className="text-gray-300 dark:text-gray-600">·</span>
-          <span>{wordCount} words</span>
+          {/* Phones: whose note it is matters more than its length */}
+          <span className={`items-center gap-2 ${sharedWithMe ? "hidden sm:flex" : "flex"}`}>
+            <span>{charCount} chars</span>
+            <span className="text-gray-300 dark:text-gray-600">·</span>
+            <span>{wordCount} words</span>
+          </span>
           {sharedWithMe && (
             <>
-              <span className="text-gray-300 dark:text-gray-600">·</span>
+              <span className="hidden text-gray-300 dark:text-gray-600 sm:inline">·</span>
               <span className="truncate">
                 {note.owner ? `Shared by ${note.owner.name}` : "Shared with you"}
-                {role === "viewer" && ", view only"}
+                {role === "viewer" && (guest && note.linkRole === "editor" ? ", log in to edit" : ", view only")}
               </span>
             </>
           )}
@@ -1698,7 +1708,7 @@ export default function NoteEditor({
         <ShareNoteModal
           note={note}
           onClose={() => setShowShare(false)}
-          onCountChange={(count) => onSharedCount(note._id, count)}
+          onChange={(sharing) => onSharing(note._id, sharing)}
         />
       )}
     </div>

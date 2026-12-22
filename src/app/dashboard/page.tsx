@@ -167,11 +167,9 @@ export default function Dashboard() {
   }, [bonusDue, bonusUserId]);
 
   const handleClaimSuccess = async (pointsAwarded?: number) => {
-    if (pointsAwarded && pointsAwarded > 0) {
-      showPointsPopup(pointsAwarded);
-    }
     await refreshPoints();
-    await checkSession(true);
+    showPointsPopup(pointsAwarded);
+    void checkSession(true);
   };
 
   if (authLoading) {
@@ -314,9 +312,9 @@ export default function Dashboard() {
                 }}
                 onMouseEnter={() => router.prefetch(item.url)}
                 id={item.id}
-                className="pressable press-soft group block overflow-hidden border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-[#060606] shadow-sm dark:shadow-[0_12px_25px_rgba(0,0,0,0.45)] transition-colors duration-200 hover:border-gray-400 dark:hover:border-white/25 rounded-xl cursor-pointer"
+                className="pressable press-soft group block h-full overflow-hidden border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-[#060606] shadow-sm dark:shadow-[0_12px_25px_rgba(0,0,0,0.45)] transition-colors duration-200 hover:border-gray-400 dark:hover:border-white/25 rounded-xl cursor-pointer"
               >
-                <div className="relative flex flex-row items-center justify-between gap-4 p-4 sm:p-5">
+                <div className="relative flex h-full flex-row items-center justify-between gap-4 p-4 sm:p-5">
                   <div className="flex items-center gap-4 lg:gap-4">
                     <span className="block h-12 w-1 rounded-full bg-gradient-to-b from-gray-800 to-gray-300 dark:from-white dark:to-zinc-600" />
                     <div className="min-w-0 flex-1">
