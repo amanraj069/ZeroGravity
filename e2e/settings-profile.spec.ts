@@ -24,11 +24,11 @@ test("the sections switch the panel shown", async ({ page }) => {
   watch.expectClean();
 });
 
-test("turning off the points pop-up saves just that preference", async ({ page }) => {
+test("turning off the coins pop-up saves just that preference", async ({ page }) => {
   const api = await mockApp(page);
   await page.goto("/settings");
   await section(page, "Workspace").click();
-  const sw = page.getByRole("switch", { name: "Points pop-up" });
+  const sw = page.getByRole("switch", { name: "Coins pop-up" });
   await expect(sw).toHaveAttribute("aria-checked", "true");
   await sw.click();
   expect(await lastProfileUpdate(api)).toEqual({ preferences: { pointsPopup: false } });
@@ -64,7 +64,7 @@ test("a setting the server refuses goes back and says so", async ({ page }) => {
   );
   await page.goto("/settings");
   await section(page, "Workspace").click();
-  const sw = page.getByRole("switch", { name: "Points pop-up" });
+  const sw = page.getByRole("switch", { name: "Coins pop-up" });
   await sw.click();
   await expect(page.getByRole("alert").filter({ hasText: "Couldn't save that setting. Try again." })).toBeVisible();
   await expect(sw).toHaveAttribute("aria-checked", "true");
@@ -109,6 +109,23 @@ test("editing the profile saves trimmed names and an empty phone as null", async
   await page.locator('input[autocomplete="family-name"]').fill("Rao-Iyer");
   await save.click();
   expect(await lastProfileUpdate(api)).toEqual({ firstName: "Asha", lastName: "Rao-Iyer", username: "asha.dev", phoneNumber: null });
+  await expect(toast(page, "Profile saved")).toBeVisible();
+});
+
+test("changing the username shows the coins it cost in red", async ({ page }) => {
+  const api = await mockApp(page);
+  await page.route("**/api/auth/update-profile", (r) => {
+    Object.assign(api.state.user, { username: "asha.codes", points: 700, usernameChangesCount: 1 });
+    return r.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ success: true, user: api.state.user, pointsDeducted: 500 }),
+    });
+  });
+  await page.goto("/settings");
+  await page.getByLabel("Username").fill("asha.codes");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "500 Osmic Coins used" })).toBeVisible();
   await expect(toast(page, "Profile saved")).toBeVisible();
 });
 

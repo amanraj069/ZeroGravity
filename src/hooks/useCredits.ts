@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { creditsService, type CreditBalance, type CreditsInfo } from "@/services/creditsService";
 import { useAuth } from "@/contexts/AuthContext";
+import { showCreditsPopup } from "@/components/PointsPopup";
 
 export const creditsKey = ["credits"] as const;
 
@@ -26,12 +27,14 @@ export function useCredits() {
 
 /**
  * Keep the shared balance current after something spent or added credits. Pass the balance an
- * AI response came back with to show it at once; with nothing, it is fetched again.
+ * AI response came back with to show it at once; with nothing, it is fetched again. `spent` is
+ * what the server charged: it shows as a red "-N".
  */
 export function useRefreshCredits() {
   const queryClient = useQueryClient();
   return useCallback(
-    (balance?: CreditBalance | null) => {
+    (balance?: CreditBalance | null, spent?: number) => {
+      showCreditsPopup(spent, { deduction: true });
       if (balance) {
         queryClient.setQueryData<CreditsInfo>(creditsKey, (old) => (old ? { ...old, ...balance } : old));
       }

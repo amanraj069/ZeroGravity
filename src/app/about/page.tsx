@@ -54,7 +54,7 @@ const product: { title: string; description: string; icon: LucideIcon }[] = [
   },
   {
     title: "Leaderboard & badges",
-    description: "Earn points for showing up, unlock badges at every milestone and compete on a weekly leaderboard.",
+    description: "Earn Osmic Coins for showing up, unlock badges at every milestone and compete on a weekly leaderboard.",
     icon: Trophy,
   },
   {

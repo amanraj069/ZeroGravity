@@ -442,13 +442,13 @@ export default function AcademiaPage() {
                       <>
                         {/* Current Badge / Course Count */}
                         {index === semesters.length - 1 ? (
-                          <div className="absolute top-4 sm:top-5 right-4 sm:right-5 opacity-100 group-hover:opacity-0 transition-opacity duration-200 pointer-events-none">
+                          <div className="absolute top-4 sm:top-5 right-4 sm:right-5 transition-opacity duration-200 pointer-events-none max-sm:top-auto max-sm:bottom-4 sm:group-hover:opacity-0">
                             <span className="px-2 py-0.5 text-xs font-medium bg-emerald-950/80 dark:bg-emerald-400/10 text-white dark:text-emerald-400 border border-emerald-500/20 rounded-md shadow-sm">
                               Current
                             </span>
                           </div>
                         ) : (
-                          <div className="absolute top-4 sm:top-5 right-4 sm:right-5 opacity-100 group-hover:opacity-0 transition-opacity duration-200 pointer-events-none">
+                          <div className="absolute top-4 sm:top-5 right-4 sm:right-5 transition-opacity duration-200 pointer-events-none max-sm:top-auto max-sm:bottom-4 sm:group-hover:opacity-0">
                             <p className="text-xs font-medium text-gray-400 dark:text-gray-500">
                               {semester.courses.length} course{semester.courses.length !== 1 ? "s" : ""}
                             </p>
@@ -456,7 +456,7 @@ export default function AcademiaPage() {
                         )}
 
                         {/* Action Buttons */}
-                        <div className="absolute top-2.5 sm:top-3.5 right-2.5 sm:right-3.5 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                        <div className="absolute top-2.5 sm:top-3.5 right-2.5 sm:right-3.5 flex gap-1 transition-opacity duration-200 sm:opacity-0 sm:focus-within:opacity-100 sm:group-hover:opacity-100">
                           <button
                             onClick={(e) => {
                               e.preventDefault();
@@ -527,7 +527,7 @@ export default function AcademiaPage() {
                               <div className="w-7 h-7 border-[3px] border-black dark:border-white border-t-transparent rounded-full animate-spin" />
                             </div>
                           )}
-                          <div className="flex items-center gap-2 mb-3">
+                          <div className="flex items-center gap-2 mb-3 max-sm:pr-[72px]">
                             <h3 className="text-[15px] sm:text-base font-medium leading-snug text-gray-900 dark:text-white transition-colors truncate">
                               {semester.name.includes(":")
                                 ? `Semester ${semester.order + 1}`

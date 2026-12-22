@@ -5,8 +5,15 @@ import { usePathname, useSearchParams } from "next/navigation";
 import {
   Note,
   NoteCategory,
+  fetchNote,
   fetchNotes,
+  fetchSharedNotes,
   fetchCategories,
+  isSharedWithMe,
+  leaveNote,
+  noteErrorText,
+  NoteRole,
+  TAB_ID,
   createNote,
   updateNote as updateNoteApi,
   trashNote,
@@ -25,20 +32,33 @@ import NotesSidebar from "./NotesSidebar";
 import NoteEditor from "./NoteEditor";
 import NotesGrid from "./NotesGrid";
 import NotesSkeleton from "./NotesSkeleton";
+import { cleanNoteHtml } from "./extensions";
 import { useToast } from "@/contexts/ToastContext";
+import { getSocket } from "@/services/socketClient";
+import { notificationService } from "@/services/notificationService";
 
-export type SidebarView = "notes" | "favorites" | "trash";
+export type SidebarView = "notes" | "favorites" | "shared" | "trash";
 
 const TAB_MAP: Record<string, SidebarView> = {
   all: "notes",
   favorites: "favorites",
+  shared: "shared",
   trash: "trash",
 };
 const VIEW_TO_TAB: Record<SidebarView, string> = {
   notes: "all",
   favorites: "favorites",
+  shared: "shared",
   trash: "trash",
 };
+
+/** Coming back to the tab reloads the lists, at most this often */
+const REFETCH_MS = 30_000;
+/** A note being typed in elsewhere is fetched again for its card at most this often */
+const PREVIEW_MS = 4000;
+
+const byPinThenName = (a: NoteCategory, b: NoteCategory) =>
+  Number(b.pinned) - Number(a.pinned) || a.name.localeCompare(b.name);
 
 /** The address of the notes list for a view (and category) */
 function listUrl(view: SidebarView, category: string | null) {
@@ -57,10 +77,14 @@ interface NotesAppProps {
 export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
   const pathname = usePathname() || "";
   const searchParams = useSearchParams();
-  const { showToast, confirmDelete } = useToast();
+  const { showToast, showDialog, confirmDelete } = useToast();
 
   // ─── Map to store pending changes for debounced saves ─────
   const pendingChangesRef = useRef<Map<string, Partial<Note>>>(new Map());
+  // Edits on their way to the server
+  const inFlightRef = useRef<Map<string, Partial<Note>>>(new Map());
+  // The open note, while the live document (fresher than any saved text) is what it shows
+  const liveNoteRef = useRef<string | null>(null);
 
   // ─── State ────────────────────────────────────────────────
   const [allNotes, setAllNotes] = useState<Note[]>([]);
@@ -75,6 +99,8 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
   const [activeNoteId, setActiveNoteId] = useState<string | null>(
     initialDocId ?? null,
   );
+  const activeNoteIdRef = useRef(activeNoteId);
+  activeNoteIdRef.current = activeNoteId;
   const [sidebarView, setSidebarView] = useState<SidebarView>(() => {
     const tab = searchParams.get("tab");
     return (tab && TAB_MAP[tab]) || "notes";
@@ -83,6 +109,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     return searchParams.get("category") || null;
   });
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   // The notes panel (categories, recent, note switching) opens on demand; the app shell's sidebar
   // is the main navigation, so this no longer sits open permanently.
@@ -99,29 +126,129 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
   const activeNote = allNotes.find((n) => n._id === activeNoteId) ?? null;
 
   // ─── Data loading ─────────────────────────────────────────
+  /** A fetched note, keeping whatever is newer here: edits not saved yet, and the live text */
+  const withLocalEdits = useCallback((fetched: Note, here?: Note): Note => {
+    const id = fetched._id;
+    const note = { ...fetched, ...inFlightRef.current.get(id), ...pendingChangesRef.current.get(id) };
+    if (!here) return note;
+    if (liveNoteRef.current === id) return { ...note, content: here.content };
+    return { ...note, loadedAt: note.content !== here.content ? Date.now() : here.loadedAt };
+  }, []);
+
+  const loadedAtRef = useRef(0);
   const loadData = useCallback(async () => {
+    loadedAtRef.current = Date.now();
     try {
-      setLoading(true);
-      // Fetch both non-trash and trash notes, plus categories
-      const [nonTrashNotes, trashNotes, catsData] = await Promise.all([
+      const [own, trashed, shared, cats] = await Promise.all([
         fetchNotes({}),
         fetchNotes({ trash: true }),
+        fetchSharedNotes(),
         fetchCategories(),
       ]);
-      setAllNotes([...nonTrashNotes, ...trashNotes]);
-      setCategories(catsData);
+      setAllNotes((prev) => {
+        const here = new Map(prev.map((n) => [n._id, n]));
+        return [...own, ...trashed, ...shared].map((n) => withLocalEdits(n, here.get(n._id)));
+      });
+      setCategories(cats);
+      setLoadFailed(false);
     } catch (err) {
-      console.error("Failed to load notes:", err);
+      setLoadFailed(true);
+      throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [withLocalEdits]);
+
+  /** Reload without anyone asking: keeps what is on screen if it fails */
+  const reloadQuietly = useCallback(
+    () => loadData().catch((err) => console.error("Failed to load notes:", err)),
+    [loadData],
+  );
 
   useEffect(() => {
-    loadData().then(() => {
+    reloadQuietly().then(() => {
       initializedRef.current = true;
     });
-  }, [loadData]);
+  }, [reloadQuietly]);
+
+  /** Fetch one note again */
+  const refetchNote = useCallback(
+    async (id: string) => {
+      const fetched = await fetchNote(id);
+      setAllNotes((prev) =>
+        prev.some((n) => n._id === id)
+          ? prev.map((n) => (n._id === id ? withLocalEdits({ ...n, ...fetched }, n) : n))
+          : [fetched, ...prev],
+      );
+    },
+    [withLocalEdits],
+  );
+
+  /** Take a note off this screen: deleted, or not shared any more */
+  const dropNote = useCallback((id: string) => {
+    pendingChangesRef.current.delete(id);
+    setAllNotes((prev) => prev.filter((n) => n._id !== id));
+    setActiveNoteId((open) => (open === id ? null : open));
+  }, []);
+
+  // ─── Changes made elsewhere (another tab or device, someone a note is shared with) ───
+  useEffect(() => {
+    const socket = getSocket();
+    const previewTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+    const onChanged = (msg: { noteId: string; patch: (Partial<Note> & { contentChanged?: boolean }) | null; origin?: string }) => {
+      if (msg.origin === TAB_ID) return;
+      const id = msg.noteId;
+      if (!msg.patch) return dropNote(id);
+      const { contentChanged, ...patch } = msg.patch;
+      setAllNotes((prev) =>
+        prev.map((n) =>
+          // What is being typed here wins over the same field from elsewhere
+          n._id === id ? { ...n, ...patch, ...inFlightRef.current.get(id), ...pendingChangesRef.current.get(id) } : n,
+        ),
+      );
+      if (contentChanged && liveNoteRef.current !== id && !previewTimers.has(id)) {
+        previewTimers.set(
+          id,
+          setTimeout(() => {
+            previewTimers.delete(id);
+            if (allNotesRef.current.some((n) => n._id === id)) refetchNote(id).catch(() => {});
+          }, PREVIEW_MS),
+        );
+      }
+    };
+    const onAccess = ({ noteId, role }: { noteId: string; role: NoteRole | null }) => {
+      if (role) {
+        refetchNote(noteId).catch(() => {});
+        // The message about it lands in the inbox a moment later
+        setTimeout(() => void notificationService.getNotificationCount().catch(() => {}), 1500);
+        return;
+      }
+      if (activeNoteIdRef.current === noteId) showToast("This note isn't shared with you any more.", "info");
+      dropNote(noteId);
+    };
+    const onRefresh = ({ origin }: { origin?: string } = {}) => {
+      if (origin !== TAB_ID) void reloadQuietly();
+    };
+    // Anything announced while this tab was asleep or offline was missed
+    const catchUp = () => {
+      if (document.visibilityState === "visible" && Date.now() - loadedAtRef.current > REFETCH_MS) void reloadQuietly();
+    };
+
+    socket.on("notes:changed", onChanged);
+    socket.on("notes:access", onAccess);
+    socket.on("notes:refresh", onRefresh);
+    socket.io.on("reconnect", catchUp);
+    document.addEventListener("visibilitychange", catchUp);
+    return () => {
+      socket.off("notes:changed", onChanged);
+      socket.off("notes:access", onAccess);
+      socket.off("notes:refresh", onRefresh);
+      socket.io.off("reconnect", catchUp);
+      document.removeEventListener("visibilitychange", catchUp);
+      previewTimers.forEach(clearTimeout);
+    };
+  }, [dropNote, refetchNote, reloadQuietly, showToast]);
 
   // ─── URL sync ─────────────────────────────────────────────
   // The open note's history entry sits right after the list it was opened from, so the back
@@ -177,64 +304,58 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     if (pathChanged) setSidebarOpen(false);
   }, [pathname, searchParams]);
 
-  // Opening a note by its address: a trashed one opens from Trash (so going back lands there);
-  // one that no longer exists (deleted, or an old link) shows the list instead, replacing the dead
-  // address so Back doesn't keep returning to it
+  // Opening a note by its address: a trashed one opens from Trash and a shared one from Shared (so
+  // going back lands there). One that isn't listed yet may have just been shared, so it is asked for;
+  // if it no longer exists (deleted, or an old link) the list shows instead, replacing the dead
+  // address so Back doesn't keep returning to it.
   useEffect(() => {
     if (loading || !activeNoteId) return;
-    const note = allNotes.find((n) => n._id === activeNoteId);
-    if (note) {
+    const place = (note: Note) => {
       if (note.trash) setSidebarView("trash");
-      return;
-    }
-    window.history.replaceState(null, "", listUrl(sidebarView, activeCategory));
-    setActiveNoteId(null);
+      else if (isSharedWithMe(note)) setSidebarView((v) => (v === "favorites" ? v : "shared"));
+    };
+    const note = allNotesRef.current.find((n) => n._id === activeNoteId);
+    if (note) return place(note);
+    let left = false;
+    fetchNote(activeNoteId)
+      .then((found) => {
+        if (left) return;
+        setAllNotes((prev) => [found, ...prev.filter((n) => n._id !== found._id)]);
+        place(found);
+      })
+      .catch((err) => {
+        if (left) return;
+        const missing = err instanceof NotesApiError && err.status < 500;
+        showToast(missing ? "That note doesn't exist or isn't shared with you." : "Couldn't open the note. Check your connection.", "error");
+        window.history.replaceState(null, "", listUrl(sidebarView, activeCategory));
+        setActiveNoteId(null);
+      });
+    return () => {
+      left = true;
+    };
   }, [loading, activeNoteId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ─── Note actions ─────────────────────────────────────────
-  const handleCreateNote = useCallback(async () => {
-    try {
-      const body: Partial<Note> = {
-        title: "Untitled",
-        content: "",
-        category:
-          activeCategory && activeCategory !== "__uncategorised"
-            ? activeCategory
-            : null,
-      };
-      const note = await createNote(body);
-      setAllNotes((prev) => [note, ...prev]);
-      setActiveNoteId(note._id);
-    } catch (err: unknown) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to create note.";
-      console.error("Failed to create note:", err);
-      showToast(errorMessage, "error");
-    }
-  }, [activeCategory, showToast]);
-
   const handleCreateNoteInCategory = useCallback(
     async (categoryName: string | null) => {
       try {
-        const body: Partial<Note> = {
+        const note = await createNote({
           title: "Untitled",
           content: "",
-          category:
-            categoryName && categoryName !== "__uncategorised"
-              ? categoryName
-              : null,
-        };
-        const note = await createNote(body);
+          category: categoryName && categoryName !== "__uncategorised" ? categoryName : null,
+        });
         setAllNotes((prev) => [note, ...prev]);
         setActiveNoteId(note._id);
-      } catch (err: unknown) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to create note.";
+      } catch (err) {
         console.error("Failed to create note:", err);
-        showToast(errorMessage, "error");
+        showToast(noteErrorText(err, "Couldn't create a note. Please try again."), "error");
       }
     },
     [showToast],
+  );
+  const handleCreateNote = useCallback(
+    () => handleCreateNoteInCategory(activeCategory),
+    [activeCategory, handleCreateNoteInCategory],
   );
 
   // Saving: edits collect per note in pendingChangesRef and go out 400ms after the last keystroke.
@@ -258,6 +379,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
       }
       pendingChangesRef.current.clear();
       let failed = false;
+      inFlightRef.current = new Map(entries);
       for (const [id, changes] of entries) {
         try {
           await updateNoteApi(id, changes);
@@ -274,6 +396,8 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
           // Put the edit back under anything typed since (newer keys win)
           const newer = pendingChangesRef.current.get(id) || {};
           pendingChangesRef.current.set(id, { ...changes, ...newer });
+        } finally {
+          inFlightRef.current.delete(id);
         }
       }
       setSaveFailed(failed);
@@ -291,8 +415,9 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
   const handleUpdateNote = useCallback(
     (id: string, changes: Partial<Note>) => {
       // Optimistically update local state
+      const lastUpdatedDate = new Date().toISOString();
       setAllNotes((prev) =>
-        prev.map((n) => (n._id === id ? { ...n, ...changes } : n)),
+        prev.map((n) => (n._id === id ? { ...n, ...changes, lastUpdatedDate } : n)),
       );
       setSaving(true);
       const currentPending = pendingChangesRef.current.get(id) || {};
@@ -327,47 +452,119 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     };
   }, [flushSaves]);
 
+  // ─── The open note, edited live (see lib/liveNote.ts) ─────
+  const handleLiveContent = useCallback((id: string, content: string) => {
+    const lastUpdatedDate = new Date().toISOString();
+    setAllNotes((prev) => prev.map((n) => (n._id === id ? { ...n, content, lastUpdatedDate } : n)));
+  }, []);
+  const handleLiveChange = useCallback((id: string, live: boolean) => {
+    if (live) liveNoteRef.current = id;
+    else if (liveNoteRef.current === id) liveNoteRef.current = null;
+  }, []);
+  const isSaved = useCallback(
+    (id: string) => !pendingChangesRef.current.has(id) && !inFlightRef.current.has(id),
+    [],
+  );
+  const handleRefreshNote = useCallback(
+    async (id: string) => {
+      await flushSaves();
+      await refetchNote(id);
+    },
+    [flushSaves, refetchNote],
+  );
+  // The server says the note can't be opened: find out whether it was binned or is gone
+  const handleGone = useCallback(
+    (id: string) => {
+      refetchNote(id).catch((err) => {
+        if (!(err instanceof NotesApiError) || err.status !== 404) return;
+        if (activeNoteIdRef.current === id) showToast("This note was deleted or isn't shared with you any more.", "info");
+        dropNote(id);
+      });
+    },
+    [refetchNote, dropNote, showToast],
+  );
+  const handleSharedCount = useCallback((id: string, sharedCount: number) => {
+    setAllNotes((prev) => prev.map((n) => (n._id === id ? { ...n, sharedCount } : n)));
+  }, []);
+
+  // ─── Moving, deleting, starring ───────────────────────────
+  const actionFailed = useCallback(
+    (what: string, err: unknown) => {
+      console.error(`Couldn't ${what}:`, err);
+      showToast(noteErrorText(err, `Couldn't ${what}. Please try again.`), "error");
+    },
+    [showToast],
+  );
+
+  /** Bin one of your notes, or take someone else's off your list */
   const handleTrashNote = useCallback(
     async (id: string) => {
-      if (!(await confirmDelete({ what: "note", name: noteTitle(id), toTrash: true }))) return;
+      const note = allNotesRef.current.find((n) => n._id === id);
+      if (note && isSharedWithMe(note)) {
+        const confirmed = await showDialog({
+          title: "Remove this note?",
+          name: noteTitle(id),
+          message: `It leaves your notes. ${note.owner?.name || "Its owner"} keeps it and can share it with you again.`,
+          confirmLabel: "Remove",
+          variant: "danger",
+        });
+        if (!confirmed) return;
+        try {
+          await flushSaves();
+          await leaveNote(id);
+          dropNote(id);
+        } catch (err) {
+          actionFailed("remove the note", err);
+        }
+        return;
+      }
+      const confirmed = await confirmDelete({
+        what: "note",
+        name: noteTitle(id),
+        toTrash: true,
+        detail: note?.sharedCount
+          ? `The ${note.sharedCount === 1 ? "person" : `${note.sharedCount} people`} it is shared with won't be able to open it.`
+          : undefined,
+      });
+      if (!confirmed) return;
       try {
+        // Edits still waiting can't be saved once it is in Trash
+        await flushSaves();
         await trashNote(id);
-        setAllNotes((prev) =>
-          prev.map((n) => (n._id === id ? { ...n, trash: true } : n)),
-        );
-        if (activeNoteId === id) setActiveNoteId(null);
+        setAllNotes((prev) => prev.map((n) => (n._id === id ? { ...n, trash: true } : n)));
+        setActiveNoteId((open) => (open === id ? null : open));
       } catch (err) {
-        console.error("Failed to trash note:", err);
+        actionFailed("move the note to Trash", err);
       }
     },
     // noteTitle reads a ref, so it needs no dependency
-    [activeNoteId, confirmDelete],
+    [confirmDelete, showDialog, flushSaves, dropNote, actionFailed],
   );
 
-  const handleRestoreNote = useCallback(async (id: string) => {
-    try {
-      await restoreNote(id);
-      setAllNotes((prev) =>
-        prev.map((n) => (n._id === id ? { ...n, trash: false } : n)),
-      );
-    } catch (err) {
-      console.error("Failed to restore note:", err);
-    }
-  }, []);
+  const handleRestoreNote = useCallback(
+    async (id: string) => {
+      try {
+        await restoreNote(id);
+        setAllNotes((prev) => prev.map((n) => (n._id === id ? { ...n, trash: false } : n)));
+      } catch (err) {
+        actionFailed("restore the note", err);
+      }
+    },
+    [actionFailed],
+  );
 
   const handleDeleteNote = useCallback(
     async (id: string) => {
       if (!(await confirmDelete({ what: "note", name: noteTitle(id) }))) return;
       try {
         await deleteNote(id);
-        setAllNotes((prev) => prev.filter((n) => n._id !== id));
-        if (activeNoteId === id) setActiveNoteId(null);
+        dropNote(id);
       } catch (err) {
-        console.error("Failed to delete note:", err);
+        actionFailed("delete the note", err);
       }
     },
     // noteTitle reads a ref, so it needs no dependency
-    [activeNoteId, confirmDelete],
+    [confirmDelete, dropNote, actionFailed],
   );
 
   const handleEmptyTrash = useCallback(async () => {
@@ -385,59 +582,55 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
       setAllNotes((prev) => prev.filter((n) => !n.trash));
       setActiveNoteId(null);
     } catch (err) {
-      console.error("Failed to empty trash:", err);
+      actionFailed("empty Trash", err);
     }
-  }, [confirmDelete]);
+  }, [confirmDelete, actionFailed]);
 
-  const handleToggleFavorite = useCallback(async (id: string) => {
-    try {
-      const updated = await toggleFavoriteApi(id);
-      setAllNotes((prev) =>
-        prev.map((n) =>
-          n._id === id ? { ...n, favorite: updated.favorite } : n,
-        ),
-      );
-    } catch (err) {
-      console.error("Failed to toggle favorite:", err);
-    }
-  }, []);
+  const handleToggleFavorite = useCallback(
+    async (id: string) => {
+      const show = (favorite: boolean) =>
+        setAllNotes((prev) => prev.map((n) => (n._id === id ? { ...n, favorite } : n)));
+      const before = !!allNotesRef.current.find((n) => n._id === id)?.favorite;
+      show(!before);
+      try {
+        show((await toggleFavoriteApi(id)).favorite);
+      } catch (err) {
+        show(before);
+        actionFailed("update favorites", err);
+      }
+    },
+    [actionFailed],
+  );
 
   // ─── Category actions ─────────────────────────────────────
-  const handleCreateCategory = useCallback(async (name: string) => {
-    try {
-      const cat = await createCategory(name);
-      setCategories((prev) =>
-        [...prev, cat].sort((a, b) => {
-          if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-          return a.name.localeCompare(b.name);
-        }),
-      );
-    } catch (err) {
-      console.error("Failed to create category:", err);
-    }
-  }, []);
+  const handleCreateCategory = useCallback(
+    async (name: string) => {
+      try {
+        const cat = await createCategory(name);
+        setCategories((prev) => [...prev, cat].sort(byPinThenName));
+        return true;
+      } catch (err) {
+        actionFailed("create the category", err);
+        return false;
+      }
+    },
+    [actionFailed],
+  );
 
   const handleUpdateCategory = useCallback(
     async (id: string, name: string) => {
       try {
         const cat = await updateCategory(id, name);
-        setCategories((prev) =>
-          prev
-            .map((c) => (c._id === id ? cat : c))
-            .sort((a, b) => {
-              if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-              return a.name.localeCompare(b.name);
-            }),
-        );
+        setCategories((prev) => prev.map((c) => (c._id === id ? cat : c)).sort(byPinThenName));
         // Reload notes to ensure they reflect the updated category name (after saving
         // pending edits, so the reload can't put older text back)
         await flushSaves();
-        await loadData();
+        await reloadQuietly();
       } catch (err) {
-        console.error("Failed to update category:", err);
+        actionFailed("rename the category", err);
       }
     },
-    [loadData, flushSaves],
+    [reloadQuietly, flushSaves, actionFailed],
   );
 
   const handleDeleteCategory = useCallback(
@@ -461,29 +654,25 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
         }
         // Reload notes to clear category references from deleted category
         await flushSaves();
-        await loadData();
+        await reloadQuietly();
       } catch (err) {
-        console.error("Failed to delete category:", err);
+        actionFailed("delete the category", err);
       }
     },
-    [activeCategory, loadData, flushSaves, confirmDelete],
+    [activeCategory, reloadQuietly, flushSaves, confirmDelete, actionFailed],
   );
 
-  const handleTogglePinCategory = useCallback(async (id: string) => {
-    try {
-      const updated = await togglePinCategoryApi(id);
-      setCategories((prev) =>
-        prev
-          .map((c) => (c._id === id ? updated : c))
-          .sort((a, b) => {
-            if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-            return a.name.localeCompare(b.name);
-          }),
-      );
-    } catch (err) {
-      console.error("Failed to toggle pin category:", err);
-    }
-  }, []);
+  const handleTogglePinCategory = useCallback(
+    async (id: string) => {
+      try {
+        const updated = await togglePinCategoryApi(id);
+        setCategories((prev) => prev.map((c) => (c._id === id ? updated : c)).sort(byPinThenName));
+      } catch (err) {
+        actionFailed("pin the category", err);
+      }
+    },
+    [actionFailed],
+  );
 
   // ─── Keyboard shortcuts ───────────────────────────────────
   useEffect(() => {
@@ -508,6 +697,9 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
       if (!note) return;
 
       const title = note.title || "Untitled";
+      // Shared notes hold other people's text, so only what the editor itself can make goes in a page
+      const heading = title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+      const body = cleanNoteHtml(note.content);
 
       if (format === "pdf") {
         try {
@@ -525,10 +717,10 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
           container.innerHTML = `
             <div style="font-family: sans-serif;">
               <h1 style="font-size: 28px; font-weight: bold; margin-bottom: 24px; border-bottom: 2px solid #eaeaea; padding-bottom: 12px; color: #1a1a1a;">
-                ${title}
+                ${heading}
               </h1>
               <div class="prose max-w-none text-black prose-headings:text-black prose-p:text-black prose-a:text-blue-600 prose-pre:bg-gray-100 prose-pre:text-gray-900 prose-pre:p-4 prose-pre:rounded-lg prose-code:text-gray-800 prose-table:border-collapse prose-td:border prose-td:border-gray-300 prose-td:p-2 prose-th:border prose-th:border-gray-300 prose-th:p-2 prose-th:bg-gray-100">
-                ${note.content}
+                ${body}
               </div>
             </div>
           `;
@@ -558,7 +750,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
                 xmlns="http://www.w3.org/TR/REC-html40">
           <head>
             <meta charset="utf-8">
-            <title>${title}</title>
+            <title>${heading}</title>
             <!--[if gte mso 9]>
             <xml>
               <w:WordDocument>
@@ -585,8 +777,8 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
             </style>
           </head>
           <body>
-            <h1>${title}</h1>
-            ${note.content}
+            <h1>${heading}</h1>
+            ${body}
           </body>
           </html>
         `;
@@ -619,14 +811,25 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     ? `Back to ${activeCategory === "__uncategorised" ? "Uncategorised" : activeCategory}`
     : sidebarView === "favorites"
       ? "Back to Favorites"
-      : sidebarView === "trash"
-        ? "Back to Trash"
-        : "Back to all notes";
+      : sidebarView === "shared"
+        ? "Back to Shared"
+        : sidebarView === "trash"
+          ? "Back to Trash"
+          : "Back to all notes";
 
   // ─── Render ───────────────────────────────────────────────
   if (loading && allNotes.length === 0) {
     return <NotesSkeleton isDocumentView={!!initialDocId} />;
   }
+
+  const refreshLists = async () => {
+    await flushSaves();
+    try {
+      await loadData();
+    } catch (err) {
+      actionFailed("refresh your notes", err);
+    }
+  };
 
   const changeView = (v: SidebarView) => {
     setSidebarView(v);
@@ -704,6 +907,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
       <div className="flex-1 flex flex-col overflow-hidden">
         {activeNote ? (
           <NoteEditor
+            key={activeNote._id}
             note={activeNote}
             onChange={handleUpdateNote}
             onToggleFavorite={handleToggleFavorite}
@@ -711,6 +915,12 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
             onDownloadNote={handleDownloadNote}
             saving={saving}
             saveFailed={saveFailed}
+            onLiveContent={handleLiveContent}
+            onLiveChange={handleLiveChange}
+            isSaved={isSaved}
+            onRefresh={handleRefreshNote}
+            onGone={handleGone}
+            onSharedCount={handleSharedCount}
             onToggleSidebar={() => setSidebarOpen((o) => !o)}
             sidebarOpen={sidebarOpen}
             onBack={handleBack}
@@ -723,6 +933,8 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
         ) : (
           <NotesGrid
             allNotes={allNotes}
+            loadFailed={loadFailed}
+            onRefresh={refreshLists}
             view={sidebarView}
             activeCategory={activeCategory}
             onSelectNote={(id: string) => setActiveNoteId(id)}

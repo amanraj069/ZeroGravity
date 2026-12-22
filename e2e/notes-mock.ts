@@ -68,7 +68,11 @@ export async function mockBackend(page: Page, notes: MockNote[]) {
         if (n) Object.assign(n, body);
         return json(route, { success: true, data: n, checkBadges: firstText });
       }
-      if (one && m === "GET") return json(route, { success: true, data: store.get(one[1]) });
+      if (p === "/api/notes/shared") return json(route, { success: true, data: [] });
+      if (one && m === "GET") {
+        const n = store.get(one[1]);
+        return n ? json(route, { success: true, data: n }) : json(route, { success: false, message: "Note not found" }, 404);
+      }
       if (p === "/api/notes/upload-image") return json(route, { success: true, data: { url: "https://example.com/x.png" } });
       // Everything else the app shell asks for: an empty success.
       return json(route, { success: true, data: [] });

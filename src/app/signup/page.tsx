@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { safeNextPath } from "@/lib/nextPath";
+import { VERIFY_EMAIL_KEY } from "@/lib/verifyEmail";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -49,6 +50,20 @@ export default function Signup() {
       router.push(afterSignup);
     }
   }, [user, router, isSignupInProgress, afterSignup]);
+
+  // Sent here by the login page: the account exists, its email just isn't confirmed yet. The first
+  // code has usually expired, so a new one can be sent right away.
+  const [fromLogin, setFromLogin] = useState(false);
+  const verifyOnly = searchParams?.get("verify") === "1";
+  useEffect(() => {
+    if (!verifyOnly) return;
+    const email = sessionStorage.getItem(VERIFY_EMAIL_KEY);
+    if (!email) return;
+    setFromLogin(true);
+    setVerificationEmail(email);
+    setShowOtpScreen(true);
+    setIsSignupInProgress(true);
+  }, [verifyOnly]);
 
   // Resend cooldown timer
   useEffect(() => {
@@ -196,7 +211,7 @@ export default function Signup() {
   const handleVerifyOtp = async () => {
     const otpCode = otp.join("");
     if (otpCode.length !== 6) {
-      setOtpError("Please enter the complete 6-digit OTP");
+      setOtpError("Enter all 6 digits of the code");
       return;
     }
 
@@ -207,6 +222,7 @@ export default function Signup() {
       const result = await verifyOtp(verificationEmail, otpCode, luckyCode);
 
       if (result.success) {
+        sessionStorage.removeItem(VERIFY_EMAIL_KEY);
         setSuccessMessage("Email verified successfully! Redirecting...");
         setTimeout(() => {
           router.push(afterSignup);
@@ -232,7 +248,7 @@ export default function Signup() {
       const result = await resendOtp(verificationEmail);
 
       if (result.success) {
-        setSuccessMessage("OTP resent successfully!");
+        setSuccessMessage("New code sent. Check your inbox.");
         setResendCooldown(60);
         setOtp(["", "", "", "", "", ""]);
         setTimeout(() => setSuccessMessage(""), 3000);
@@ -241,13 +257,18 @@ export default function Signup() {
       }
     } catch (err) {
       console.error("Resend OTP error:", err);
-      setOtpError("Failed to resend OTP");
+      setOtpError("Couldn't send a new code. Try again.");
     } finally {
       setIsResending(false);
     }
   };
 
   const handleBackToSignup = () => {
+    sessionStorage.removeItem(VERIFY_EMAIL_KEY);
+    if (fromLogin) {
+      router.push("/login");
+      return;
+    }
     setShowOtpScreen(false);
     setOtp(["", "", "", "", "", ""]);
     setOtpError("");
@@ -305,11 +326,12 @@ export default function Signup() {
     return (
       <AuthLayout heading={BRAND_HEADING} subheading={BRAND_SUBHEADING}>
         <AuthHeader
-          title="Check your email"
+          title={fromLogin ? "Confirm your email" : "Check your email"}
           subtitle={
             <>
-              We sent a 6-digit code to{" "}
+              {fromLogin ? "One step left. Enter the 6-digit code we emailed to " : "We sent a 6-digit code to "}
               <span className="font-medium text-gray-900 dark:text-white">{verificationEmail}</span>
+              {fromLogin && ", or send a new one below."}
             </>
           }
         />
@@ -355,7 +377,7 @@ export default function Signup() {
         </form>
 
         <p className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
-          Didn&apos;t get the code?{" "}
+          {fromLogin ? "Code expired or missing?" : "Didn\u2019t get the code?"}{" "}
           {resendCooldown > 0 ? (
             <span>Resend in {resendCooldown}s</span>
           ) : (
@@ -365,7 +387,7 @@ export default function Signup() {
               disabled={isResending}
               className="font-medium text-gray-900 dark:text-white hover:underline underline-offset-4 disabled:opacity-50"
             >
-              {isResending ? "Sending..." : "Resend code"}
+              {isResending ? "Sending..." : fromLogin ? "Send a new code" : "Resend code"}
             </button>
           )}
         </p>
@@ -376,7 +398,7 @@ export default function Signup() {
             onClick={handleBackToSignup}
             className="text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors"
           >
-            Use a different email
+            {fromLogin ? "Back to log in" : "Use a different email"}
           </button>
         </p>
       </AuthLayout>

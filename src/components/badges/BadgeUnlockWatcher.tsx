@@ -92,7 +92,7 @@ export default function BadgeUnlockWatcher() {
       lastCheck.current = Date.now();
       try {
         const data = await fetchBadgeProgress();
-        if (!data) return;
+        if (!data?.badges) return;
         setAllBadges(data.badges);
         const unlocked = data.badges.filter((b) => b.unlocked);
         const revealed = data.badges.filter((b) => !b.unlocked && b.progress >= REVEAL_AT);

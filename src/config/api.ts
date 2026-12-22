@@ -186,6 +186,13 @@ export const API_ENDPOINTS = {
   // Notes endpoints
   NOTES: {
     LIST: `${API_BASE_URL}/api/notes`,
+    /** Other people's notes shared with you */
+    SHARED: `${API_BASE_URL}/api/notes/shared`,
+    /** One live edit, for when the socket is down */
+    LIVE: (id: string) => `${API_BASE_URL}/api/notes/${id}/live`,
+    /** Who a note is shared with */
+    PEOPLE: (id: string) => `${API_BASE_URL}/api/notes/${id}/people`,
+    LEAVE: (id: string) => `${API_BASE_URL}/api/notes/${id}/people/me`,
     GET: (id: string) => `${API_BASE_URL}/api/notes/${id}`,
     CREATE: `${API_BASE_URL}/api/notes`,
     UPDATE: (id: string) => `${API_BASE_URL}/api/notes/${id}`,

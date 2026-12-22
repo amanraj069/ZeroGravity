@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, Suspense } from "react";
+import { VERIFY_EMAIL_KEY } from "@/lib/verifyEmail";
 import { safeNextPath } from "@/lib/nextPath";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -68,6 +69,11 @@ function LoginForm() {
 
         if (result.success) {
           // The effect above redirects once the user is set
+        } else if (result.requiresVerification) {
+          // Signed up but never entered the code: finish that step instead of a dead end
+          sessionStorage.setItem(VERIFY_EMAIL_KEY, result.email || formData.email);
+          const next = safeNextPath(searchParams?.get("next"));
+          router.push(`/signup?verify=1${next ? `&next=${encodeURIComponent(next)}` : ""}`);
         } else {
           setError(result.message);
         }

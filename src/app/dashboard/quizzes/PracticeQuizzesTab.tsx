@@ -222,7 +222,8 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Clock className="w-4 h-4 text-gray-400" />
-                      <span>{quiz.timePerQuestion}s / Q</span>
+                      {/* Hard and god quizzes time each question on its own */}
+                      <span>{quiz.timePerQuestion ? `${quiz.timePerQuestion}s / Q` : "Timed"}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">

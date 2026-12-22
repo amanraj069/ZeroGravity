@@ -12,7 +12,6 @@ import {
   DailyTask,
   CreateDailyTaskData,
   UpdateDailyTaskData,
-  DailyTasksAnalytics,
   StudyPlanTaskInput,
 } from "@/services/dailyTasksService";
 import { useToast } from "@/contexts/ToastContext";
@@ -90,13 +89,6 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
     useState<string>(getLocalDateString());
   const [showAddTask, setShowAddTask] = useState(false);
   const [editingTask, setEditingTask] = useState<DailyTask | null>(null);
-  const [analytics, setAnalytics] = useState<DailyTasksAnalytics>({
-    currentStreak: 0,
-    longestStreak: 0,
-    streakLast: null,
-    totalActiveTasks: 0,
-    completedToday: 0,
-  });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   // Day labels in the 7-day strip: "Thu, 3 Dec" (wide), "Thu 3" (short) or two lines (phone)
@@ -156,12 +148,19 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
     () => setShowStudyPlanner(false),
     [],
   );
-  const handleTasksCreated = useCallback(async () => {
-    const fetchedTasks = await dailyTasksService.getDailyTasks(selectedDate);
-    setTasks(fetchedTasks);
-    const analyticsData = await dailyTasksService.getStreakInfo();
-    setAnalytics(analyticsData);
-  }, [selectedDate]);
+
+  // The list for the day on screen. Answers can come back out of order (another day picked, two
+  // quick changes), so only the newest request may fill the list.
+  const selectedDateRef = useRef(selectedDate);
+  selectedDateRef.current = selectedDate;
+  const listRequestRef = useRef(0);
+  const reload = useCallback(async () => {
+    const id = ++listRequestRef.current;
+    // The streak in the top bar follows any change to the tasks
+    window.dispatchEvent(new Event("streak-updated"));
+    const list = await dailyTasksService.getDailyTasks(selectedDateRef.current);
+    if (id === listRequestRef.current) setTasks(list);
+  }, []);
 
   // Saves the tasks picked in the AI planner. A failed save rejects, so the
   // planner keeps the plan on screen instead of losing it.
@@ -174,7 +173,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
       void (async () => {
         try {
           setIsLoading(true);
-          await handleTasksCreated();
+          await reload();
         } catch (error) {
           console.error("Error refreshing tasks after a study plan:", error);
           showErrorToast(error);
@@ -183,7 +182,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
         }
       })();
     },
-    [handleTasksCreated, showErrorToast],
+    [reload, showErrorToast],
   );
 
   const handleGiveQuiz = () => {
@@ -253,13 +252,15 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
   // Load tasks when date or auth changes
   useEffect(() => {
     const loadTasks = async () => {
+      const id = ++listRequestRef.current;
       try {
         setIsLoading(true);
         setError(null);
         const fetchedTasks =
           await dailyTasksService.getDailyTasks(selectedDate);
-        setTasks(fetchedTasks);
+        if (id === listRequestRef.current) setTasks(fetchedTasks);
       } catch (error) {
+        if (id !== listRequestRef.current) return;
         if (!(error instanceof Error && (error.message.includes("429") || error.message.toLowerCase().includes("too many requests")))) {
           console.error("Error loading daily tasks:", error);
         }
@@ -282,7 +283,8 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
         }
         setError(errorMessage);
       } finally {
-        setIsLoading(false);
+        // Another day was picked meanwhile: its own request ends the loading state
+        if (selectedDateRef.current === selectedDate) setIsLoading(false);
       }
     };
 
@@ -294,36 +296,16 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
     }
   }, [authLoading, isLoggedIn, selectedDate]);
 
-  // Load analytics (streak info) only on initial load or auth change
-  useEffect(() => {
-    const loadAnalytics = async () => {
-      try {
-        const analyticsData = await dailyTasksService.getStreakInfo();
-        setAnalytics(analyticsData);
-      } catch (error) {
-        if (!(error instanceof Error && (error.message.includes("429") || error.message.toLowerCase().includes("too many requests")))) {
-          console.error("Error loading analytics:", error);
-        }
-      }
-    };
-
-    if (!authLoading && isLoggedIn) {
-      loadAnalytics();
-    }
-  }, [authLoading, isLoggedIn]);
-
+  // Both reject when the save failed, so the form stays open with everything typed in it. Once
+  // saved, a list that couldn't be refreshed is a smaller problem of its own.
   const addTask = async (taskData: CreateDailyTaskData) => {
     try {
       await dailyTasksService.createDailyTask(taskData);
-      // Reload tasks and analytics
-      const fetchedTasks = await dailyTasksService.getDailyTasks(selectedDate);
-      setTasks(fetchedTasks);
-      const analyticsData = await dailyTasksService.getStreakInfo();
-      setAnalytics(analyticsData);
     } catch (error) {
-      console.error("Error creating daily task:", error);
       showErrorToast(error);
+      throw error;
     }
+    await reload().catch(showErrorToast);
   };
 
   const updateTask = async (
@@ -332,16 +314,11 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
   ) => {
     try {
       await dailyTasksService.updateDailyTask(taskId, updateData);
-      // Reload tasks and analytics
-      const fetchedTasks = await dailyTasksService.getDailyTasks(selectedDate);
-      setTasks(fetchedTasks);
-      const analyticsData = await dailyTasksService.getStreakInfo();
-      setAnalytics(analyticsData);
-      setEditingTask(null);
     } catch (error) {
-      console.error("Error updating daily task:", error);
       showErrorToast(error);
+      throw error;
     }
+    await reload().catch(showErrorToast);
   };
 
   const deleteTask = async (taskId: string) => {
@@ -352,12 +329,13 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
     });
     if (!confirmed) return;
     try {
-      await dailyTasksService.deleteDailyTask(taskId);
-      // Reload tasks and analytics
-      const fetchedTasks = await dailyTasksService.getDailyTasks(selectedDate);
-      setTasks(fetchedTasks);
-      const analyticsData = await dailyTasksService.getStreakInfo();
-      setAnalytics(analyticsData);
+      const result = await dailyTasksService.deleteDailyTask(taskId);
+      setTasks((now) => now.filter((t) => t._id !== taskId));
+      if (result.pointsAwarded) {
+        if (pointsPopup) showPointsPopup(result.pointsAwarded);
+        refreshPoints();
+      }
+      await reload();
     } catch (error) {
       console.error("Error deleting daily task:", error);
       showErrorToast(error);
@@ -368,30 +346,26 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
     if (togglingRef.current.has(taskId)) return;
     togglingRef.current.add(taskId);
 
-    // Optimistic Update
-    const previousTasks = [...tasks];
-    const previousAnalytics = { ...analytics };
-
-    setTasks((currentTasks) =>
-      currentTasks.map((task) =>
-        task._id === taskId
-          ? { ...task, isCompletedToday: !task.isCompletedToday }
-          : task,
-      ),
-    );
+    // Ticked at once; a failure flips just this task back
+    const day = selectedDate;
+    const flip = () =>
+      setTasks((currentTasks) =>
+        currentTasks.map((task) =>
+          task._id === taskId
+            ? { ...task, isCompletedToday: !task.isCompletedToday }
+            : task,
+        ),
+      );
+    flip();
 
     try {
       const result = await dailyTasksService.toggleTaskCompletion(
         taskId,
-        selectedDate,
+        day,
       );
 
       // Fetch in background to sync state
-      dailyTasksService
-        .getDailyTasks(selectedDate)
-        .then(setTasks)
-        .catch(console.error);
-      dailyTasksService.getStreakInfo().then(setAnalytics).catch(console.error);
+      reload().catch(console.error);
 
       // Show points animation if points were awarded
       if (pointsPopup && result.pointsAwarded && result.pointsAwarded > 0) {
@@ -406,9 +380,6 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
       // Refresh user points in context
       await refreshPoints();
 
-      // Notify StreakIcon in navbar to refresh immediately
-      window.dispatchEvent(new Event("streak-updated"));
-
       // Show success message if all tasks are completed
       if (result.allTasksCompleted && result.isCompleted) {
         if (process.env.NODE_ENV === "development") {
@@ -417,9 +388,8 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
       }
     } catch (error) {
       console.error("Error toggling task completion:", error);
-      // Revert optimistic update
-      setTasks(previousTasks);
-      setAnalytics(previousAnalytics);
+      // The list on screen may be another day's by now
+      if (selectedDateRef.current === day) flip();
 
       showErrorToast(error);
     } finally {

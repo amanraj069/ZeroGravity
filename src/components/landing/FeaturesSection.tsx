@@ -166,7 +166,7 @@ const FEATURES: Feature[] = [
     tab: "Streaks and badges",
     icon: Flame,
     title: "Small days add up.",
-    body: "Every finished day grows your streak. Points and badges mark the way.",
+    body: "Every finished day grows your streak. Coins and badges mark the way.",
     details: [
       {
         icon: Flame,
@@ -175,7 +175,7 @@ const FEATURES: Feature[] = [
       },
       {
         icon: Coins,
-        title: "Points",
+        title: "Osmic Coins",
         text: "10 for each task, 15 more for a full day.",
       },
       {

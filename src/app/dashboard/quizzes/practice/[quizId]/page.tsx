@@ -510,7 +510,7 @@ function TrialResult({
         <p className="text-sm sm:text-[15px] font-medium text-gray-900 dark:text-white">Trial {attempt.trialNumber}</p>
         <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
           {formatDate(attempt.completedAt)}
-          {attempt.pointsEarned > 0 && ` · +${attempt.pointsEarned} points`}
+          {attempt.pointsEarned > 0 && ` · +${attempt.pointsEarned} coins`}
         </p>
         {/* Beside the ring from 640px; under it on phones */}
         <div className="mt-3 hidden grid-cols-3 gap-2 sm:grid">{countTiles}</div>

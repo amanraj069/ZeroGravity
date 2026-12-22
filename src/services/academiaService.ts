@@ -82,7 +82,7 @@ export function calculateSGPA(courses: Course[]): number | null {
   for (const course of coursesWithGrades) {
     const gradePoints = GRADE_POINTS[course.grade.toUpperCase()];
     if (gradePoints !== undefined) {
-      const credits = course.credits || 4;
+      const credits = course.credits ?? 4;
       totalPoints += gradePoints * credits;
       totalCredits += credits;
     }
@@ -128,7 +128,7 @@ export function calculateCGPA(semesters: Semester[]): {
     for (const course of semester.courses) {
       const gradePoints = GRADE_POINTS[course.grade.toUpperCase()];
       if (gradePoints !== undefined) {
-        const credits = course.credits || 4;
+        const credits = course.credits ?? 4;
         totalPoints += gradePoints * credits;
         totalCredits += credits;
       }

@@ -7,6 +7,7 @@ import { NavigationProvider } from "@/contexts/NavigationContext";
 import { ToastProvider } from "@/contexts/ToastContext";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { QueryProvider } from "@/providers/QueryProvider";
+import PointsPopup from "@/components/PointsPopup";
 import PreferenceEffects from "@/components/PreferenceEffects";
 
 interface ProvidersProps {
@@ -18,37 +19,21 @@ export default function Providers({
   children,
   googleClientId,
 }: ProvidersProps) {
-  if (googleClientId) {
-    return (
-      <QueryProvider>
-        <ThemeProvider>
-          <ToastProvider>
-            <GoogleOAuthProvider clientId={googleClientId}>
-              <AuthProvider>
-                <NavigationProvider>
-                  <SocketProvider>
-                    <PreferenceEffects>{children}</PreferenceEffects>
-                  </SocketProvider>
-                </NavigationProvider>
-              </AuthProvider>
-            </GoogleOAuthProvider>
-          </ToastProvider>
-        </ThemeProvider>
-      </QueryProvider>
-    );
-  }
-
+  const app = (
+    <AuthProvider>
+      <NavigationProvider>
+        <SocketProvider>
+          <PreferenceEffects>{children}</PreferenceEffects>
+        </SocketProvider>
+      </NavigationProvider>
+      <PointsPopup />
+    </AuthProvider>
+  );
   return (
     <QueryProvider>
       <ThemeProvider>
         <ToastProvider>
-          <AuthProvider>
-            <NavigationProvider>
-              <SocketProvider>
-                    <PreferenceEffects>{children}</PreferenceEffects>
-                  </SocketProvider>
-            </NavigationProvider>
-          </AuthProvider>
+          {googleClientId ? <GoogleOAuthProvider clientId={googleClientId}>{app}</GoogleOAuthProvider> : app}
         </ToastProvider>
       </ThemeProvider>
     </QueryProvider>

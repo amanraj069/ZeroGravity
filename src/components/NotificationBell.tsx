@@ -24,26 +24,19 @@ export default function NotificationBell() {
   const hasNewNotifications = useHasUnreadNotifications();
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const fetchNotifications = useCallback(async () => {
-    if (!isOpen) return;
+  // Brings the open list up to date after a change, without a loading state
+  const fetchNotifications = async () => {
     try {
       const fullData = await notificationService.getNotifications({ limit: BELL_LIMIT });
       setNotifications(fullData.notifications);
       setUnreadTotal(fullData.unreadCount ?? 0);
-    } catch (error) {
-      // Ignore rate limit errors to prevent dev overlay spam
-      if (error instanceof Error && (error.message.includes("429") || error.message.toLowerCase().includes("too many requests"))) {
-        return;
-      }
-      console.error("Error fetching notifications:", error);
+    } catch {
+      // What's shown stays; opening the bell again loads it afresh
     }
-  }, [isOpen]);
-
-  useEffect(() => {
-    fetchNotifications();
-  }, [fetchNotifications]);
+  };
 
   // Opening this closes the other top bar popovers (streak, credits), and theirs close this
   useEffect(() => {
@@ -72,26 +65,24 @@ export default function NotificationBell() {
     };
   }, [isOpen]);
 
-  const handleToggle = async () => {
-    if (!isOpen) {
-      setLoading(true);
-      try {
-        const data = await notificationService.getNotifications({ limit: BELL_LIMIT });
-        setNotifications(data.notifications);
-        setUnreadTotal(data.unreadCount ?? 0);
-    } catch (error) {
-      // Ignore rate limit errors to prevent dev overlay spam
-      if (error instanceof Error && (error.message.includes("429") || error.message.toLowerCase().includes("too many requests"))) {
-        // Do nothing, just let it proceed to finally block
-      } else {
-        console.error("Error fetching notifications:", error);
-      }
+  const load = async () => {
+    setLoading(true);
+    setFailed(false);
+    try {
+      const data = await notificationService.getNotifications({ limit: BELL_LIMIT });
+      setNotifications(data.notifications);
+      setUnreadTotal(data.unreadCount ?? 0);
+    } catch {
+      setFailed(true);
     } finally {
       setLoading(false);
     }
-  }
-  setIsOpen(!isOpen);
-};
+  };
+
+  const handleToggle = () => {
+    if (!isOpen) load();
+    setIsOpen(!isOpen);
+  };
 
   const handleMarkAsRead = async (notificationId: string) => {
     try {
@@ -128,6 +119,18 @@ export default function NotificationBell() {
     }
   };
 
+  const failedMessage = failed ? (
+    <div className="px-4 py-9 text-center text-sm text-gray-500 dark:text-gray-400">
+      <p>Couldn&apos;t load your notifications.</p>
+      <button
+        type="button"
+        onClick={load}
+        className="mt-2 font-medium text-gray-900 underline-offset-4 hover:underline dark:text-white"
+      >
+        Try again
+      </button>
+    </div>
+  ) : null;
   const emptyMessage =
     notifications.length === 0 ? (
       <p className="px-4 py-10 text-center text-sm text-gray-500 dark:text-gray-400">You&apos;re all caught up</p>
@@ -195,7 +198,7 @@ export default function NotificationBell() {
                     ))}
                   </div>
                 ) : (
-                  emptyMessage ?? (
+                  failedMessage ?? emptyMessage ?? (
                   <ul className="divide-y divide-gray-100 dark:divide-white/[0.06]">
                     <AnimatePresence initial={false}>
                       {notifications.map((notification) => (
@@ -206,6 +209,7 @@ export default function NotificationBell() {
                           time={new Date(notification.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                           onRead={handleMarkAsRead}
                           onClaim={handleClaimPoints}
+                          onOpen={closeBell}
                         />
                       ))}
                     </AnimatePresence>

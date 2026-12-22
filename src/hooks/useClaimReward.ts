@@ -17,7 +17,7 @@ export type ClaimOutcome = "claimed" | "cancelled" | "expired" | "failed";
 /**
  * Claim a reward from the inbox, the same way from the bell and the Inbox page. When the credits
  * won't all fit in the bank it asks first, saying how many fit and how many are lost; an expired
- * reward says so. Coins show the points pop-up, credits a toast, and both balances refresh.
+ * reward says so. What was added shows in the "+N" pop-up, and both balances refresh.
  */
 export function useClaimReward() {
   const { refreshPoints } = useAuth();
@@ -37,8 +37,8 @@ export function useClaimReward() {
             title: "Your credit bank is almost full",
             message:
               e.fits > 0
-                ? `Your bank holds ${e.cap} credits. Claiming adds ${e.fits} of these ${e.credits} credits and the other ${e.lost} are lost.`
-                : `Your bank is full at ${e.cap} credits, so these ${e.credits} credits would be lost. Use some first, then claim.`,
+                ? `Your bank holds ${e.cap} AI credits. Claiming adds ${e.fits} of these ${e.credits} and the other ${e.lost} are lost.`
+                : `Your bank is full at ${e.cap} AI credits, so these ${e.credits} would be lost. Use some first, then claim.`,
             confirmLabel: e.fits > 0 ? `Claim ${e.fits}, lose ${e.lost}` : "Claim anyway",
             cancelLabel: "Not now",
             icon: "warning",
@@ -47,11 +47,9 @@ export function useClaimReward() {
           res = await run(true);
         }
 
-        if (res.pointsAdded > 0) showPointsPopup(res.pointsAdded);
-        if (res.creditsAdded > 0) {
-          showToast(`${res.creditsAdded} AI credits added to your bank`, "success");
-        } else if ((n.credits ?? 0) > 0) {
-          showToast("Your bank was full, so no credits were added", "info");
+        showPointsPopup(res.pointsAdded, { credits: res.creditsAdded });
+        if ((n.credits ?? 0) > 0 && !(res.creditsAdded > 0)) {
+          showToast("Your bank was full, so no AI credits were added", "info");
         }
         refreshCredits();
         await refreshPoints();

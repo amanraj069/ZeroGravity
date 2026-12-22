@@ -106,6 +106,7 @@ export function useCreateGoal(
   const queryClient = useQueryClient();
 
   return useMutation({
+    ...options,
     mutationFn: (data: CreateGoalData) => goalsService.createGoal(data),
     onMutate: async () => {
       // Cancel any outgoing refetches
@@ -124,16 +125,16 @@ export function useCreateGoal(
 
       return { previousGoals };
     },
-    onError: (err, newGoal, context) => {
+    onError: (err, newGoal, context, ...rest) => {
       if (context?.previousGoals) {
         queryClient.setQueryData(goalsKeys.list(), context.previousGoals);
       }
+      options?.onError?.(err, newGoal, context, ...rest);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: goalsKeys.lists() });
       queryClient.invalidateQueries({ queryKey: goalsKeys.analytics() });
     },
-    ...options,
   });
 }
 
@@ -149,6 +150,7 @@ export function useUpdateGoal(
   const queryClient = useQueryClient();
 
   return useMutation({
+    ...options,
     mutationFn: ({ id, data }) => goalsService.updateGoal(id, data),
     onMutate: async ({ id, data }) => {
       await queryClient.cancelQueries({ queryKey: goalsKeys.lists() });
@@ -175,20 +177,21 @@ export function useUpdateGoal(
 
       return { previousGoals, previousGoal };
     },
-    onError: (err, { id }, context) => {
+    onError: (err, variables, context, ...rest) => {
+      const { id } = variables;
       if (context?.previousGoals) {
         queryClient.setQueryData(goalsKeys.list(), context.previousGoals);
       }
       if (context?.previousGoal) {
         queryClient.setQueryData(goalsKeys.detail(id), context.previousGoal);
       }
+      options?.onError?.(err, variables, context, ...rest);
     },
     onSettled: (data, error, { id }) => {
       queryClient.invalidateQueries({ queryKey: goalsKeys.lists() });
       queryClient.invalidateQueries({ queryKey: goalsKeys.detail(id) });
       queryClient.invalidateQueries({ queryKey: goalsKeys.analytics() });
     },
-    ...options,
   });
 }
 
@@ -204,6 +207,7 @@ export function useDeleteGoal(
   const queryClient = useQueryClient();
 
   return useMutation({
+    ...options,
     mutationFn: (id: string) => goalsService.deleteGoal(id),
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: goalsKeys.lists() });
@@ -220,16 +224,16 @@ export function useDeleteGoal(
 
       return { previousGoals };
     },
-    onError: (err, id, context) => {
+    onError: (err, id, context, ...rest) => {
       if (context?.previousGoals) {
         queryClient.setQueryData(goalsKeys.list(), context.previousGoals);
       }
+      options?.onError?.(err, id, context, ...rest);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: goalsKeys.lists() });
       queryClient.invalidateQueries({ queryKey: goalsKeys.analytics() });
     },
-    ...options,
   });
 }
 
@@ -245,6 +249,7 @@ export function useToggleGoalCompletion(
   const queryClient = useQueryClient();
 
   return useMutation({
+    ...options,
     mutationFn: (id: string) => goalsService.toggleGoalCompletion(id),
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: goalsKeys.lists() });
@@ -266,19 +271,19 @@ export function useToggleGoalCompletion(
 
       return { previousGoals, previousAnalytics };
     },
-    onError: (err, id, context) => {
+    onError: (err, id, context, ...rest) => {
       if (context?.previousGoals) {
         queryClient.setQueryData(goalsKeys.list(), context.previousGoals);
       }
       if (context?.previousAnalytics !== undefined) {
         queryClient.setQueryData(goalsKeys.analytics(), context.previousAnalytics);
       }
+      options?.onError?.(err, id, context, ...rest);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: goalsKeys.lists() });
       queryClient.invalidateQueries({ queryKey: goalsKeys.analytics() });
     },
-    ...options,
   });
 }
 
@@ -299,9 +304,10 @@ export function useToggleMilestoneCompletion(
   const queryClient = useQueryClient();
 
   return useMutation({
+    ...options,
     mutationFn: ({ goalId, milestoneId }) =>
       goalsService.toggleMilestoneCompletion(goalId, milestoneId),
-    onMutate: async ({ goalId }) => {
+    onMutate: async ({ goalId, milestoneId }) => {
       await queryClient.cancelQueries({ queryKey: goalsKeys.lists() });
       await queryClient.cancelQueries({ queryKey: goalsKeys.detail(goalId) });
       await queryClient.cancelQueries({ queryKey: goalsKeys.analytics() });
@@ -319,10 +325,9 @@ export function useToggleMilestoneCompletion(
             if (goal._id !== goalId) return goal;
             return {
               ...goal,
-              milestones: goal.milestones.map((m) => ({
-                ...m,
-                completed: !m.completed, // This is simplified; real logic would check which milestone
-              })),
+              milestones: goal.milestones.map((m) =>
+                m.id === milestoneId ? { ...m, completed: !m.completed } : m,
+              ),
             };
           }),
         };
@@ -330,7 +335,8 @@ export function useToggleMilestoneCompletion(
 
       return { previousGoals, previousGoal, previousAnalytics };
     },
-    onError: (err, { goalId }, context) => {
+    onError: (err, variables, context, ...rest) => {
+      const { goalId } = variables;
       if (context?.previousGoals) {
         queryClient.setQueryData(goalsKeys.list(), context.previousGoals);
       }
@@ -340,13 +346,13 @@ export function useToggleMilestoneCompletion(
       if (context?.previousAnalytics !== undefined) {
         queryClient.setQueryData(goalsKeys.analytics(), context.previousAnalytics);
       }
+      options?.onError?.(err, variables, context, ...rest);
     },
     onSettled: (data, error, { goalId }) => {
       queryClient.invalidateQueries({ queryKey: goalsKeys.lists() });
       queryClient.invalidateQueries({ queryKey: goalsKeys.detail(goalId) });
       queryClient.invalidateQueries({ queryKey: goalsKeys.analytics() });
     },
-    ...options,
   });
 }
 

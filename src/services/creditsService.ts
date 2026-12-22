@@ -75,7 +75,8 @@ export const creditsService = {
   async getCredits(): Promise<CreditsInfo> {
     const res = await apiCallWithAuth(API_ENDPOINTS.CREDITS.GET);
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.success) throw new Error(data.message || "Couldn't load your AI credits");
+    // The top bar reads this on every page, so a reply without the balance counts as a failure
+    if (!res.ok || !data.success || !data.data?.settings) throw new Error(data.message || "Couldn't load your AI credits");
     return data.data;
   },
 

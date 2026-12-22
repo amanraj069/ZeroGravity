@@ -101,6 +101,8 @@ export interface GoalPlanResponse {
   message?: string;
   code?: string;
   credits?: CreditBalance;
+  /** AI credits this draft cost */
+  creditsSpent?: number;
 }
 
 export interface UpdateGoalData {
@@ -121,6 +123,12 @@ export interface UpdateGoalData {
 
 // 100 goals a page: far more than anyone keeps, and still a bound
 const MAX_GOAL_PAGES = 30;
+
+/** Why the server said no, in its own words ("Target date must be in the future") */
+const failure = async (response: Response, fallback: string) => {
+  const body = await response.json().catch(() => null);
+  return new Error(body?.message || fallback);
+};
 
 export const goalsService = {
   // Get all goals with analytics
@@ -230,9 +238,7 @@ export const goalsService = {
       body: JSON.stringify(goalData),
     });
 
-    if (!response.ok) {
-      throw new Error(`Failed to create goal: ${response.statusText}`);
-    }
+    if (!response.ok) throw await failure(response, "Couldn't save that goal");
 
     const data = await response.json();
 
@@ -262,9 +268,7 @@ export const goalsService = {
       body: JSON.stringify(updateData),
     });
 
-    if (!response.ok) {
-      throw new Error(`Failed to update goal: ${response.statusText}`);
-    }
+    if (!response.ok) throw await failure(response, "Couldn't save that goal");
 
     const data = await response.json();
 
@@ -294,9 +298,7 @@ export const goalsService = {
       method: "DELETE",
     });
 
-    if (!response.ok) {
-      throw new Error(`Failed to delete goal: ${response.statusText}`);
-    }
+    if (!response.ok) throw await failure(response, "Couldn't delete that goal");
 
     const data = await response.json();
 
@@ -314,11 +316,7 @@ export const goalsService = {
       }
     );
 
-    if (!response.ok) {
-      throw new Error(
-        `Failed to toggle goal completion: ${response.statusText}`
-      );
-    }
+    if (!response.ok) throw await failure(response, "Couldn't save that goal");
 
     const data = await response.json();
 
@@ -354,11 +352,7 @@ export const goalsService = {
       }
     );
 
-    if (!response.ok) {
-      throw new Error(
-        `Failed to toggle milestone completion: ${response.statusText}`
-      );
-    }
+    if (!response.ok) throw await failure(response, "Couldn't save that goal");
 
     const data = await response.json();
 

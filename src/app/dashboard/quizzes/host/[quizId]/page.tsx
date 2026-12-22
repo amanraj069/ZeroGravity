@@ -129,17 +129,12 @@ export default function HostQuizPage() {
       participant: QuizParticipant;
     }) => {
       if (payload?.quizId !== quizId) return;
-      console.log("New participant joined:", payload.participant);
       setParticipants((prev) => {
         // Check if participant already exists to avoid duplicates
         const exists = prev.find(
           (p) => p.quizUserId === payload.participant.quizUserId,
         );
-        if (exists) {
-          console.log("Participant already exists, skipping duplicate");
-          return prev;
-        }
-        console.log("Adding new participant to list");
+        if (exists) return prev;
         return [...prev, payload.participant];
       });
     };
@@ -204,6 +199,8 @@ export default function HostQuizPage() {
     };
     const onEnded = () => {
       setCurrentIndex(-1);
+      // The results are saved and the room starts empty next time
+      setParticipants([]);
       setIsActive(false);
       setViewMode("control");
       void (async () => {
@@ -546,7 +543,8 @@ export default function HostQuizPage() {
                   </div>
                 )}
 
-                {participants.length > 0 && (
+                {/* Not while it runs: removing everyone would throw away their scores */}
+                {participants.length > 0 && !isActive && (
                   <button
                     className="w-full h-9 shrink-0 mt-3 sm:mt-4 px-3.5 border border-gray-300 dark:border-white/15 text-sm text-gray-700 dark:text-gray-300 hover:border-red-300 dark:hover:border-red-700 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors font-medium rounded-lg"
                     onClick={async () => {

@@ -44,6 +44,13 @@ export const unreadStore = {
     if (unreadIds?.delete(id)) count = Math.max(0, count - 1);
     emit();
   },
+  /** Someone signed out: the next person starts from what the server says about them */
+  reset() {
+    version++;
+    count = 0;
+    unreadIds = null;
+    emit();
+  },
   markAllRead() {
     version++;
     count = 0;

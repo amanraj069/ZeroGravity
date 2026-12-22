@@ -38,9 +38,10 @@ test.describe("SGPA and CGPA", () => {
     expect(calculateSGPA([])).toBeNull();
   });
 
-  test("SGPA reads grades case-insensitively, counts 0 credits as 4 and ignores unknown grades", () => {
+  test("SGPA reads grades case-insensitively, leaves out 0-credit courses and ignores unknown grades", () => {
     expect(calculateSGPA([c("a", 4)])).toBe(9);
-    expect(calculateSGPA([c("A", 0), c("F", 4)])).toBe(4.5);
+    expect(calculateSGPA([c("A", 0), c("B", 4)])).toBe(8);
+    expect(calculateSGPA([c("A", 0)])).toBeNull();
     expect(calculateSGPA([c("Z", 4), c("B", 4)])).toBe(8);
     expect(calculateSGPA([c("Z", 4)])).toBeNull();
   });
@@ -186,14 +187,22 @@ test.describe("badges", () => {
 
 test.describe("profile borders", () => {
   test("styles come from the border's config", () => {
-    expect(getBorderStyle("bronze")).toEqual({ border: "3px solid #CD7F32" });
-    expect(getBorderStyle("gold")).toEqual({ border: "4px solid #FFD700", boxShadow: "0 0 8px #FFD700" });
-    expect(getBorderStyle("default")).toEqual({ border: "0px solid transparent" });
+    expect(getBorderStyle("bronze")).toMatchObject({ border: "4px solid #CD7F32" });
+    expect(getBorderStyle("gold")).toMatchObject({ border: "4px solid #FFD700", boxShadow: "0 0 8px #FFD700" });
+    expect(getBorderStyle("default")).toEqual({});
   });
 
-  test("retired borders fall back to none, unknown ones to a transparent frame", () => {
-    expect(getBorderStyle("obsidian")).toEqual({ border: "0px solid transparent" });
-    expect(getBorderStyle("no-such-border")).toEqual({ border: "3px solid transparent" });
+  test("every border is the same width at the same picture size", () => {
+    const owned = ["bronze", "silver", "gold", "crimson", "purple", "emerald", "sakura", "diamond", "platinum", "midnight", "aurora", "quantum", "nebula", "titan"];
+    for (const size of [32, 40, 128]) {
+      const widths = owned.map((id) => (getBorderStyle(id, size) as Record<string, unknown>)["--frame-width"]);
+      expect(new Set(widths).size, `at ${size}px`).toBe(1);
+    }
+  });
+
+  test("retired and unknown borders draw nothing", () => {
+    expect(getBorderStyle("obsidian")).toEqual({});
+    expect(getBorderStyle("no-such-border")).toEqual({});
   });
 
   test("animated borders scale their effect with the avatar size", () => {

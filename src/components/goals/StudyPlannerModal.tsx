@@ -291,7 +291,7 @@ export default function StudyPlannerModal({
           styleLabel: style.label,
         });
         setView("plan");
-        refreshCredits(result.credits);
+        refreshCredits(result.credits, result.creditsSpent);
         if (result.notice) setSpNotice(result.notice);
       } else {
         // Not enough credits says exactly why; anything else gets the generic message
@@ -754,7 +754,7 @@ export default function StudyPlannerModal({
               >
                 {spIsGenerating ? spinner : <Sparkles className="h-4 w-4" />}
                 {outOfPlans
-                  ? "Not enough credits"
+                  ? "Not enough AI credits"
                   : spIsGenerating
                     ? "Generating…"
                     : spPlan.length > 0

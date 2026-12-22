@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   getQuiz,
   listParticipants,
   pushQuestion,
   endQuestion,
+  endQuiz,
 } from "@/services/quizzesService";
 import {
   getSocket,
@@ -48,9 +49,16 @@ export default function HostedQuizPage() {
   const [showCorrectAnswer, setShowCorrectAnswer] = useState<boolean>(false);
   const [isPresentationMode, setIsPresentationMode] = useState<boolean>(false);
 
-  useEffect(() => {
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "failed">("loading");
+  // Finish was pressed here: the "ended" event that follows must not pull us off to the portal
+  const finishingRef = useRef(false);
+  const [finishing, setFinishing] = useState(false);
+
+  // The quiz as the server has it: on opening the page, after sending a question, and after every
+  // reconnect, so a missed socket event never leaves the presenter a question behind
+  const sync = useCallback(async () => {
     if (!quizId) return;
-    void (async () => {
+    try {
       const q = await getQuiz(quizId);
       if (q?.success) {
         setQuiz(q.quiz);
@@ -59,7 +67,14 @@ export default function HostedQuizPage() {
 
         // If there's an active question, set it up
         if (q.quiz?.currentQuestionIndex >= 0) {
-          setCurrentIndex(q.quiz.currentQuestionIndex);
+          const index = q.quiz.currentQuestionIndex;
+          setCurrentIndex((shown) => {
+            if (shown !== index) {
+              setVoteCounts({});
+              setShowCorrectAnswer(false);
+            }
+            return index;
+          });
 
           // Check if question is still active based on timing
           if (
@@ -80,10 +95,17 @@ export default function HostedQuizPage() {
           }
         }
       }
+      setLoadState("ready");
       const p = await listParticipants(quizId);
       if (p?.success) setParticipants(p.participants);
-    })();
+    } catch {
+      setLoadState((state) => (state === "ready" ? state : "failed"));
+    }
   }, [quizId]);
+
+  useEffect(() => {
+    sync();
+  }, [sync]);
 
   useEffect(() => {
     if (!quizId) return;
@@ -136,6 +158,7 @@ export default function HostedQuizPage() {
     };
 
     const onEnded = () => {
+      if (finishingRef.current) return;
       setCurrentIndex(-1);
       setIsActive(false);
       setQuizStatus("published");
@@ -146,14 +169,16 @@ export default function HostedQuizPage() {
     s.on("votes:update", onVotes);
     s.on("question:timeup", onQuestionTimeUp);
     s.on("quiz:ended", onEnded);
+    s.io.on("reconnect", sync);
 
     return () => {
+      s.io.off("reconnect", sync);
       s.off("question:pushed", onQuestion);
       s.off("votes:update", onVotes);
       s.off("question:timeup", onQuestionTimeUp);
       s.off("quiz:ended", onEnded);
     };
-  }, [quizId, router]);
+  }, [quizId, router, sync]);
 
   // Timer for host display
   useEffect(() => {
@@ -228,7 +253,7 @@ export default function HostedQuizPage() {
   };
 
   const handleStopQuestion = async () => {
-    const r = await endQuestion(quizId);
+    const r = await endQuestion(quizId).catch(() => null);
     if (!r?.success) {
       showToast("Couldn't end the question. Try again.", "error");
     } else {
@@ -247,13 +272,29 @@ export default function HostedQuizPage() {
     const nextIndex = currentIndex + 1;
     if (nextIndex >= questions.length) return;
 
-    const r = await pushQuestion(quizId, nextIndex);
+    const r = await pushQuestion(quizId, nextIndex).catch(() => null);
     if (!r?.success) {
       showToast("Couldn't send the next question. Try again.", "error");
+    } else if (!getSocket().connected) {
+      sync();
     }
   };
 
-  // Function handleEndQuiz removed because finishing presentation serves similar logic on hosted presenter screen.
+  // The last question is done: close the quiz for everyone, which saves the results, then show them
+  const handleFinish = async () => {
+    if (finishing) return;
+    finishingRef.current = true;
+    setFinishing(true);
+    const r = await endQuiz(quizId).catch(() => null);
+    // "Not active": the time limit ended it first, and the results are there all the same
+    if (r?.success || r?.message === "Quiz is not active") {
+      router.push(`/leaderboard/${quizId}`);
+      return;
+    }
+    finishingRef.current = false;
+    setFinishing(false);
+    showToast("Couldn't finish the quiz. Try again.", "error");
+  };
 
   const handleViewLeaderboard = () => {
     router.push(`/leaderboard/${quizId}`);
@@ -268,6 +309,34 @@ export default function HostedQuizPage() {
   const stateCard = (node: React.ReactNode) => (
     <div className={`${card} zg-rise flex flex-1 flex-col items-center justify-center px-4 py-10`}>{node}</div>
   );
+
+  if (!quiz && loadState === "loading") {
+    return <ZeroGravityLoading title="Opening the quiz" subtitle="Getting your presenter screen ready..." />;
+  }
+
+  if (!quiz && loadState === "failed") {
+    return frame(
+      stateCard(
+        <EmptyState
+          icon={FileQuestion}
+          title="Couldn't load this quiz"
+          description="Check your connection and try again."
+          action={
+            <button
+              type="button"
+              onClick={() => {
+                setLoadState("loading");
+                sync();
+              }}
+              className={btnPrimary}
+            >
+              Try again
+            </button>
+          }
+        />,
+      ),
+    );
+  }
 
   if (!quiz) {
     return frame(
@@ -572,13 +641,11 @@ export default function HostedQuizPage() {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => {
-                      setCurrentIndex(-1);
-                      setQuizStatus("ended");
-                    }}
+                    onClick={handleFinish}
+                    disabled={finishing}
                     className={`${btnPrimary} w-full`}
                   >
-                    Finish
+                    {finishing ? "Finishing..." : "Finish"}
                   </button>
                 )}
               </>

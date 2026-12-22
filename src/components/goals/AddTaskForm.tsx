@@ -115,8 +115,8 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
         newErrors.dateEnded = "End date must be on or after start date";
       }
 
-      // When editing, end date must be after today
-      if (editingTask) {
+      // When editing, a new end date must be after today. A task on its last day keeps its own.
+      if (editingTask && formData.dateEnded !== getLocalDateString(new Date(editingTask.dateEnded))) {
         const today = new Date(getLocalDateString());
         if (endDate <= today) {
           newErrors.dateEnded = "End date must be after today";
@@ -145,15 +145,14 @@ const AddTaskForm: React.FC<AddTaskFormProps> = ({
       };
 
       if (editingTask && onUpdateTask) {
-        await onUpdateTask(editingTask._id, taskData);
+        const { dateEnded, ...rest } = taskData;
+        const moved = dateEnded !== getLocalDateString(new Date(editingTask.dateEnded));
+        await onUpdateTask(editingTask._id, moved ? { ...rest, dateEnded } : rest);
       } else {
         await onAddTask(taskData);
       }
-    } catch (error) {
-      console.error("Error saving daily task:", error);
-      setErrors({
-        title: error instanceof Error ? error.message : "Failed to save task",
-      });
+    } catch {
+      // The page has said why; everything typed stays here to try again
     } finally {
       setIsSubmitting(false);
     }

@@ -123,7 +123,9 @@ export default function Profile() {
         }
       });
     }
-  }, [isLoggedIn, authLoading, user, router]);
+    // Once per person: `user` is a new object on every session check, points change and badge pick
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoggedIn, authLoading, user?.userId, router]);
 
   // Close display badge picker on click outside
   useEffect(() => {
@@ -218,9 +220,14 @@ export default function Profile() {
       current[editingBadgeSlot] = badgeId;
     }
 
+    const before = selectedBadgeIds;
     setSelectedBadgeIds(current);
-    saveSelectedBadges(user.userId, current);
     setEditingBadgeSlot(null);
+    saveSelectedBadges(user.userId, current).then((saved) => {
+      if (saved) return setUser((now) => now && { ...now, selectedBadges: current });
+      setSelectedBadgeIds(before);
+      showToast("Couldn't save your badges. Try again.", "error");
+    });
   };
 
   const handlePhotoEditorSave = async (croppedFile: File) => {
@@ -270,15 +277,14 @@ export default function Profile() {
     setIsLoadingBorders(true);
     try {
       const data = await getUserBorders();
-      if (data?.success) {
-        setUserBorders(data.data.borders);
-      }
-    } catch (error) {
-      console.error("Error fetching borders:", error);
+      if (!data?.success) throw new Error();
+      setUserBorders(data.data.borders);
+      setShowBorderPicker(true);
+    } catch {
+      showToast("Couldn't load your borders. Try again.", "error");
     } finally {
       setIsLoadingBorders(false);
     }
-    setShowBorderPicker(true);
   };
 
   const handleEquipBorder = async (borderId: string) => {
@@ -295,9 +301,11 @@ export default function Profile() {
         // Refresh user data to get updated equippedBorder
         await refreshPoints();
         setShowBorderPicker(false);
+      } else {
+        showToast(result?.message || "Couldn't change your border. Try again.", "error");
       }
-    } catch (error) {
-      console.error("Error equipping border:", error);
+    } catch {
+      showToast("Couldn't change your border. Try again.", "error");
     } finally {
       setEquipping(false);
     }
@@ -516,9 +524,14 @@ export default function Profile() {
                                 <button
                                   key={b.id}
                                   onClick={() => {
+                                    const before = displayBadgeId;
                                     setDisplayBadgeId(b.id);
-                                    saveDisplayBadge(user.userId, b.id);
                                     setShowDisplayBadgePicker(false);
+                                    saveDisplayBadge(user.userId, b.id).then((saved) => {
+                                      if (saved) return setUser((now) => now && { ...now, displayBadge: b.id });
+                                      setDisplayBadgeId(before);
+                                      showToast("Couldn't change your title. Try again.", "error");
+                                    });
                                   }}
                                   className={`flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors ${
                                     isSelected ? "bg-gray-100 dark:bg-[#131313]" : "hover:bg-gray-50 dark:hover:bg-white/[0.04]"

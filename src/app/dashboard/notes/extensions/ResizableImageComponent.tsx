@@ -2,16 +2,23 @@
 
 import { NodeViewWrapper, ReactNodeViewProps } from "@tiptap/react";
 import { useState, useRef, useEffect } from "react";
-import { AlignLeft, AlignCenter, AlignRight, Trash2, Loader2, Crop as CropIcon, Check, X } from "lucide-react";
+import { AlignLeft, AlignCenter, AlignRight, Trash2, Loader2, Crop as CropIcon, Check, ImageIcon, X } from "lucide-react";
 import ReactCrop, { Crop as CropType, PixelCrop } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
+import { useToast } from "@/contexts/ToastContext";
+import { noteErrorText, uploadNoteImage } from "@/services/notesService";
+import { ownUploads } from "./ownUploads";
 
 export default function ResizableImageComponent({
   node,
+  editor,
   updateAttributes,
-  selected,
+  selected: isSelected,
   deleteNode,
 }: ReactNodeViewProps) {
+  const { showToast } = useToast();
+  // The handles and toolbar change the note, so someone who may only read it doesn't get them
+  const selected = isSelected && editor.isEditable;
   const [resizing, setResizing] = useState(false);
   const [showToolbar, setShowToolbar] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -20,6 +27,7 @@ export default function ResizableImageComponent({
   const [isCropping, setIsCropping] = useState(false);
   const [crop, setCrop] = useState<CropType>();
   const [completedCrop, setCompletedCrop] = useState<PixelCrop | null>(null);
+  const [savingCrop, setSavingCrop] = useState(false);
   const cropImageRef = useRef<HTMLImageElement>(null);
 
   const { src, width, uploading, alignment = "center" } = node.attrs;
@@ -52,13 +60,18 @@ export default function ResizableImageComponent({
   };
 
   const handleApplyCrop = async () => {
-    if (!completedCrop || !cropImageRef.current) return;
+    if (!completedCrop || !cropImageRef.current || savingCrop) return;
+    setSavingCrop(true);
     try {
-      const croppedUrl = await getCroppedImg(cropImageRef.current, completedCrop);
-      updateAttributes({ src: croppedUrl });
+      // Uploaded like any other picture: one kept inside the note's text is dropped on reload
+      const { url } = await uploadNoteImage(await getCroppedImg(cropImageRef.current, completedCrop));
+      updateAttributes({ src: url });
       setIsCropping(false);
     } catch (e) {
       console.error("Error cropping image:", e);
+      showToast(noteErrorText(e, "Couldn't crop the image. Please try again."), "error");
+    } finally {
+      setSavingCrop(false);
     }
   };
 
@@ -113,6 +126,8 @@ export default function ResizableImageComponent({
   };
 
   const isCentered = alignment === "center";
+  // Someone else is adding this picture: its address only works on their device until it is uploaded
+  const elsewhere = typeof src === "string" && src.startsWith("blob:") && !ownUploads.has(src);
 
   let alignmentClass: string;
   let marginLeft: string;
@@ -175,6 +190,11 @@ export default function ResizableImageComponent({
               />
             </ReactCrop>
           </div>
+        ) : elsewhere ? (
+          <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 text-gray-400 dark:border-white/15 dark:text-gray-500">
+            <ImageIcon size={20} />
+            <span className="text-xs">This image hasn&apos;t finished uploading</span>
+          </div>
         ) : (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
@@ -194,7 +214,7 @@ export default function ResizableImageComponent({
         )}
 
         {/* Uploading Overlay */}
-        {uploading && (
+        {uploading && !elsewhere && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/30 rounded-lg text-white gap-2">
             <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
             <span className="text-xs font-medium text-blue-200">
@@ -226,7 +246,7 @@ export default function ResizableImageComponent({
         )}
 
         {/* Premium Google Docs Style Float Toolbar */}
-        {showToolbar && !uploading && (
+        {showToolbar && !uploading && !elsewhere && (
           <div
             data-drag-handle="false"
             contentEditable={false}
@@ -242,11 +262,12 @@ export default function ResizableImageComponent({
             {isCropping ? (
               <>
                 <button
-                  onClick={handleApplyCrop}
-                  className="px-2 py-1 flex items-center gap-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition-colors"
+                  onClick={() => void handleApplyCrop()}
+                  disabled={savingCrop}
+                  className="px-2 py-1 flex items-center gap-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition-colors disabled:opacity-60"
                   title="Apply Crop"
                 >
-                  <Check size={12} />
+                  {savingCrop ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
                   <span>Apply</span>
                 </button>
                 <button
@@ -315,7 +336,7 @@ export default function ResizableImageComponent({
 function getCroppedImg(
   image: HTMLImageElement,
   pixelCrop: PixelCrop
-): Promise<string> {
+): Promise<File> {
   const canvas = document.createElement("canvas");
   const scaleX = image.naturalWidth / image.width;
   const scaleY = image.naturalHeight / image.height;
@@ -343,6 +364,14 @@ function getCroppedImg(
     pixelCrop.height * scaleY
   );
 
-  // Export as lossless PNG to maintain 100% original crispness and transparency
-  return Promise.resolve(canvas.toDataURL("image/png"));
+  const toFile = (type: string, quality?: number) =>
+    new Promise<File>((resolve, reject) =>
+      canvas.toBlob(
+        (blob) => (blob ? resolve(new File([blob], "cropped", { type })) : reject(new Error("Empty crop"))),
+        type,
+        quality,
+      ),
+    );
+  // Lossless PNG keeps it crisp and transparent; a photo too big to upload that way becomes a JPEG
+  return toFile("image/png").then((png) => (png.size <= 5 * 1024 * 1024 ? png : toFile("image/jpeg", 0.92)));
 }

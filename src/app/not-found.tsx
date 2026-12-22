@@ -43,9 +43,12 @@ export default function NotFound() {
   const { isLoggedIn } = useAuth();
   const reduceMotion = useReducedMotion() ?? false;
   const [canGoBack, setCanGoBack] = useState(false);
+  const [path, setPath] = useState("");
 
-  // Read after mount so the server and browser render the same first frame
+  // Read after mount so the server and browser render the same first frame: this page is built
+  // once for every address, so the server doesn't know which one was asked for
   useEffect(() => setCanGoBack(window.history.length > 1), []);
+  useEffect(() => setPath(pathname), [pathname]);
 
   // The page covers the whole window, so the navbar, footer or sidebar underneath shouldn't scroll
   useEffect(() => {
@@ -97,10 +100,17 @@ export default function NotFound() {
             This page drifted out of orbit
           </h1>
           <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed [text-wrap:balance] text-gray-600 dark:text-gray-400 sm:text-base">
-            There&apos;s nothing at{" "}
-            <code className="break-all rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[0.85em] text-gray-800 dark:bg-white/[0.06] dark:text-gray-200">
-              {pathname}
-            </code>
+            There&apos;s nothing{" "}
+            {path ? (
+              <>
+                at{" "}
+                <code className="break-all rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[0.85em] text-gray-800 dark:bg-white/[0.06] dark:text-gray-200">
+                  {path}
+                </code>
+              </>
+            ) : (
+              "here"
+            )}
             . The link may be broken, or the page may have moved.
           </p>
 

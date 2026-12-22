@@ -18,7 +18,7 @@ const FEATURES = [
   },
   {
     title: "Quizzes and power-ups",
-    body: "Test yourself, then spend points to protect your streak.",
+    body: "Test yourself, then spend coins to protect your streak.",
   },
 ];
 

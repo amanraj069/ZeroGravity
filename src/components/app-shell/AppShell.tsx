@@ -12,7 +12,6 @@ import NotificationBell from "@/components/NotificationBell";
 import StreakIcon from "@/components/StreakIcon";
 import CreditsPill from "@/components/credits/CreditsPill";
 import BadgeUnlockWatcher from "@/components/badges/BadgeUnlockWatcher";
-import PointsPopup from "@/components/PointsPopup";
 import { NAV_GROUPS, isActive, sectionFor, type NavItem } from "./navigation";
 import { usePendingNavigation } from "./usePendingNavigation";
 import RouteSkeleton from "./RouteSkeleton";
@@ -647,7 +646,6 @@ export default function AppShell({ children, fullScreen = false }: { children: R
         </main>
         {isLoggedIn && (
           <>
-            <PointsPopup />
             <BadgeUnlockWatcher />
           </>
         )}

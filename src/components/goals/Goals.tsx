@@ -236,18 +236,18 @@ const Goals: React.FC = () => {
       detail: milestones > 0 ? `Its ${milestonePhrase} with it.` : undefined,
     });
     if (!confirmed) return;
-    await deleteGoalMutation.mutateAsync(goal._id);
+    deleteGoalMutation.mutate(goal._id);
   };
 
   const handleToggleGoalCompletion = async (goalId: string) => {
-    await toggleGoalCompletionMutation.mutateAsync(goalId);
+    toggleGoalCompletionMutation.mutate(goalId);
   };
 
   const handleToggleMilestoneCompletion = async (
     goalId: string,
     milestoneId: string,
   ) => {
-    await toggleMilestoneCompletionMutation.mutateAsync({ goalId, milestoneId });
+    toggleMilestoneCompletionMutation.mutate({ goalId, milestoneId });
   };
 
   // If showing daily tasks, render the DailyTasks component inside the layout

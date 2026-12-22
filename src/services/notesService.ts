@@ -1,5 +1,16 @@
 import { API_ENDPOINTS, apiCallWithAuth } from "@/config/api";
 
+/** What someone may do with a note. A viewer reads; an editor changes its title and text. */
+export type NoteRole = "owner" | "editor" | "viewer";
+
+/** Someone as shown beside a note they own or can open */
+export interface NoteUser {
+  userId: string;
+  username: string;
+  name: string;
+  profilePicture: string | null;
+}
+
 export interface Note {
   _id: string;
   title: string;
@@ -10,7 +21,29 @@ export interface Note {
   lastUpdatedDate: string;
   createdAt: string;
   updatedAt: string;
+  /** Missing means it is your own */
+  role?: NoteRole;
+  /** Your own notes: how many people it is shared with */
+  sharedCount?: number;
+  /** Notes shared with you: whose it is */
+  owner?: NoteUser | null;
+  /** Set on this device when a fetch brought text that differs from what was here */
+  loadedAt?: number;
 }
+
+/** Someone else's note, shared with you */
+export const isSharedWithMe = (note: Pick<Note, "role">) => !!note.role && note.role !== "owner";
+
+/** Someone a note is shared with. `pending`: invited, but has no account with that email yet. */
+export interface NoteAccess extends Partial<NoteUser> {
+  email: string;
+  role: Exclude<NoteRole, "owner">;
+  pending: boolean;
+}
+
+/** Changes made here are announced to every open copy; this marks the ones this tab made itself */
+export const TAB_ID = Math.random().toString(36).slice(2, 12);
+const fromThisTab = (url: string) => `${url}?tab=${TAB_ID}`;
 
 export interface NoteCategory {
   _id: string;
@@ -37,6 +70,16 @@ export class NotesApiError extends Error {
   }
 }
 
+async function answer<T extends { success: boolean; message?: string }>(res: Response): Promise<T> {
+  const data = await res.json().catch(() => null);
+  if (!data?.success) throw new NotesApiError(data?.message || "Something went wrong. Please try again.", res.status);
+  return data;
+}
+
+/** What to tell someone when an action failed: the server's reason, or `fallback` if it gave none */
+export const noteErrorText = (err: unknown, fallback: string) =>
+  err instanceof NotesApiError && err.status >= 400 && err.status < 500 ? err.message : fallback;
+
 /** The server sets checkBadges when a save may have earned a badge ("First Draft") */
 function maybeCheckBadges(data: { checkBadges?: boolean }) {
   if (data.checkBadges && typeof window !== "undefined") {
@@ -56,140 +99,186 @@ export async function fetchNotes(query: NotesQuery = {}): Promise<Note[]> {
     ? `${API_ENDPOINTS.NOTES.LIST}?${queryString}`
     : API_ENDPOINTS.NOTES.LIST;
   const res = await apiCallWithAuth(url);
-  const data = await res.json();
-  if (!data.success) throw new Error(data.message);
-  return data.data;
+  return (await answer<{ success: boolean; data: Note[] }>(res)).data;
+}
+
+/** Other people's notes shared with you */
+export async function fetchSharedNotes(): Promise<Note[]> {
+  const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.SHARED);
+  // A server from before sharing has no such list
+  if (res.status === 404) return [];
+  return (await answer<{ success: boolean; data?: Note[] }>(res)).data || [];
 }
 
 export async function fetchNote(id: string): Promise<Note> {
   const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.GET(id));
-  const data = await res.json();
-  if (!data.success) throw new Error(data.message);
-  return data.data;
+  return (await answer<{ success: boolean; data: Note }>(res)).data;
 }
 
 export async function createNote(body: Partial<Note>): Promise<Note> {
-  const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.CREATE, {
+  const res = await apiCallWithAuth(fromThisTab(API_ENDPOINTS.NOTES.CREATE), {
     method: "POST",
     body: JSON.stringify(body),
   });
-  const data = await res.json();
-  if (!data.success) throw new NotesApiError(data.message, res.status);
+  const data = await answer<{ success: boolean; data: Note; checkBadges?: boolean }>(res);
   maybeCheckBadges(data);
   return data.data;
+}
+
+/**
+ * keepalive lets the last edit reach the server while the tab is closing. There is no time
+ * for the usual 401-then-token retry then, so send the token up front.
+ */
+function closingTabOptions(keepalive?: boolean) {
+  const token = keepalive ? localStorage.getItem("authToken") : null;
+  return {
+    ...(keepalive ? { keepalive: true } : {}),
+    ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
+  };
 }
 
 export async function updateNote(
   id: string,
-  body: Partial<Note>,
+  body: Partial<Note> & { live?: { epoch: number; seq: number } },
   opts: { keepalive?: boolean } = {},
 ): Promise<Note> {
-  // keepalive lets the last edit reach the server while the tab is closing. There is no time
-  // for the usual 401-then-token retry then, so send the token up front.
-  const token = opts.keepalive ? localStorage.getItem("authToken") : null;
-  const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.UPDATE(id), {
+  const res = await apiCallWithAuth(fromThisTab(API_ENDPOINTS.NOTES.UPDATE(id)), {
     method: "PUT",
     body: JSON.stringify(body),
-    ...(opts.keepalive ? { keepalive: true } : {}),
-    ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
+    ...closingTabOptions(opts.keepalive),
   });
-  const data = await res.json();
-  if (!data.success) throw new NotesApiError(data.message, res.status);
+  const data = await answer<{ success: boolean; data: Note; checkBadges?: boolean }>(res);
   maybeCheckBadges(data);
   return data.data;
 }
 
+/** Save the text of a note being edited live: `at` says which edits it includes */
+export const saveLiveNote = (
+  id: string,
+  content: string,
+  at: { epoch: number; seq: number },
+  opts: { keepalive?: boolean } = {},
+) => updateNote(id, { content, live: at }, opts);
+
+/** Send live edits over HTTP: the socket is down, or the tab is closing */
+export async function pushNoteUpdate(
+  id: string,
+  epoch: number,
+  update: Uint8Array,
+  opts: { keepalive?: boolean } = {},
+): Promise<{ seq: number }> {
+  let binary = "";
+  for (let i = 0; i < update.length; i += 0x8000) binary += String.fromCharCode(...Array.from(update.subarray(i, i + 0x8000)));
+  const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.LIVE(id), {
+    method: "POST",
+    body: JSON.stringify({ epoch, update: btoa(binary) }),
+    ...closingTabOptions(opts.keepalive),
+  });
+  return answer<{ success: boolean; seq: number }>(res);
+}
+
 export async function trashNote(id: string): Promise<Note> {
-  const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.TRASH(id), {
+  const res = await apiCallWithAuth(fromThisTab(API_ENDPOINTS.NOTES.TRASH(id)), {
     method: "PATCH",
   });
-  const data = await res.json();
-  if (!data.success) throw new Error(data.message);
-  return data.data;
+  return (await answer<{ success: boolean; data: Note }>(res)).data;
 }
 
 export async function restoreNote(id: string): Promise<Note> {
-  const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.RESTORE(id), {
+  const res = await apiCallWithAuth(fromThisTab(API_ENDPOINTS.NOTES.RESTORE(id)), {
     method: "PATCH",
   });
-  const data = await res.json();
-  if (!data.success) throw new Error(data.message);
-  return data.data;
+  return (await answer<{ success: boolean; data: Note }>(res)).data;
 }
 
 export async function toggleFavorite(id: string): Promise<Note> {
-  const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.FAVORITE(id), {
+  const res = await apiCallWithAuth(fromThisTab(API_ENDPOINTS.NOTES.FAVORITE(id)), {
     method: "PATCH",
   });
-  const data = await res.json();
-  if (!data.success) throw new Error(data.message);
-  return data.data;
+  return (await answer<{ success: boolean; data: Note }>(res)).data;
 }
 
 export async function deleteNote(id: string): Promise<void> {
-  const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.DELETE(id), {
+  const res = await apiCallWithAuth(fromThisTab(API_ENDPOINTS.NOTES.DELETE(id)), {
     method: "DELETE",
   });
-  const data = await res.json();
-  if (!data.success) throw new Error(data.message);
+  await answer(res);
 }
 
 export async function emptyTrash(): Promise<number> {
-  const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.EMPTY_TRASH, {
+  const res = await apiCallWithAuth(fromThisTab(API_ENDPOINTS.NOTES.EMPTY_TRASH), {
     method: "DELETE",
   });
-  const data = await res.json();
-  if (!data.success) throw new Error(data.message);
-  return data.deletedCount;
+  return (await answer<{ success: boolean; deletedCount: number }>(res)).deletedCount;
+}
+
+// ─── Sharing ─────────────────────────────────────────────────
+
+type PeopleAnswer = { success: boolean; data: NoteAccess[]; invited?: boolean; emailed?: boolean };
+
+async function changePeople(id: string, method: string, body?: { email: string; role?: string }): Promise<PeopleAnswer> {
+  const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.PEOPLE(id), {
+    method,
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  return answer<PeopleAnswer>(res);
+}
+
+export const fetchNotePeople = async (id: string) => (await changePeople(id, "GET")).data;
+
+/** `invited`: they have no account yet, so they were sent an email (`emailed` says if it went out) */
+export const shareNote = (id: string, email: string, role: NoteAccess["role"]) =>
+  changePeople(id, "POST", { email, role });
+
+export const changeNoteRole = async (id: string, email: string, role: NoteAccess["role"]) =>
+  (await changePeople(id, "PATCH", { email, role })).data;
+
+export const unshareNote = async (id: string, email: string) => (await changePeople(id, "DELETE", { email })).data;
+
+/** Take someone else's note off your list */
+export async function leaveNote(id: string): Promise<void> {
+  const res = await apiCallWithAuth(fromThisTab(API_ENDPOINTS.NOTES.LEAVE(id)), { method: "DELETE" });
+  await answer(res);
 }
 
 // ─── Categories ──────────────────────────────────────────────
 
 export async function fetchCategories(): Promise<NoteCategory[]> {
   const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.CATEGORIES);
-  const data = await res.json();
-  if (!data.success) throw new Error(data.message);
-  return data.data;
+  return (await answer<{ success: boolean; data: NoteCategory[] }>(res)).data;
 }
 
 export async function createCategory(name: string): Promise<NoteCategory> {
-  const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.CATEGORIES, {
+  const res = await apiCallWithAuth(fromThisTab(API_ENDPOINTS.NOTES.CATEGORIES), {
     method: "POST",
     body: JSON.stringify({ name }),
   });
-  const data = await res.json();
-  if (!data.success) throw new Error(data.message);
-  return data.data;
+  return (await answer<{ success: boolean; data: NoteCategory }>(res)).data;
 }
 
 export async function updateCategory(
   id: string,
   name: string,
 ): Promise<NoteCategory> {
-  const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.UPDATE_CATEGORY(id), {
+  const res = await apiCallWithAuth(fromThisTab(API_ENDPOINTS.NOTES.UPDATE_CATEGORY(id)), {
     method: "PUT",
     body: JSON.stringify({ name }),
   });
-  const data = await res.json();
-  if (!data.success) throw new Error(data.message);
-  return data.data;
+  return (await answer<{ success: boolean; data: NoteCategory }>(res)).data;
 }
 
 export async function deleteCategory(id: string): Promise<void> {
-  const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.DELETE_CATEGORY(id), {
+  const res = await apiCallWithAuth(fromThisTab(API_ENDPOINTS.NOTES.DELETE_CATEGORY(id)), {
     method: "DELETE",
   });
-  const data = await res.json();
-  if (!data.success) throw new Error(data.message);
+  await answer(res);
 }
 
 export async function togglePinCategory(id: string): Promise<NoteCategory> {
-  const res = await apiCallWithAuth(API_ENDPOINTS.NOTES.PIN_CATEGORY(id), {
+  const res = await apiCallWithAuth(fromThisTab(API_ENDPOINTS.NOTES.PIN_CATEGORY(id)), {
     method: "PATCH",
   });
-  const data = await res.json();
-  if (!data.success) throw new Error(data.message);
-  return data.data;
+  return (await answer<{ success: boolean; data: NoteCategory }>(res)).data;
 }
 
 // ─── Image Upload ────────────────────────────────────────────────
@@ -209,7 +298,5 @@ export async function uploadNoteImage(
       "Content-Type": "",
     },
   });
-  const data = await res.json();
-  if (!data.success) throw new Error(data.message);
-  return data.data;
+  return (await answer<{ success: boolean; data: { url: string; width: number; height: number } }>(res)).data;
 }

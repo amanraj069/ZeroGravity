@@ -94,7 +94,13 @@ function JoinQuizContent() {
   const [showKickedOut, setShowKickedOut] = useState<boolean>(false);
   const [serverStartTime, setServerStartTime] = useState<Date | null>(null);
   const [serverTimeLimit, setServerTimeLimit] = useState<number>(0);
-  const [isRestoredSession, setIsRestoredSession] = useState<boolean>(false);
+  // When this session was picked up again from storage. A ref: the socket handlers below are set up
+  // once per join and must see the current value.
+  const restoredAtRef = useRef(0);
+  const [joining, setJoining] = useState(false);
+  // The question on screen, for answers and reconnects that come back after it changed
+  const questionRef = useRef<QuizQuestion | null>(null);
+  questionRef.current = currentQuestion;
   const [quizTitle, setQuizTitle] = useState<string>("");
   const [totalQuestions, setTotalQuestions] = useState<number>(0);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -163,9 +169,12 @@ function JoinQuizContent() {
       const saved = localStorage.getItem("zg_current_quiz");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed?.quizId && parsed?.quizUserId) {
+        // A link to another quiz wins over the one left open last time
+        const savedCode = localStorage.getItem("zg_join_code")?.toUpperCase();
+        const otherQuiz = !!prefill && !!savedCode && prefill.trim().toUpperCase() !== savedCode;
+        if (parsed?.quizId && parsed?.quizUserId && !otherQuiz) {
           setJoined(parsed);
-          setIsRestoredSession(true);
+          restoredAtRef.current = Date.now();
         }
       }
     } catch {
@@ -181,6 +190,8 @@ function JoinQuizContent() {
     } catch {
       // Ignore errors
     }
+    // Once, on opening the page: the code in the address is only a starting point
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Clear avatar error when avatar is selected
@@ -195,23 +206,6 @@ function JoinQuizContent() {
       }
     }
   }, [selectedAvatar]);
-
-  useEffect(() => {
-    // If restored, immediately join the room
-    if (joined?.quizId && mounted) {
-      joinQuizRoom(joined.quizId);
-
-      // Reset the restored session flag after a short delay
-      // This allows normal kicked out functionality to work after initialization
-      if (isRestoredSession) {
-        const timeoutId = setTimeout(() => {
-          setIsRestoredSession(false);
-        }, 3000); // 3 seconds should be enough for session restoration
-
-        return () => clearTimeout(timeoutId);
-      }
-    }
-  }, [joined?.quizId, mounted, isRestoredSession]);
 
   useEffect(() => {
     if (!joined?.quizId) return;
@@ -281,14 +275,8 @@ function JoinQuizContent() {
 
       // Don't show kicked out message immediately after restoring session
       // Give some time for the session to stabilize (only for the first few seconds)
-      if (isRestoredSession) {
-        console.log(
-          "Ignoring participant:left event during session restoration period",
-        );
-        return;
-      }
+      if (Date.now() - restoredAtRef.current < 3000) return;
 
-      console.log("Participant was individually removed by admin");
       setCurrentQuestion(null);
       setShowKickedOut(true);
       setHasAnswered(false);
@@ -307,7 +295,6 @@ function JoinQuizContent() {
       if (payload?.quizId !== joined.quizId) return;
 
       // When admin clears all participants, always show kicked out message
-      console.log("All participants were cleared by admin");
       setCurrentQuestion(null);
       setShowKickedOut(true);
       setHasAnswered(false);
@@ -361,8 +348,9 @@ function JoinQuizContent() {
     // participant:left is used for both kicked out notification and updating participant list
     s.on("participant:left", onParticipantRemoved);
 
-    // On mount, also fetch current state in case we refreshed mid-question
-    void (async () => {
+    // Catch up over HTTP: on mount in case we refreshed mid-question, and on every reconnect, since
+    // whatever the host sent while we were offline never arrived
+    const catchUp = async () => {
       const invalidateLocalSession = () => {
         if (timerRef.current) {
           clearInterval(timerRef.current);
@@ -381,7 +369,18 @@ function JoinQuizContent() {
         setShowKickedOut(false);
       };
 
-      const cur = await getCurrentQuestion(joined.quizId, joined.quizUserId);
+      const before = questionRef.current;
+      let cur: Awaited<ReturnType<typeof getCurrentQuestion>>;
+      try {
+        cur = await getCurrentQuestion(joined.quizId, joined.quizUserId);
+      } catch {
+        return; // Offline: the next reconnect tries again
+      }
+      // A question was open and now there is none: the quiz ended while we were away
+      if (before && (cur?.message === "Participant not in quiz" || (cur?.success && cur.index < 0))) {
+        onEnded();
+        return;
+      }
       if (!cur?.success) {
         if (cur?.message === "Participant not in quiz") {
           invalidateLocalSession();
@@ -451,8 +450,11 @@ function JoinQuizContent() {
       } catch (error) {
         console.error("Failed to fetch quiz data:", error);
       }
-    })();
+    };
+    catchUp();
+    s.io.on("reconnect", catchUp);
     return () => {
+      s.io.off("reconnect", catchUp);
       s.off("question:pushed", onQuestion);
       s.off("question:timeup", onQuestionTimeUp);
       s.off("quiz:ended", onEnded);
@@ -461,7 +463,6 @@ function JoinQuizContent() {
       s.off("participants:cleared", onParticipantsCleared);
       s.off("participant:joined", onParticipantJoined);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [joined]);
 
   useEffect(() => {
@@ -532,16 +533,26 @@ function JoinQuizContent() {
       return;
     }
 
+    if (joining) return;
     setShowAvatarError(false);
-    const res = await joinQuiz(
-      normalizedJoinCode,
-      normalizedName,
-      selectedAvatar,
-      canUseRejoinFlow ? rejoinToken : undefined,
-    );
+    setJoining(true);
+    let res: Awaited<ReturnType<typeof joinQuiz>>;
+    try {
+      res = await joinQuiz(
+        normalizedJoinCode,
+        normalizedName,
+        selectedAvatar,
+        canUseRejoinFlow ? rejoinToken : undefined,
+      );
+    } catch {
+      showToast("Couldn't join the quiz. Check your connection and try again.", "error");
+      return;
+    } finally {
+      setJoining(false);
+    }
     if (res?.success) {
       setJoined({ quizId: res.quizId, quizUserId: res.quizUserId });
-      setIsRestoredSession(false); // This is a fresh join, not a restored session
+      restoredAtRef.current = 0; // This is a fresh join, not a restored session
       try {
         if (res.rejoinToken) {
           setRejoinToken(res.rejoinToken);
@@ -556,13 +567,7 @@ function JoinQuizContent() {
         localStorage.setItem("zg_avatar", selectedAvatar);
       } catch {}
     } else {
-      // Check if error is about already being in the quiz
-      if (res?.message?.includes("already in this quiz")) {
-        showToast(res.message, "error");
-        // Optionally: Clear current session so they can try with different name
-      } else {
-        showToast(res?.message || "Couldn't join the quiz", "error");
-      }
+      showToast(res?.message || "Couldn't join the quiz", "error");
     }
   };
 
@@ -576,15 +581,24 @@ function JoinQuizContent() {
     )
       return;
 
+    const questionId = currentQuestion.questionId;
     setHasAnswered(true);
-    setPicked({ questionId: currentQuestion.questionId, key });
+    setPicked({ questionId, key });
+
+    // It never reached the host: say so, and let them tap again (unless the quiz has moved on)
+    const notSent = () => {
+      if (questionRef.current?.questionId !== questionId) return;
+      setHasAnswered(false);
+      setPicked(null);
+      showToast("Your answer didn't go through. Tap it again.", "error");
+    };
 
     try {
       const result = await submitAnswer(
         joined.quizId,
         {
           quizUserId: joined.quizUserId,
-          questionId: currentQuestion.questionId,
+          questionId,
           selectedOptionKey: key,
           timeLeftSeconds: timeLeft,
         },
@@ -592,17 +606,19 @@ function JoinQuizContent() {
       );
       if (!result?.success) {
         // If time is up on server side, don't revert - the answer window has closed
-        if (result?.message?.toLowerCase().includes("time")) {
-          setIsTimeUp(true);
+        if (/time|no longer accepting/i.test(result?.message || "")) {
+          if (questionRef.current?.questionId === questionId) {
+            // The tap came too late to count, so it mustn't read as "Answer in"
+            setHasAnswered(false);
+            setPicked(null);
+            setIsTimeUp(true);
+          }
         } else {
-          console.error("Failed to submit answer:", result?.message);
-          setHasAnswered(false);
-          setPicked(null);
+          notSent();
         }
       }
-    } catch (error) {
-      console.error("Error submitting answer:", error);
-      // Don't show alert, just log the error - the UI state handles it
+    } catch {
+      notSent();
     }
   };
 
@@ -650,7 +666,7 @@ function JoinQuizContent() {
       setHasAnswered(false);
       setIsTimeUp(false);
       setTimeLeft(0);
-      setIsRestoredSession(false);
+      restoredAtRef.current = 0;
       setSelectedAvatar("");
 
       // Clear timer if running
@@ -680,9 +696,9 @@ function JoinQuizContent() {
         type="button"
         className={`${btnPrimary} h-11 w-full ${shown}`}
         onClick={handleJoin}
-        disabled={!canJoin}
+        disabled={!canJoin || joining}
       >
-        {canUseRejoinFlow ? "Join again" : "Join quiz"}
+        {joining ? "Joining..." : canUseRejoinFlow ? "Join again" : "Join quiz"}
       </button>
     );
     return (

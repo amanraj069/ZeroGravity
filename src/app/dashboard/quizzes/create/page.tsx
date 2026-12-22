@@ -3,7 +3,7 @@
 import { CreditIcon } from "@/components/credits/CreditIcon";
 import { useCredits, useRefreshCredits } from "@/hooks/useCredits";
 import { hostedQuizCost } from "@/services/creditsService";
-import React, { useState, useEffect, useRef, Suspense } from "react";
+import React, { useCallback, useState, useEffect, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   createQuiz,
@@ -25,9 +25,11 @@ import {
   RefreshCw,
   Check,
   Sparkles,
+  FileQuestion,
 } from "lucide-react";
 import { BackButton } from "@/components/BackButton";
-import { pageContainer } from "@/lib/ui";
+import { btnPrimary, pageContainer, pageMain } from "@/lib/ui";
+import EmptyState from "@/components/ui/EmptyState";
 import CreateQuizSkeleton from "@/components/quizzes/CreateQuizSkeleton";
 import Modal from "@/components/ui/Modal";
 import SlidingTabs from "@/components/ui/SlidingTabs";
@@ -146,7 +148,7 @@ function CreateQuizContent() {
       } else {
         setAiError(response.message || "Failed to generate questions.");
       }
-      refreshCredits(response.credits);
+      refreshCredits(response.credits, response.creditsSpent);
     } catch (e) {
       console.error(e);
       setAiError("An error occurred while generating questions.");
@@ -195,55 +197,47 @@ function CreateQuizContent() {
   };
 
 
-  // Load existing quiz or prefill from /createQuiz
-  useEffect(() => {
-    const loadSearchParams = () => {
-      // Load quiz using 'quizId' or 'edit' parameter (support both)
-      const existingQuizId =
-        searchParams?.get("quizId") || searchParams?.get("edit");
-      const initTitle = searchParams?.get("title");
-      const initDesc = searchParams?.get("desc");
+  // Open the quiz named in the address, once. Not again when the session refreshes or when saving a
+  // new quiz puts its id in the address: that would throw away whatever was typed since.
+  const existingQuizId = searchParams?.get("quizId") || searchParams?.get("edit");
+  const initTitle = searchParams?.get("title");
+  const initDesc = searchParams?.get("desc");
+  const openedIdRef = useRef<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const signedIn = !!user;
 
-      if (existingQuizId && !isLoading && user) {
-        // Load existing quiz data
-        setLoadingExisting(true);
-        setQuizId(existingQuizId);
-
-        getQuiz(existingQuizId)
-          .then((response) => {
-            if (response?.success && response?.quiz) {
-              const quiz = response.quiz;
-              setTitle(quiz.title || "");
-              setDescription(quiz.description || "");
-              if (quiz.questions && quiz.questions.length > 0) {
-                setQuestions(quiz.questions);
-                setCurrentIndex(0);
-              }
-            } else {
-              console.error("Failed to load quiz:", response?.message);
-              // If quiz not found, just start with defaults
-              if (initTitle) setTitle(initTitle);
-              if (initDesc) setDescription(initDesc);
-            }
-          })
-          .catch((error) => {
-            console.error("Error loading quiz:", error);
-            // If error loading quiz, just start with defaults
-            if (initTitle) setTitle(initTitle);
-            if (initDesc) setDescription(initDesc);
-          })
-          .finally(() => {
-            setLoadingExisting(false);
-          });
-      } else {
-        // Prefill from /createQuiz or start fresh
-        if (initTitle) setTitle(initTitle);
-        if (initDesc) setDescription(initDesc);
+  const openQuiz = useCallback(async (id: string) => {
+    openedIdRef.current = id;
+    setLoadingExisting(true);
+    setLoadFailed(false);
+    try {
+      const response = await getQuiz(id);
+      if (!response?.success || !response.quiz) throw new Error(response?.message);
+      const quiz = response.quiz;
+      setQuizId(id);
+      setTitle(quiz.title || "");
+      setDescription(quiz.description || "");
+      if (quiz.questions?.length > 0) {
+        setQuestions(quiz.questions);
+        setCurrentIndex(0);
       }
-    };
+    } catch {
+      // Never fall through to an empty editor: saving it would overwrite the real quiz
+      setLoadFailed(true);
+    } finally {
+      setLoadingExisting(false);
+    }
+  }, []);
 
-    loadSearchParams();
-  }, [searchParams, user, isLoading]);
+  useEffect(() => {
+    if (existingQuizId) {
+      if (!isLoading && signedIn && openedIdRef.current !== existingQuizId) openQuiz(existingQuizId);
+      return;
+    }
+    // Prefilled by the "new quiz" form
+    if (initTitle) setTitle(initTitle);
+    if (initDesc) setDescription(initDesc);
+  }, [existingQuizId, initTitle, initDesc, isLoading, signedIn, openQuiz]);
 
   const addQuestion = () => {
     if (questions.length >= 100) return;
@@ -372,7 +366,11 @@ function CreateQuizContent() {
     return { isValid: true, message: "" };
   };
 
+  // Saving and publishing both create the quiz the first time, so only one may run at once
+  const busy = saving || publishing;
+
   const saveCurrent = async () => {
+    if (busy) return;
     try {
       setSaving(true);
 
@@ -407,6 +405,7 @@ function CreateQuizContent() {
         if (!created?.success)
           throw new Error(created?.message || "Create failed");
         const newQuizId = created.quiz.quizId;
+        openedIdRef.current = newQuizId;
         setQuizId(newQuizId);
         // Clear modified questions after successful create
         setModifiedQuestions(new Set());
@@ -433,6 +432,7 @@ function CreateQuizContent() {
   };
 
   const onPublish = async () => {
+    if (busy) return;
     try {
       setPublishing(true);
 
@@ -491,6 +491,25 @@ function CreateQuizContent() {
   };
 
   if (isLoading || loadingExisting) return <CreateQuizSkeleton />;
+
+  if (loadFailed) {
+    return (
+      <main className={pageMain}>
+        <div className={pageContainer}>
+          <EmptyState
+            icon={FileQuestion}
+            title="Couldn't open this quiz"
+            description="It may have been deleted, or the connection dropped. Nothing in it has changed."
+            action={
+              <button type="button" onClick={() => existingQuizId && openQuiz(existingQuizId)} className={btnPrimary}>
+                Try again
+              </button>
+            }
+          />
+        </div>
+      </main>
+    );
+  }
 
   const q = questions[currentIndex];
 
@@ -561,7 +580,7 @@ function CreateQuizContent() {
                     <button
                       className="h-9 w-9 shrink-0 flex items-center justify-center border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors disabled:opacity-50 rounded-lg"
                       onClick={saveCurrent}
-                      disabled={saving}
+                      disabled={busy}
                       aria-label="Save progress"
                       title="Save progress"
                     >
@@ -574,7 +593,7 @@ function CreateQuizContent() {
                     <button
                       className="h-9 w-9 shrink-0 flex items-center justify-center bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 rounded-lg"
                       onClick={onPublish}
-                      disabled={publishing || !title || questions.length === 0}
+                      disabled={busy || !title || questions.length === 0}
                       aria-label="Publish and host"
                       title="Publish and host"
                     >
@@ -599,14 +618,14 @@ function CreateQuizContent() {
               <button
                 className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap px-3.5 w-full sm:w-auto bg-white dark:bg-[#131313] border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors text-sm font-medium rounded-lg"
                 onClick={saveCurrent}
-                disabled={saving}
+                disabled={busy}
               >
                 {saving ? "Saving..." : "Save progress"}
               </button>
               <button
                 className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap px-3.5 w-full sm:w-auto bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors text-sm font-medium disabled:opacity-50 rounded-lg"
                 onClick={onPublish}
-                disabled={publishing || !title || questions.length === 0}
+                disabled={busy || !title || questions.length === 0}
               >
                 {publishing ? "Publishing..." : "Publish and host"}
               </button>
@@ -889,7 +908,7 @@ function CreateQuizContent() {
                     <button
                       className="w-full sm:w-auto h-9 px-2.5 sm:px-3.5 whitespace-nowrap bg-white dark:bg-[#131313] border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-white/25 hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors text-xs sm:text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
                       onClick={saveCurrent}
-                      disabled={saving || !q?.options?.some((o) => o.isCorrect)}
+                      disabled={busy || !q?.options?.some((o) => o.isCorrect)}
                       title={
                         !q?.options?.some((o) => o.isCorrect)
                           ? "Please select a correct answer before saving"
@@ -1322,7 +1341,7 @@ Give me the final combined JSON array with the new questions added:`;
                         >
                           <Sparkles className="w-4 h-4" />
                           {cantAffordAi
-                            ? "Not enough credits"
+                            ? "Not enough AI credits"
                             : isGenerating
                               ? "Generating..."
                               : "Generate"}

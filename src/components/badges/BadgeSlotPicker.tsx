@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/contexts/ToastContext";
 import BadgeArt from "@/components/badges/BadgeArt";
 import {
   BadgeProgress,
@@ -32,6 +33,7 @@ export default function BadgeSlotPicker({
   onPlaced?: (slot: number) => void;
 }) {
   const { user, setUser } = useAuth();
+  const { showToast } = useToast();
   const [placedSlot, setPlacedSlot] = useState<number | null>(null);
   const slots = profileSlots(user, allBadges, badgeId);
 
@@ -40,8 +42,12 @@ export default function BadgeSlotPicker({
     const next = slots.map((id) => (id === badgeId ? "" : id));
     next[slot] = badgeId;
     setPlacedSlot(slot);
-    await saveSelectedBadges(user.userId, next);
-    setUser({ ...user, selectedBadges: next });
+    if (!(await saveSelectedBadges(user.userId, next))) {
+      setPlacedSlot(null);
+      showToast("Couldn't add the badge to your profile. Try again.", "error");
+      return;
+    }
+    setUser((now) => now && { ...now, selectedBadges: next });
     onPlaced?.(slot);
   };
 

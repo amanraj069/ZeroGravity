@@ -212,7 +212,7 @@ test.describe("goals", () => {
     await page.getByRole("button", { name: "AI Planner" }).click();
     const dialog = page.getByRole("dialog", { name: "AI goal planner" });
     await dialog.getByLabel("What do you want to achieve?").fill("Anything");
-    await expect(dialog.getByRole("button", { name: "Not enough credits" })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "Not enough AI credits" })).toBeDisabled();
   });
 
   test.describe("in India (UTC+5:30)", () => {

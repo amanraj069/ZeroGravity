@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { usePreferences } from "@/lib/preferences";
-import { Note, NoteCategory } from "@/services/notesService";
+import { isSharedWithMe, Note, NoteCategory } from "@/services/notesService";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import { SidebarView } from "./NotesApp";
 import PageHeader from "@/components/PageHeader";
@@ -17,13 +17,20 @@ import {
   ChevronDown,
   Search,
   FolderOpen,
-  Check } from "lucide-react";
-import { btnPrimary } from "@/lib/ui";
+  Check,
+  LogOut,
+  RefreshCw,
+  Users,
+} from "lucide-react";
+import { btnIcon, btnPrimary } from "@/lib/ui";
 
 type SortOption = "recent" | "title" | "oldest";
 
 interface NotesGridProps {
   allNotes: Note[];
+  /** The last load failed: an empty list then isn't "no notes yet" */
+  loadFailed: boolean;
+  onRefresh: () => Promise<void>;
   view: SidebarView;
   activeCategory: string | null;
   onSelectNote: (id: string) => void;
@@ -69,8 +76,13 @@ function getPreview(content: string) {
     .slice(0, 120);
 }
 
+/** The view tabs drop their icons on small phones, so all four and their counts fit */
+const tabIcon = "h-4 w-4 max-[419px]:hidden";
+
 export default function NotesGrid({
   allNotes,
+  loadFailed,
+  onRefresh,
   view,
   activeCategory,
   onSelectNote,
@@ -92,10 +104,17 @@ export default function NotesGrid({
   const [sortBy, setSortBy] = useState<SortOption>(notesSort);
   const [showSortMenu, setShowSortMenu] = useState(false);
   const [showCategoryMenu, setShowCategoryMenu] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = async () => {
+    setRefreshing(true);
+    await onRefresh();
+    setRefreshing(false);
+  };
 
   // Counts for the view tabs and the category filter
   const counts = useMemo(() => {
-    const live = allNotes.filter((n) => !n.trash);
+    const shared = allNotes.filter(isSharedWithMe);
+    const live = allNotes.filter((n) => !n.trash && !isSharedWithMe(n));
     const byCategory: Record<string, number> = {};
     let uncategorised = 0;
     for (const n of live) {
@@ -104,8 +123,9 @@ export default function NotesGrid({
     }
     return {
       notes: live.length,
-      favorites: live.filter((n) => n.favorite).length,
-      trash: allNotes.length - live.length,
+      favorites: allNotes.filter((n) => !n.trash && n.favorite).length,
+      shared: shared.length,
+      trash: allNotes.length - live.length - shared.length,
       byCategory,
       uncategorised,
     };
@@ -123,11 +143,13 @@ export default function NotesGrid({
       ? "Trash"
       : view === "favorites"
         ? "Favorites"
-        : activeCategory && activeCategory !== "__uncategorised"
-          ? activeCategory
-          : activeCategory === "__uncategorised"
-            ? "Uncategorised"
-            : "All Notes";
+        : view === "shared"
+          ? "Shared with you"
+          : activeCategory && activeCategory !== "__uncategorised"
+            ? activeCategory
+            : activeCategory === "__uncategorised"
+              ? "Uncategorised"
+              : "All Notes";
 
   const sortLabel =
     sortBy === "recent"
@@ -143,8 +165,10 @@ export default function NotesGrid({
       notes = allNotes.filter((n) => n.trash);
     } else if (view === "favorites") {
       notes = allNotes.filter((n) => !n.trash && n.favorite);
+    } else if (view === "shared") {
+      notes = allNotes.filter(isSharedWithMe);
     } else {
-      notes = allNotes.filter((n) => !n.trash);
+      notes = allNotes.filter((n) => !n.trash && !isSharedWithMe(n));
     }
 
     // Further filter by category if active
@@ -250,6 +274,16 @@ export default function NotesGrid({
                     </>
                   )}
                 </div>
+                <button
+                  type="button"
+                  onClick={() => void refresh()}
+                  disabled={refreshing}
+                  className={`${btnIcon} h-9 w-9`}
+                  title="Refresh notes"
+                  aria-label="Refresh notes"
+                >
+                  <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
+                </button>
                 {isTrash && filteredNotes.length > 0 && (
                   <button
                     onClick={onEmptyTrash}
@@ -277,14 +311,16 @@ export default function NotesGrid({
             {/* Views: the same gliding switcher as Goals and Inbox */}
             <SlidingTabs
               size="sm"
-              className="md:max-w-md"
+              className="md:w-auto"
+              dense
               layoutId="notes-view"
               active={view}
               onChange={onChangeView}
               tabs={[
-                { id: "notes", label: "All", icon: <FileText className="h-4 w-4" />, badge: <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.notes}</span> },
-                { id: "favorites", label: "Favorites", icon: <Star className="h-4 w-4" />, badge: counts.favorites ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.favorites}</span> : undefined },
-                { id: "trash", label: "Trash", icon: <Trash2 className="h-4 w-4 text-red-500 dark:text-red-400" />, badge: counts.trash ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.trash}</span> : undefined },
+                { id: "notes", label: "All", icon: <FileText className={tabIcon} />, badge: <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.notes}</span> },
+                { id: "favorites", label: "Favorites", icon: <Star className={tabIcon} />, badge: counts.favorites ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.favorites}</span> : undefined },
+                { id: "shared", label: "Shared", icon: <Users className={tabIcon} />, badge: counts.shared ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.shared}</span> : undefined },
+                { id: "trash", label: "Trash", icon: <Trash2 className={`${tabIcon} text-red-500 dark:text-red-400`} />, badge: counts.trash ? <span className="text-xs tabular-nums text-gray-400 dark:text-gray-500">{counts.trash}</span> : undefined },
               ]}
             />
 
@@ -365,7 +401,18 @@ export default function NotesGrid({
           className={`flex-1 pt-4 sm:pt-6 ${filteredNotes.length === 0 ? "flex items-center justify-center" : ""}`}
         >
           {filteredNotes.length === 0 ? (
-            searchQuery.trim() ? (
+            loadFailed && allNotes.length === 0 ? (
+              <EmptyState
+                icon={RefreshCw}
+                title="Couldn't load your notes"
+                description="Check your connection and try again. Nothing is lost."
+                action={
+                  <button onClick={() => void refresh()} disabled={refreshing} className={btnPrimary}>
+                    Try again
+                  </button>
+                }
+              />
+            ) : searchQuery.trim() ? (
               <EmptyState
                 icon={Search}
                 title="No notes found"
@@ -376,6 +423,12 @@ export default function NotesGrid({
                 icon={Trash2}
                 title="Trash is empty"
                 description="Notes you delete show up here. You can restore them or delete them for good."
+              />
+            ) : view === "shared" ? (
+              <EmptyState
+                icon={Users}
+                title="Nothing shared with you yet"
+                description="When someone shares a note with your email, it shows up here."
               />
             ) : view === "favorites" ? (
               <EmptyState
@@ -398,8 +451,8 @@ export default function NotesGrid({
             )
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
-              {/* New note card (not in trash) */}
-              {!isTrash && (
+              {/* New note card: not among binned notes or other people's */}
+              {!isTrash && view !== "shared" && (
                 <button
                   onClick={onCreateNote}
                   className="group flex flex-col items-center justify-center h-48 rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-all hover:bg-gray-50 dark:hover:bg-gray-800/30"
@@ -419,6 +472,7 @@ export default function NotesGrid({
               {/* Note cards */}
               {filteredNotes.map((note) => {
                 const preview = getPreview(note.content);
+                const shared = isSharedWithMe(note);
                 return (
                   <div
                     key={note._id}
@@ -452,10 +506,23 @@ export default function NotesGrid({
 
                     {/* Bottom bar: category + fav + trash actions */}
                     <div className="flex min-h-[2.5rem] items-center justify-between px-4 py-2 flex-shrink-0">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex min-w-0 items-center gap-1.5">
                         {note.category && (
-                          <span className="text-[11px] px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-md font-medium">
+                          <span className="truncate text-[11px] px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-md font-medium">
                             {note.category}
+                          </span>
+                        )}
+                        {(shared || !!note.sharedCount) && !isTrash && (
+                          <span
+                            className="flex min-w-0 items-center gap-1 text-[11px] text-gray-400 dark:text-gray-500"
+                            title={
+                              shared
+                                ? `Shared by ${note.owner?.name || "someone"}${note.role === "viewer" ? ", view only" : ""}`
+                                : `Shared with ${note.sharedCount} ${note.sharedCount === 1 ? "person" : "people"}`
+                            }
+                          >
+                            <Users size={12} className="shrink-0" />
+                            <span className="truncate tabular-nums">{shared ? note.owner?.name || "Shared" : note.sharedCount}</span>
                           </span>
                         )}
                       </div>
@@ -521,9 +588,9 @@ export default function NotesGrid({
                                   onTrashNote(note._id);
                                 }}
                                 className="p-1 text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 rounded transition-colors"
-                                title="Move to trash"
+                                title={shared ? "Remove from your notes" : "Move to trash"}
                               >
-                                <Trash2 size={14} />
+                                {shared ? <LogOut size={14} /> : <Trash2 size={14} />}
                               </button>
                             </div>
                           </>
@@ -561,9 +628,9 @@ export default function NotesGrid({
                             onTrashNote(note._id);
                           }}
                           className="p-1 text-red-500 hover:bg-red-50 hover:text-red-600 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 rounded transition-colors"
-                          title="Move to trash"
+                          title={shared ? "Remove from your notes" : "Move to trash"}
                         >
-                          <Trash2 size={14} />
+                          {shared ? <LogOut size={14} /> : <Trash2 size={14} />}
                         </button>
                       </div>
                     )}

@@ -15,8 +15,11 @@ import {
 } from "@/services/shopService";
 import { BorderPreview } from "@/components/borders";
 import PageHeader from "@/components/PageHeader";
-import { Check } from "lucide-react";
+import { Check, ShoppingBag } from "lucide-react";
+import EmptyState from "@/components/ui/EmptyState";
+import { btnPrimary } from "@/lib/ui";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
+import { showPointsPopup } from "@/components/PointsPopup";
 import { useToast } from "@/contexts/ToastContext";
 import ShopSkeleton, { ShopItemsSkeleton } from "./ShopSkeleton";
 
@@ -47,6 +50,7 @@ export default function ShopPage() {
   const [borders, setBorders] = useState<Border[]>([]);
   const [userPoints, setUserPoints] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [purchasing, setPurchasing] = useState<string | null>(null);
   const [equipping, setEquipping] = useState<string | null>(null);
   const [purchasedBorderId, setPurchasedBorderId] = useState<string | null>(null);
@@ -82,11 +86,17 @@ export default function ShopPage() {
 
   const fetchShopItems = async () => {
     setLoading(true);
-    try { const d = await getShopItems(); if (d?.success) { setBorders([...d.data.borders].sort((a, b) => a.price - b.price)); setUserPoints(d.data.userPoints); } }
+    setFailed(false);
+    try {
+      const d = await getShopItems();
+      if (!d?.success) throw new Error();
+      setBorders([...d.data.borders].sort((a, b) => a.price - b.price));
+      setUserPoints(d.data.userPoints);
+    } catch { setFailed(true); }
     finally { setLoading(false); }
   };
   const fetchInventory = async () => {
-    const d = await getPowerUpInventory();
+    const d = await getPowerUpInventory().catch(() => null);
     if (d?.success) {
       setInventory(d.data);
       setUserPoints(d.data.userPoints);
@@ -97,7 +107,7 @@ export default function ShopPage() {
     setPurchasing(borderId);
     try {
       const r = await purchaseBorder(borderId);
-      if (r?.success) { notify({ type: "success", text: r.message }); setUserPoints(r.data?.newPoints ?? userPoints); setBorders(p => p.map(b => b.id === borderId ? { ...b, owned: true } : b)); setPurchasedBorderId(borderId); setPoppedBorderId(borderId); setTimeout(() => { setPurchasedBorderId(null); setPoppedBorderId(null); }, 2000); await refreshPoints(); }
+      if (r?.success) { notify({ type: "success", text: r.message }); showPointsPopup(r.data?.pointsDeducted, { deduction: true }); setUserPoints(r.data?.newPoints ?? userPoints); setBorders(p => p.map(b => b.id === borderId ? { ...b, owned: true } : b)); setPurchasedBorderId(borderId); setPoppedBorderId(borderId); setTimeout(() => { setPurchasedBorderId(null); setPoppedBorderId(null); }, 2000); await refreshPoints(); }
       else notify({ type: "error", text: r?.message || "That didn't go through. Please try again." });
     } catch { notify({ type: "error", text: "Something went wrong. Please try again." }); } finally { setPurchasing(null); }
   };
@@ -176,6 +186,7 @@ export default function ShopPage() {
       const r = await buyPowerUp(type);
       if (r?.success) {
         notify({ type: "success", text: r.message });
+        showPointsPopup(r.data?.pointsDeducted, { deduction: true });
         setUserPoints(r.data?.newPoints ?? userPoints);
         setHeldCount({ type, owned: ownedBefore });
         // The response already carries the new totals; the refetch below only confirms them
@@ -205,6 +216,7 @@ export default function ShopPage() {
     const ownedBefore = inventory?.timeTravelTickets.owned ?? 0;
 
     const done: string[] = [];
+    let coins = 0;
     let lastResult: Awaited<ReturnType<typeof consumeTimeTravelTicket>> = null;
     let error: string | null = null;
     try {
@@ -217,9 +229,11 @@ export default function ShopPage() {
           break;
         }
         done.push(date);
+        coins += r.data?.pointsAwarded || 0;
         lastResult = r;
       }
     } catch { error = "Something went wrong. Please try again."; }
+    showPointsPopup(coins);
 
     if (done.length > 0) {
       // The popup stays open and shows the tickets being used
@@ -257,6 +271,7 @@ export default function ShopPage() {
 
     const done: string[] = [];
     let tasks = 0;
+    let coins = 0;
     let lastResult: Awaited<ReturnType<typeof consumeFutureVoyager>> = null;
     let error: string | null = null;
     try {
@@ -269,9 +284,11 @@ export default function ShopPage() {
         }
         done.push(date);
         tasks += r.data?.tasksMarked || 0;
+        coins += r.data?.pointsAwarded || 0;
         lastResult = r;
       }
     } catch { error = "Something went wrong. Please try again."; }
+    showPointsPopup(coins);
 
     if (done.length > 0) {
       const left = lastResult?.data?.voyagersRemaining ?? Math.max(0, ownedBefore - done.length);
@@ -324,7 +341,7 @@ export default function ShopPage() {
           actions={
             loading ? (
               <div className="h-9 w-20 rounded-lg skeleton" />
-            ) : (
+            ) : failed ? undefined : (
               <div className="flex h-9 items-center px-3 border border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#131313] rounded-lg">
                 <span className="text-sm font-semibold text-black dark:text-white">{userPoints.toLocaleString()}</span>
                 <CurrencyIcon size={12} className="text-gray-500 dark:text-gray-400" />
@@ -336,6 +353,17 @@ export default function ShopPage() {
         <div className="space-y-5 md:space-y-6">
         {loading ? (
           <ShopItemsSkeleton />
+        ) : failed ? (
+          <EmptyState
+            icon={ShoppingBag}
+            title="Couldn't load the shop"
+            description="Your coins and items are safe. Check your connection and try again."
+            action={
+              <button type="button" onClick={() => { fetchShopItems(); fetchInventory(); }} className={btnPrimary}>
+                Try again
+              </button>
+            }
+          />
         ) : (
           <>
             {/* ─── POWER-UPS ─── */}

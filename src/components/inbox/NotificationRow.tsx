@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { Check, Clock, Loader2 } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { CreditIcon } from "@/components/credits/CreditIcon";
@@ -35,6 +36,8 @@ interface NotificationRowProps {
   claiming?: boolean;
   onRead: (id: string) => void;
   onClaim: (id: string) => void;
+  /** "Open" was followed to the page this is about (the bell closes its popover) */
+  onOpen?: () => void;
   /** Tighter spacing and a 2-line message, for the bell popover. */
   compact?: boolean;
 }
@@ -43,7 +46,7 @@ interface NotificationRowProps {
  * One notification: kind icon (with a red dot while unread), title and message, and on the
  * right the time with the action under it. Shared by the Inbox page and the bell popover.
  */
-export default function NotificationRow({ n, time, claiming = false, onRead, onClaim, compact = false }: NotificationRowProps) {
+export default function NotificationRow({ n, time, claiming = false, onRead, onClaim, onOpen, compact = false }: NotificationRowProps) {
   const kind = kindOf(n);
   const Icon = kind.icon;
   const credits = n.credits ?? 0;
@@ -51,8 +54,10 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
   const expired = hasReward && !n.isClaimed && isExpired(n);
   const canClaim = hasReward && !n.isClaimed && !expired;
   const claimed = hasReward && n.isClaimed;
+  // The page this is about, e.g. a note someone shared with you. Only ever a page of this app.
+  const link = typeof n.metadata?.link === "string" && /^\/(?!\/)/.test(n.metadata.link) ? n.metadata.link : null;
 
-  // The action on the right: claim a reward, or mark a plain notification read
+  // The action on the right: claim a reward, open what it links to, or mark a plain one read
   const claimButton = canClaim ? (
     <button
       type="button"
@@ -70,6 +75,21 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
       <RewardAmounts points={n.points} credits={credits} inverted />
     </button>
   ) : null;
+  const openLink = !hasReward && link ? (
+    <Link
+      href={link}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (!n.isRead) onRead(n._id);
+        onOpen?.();
+      }}
+      className={`inline-flex shrink-0 items-center rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:text-gray-300 dark:hover:border-white/20 dark:hover:bg-white/[0.04] dark:hover:text-white ${
+        compact ? "h-7" : "h-8"
+      }`}
+    >
+      Open
+    </Link>
+  ) : null;
   const markReadButton = !hasReward && !n.isRead ? (
     <button
       type="button"
@@ -84,7 +104,7 @@ export default function NotificationRow({ n, time, claiming = false, onRead, onC
       Mark as read
     </button>
   ) : null;
-  const action = claimButton ?? markReadButton;
+  const action = claimButton ?? openLink ?? markReadButton;
 
   // A reward still to claim shows its deadline in brackets after the title
   const deadline =
