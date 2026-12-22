@@ -53,7 +53,9 @@ export default function GuestNote({ noteId }: { noteId: string }) {
       setNote((here) => here && { ...here, title: title ?? here.title, lastUpdatedDate: lastUpdatedDate ?? here.lastUpdatedDate });
     };
     socket.on("notes:changed", onChanged);
-    return () => void socket.off("notes:changed", onChanged);
+    return () => {
+      socket.off("notes:changed", onChanged);
+    };
   }, [noteId]);
 
   const recheck = useCallback(() => void load().catch(nothing), [load]);

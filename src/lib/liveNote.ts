@@ -138,7 +138,9 @@ export class LiveNote {
 
   subscribe(listener: (state: LiveState) => void) {
     this.listeners.add(listener);
-    return () => void this.listeners.delete(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
   }
 
   start() {
@@ -410,7 +412,10 @@ export class LiveNote {
 
   private onRemoteUpdate = (msg: RemoteUpdate) => {
     if (msg.noteId !== this.noteId) return;
-    if (this.early) return void this.early.push(msg);
+    if (this.early) {
+      this.early.push(msg);
+      return;
+    }
     const { doc } = this.state;
     if (!doc || msg.epoch !== this.epoch) return;
     try {
