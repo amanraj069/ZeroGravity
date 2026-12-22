@@ -119,6 +119,7 @@ function Content({
   const pct = Math.round((badge.progress ?? 0) * 100);
   const slotIndex = userSlots.indexOf(badge.id);
   const shownCurrent = badge.category === "start" ? Math.min(badge.current, badge.requirement) : badge.current;
+  const glowAlpha = badge.unlocked ? 0.32 : 0.16;
 
   return (
     <motion.div
@@ -148,7 +149,7 @@ function Content({
           style={{
             background: hidden
               ? "radial-gradient(circle at 50% 42%, rgba(129,140,248,0.2) 0%, rgba(129,140,248,0) 60%)"
-              : `radial-gradient(circle at 50% 42%, ${tint(badge.unlocked ? 0.32 : 0.16)} 0%, ${tint(0)} 62%)`,
+              : `radial-gradient(circle at 50% 42%, ${tint(glowAlpha)} 0%, ${tint(0)} 62%)`,
           }}
         />
         {/* Soft floor shadow under the medal */}

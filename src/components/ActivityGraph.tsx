@@ -57,6 +57,12 @@ const yearLabel = (y: YearChoice) => (y === null ? "Current" : String(y));
 
 const isPartialDay = (day: ActivityDay) => day.count > 0 && (day.pending ?? 0) > 0;
 
+/** Gap before a month: none for the first, wider when it starts a new week column */
+const monthGapClass = (month: MonthData, monthIdx: number) => {
+  if (monthIdx <= 0) return "";
+  return month.startsOnSunday ? "ml-2 sm:ml-4" : "ml-[3px] sm:ml-[6px]";
+};
+
 const MONTHS = [
   "Jan",
   "Feb",
@@ -392,6 +398,27 @@ export default function ActivityGraph({
     </div>
   );
 
+  const tooltipText = (day: ActivityDay) => {
+    if (day.date === formattedJoinedDate) {
+      return <>🎉 Joined on {formatDate(day.date)}</>;
+    }
+    if (showPartialDays && isPartialDay(day)) {
+      return (
+        <>
+          {day.count} done, {day.pending} unfinished on{" "}
+          {formatDate(day.date)}
+        </>
+      );
+    }
+    return (
+      <>
+        {day.count} contribution
+        {day.count !== 1 ? "s" : ""} on{" "}
+        {formatDate(day.date)}
+      </>
+    );
+  };
+
   return (
     <div
       className={`border border-gray-200 dark:border-white/10 p-3 md:p-4 bg-white dark:bg-[#131313] rounded-xl ${className}`}
@@ -436,13 +463,7 @@ export default function ActivityGraph({
             {months.map((month, monthIdx) => (
               <div
                 key={monthIdx}
-                className={`flex flex-col ${
-                  monthIdx > 0
-                    ? month.startsOnSunday
-                      ? "ml-2 sm:ml-4"
-                      : "ml-[3px] sm:ml-[6px]"
-                    : ""
-                }`}
+                className={`flex flex-col ${monthGapClass(month, monthIdx)}`}
               >
                 {/* Grid for this month */}
                 <div className="flex gap-[2px] sm:gap-[3px]">
@@ -494,20 +515,7 @@ export default function ActivityGraph({
           }}
         >
           <div className="font-medium">
-            {hoveredDay.date === formattedJoinedDate ? (
-              <>🎉 Joined on {formatDate(hoveredDay.date)}</>
-            ) : showPartialDays && isPartialDay(hoveredDay) ? (
-              <>
-                {hoveredDay.count} done, {hoveredDay.pending} unfinished on{" "}
-                {formatDate(hoveredDay.date)}
-              </>
-            ) : (
-              <>
-                {hoveredDay.count} contribution
-                {hoveredDay.count !== 1 ? "s" : ""} on{" "}
-                {formatDate(hoveredDay.date)}
-              </>
-            )}
+            {tooltipText(hoveredDay)}
           </div>
         </div>
       )}

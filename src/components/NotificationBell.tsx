@@ -119,6 +119,23 @@ export default function NotificationBell() {
     }
   };
 
+  const failedMessage = failed ? (
+    <div className="px-4 py-9 text-center text-sm text-gray-500 dark:text-gray-400">
+      <p>Couldn&apos;t load your notifications.</p>
+      <button
+        type="button"
+        onClick={load}
+        className="mt-2 font-medium text-gray-900 underline-offset-4 hover:underline dark:text-white"
+      >
+        Try again
+      </button>
+    </div>
+  ) : null;
+  const emptyMessage =
+    notifications.length === 0 ? (
+      <p className="px-4 py-10 text-center text-sm text-gray-500 dark:text-gray-400">You&apos;re all caught up</p>
+    ) : null;
+
   return (
     <>
       <div className="relative" ref={dropdownRef}>
@@ -180,20 +197,8 @@ export default function NotificationBell() {
                       </div>
                     ))}
                   </div>
-                ) : failed ? (
-                  <div className="px-4 py-9 text-center text-sm text-gray-500 dark:text-gray-400">
-                    <p>Couldn&apos;t load your notifications.</p>
-                    <button
-                      type="button"
-                      onClick={load}
-                      className="mt-2 font-medium text-gray-900 underline-offset-4 hover:underline dark:text-white"
-                    >
-                      Try again
-                    </button>
-                  </div>
-                ) : notifications.length === 0 ? (
-                  <p className="px-4 py-10 text-center text-sm text-gray-500 dark:text-gray-400">You&apos;re all caught up</p>
                 ) : (
+                  failedMessage ?? emptyMessage ?? (
                   <ul className="divide-y divide-gray-100 dark:divide-white/[0.06]">
                     <AnimatePresence initial={false}>
                       {notifications.map((notification) => (
@@ -209,6 +214,7 @@ export default function NotificationBell() {
                       ))}
                     </AnimatePresence>
                   </ul>
+                  )
                 )}
               </div>
 

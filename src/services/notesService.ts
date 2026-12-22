@@ -94,7 +94,10 @@ export async function fetchNotes(query: NotesQuery = {}): Promise<Note[]> {
   if (query.category) params.set("category", query.category);
   if (query.search) params.set("search", query.search);
 
-  const url = `${API_ENDPOINTS.NOTES.LIST}${params.toString() ? `?${params}` : ""}`;
+  const queryString = params.toString();
+  const url = queryString
+    ? `${API_ENDPOINTS.NOTES.LIST}?${queryString}`
+    : API_ENDPOINTS.NOTES.LIST;
   const res = await apiCallWithAuth(url);
   return (await answer<{ success: boolean; data: Note[] }>(res)).data;
 }

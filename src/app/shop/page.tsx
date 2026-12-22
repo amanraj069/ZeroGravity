@@ -240,12 +240,14 @@ export default function ShopPage() {
       const gap = lastResult?.data?.remainingGap || 0;
       const streakNow = lastResult?.data?.currentStreak || 0;
       const left = lastResult?.data?.ticketsRemaining ?? Math.max(0, ownedBefore - done.length);
+      let detail: string;
+      if (gap > 0) detail = `${gap} day${gap > 1 ? "s" : ""} still missing to connect to today.`;
+      else if (streakNow > 0) detail = `Your streak is now ${streakNow} day${streakNow > 1 ? "s" : ""}.`;
+      else detail = "Those days now count as complete.";
       setTicketResult({
         count: done.length,
         title: done.length === 1 ? `${shortDay(done[0])} bridged` : `${done.length} days bridged`,
-        detail: gap > 0
-          ? `${gap} day${gap > 1 ? "s" : ""} still missing to connect to today.`
-          : streakNow > 0 ? `Your streak is now ${streakNow} day${streakNow > 1 ? "s" : ""}.` : "Those days now count as complete.",
+        detail,
         left: `${left} ticket${left !== 1 ? "s" : ""} left`,
       });
       await refreshPoints();
@@ -316,6 +318,19 @@ export default function ShopPage() {
   const fv = inventory?.futureVoyagers;
   const ownedShown = (type: PowerUpType) =>
     heldCount?.type === type ? heldCount.owned : inventory?.[INVENTORY_FIELD[type]].owned || 0;
+  const buyLabel = (type: PowerUpType, item: typeof tt) => {
+    if (buying === type) return "...";
+    if ((item?.owned || 0) >= (item?.max || 7)) return `Max (${item?.max})`;
+    return (item?.monthlyPurchased || 0) >= (item?.monthlyLimit || 5) ? "Limit Reached" : "Buy";
+  };
+  const purchaseLabel = (border: Border) => {
+    if (purchasing === border.id) return "...";
+    return userPoints < border.price ? "Insufficient" : "Purchase";
+  };
+  const ownedBorderAction = (border: Border) => {
+    if (border.equipped) return <span className="flex h-8 items-center text-[13px] text-green-600 dark:text-green-400">Equipped</span>;
+    return <button onClick={() => handleEquip(border.id)} disabled={equipping === border.id} className="inline-flex h-8 items-center justify-center whitespace-nowrap px-3 text-[13px] font-medium bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 w-full md:w-auto rounded-lg">{equipping === border.id ? "..." : "Equip"}</button>;
+  };
 
   return (
     <DashboardLayout>
@@ -403,7 +418,7 @@ export default function ShopPage() {
                         disabled={buying === "timeTravelTicket" || (tt?.owned || 0) >= (tt?.max || 7) || userPoints < (tt?.price || 500) || (tt?.monthlyPurchased || 0) >= (tt?.monthlyLimit || 5)}
                         className="flex-1 h-8 px-3 text-[13px] font-medium rounded-lg border border-gray-200 dark:border-white/10 text-black dark:text-white hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        {buying === "timeTravelTicket" ? "..." : (tt?.owned || 0) >= (tt?.max || 7) ? `Max (${tt?.max})` : (tt?.monthlyPurchased || 0) >= (tt?.monthlyLimit || 5) ? "Limit Reached" : "Buy"}
+                        {buyLabel("timeTravelTicket", tt)}
                       </button>
                       {(tt?.owned || 0) > 0 && (
                         <button onClick={() => setShowCalendar(true)} className="flex-1 h-8 px-3 text-[13px] font-medium rounded-lg bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-colors">
@@ -453,7 +468,7 @@ export default function ShopPage() {
                           disabled={buying === "futureVoyager" || (fv?.owned || 0) >= (fv?.max || 7) || userPoints < (fv?.price || 400) || (fv?.monthlyPurchased || 0) >= (fv?.monthlyLimit || 5)}
                           className="flex-1 h-8 px-3 text-[13px] font-medium rounded-lg border border-gray-200 dark:border-white/10 text-black dark:text-white hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                         >
-                          {buying === "futureVoyager" ? "..." : (fv?.owned || 0) >= (fv?.max || 7) ? `Max (${fv?.max})` : (fv?.monthlyPurchased || 0) >= (fv?.monthlyLimit || 5) ? "Limit Reached" : "Buy"}
+                          {buyLabel("futureVoyager", fv)}
                         </button>
                         {(fv?.owned || 0) > 0 && (
                           <button onClick={() => setShowVoyager(true)} className="flex-1 h-8 px-3 text-[13px] font-medium rounded-lg bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-colors">
@@ -496,9 +511,9 @@ export default function ShopPage() {
                         <CurrencyIcon size={10} className="text-gray-400" />
                       </div>
                       <div className="w-full md:w-auto flex justify-center md:justify-end">
-                        {border.owned ? (border.equipped ? <span className="flex h-8 items-center text-[13px] text-green-600 dark:text-green-400">Equipped</span> : <button onClick={() => handleEquip(border.id)} disabled={equipping === border.id} className="inline-flex h-8 items-center justify-center whitespace-nowrap px-3 text-[13px] font-medium bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 w-full md:w-auto rounded-lg">{equipping === border.id ? "..." : "Equip"}</button>) : (
+                        {border.owned ? ownedBorderAction(border) : (
                           <button onClick={() => handlePurchase(border.id)} disabled={purchasing === border.id || userPoints < border.price} className={`inline-flex h-8 items-center justify-center whitespace-nowrap px-3 text-[13px] font-medium transition-colors disabled:opacity-50 w-full md:w-auto rounded-lg ${userPoints >= border.price ? "bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200" : "bg-gray-200 dark:bg-white/10 text-gray-400 cursor-not-allowed"}`}>
-                            {purchasing === border.id ? "..." : userPoints < border.price ? "Insufficient" : "Purchase"}
+                            {purchaseLabel(border)}
                           </button>
                         )}
                       </div>

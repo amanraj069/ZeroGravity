@@ -67,10 +67,17 @@ export default function FutureVoyagerModal({ passesOwned, using, result, onClose
 
   const emptyDaySelected = days?.some((d) => d.tasks === 0 && selected.includes(d.date));
 
+  let title = "Choose days to complete";
+  if (result) title = result.count > 1 ? "Passes used" : "Pass used";
+
+  let actionLabel = `Use ${selected.length} Pass${selected.length !== 1 ? "es" : ""}`;
+  if (selected.length === 0) actionLabel = "Select a day";
+  if (using) actionLabel = "Using...";
+
   return (
     // Same width and order as the Time Travel popup: picker, how it works, picked days, action
     <Modal
-      title={result ? (result.count > 1 ? "Passes used" : "Pass used") : "Choose days to complete"}
+      title={title}
       onClose={onClose}
       size="max-w-3xl"
       busy={using}
@@ -109,21 +116,23 @@ export default function FutureVoyagerModal({ passesOwned, using, result, onClose
                       const isSelected = selected.includes(day.date);
                       const blocked = day.done || (!isSelected && atLimit && passesOwned > 1);
                       const muted = isSelected ? "opacity-70" : "text-gray-500 dark:text-gray-400";
+                      const idle = blocked ? "opacity-45" : "hover:border-gray-400 hover:bg-gray-50 dark:hover:border-white/30 dark:hover:bg-white/[0.05]";
+                      let status = taskLabel(day) + " left";
+                      if (day.done) status = "already done";
+                      else if (day.tasks === 0) status = "no tasks";
                       return (
                         <button
                           key={day.date}
                           type="button"
                           aria-pressed={isSelected}
-                          aria-label={`${format(day.date, { weekday: "long", month: "long", day: "numeric" })}, ${day.done ? "already done" : day.tasks === 0 ? "no tasks" : taskLabel(day) + " left"}`}
+                          aria-label={`${format(day.date, { weekday: "long", month: "long", day: "numeric" })}, ${status}`}
                           disabled={using || blocked}
                           onClick={() => toggle(day.date)}
                           style={{ animationDelay: `${i * 35}ms` }}
                           className={`zg-rise flex h-[78px] flex-col items-center justify-center rounded-xl border px-1 transition-colors disabled:cursor-not-allowed sm:h-[136px] ${
                             isSelected
                               ? "border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900"
-                              : `border-gray-200 text-gray-900 dark:border-white/10 dark:text-white ${
-                                  blocked ? "opacity-45" : "hover:border-gray-400 hover:bg-gray-50 dark:hover:border-white/30 dark:hover:bg-white/[0.05]"
-                                }`
+                              : `border-gray-200 text-gray-900 dark:border-white/10 dark:text-white ${idle}`
                           }`}
                         >
                           <span className={`text-[11px] sm:text-xs ${muted}`}>
@@ -178,11 +187,7 @@ export default function FutureVoyagerModal({ passesOwned, using, result, onClose
             className={`${modalButtonPrimary} w-full`}
           >
             <CalendarCheck size={16} />
-            {using
-              ? "Using..."
-              : selected.length === 0
-                ? "Select a day"
-                : `Use ${selected.length} Pass${selected.length !== 1 ? "es" : ""}`}
+            {actionLabel}
           </button>
         </div>
       </PowerUpUseBody>

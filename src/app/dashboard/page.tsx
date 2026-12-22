@@ -113,7 +113,7 @@ export default function Dashboard() {
           console.error("Error checking streak restore:", err);
         }
       };
-      checkStreakRestore();
+      void checkStreakRestore();
     }
   }, [isLoggedIn, authLoading, user, router]);
 

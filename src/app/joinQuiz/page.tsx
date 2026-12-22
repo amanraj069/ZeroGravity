@@ -860,17 +860,26 @@ function JoinQuizContent() {
       ? picked.key
       : null;
   const closed = hasAnswered || isTimeUp;
-  const status = hasAnswered
-    ? lastQuestion
+  let status = "";
+  if (hasAnswered) {
+    status = lastQuestion
       ? "Answer in. That was the last question: your host has the results."
-      : "Answer in. Waiting for the host to send the next question."
-    : isTimeUp
-      ? `${stoppedByHost ? "The host stopped taking answers." : "Time's up."} ${
-          lastQuestion
-            ? "That was the last question."
-            : "Waiting for the next question."
-        }`
-      : "";
+      : "Answer in. Waiting for the host to send the next question.";
+  } else if (isTimeUp) {
+    const stoppedText = stoppedByHost
+      ? "The host stopped taking answers."
+      : "Time's up.";
+    const nextText = lastQuestion
+      ? "That was the last question."
+      : "Waiting for the next question.";
+    status = `${stoppedText} ${nextText}`;
+  }
+
+  let timerTone =
+    "border-gray-200 bg-gray-50 text-gray-800 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200";
+  if (closed) timerTone = chipTone.neutral;
+  else if (timeLeft <= 10) timerTone = chipTone.red;
+  else if (timeLeft <= 30) timerTone = chipTone.amber;
 
   return (
     <LiveQuizFrame>
@@ -898,7 +907,7 @@ function JoinQuizContent() {
         )}
       </div>
 
-      {showKickedOut ? (
+      {showKickedOut && (
         <div
           className={`${card} zg-rise flex flex-1 items-center justify-center px-4 py-10`}
         >
@@ -913,7 +922,8 @@ function JoinQuizContent() {
             }
           />
         </div>
-      ) : showQuizEnded ? (
+      )}
+      {!showKickedOut && showQuizEnded && (
         <div
           className={`${card} zg-rise flex flex-1 items-center justify-center px-4 py-10`}
         >
@@ -928,7 +938,8 @@ function JoinQuizContent() {
             }
           />
         </div>
-      ) : currentQuestion ? (
+      )}
+      {!showKickedOut && !showQuizEnded && currentQuestion && (
         <div className={`${card} zg-rise flex flex-1 flex-col overflow-hidden`}>
           {/* Question, its number and the time left */}
           <div className="shrink-0 border-b border-gray-100 p-4 dark:border-white/[0.06] sm:p-6">
@@ -937,15 +948,7 @@ function JoinQuizContent() {
                 Question {currentQuestionIndex + 1} of {totalQuestions}
               </p>
               <span
-                className={`inline-flex h-8 min-w-[4rem] items-center justify-center rounded-lg border px-3 text-sm font-semibold tabular-nums ${
-                  closed
-                    ? chipTone.neutral
-                    : timeLeft <= 10
-                      ? chipTone.red
-                      : timeLeft <= 30
-                        ? chipTone.amber
-                        : "border-gray-200 bg-gray-50 text-gray-800 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200"
-                }`}
+                className={`inline-flex h-8 min-w-[4rem] items-center justify-center rounded-lg border px-3 text-sm font-semibold tabular-nums ${timerTone}`}
                 aria-label="Time left"
               >
                 {Math.floor(timeLeft / 60)}:
@@ -961,16 +964,18 @@ function JoinQuizContent() {
           <div className="grid flex-1 grid-cols-1 gap-3 p-4 sm:p-6 md:auto-rows-fr md:grid-cols-2">
             {currentQuestion.options.map((o) => {
               const chosen = pickedKey === o.key;
+              let optionTone =
+                "border-gray-200 bg-white dark:border-white/10 dark:bg-[#131313] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-gray-400 dark:[@media(hover:hover)]:hover:border-white/25";
+              if (chosen)
+                optionTone =
+                  "border-green-400 bg-green-50 dark:border-green-500/50 dark:bg-green-500/10";
+              else if (closed)
+                optionTone =
+                  "border-gray-200 bg-white opacity-40 dark:border-white/10 dark:bg-[#131313]";
               return (
                 <button
                   key={o.key}
-                  className={`group flex min-h-16 w-full items-center gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-[border-color,background-color,opacity,transform] duration-200 disabled:cursor-default sm:px-5 sm:py-4 ${
-                    chosen
-                      ? "border-green-400 bg-green-50 dark:border-green-500/50 dark:bg-green-500/10"
-                      : closed
-                        ? "border-gray-200 bg-white opacity-40 dark:border-white/10 dark:bg-[#131313]"
-                        : "border-gray-200 bg-white dark:border-white/10 dark:bg-[#131313] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-gray-400 dark:[@media(hover:hover)]:hover:border-white/25"
-                  }`}
+                  className={`group flex min-h-16 w-full items-center gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-[border-color,background-color,opacity,transform] duration-200 disabled:cursor-default sm:px-5 sm:py-4 ${optionTone}`}
                   onClick={() => sendAnswer(o.key)}
                   disabled={closed}
                   aria-pressed={chosen}
@@ -1016,7 +1021,8 @@ function JoinQuizContent() {
             </p>
           )}
         </div>
-      ) : (
+      )}
+      {!showKickedOut && !showQuizEnded && !currentQuestion && (
         /* The lobby: everyone who has joined, until the host sends the first question */
         <div className={`${card} zg-rise flex flex-1 flex-col overflow-hidden`}>
           <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-4 py-3.5 dark:border-white/[0.06] sm:px-5">

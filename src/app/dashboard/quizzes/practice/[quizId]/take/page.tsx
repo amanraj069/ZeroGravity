@@ -237,7 +237,8 @@ export default function TakePracticeQuizPage() {
           const updated = current.includes(optionKey)
             ? current.filter((k) => k !== optionKey)
             : [...current, optionKey];
-          return { ...prev, [questionId]: updated.sort().join(",") };
+          updated.sort();
+          return { ...prev, [questionId]: updated.join(",") };
         });
       } else {
         setUserAnswers((prev) => ({ ...prev, [questionId]: optionKey }));
@@ -329,37 +330,40 @@ export default function TakePracticeQuizPage() {
     );
   }
 
-  return (
-    <MotionConfig reducedMotion="user">
-      {!hasStarted && !isFinished ? (
-        <StartView quiz={quiz} attemptsUsed={attemptsUsed} onStart={handleStartQuiz} onBack={handleExit} />
-      ) : isFinished ? (
-        <ResultView
-          total={quiz.questions.length}
-          answered={quiz.questions.filter((q) => userAnswers[q.questionId]).length}
-          score={score}
-          pointsEarned={pointsEarned}
-          endedEarly={tabSwitchWarnings >= MAX_WARNINGS}
-          onInsights={() => router.push(`/dashboard/quizzes/practice/${quizId}`)}
-          onDetails={() => router.push("/dashboard/quizzes")}
-        />
-      ) : (
-        <QuestionView
-          quiz={quiz}
-          index={currentQuestionIndex}
-          userAnswers={userAnswers}
-          timeLeft={timeLeft}
-          warnings={tabSwitchWarnings}
-          isSubmitting={isSubmitting}
-          submitFailed={submitFailed}
-          onRetry={handleSubmit}
-          onSelect={handleSelectOption}
-          onNext={handleNext}
-          onExit={handleExit}
-        />
-      )}
-    </MotionConfig>
-  );
+  let view: React.ReactNode;
+  if (!hasStarted && !isFinished) {
+    view = <StartView quiz={quiz} attemptsUsed={attemptsUsed} onStart={handleStartQuiz} onBack={handleExit} />;
+  } else if (isFinished) {
+    view = (
+      <ResultView
+        total={quiz.questions.length}
+        answered={quiz.questions.filter((q) => userAnswers[q.questionId]).length}
+        score={score}
+        pointsEarned={pointsEarned}
+        endedEarly={tabSwitchWarnings >= MAX_WARNINGS}
+        onInsights={() => router.push(`/dashboard/quizzes/practice/${quizId}`)}
+        onDetails={() => router.push("/dashboard/quizzes")}
+      />
+    );
+  } else {
+    view = (
+      <QuestionView
+        quiz={quiz}
+        index={currentQuestionIndex}
+        userAnswers={userAnswers}
+        timeLeft={timeLeft}
+        warnings={tabSwitchWarnings}
+        isSubmitting={isSubmitting}
+        submitFailed={submitFailed}
+        onRetry={handleSubmit}
+        onSelect={handleSelectOption}
+        onNext={handleNext}
+        onExit={handleExit}
+      />
+    );
+  }
+
+  return <MotionConfig reducedMotion="user">{view}</MotionConfig>;
 }
 
 // ─── Start ───────────────────────────────────────────────────────────────────
@@ -575,6 +579,17 @@ function QuestionView({
   const isMultiSelect = quiz.difficulty === "god" && !!question.isMultiSelect;
   const selected = new Set(answer.split(",").filter(Boolean));
   const keyRange = `${question.options[0]?.key ?? "A"}–${question.options[question.options.length - 1]?.key ?? "D"}`;
+  const nextLabel = isLast ? (
+    <>
+      <Check className="h-4 w-4" />
+      Finish quiz
+    </>
+  ) : (
+    <>
+      Next question
+      <ArrowRight className="h-4 w-4 transition-transform duration-200" />
+    </>
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -720,16 +735,8 @@ function QuestionView({
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 Submitting
               </>
-            ) : isLast ? (
-              <>
-                <Check className="h-4 w-4" />
-                Finish quiz
-              </>
             ) : (
-              <>
-                Next question
-                <ArrowRight className="h-4 w-4 transition-transform duration-200" />
-              </>
+              nextLabel
             )}
           </button>
         </div>
@@ -902,7 +909,9 @@ function TimerRing({ timeLeft, total, paused }: { timeLeft: number; total: numbe
       });
   }, [shown, low, paused, reduceMotion, controls]);
 
-  const tone = low ? "text-red-500" : warn ? "text-amber-500" : "text-gray-900 dark:text-white";
+  let tone = "text-gray-900 dark:text-white";
+  if (low) tone = "text-red-500";
+  else if (warn) tone = "text-amber-500";
 
   return (
     <motion.div
@@ -1006,16 +1015,15 @@ function ResultView({
   const shownPct = useCountUp(pct, 900, 350);
   const shownPoints = useCountUp(pointsEarned, 900, 450);
 
-  const tone = pct >= 70 ? "text-emerald-500" : pct >= 40 ? "text-amber-500" : "text-red-500";
-  const [headline, line] = endedEarly
-    ? ["Quiz ended early", "You left the tab three times, so it was submitted with the answers you had."]
-    : pct === 100
-      ? ["Perfect score", "Every answer right. Nicely done."]
-      : pct >= 80
-        ? ["Great work", "You know this topic well."]
-        : pct >= 50
-          ? ["Good effort", "Your results show which questions to revisit."]
-          : ["Keep practising", "Your results show where to focus on the next try."];
+  let tone = "text-red-500";
+  if (pct >= 70) tone = "text-emerald-500";
+  else if (pct >= 40) tone = "text-amber-500";
+  let [headline, line] = ["Keep practising", "Your results show where to focus on the next try."];
+  if (endedEarly)
+    [headline, line] = ["Quiz ended early", "You left the tab three times, so it was submitted with the answers you had."];
+  else if (pct === 100) [headline, line] = ["Perfect score", "Every answer right. Nicely done."];
+  else if (pct >= 80) [headline, line] = ["Great work", "You know this topic well."];
+  else if (pct >= 50) [headline, line] = ["Good effort", "Your results show which questions to revisit."];
 
   const r = 52;
   const stats = [

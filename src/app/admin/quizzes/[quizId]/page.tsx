@@ -21,7 +21,7 @@ export default function AdminQuizDetailPage() {
 
   useEffect(() => {
     if (!isAdmin || !quizId) return;
-    (async () => {
+    void (async () => {
       const res = await adminQuizDetails(quizId);
       if (res?.success) setDetails(res);
     })();

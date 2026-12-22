@@ -20,17 +20,22 @@ const DailyTaskItem: React.FC<DailyTaskItemProps> = ({
   onEdit,
   onDelete,
 }) => {
+  let toneClass =
+    "bg-emerald-50/30 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-900/50 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/30 hover:shadow-md";
+  if (task.isCompletedToday) {
+    toneClass =
+      "ring-1 ring-green-200 dark:ring-green-800 bg-green-50/30 dark:bg-green-950/20 border-green-200 dark:border-green-800";
+  } else if (task.priority === "high") {
+    toneClass =
+      "bg-red-50/30 dark:bg-red-950/20 border-red-100 dark:border-red-900/50 hover:bg-red-50/40 dark:hover:bg-red-950/30 hover:shadow-md";
+  } else if (task.priority === "medium") {
+    toneClass =
+      "bg-amber-50/30 dark:bg-amber-950/20 border-amber-100 dark:border-amber-900/50 hover:bg-amber-50/40 dark:hover:bg-amber-950/30 hover:shadow-md";
+  }
+
   return (
     <div
-      className={`rounded-xl shadow-sm border p-4 transition-all duration-200 relative ${
-        task.isCompletedToday
-          ? "ring-1 ring-green-200 dark:ring-green-800 bg-green-50/30 dark:bg-green-950/20 border-green-200 dark:border-green-800"
-          : task.priority === "high"
-            ? "bg-red-50/30 dark:bg-red-950/20 border-red-100 dark:border-red-900/50 hover:bg-red-50/40 dark:hover:bg-red-950/30 hover:shadow-md"
-            : task.priority === "medium"
-              ? "bg-amber-50/30 dark:bg-amber-950/20 border-amber-100 dark:border-amber-900/50 hover:bg-amber-50/40 dark:hover:bg-amber-950/30 hover:shadow-md"
-              : "bg-emerald-50/30 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-900/50 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/30 hover:shadow-md"
-      }`}
+      className={`rounded-xl shadow-sm border p-4 transition-all duration-200 relative ${toneClass}`}
     >
       <div className="flex items-stretch gap-3">
         <div className="flex flex-col justify-between items-center shrink-0">

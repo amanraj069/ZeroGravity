@@ -1033,7 +1033,7 @@ ${JSON.stringify(questions, null, 2)}
 
 
 Give me the final combined JSON array with the new questions added:`;
-                  navigator.clipboard.writeText(prompt);
+                  void navigator.clipboard.writeText(prompt);
                   showToast("Prompt with current questions copied to clipboard! Paste it to an LLM.", "success");
                 }}
               >

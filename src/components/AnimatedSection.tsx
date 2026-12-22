@@ -157,9 +157,7 @@ export function AnimatedFeatureItem({
   className?: string;
 }) {
   return (
-    <motion.div className={className} variants={fadeInUp}>
-      {children}
-    </motion.div>
+    <AnimatedHeroElement className={className}>{children}</AnimatedHeroElement>
   );
 }
 

@@ -152,12 +152,7 @@ export const listParticipantsPublic = async (quizId: string, me?: string) =>
     return apiCall(`${API_ENDPOINTS.QUIZZES.PARTICIPANTS_PUBLIC(quizId)}?${qs}`);
   });
 
-export const hostQuiz = async (quizId: string) => {
-  const res = await apiCallWithAuth(API_ENDPOINTS.QUIZZES.PUBLISH(quizId), {
-    method: "POST",
-  });
-  return res.json();
-};
+export const hostQuiz = async (quizId: string) => publishQuiz(quizId);
 
 export const startQuiz = async (quizId: string) => {
   const res = await apiCallWithAuth(API_ENDPOINTS.QUIZZES.START(quizId), {

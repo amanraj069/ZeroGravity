@@ -226,7 +226,13 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
   // Wide screens get longer day labels in the 7-day switcher
   useEffect(() => {
     const checkMobile = () => {
-      setDayLabelSize(window.innerWidth < 640 ? "phone" : window.innerWidth >= 1400 ? "wide" : "short");
+      if (window.innerWidth < 640) {
+        setDayLabelSize("phone");
+      } else if (window.innerWidth >= 1400) {
+        setDayLabelSize("wide");
+      } else {
+        setDayLabelSize("short");
+      }
     };
     checkMobile();
     window.addEventListener("resize", checkMobile);
@@ -394,13 +400,14 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
   // Give Quiz needs today's tasks; the topic picker needs at least two to choose from
   const quizTopicCount = selectedQuizTasks === null ? tasks.length : selectedQuizTasks.length;
   const showQuizTopicPicker = !isLoading && tasks.length > 1;
-  const quizDisabledReason = isLoading
-    ? "Loading today's tasks…"
-    : tasks.length === 0
-      ? "Add a task for today to unlock quizzes"
-      : quizTopicCount === 0
-        ? "Pick at least one topic to quiz on"
-        : null;
+  let quizDisabledReason: string | null = null;
+  if (isLoading) {
+    quizDisabledReason = "Loading today's tasks…";
+  } else if (tasks.length === 0) {
+    quizDisabledReason = "Add a task for today to unlock quizzes";
+  } else if (quizTopicCount === 0) {
+    quizDisabledReason = "Pick at least one topic to quiz on";
+  }
 
   // `labelled`: always show the button names (phone row beside the date picker)
   const aiActions = (labelled: boolean) => (
@@ -687,19 +694,19 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
                     const dateObj = new Date(day.date + "T00:00:00");
                     const month = dateObj.toLocaleString("default", { month: "short" });
                     const highlightToday = day.isToday && selectedDate !== day.date;
-                    const label =
-                      dayLabelSize === "phone" ? (
+                    let label: React.ReactNode = `${day.dayName} ${day.dayNumber}`;
+                    if (dayLabelSize === "phone") {
+                      label = (
                         <span className="flex flex-col items-center leading-none">
                           <span className="text-[10px] font-normal opacity-70">{day.dayName}</span>
                           <span className="mt-0.5 text-[13px] font-semibold tabular-nums">{day.dayNumber}</span>
                         </span>
-                      ) : day.isToday ? (
-                        "Today"
-                      ) : dayLabelSize === "wide" ? (
-                        `${day.dayName}, ${day.dayNumber} ${month}`
-                      ) : (
-                        `${day.dayName} ${day.dayNumber}`
                       );
+                    } else if (day.isToday) {
+                      label = "Today";
+                    } else if (dayLabelSize === "wide") {
+                      label = `${day.dayName}, ${day.dayNumber} ${month}`;
+                    }
                     return {
                       id: day.date,
                       // Today keeps its green tint while another day is selected
@@ -782,7 +789,8 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
               </div>
             ))}
           </div>
-        ) : tasks.length === 0 ? (
+        ) : null}
+        {!isLoading && tasks.length === 0 && (
           <div className="bg-white dark:bg-[#1a1a1a] p-6 text-center shadow-sm flex flex-col justify-center items-center min-h-[calc(100dvh-320px)] rounded-xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -800,7 +808,8 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
               Create Task
             </button>
           </div>
-        ) : (
+        )}
+        {!isLoading && tasks.length > 0 && (
           tasks.map((task) => (
             <DailyTaskItem
               key={task._id}

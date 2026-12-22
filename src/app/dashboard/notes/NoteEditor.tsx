@@ -303,11 +303,12 @@ export default function NoteEditor({
         }
 
         // The list item type the cursor is in (task items and bullets nest differently)
-        const itemType = ed.isActive("taskItem")
-          ? "taskItem"
-          : ed.isActive("listItem")
-            ? "listItem"
-            : null;
+        let itemType: "taskItem" | "listItem" | null = null;
+        if (ed.isActive("taskItem")) {
+          itemType = "taskItem";
+        } else if (ed.isActive("listItem")) {
+          itemType = "listItem";
+        }
 
         if (event.key === "Backspace" && itemType) {
           const { selection } = ed.state;
@@ -1166,11 +1167,14 @@ export default function NoteEditor({
             if ("type" in btn && btn.type === "font-size-picker") {
               const setSize = editor?.getAttributes("textStyle").fontSize as string | undefined;
               const headingLevel = editor?.getAttributes("heading").level as number | undefined;
-              const current = setSize
-                ? parseInt(setSize, 10)
-                : editor?.isActive("heading") && headingLevel
-                  ? HEADING_SIZES[headingLevel]
-                  : DEFAULT_FONT_SIZE;
+              let current: number;
+              if (setSize) {
+                current = parseInt(setSize, 10);
+              } else if (editor?.isActive("heading") && headingLevel) {
+                current = HEADING_SIZES[headingLevel];
+              } else {
+                current = DEFAULT_FONT_SIZE;
+              }
               return (
                 <div key="font-size-picker" className="relative" ref={fontSizeRef}>
                   <button
@@ -1415,6 +1419,14 @@ export default function NoteEditor({
                 editor?.getAttributes("tableCell").verticalAlign ||
                 editor?.getAttributes("tableHeader").verticalAlign ||
                 "top";
+              let verticalAlignButtonClass: string;
+              if (!isTableActive) {
+                verticalAlignButtonClass = "text-gray-300 dark:text-gray-600 cursor-not-allowed opacity-50";
+              } else if (showVerticalAlign) {
+                verticalAlignButtonClass = "text-blue-500 bg-blue-50 dark:bg-blue-900/20";
+              } else {
+                verticalAlignButtonClass = "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-800";
+              }
                 
               return (
                 <div key="vertical-align-picker" className="relative" ref={verticalAlignRef}>
@@ -1432,13 +1444,7 @@ export default function NoteEditor({
                       setShowLineSpacing(false);
                     }}
                     disabled={!isTableActive}
-                    className={`p-1.5 rounded transition-colors flex-shrink-0 flex items-center gap-0.5 ${
-                      !isTableActive
-                        ? "text-gray-300 dark:text-gray-600 cursor-not-allowed opacity-50"
-                        : showVerticalAlign
-                        ? "text-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                        : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-800"
-                    }`}
+                    className={`p-1.5 rounded transition-colors flex-shrink-0 flex items-center gap-0.5 ${verticalAlignButtonClass}`}
                     title={
                       isTableActive
                         ? "Vertical alignment — Align cell content (Top, Middle, Bottom)"
@@ -1585,18 +1591,20 @@ export default function NoteEditor({
             // Regular button
             if (!("type" in btn)) {
               const Icon = btn.icon;
+              let buttonStateClass: string;
+              if (btn.isActive) {
+                buttonStateClass = "text-blue-500 bg-blue-50 dark:bg-blue-900/20";
+              } else if (btn.disabled) {
+                buttonStateClass = "text-gray-300 dark:text-gray-600 cursor-not-allowed opacity-50";
+              } else {
+                buttonStateClass = "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-800";
+              }
               return (
                 <button
                   key={idx}
                   onClick={btn.action}
                   disabled={btn.disabled}
-                  className={`p-1.5 rounded transition-colors flex-shrink-0 ${
-                    btn.isActive
-                      ? "text-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                      : btn.disabled
-                      ? "text-gray-300 dark:text-gray-600 cursor-not-allowed opacity-50"
-                      : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-800"
-                  }`}
+                  className={`p-1.5 rounded transition-colors flex-shrink-0 ${buttonStateClass}`}
                   title={btn.title}
                 >
                   <Icon size={14} />

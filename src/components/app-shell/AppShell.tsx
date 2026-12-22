@@ -505,6 +505,17 @@ export default function AppShell({ children, fullScreen = false }: { children: R
   const onDashboard = section?.label === "Dashboard";
   const sidebarWidth = collapsed ? "lg:w-[68px]" : "lg:w-60";
   const contentOffset = collapsed ? "lg:pl-[68px]" : "lg:pl-60";
+  const memberActions = isLoggedIn ? (
+    <>
+      <StreakIcon />
+      <CreditsPill />
+      <NotificationBell />
+      <ThemeToggle />
+    </>
+  ) : (
+    // Still checking who you are: nothing that needs an account yet
+    <ThemeToggle />
+  );
 
   return (
     // Three tones: canvas (frame + sidebar) -> page panel (floats, a step lighter) -> cards (another step)
@@ -610,16 +621,8 @@ export default function AppShell({ children, fullScreen = false }: { children: R
                   Sign up
                 </Link>
               </>
-            ) : isLoggedIn ? (
-              <>
-                <StreakIcon />
-                <CreditsPill />
-                <NotificationBell />
-                <ThemeToggle />
-              </>
             ) : (
-              // Still checking who you are: nothing that needs an account yet
-              <ThemeToggle />
+              memberActions
             )}
           </div>
 

@@ -87,7 +87,7 @@ export default function HostQuizPage() {
 
   useEffect(() => {
     if (!quizId) return;
-    (async () => {
+    void (async () => {
       const q = await getQuiz(quizId);
       if (q?.success) {
         setQuiz(q.quiz);
@@ -189,7 +189,7 @@ export default function HostQuizPage() {
       setVoteCounts(payload.counts || {});
 
       // Update participants list when votes come in (real-time leaderboard update)
-      (async () => {
+      void (async () => {
         const p = await listParticipants(quizId);
         if (p?.success) setParticipants(p.participants);
       })();
@@ -203,7 +203,7 @@ export default function HostQuizPage() {
       setParticipants([]);
       setIsActive(false);
       setViewMode("control");
-      (async () => {
+      void (async () => {
         const [b, q, s] = await Promise.all([
           leaderboard(quizId),
           getQuiz(quizId),
@@ -238,7 +238,7 @@ export default function HostQuizPage() {
     const onQuestionTimeUp = () => {
       // Instantly update leaderboard and participants when question timer ends
       setViewMode("results");
-      (async () => {
+      void (async () => {
         const [b, p] = await Promise.all([
           leaderboard(quizId),
           listParticipants(quizId),
@@ -873,7 +873,7 @@ export default function HostQuizPage() {
                         onClick={() => {
                           if (!activeJoinCode) return;
                           const link = `${window.location.origin}/joinQuiz?code=${activeJoinCode}`;
-                          navigator.clipboard.writeText(link);
+                          void navigator.clipboard.writeText(link);
                           showToast(
                             "Join link copied",
                             "success",
@@ -959,7 +959,7 @@ export default function HostQuizPage() {
                         className={isHosted ? btnPrimary : btnSecondary}
                         onClick={() => {
                           if (currentIndex < 0 && isActive) {
-                            pushNextQuestion();
+                            void pushNextQuestion();
                           } else {
                             router.push(`/hosted/${quizId}`);
                           }
@@ -1147,7 +1147,7 @@ export default function HostQuizPage() {
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            refreshParticipants();
+                            void refreshParticipants();
                           }}
                           className="inline-flex h-8 items-center rounded-lg border border-gray-200 bg-white px-3 text-[13px] font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-[#131313] dark:text-gray-200 dark:hover:bg-[#1a1a1a] dark:hover:text-white"
                           title="Refresh participants list"
@@ -1269,7 +1269,7 @@ export default function HostQuizPage() {
                 onClick={() => {
                   const code = activeJoinCode;
                   if (code) {
-                    navigator.clipboard.writeText(`${window.location.origin}/joinQuiz?code=${code}`);
+                    void navigator.clipboard.writeText(`${window.location.origin}/joinQuiz?code=${code}`);
                     showToast("Join link copied", "success");
                   }
                 }}

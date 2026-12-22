@@ -166,7 +166,7 @@ export default function AcademiaPage() {
       name: target?.name,
       detail:
         courses > 0
-          ? `Its ${courses === 1 ? "course is" : `${courses} courses are`} deleted with it, and your CGPA is worked out again without them.`
+          ? `Its ${courses === 1 ? "course is" : courses + " courses are"} deleted with it, and your CGPA is worked out again without them.`
           : undefined,
     });
     if (!confirmed) return;

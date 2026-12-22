@@ -40,7 +40,12 @@ export default function CreditsPill() {
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
-  useEffect(() => () => void (closeTimer.current && clearTimeout(closeTimer.current)), []);
+  useEffect(
+    () => () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    },
+    [],
+  );
   useEffect(() => {
     if (open) announcePopover("credits");
   }, [open]);
@@ -78,6 +83,8 @@ export default function CreditsPill() {
     if (Date.now() - hoverOpenedAt.current < 600) return setOpen(true);
     setOpen((v) => !v);
   };
+  const bankHint =
+    bank.balance >= bank.cap ? "Full: new rewards past the cap are lost" : "Fills from rewards you claim";
 
   return (
     <div className="relative" ref={ref} onPointerEnter={show} onPointerLeave={hide}>
@@ -139,7 +146,7 @@ export default function CreditsPill() {
                 />
               </div>
               <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
-                {bank.balance >= bank.cap ? "Full: new rewards past the cap are lost" : "Fills from rewards you claim"}
+                {bankHint}
               </p>
             </div>
             {limit !== null && (

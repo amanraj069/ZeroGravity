@@ -24,6 +24,20 @@ function formatCode(code: string, language: string): string {
 }
 
 // ── Per-line formatter for C-style languages ────────────────────────
+const C_TYPE_KEYWORDS = [
+  "int", "char", "float", "double", "long", "short", "void", "bool", "string", "auto",
+  "unsigned", "signed", "size_t", "vector", "map", "set", "list", "array", "pair", "tuple",
+  "shared_ptr", "unique_ptr", "weak_ptr", "FILE", "wchar_t",
+];
+const C_TYPE_POINTER_REGEX = new RegExp(`\\b(${C_TYPE_KEYWORDS.join("|")})\\s*([*&]+)\\s*`, "g");
+
+const C_SPACED_KEYWORDS = [
+  "return", "case", "throw", "delete", "new", "sizeof", "typeof", "class", "struct", "public",
+  "private", "protected", "virtual", "override", "const", "static", "template", "typename",
+  "namespace", "using",
+];
+const C_KEYWORD_SPACING_REGEX = new RegExp(`\\b(${C_SPACED_KEYWORDS.join("|")})\\b(?!\\s|;|\\(|:)`, "g");
+
 function formatCLine(line: string): string {
   const literals: string[] = [];
   let s = line.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, (m) => {
@@ -54,7 +68,7 @@ function formatCLine(line: string): string {
   s = s.replace(/\s*\x02LS\x02\s*/g, " << ");
   s = s.replace(/\s*\x02RS\x02\s*/g, " >> ");
   s = s.replace(/(?<![=!<>+\-*\/%&|^])=(?!=)/g, " = ");
-  s = s.replace(/\b(int|char|float|double|long|short|void|bool|string|auto|unsigned|signed|size_t|vector|map|set|list|array|pair|tuple|shared_ptr|unique_ptr|weak_ptr|FILE|wchar_t)\s*([*&]+)\s*/g, "$1$2 ");
+  s = s.replace(C_TYPE_POINTER_REGEX, "$1$2 ");
   s = s.replace(/(\w|\)|\])\s*\+\s*(\w|\(|\x01)/g, "$1 + $2");
   s = s.replace(/(\w|\)|\])\s*-\s*(\w|\(|\x01)/g, "$1 - $2");
   s = s.replace(/\s*,\s*/g, ", ");
@@ -63,7 +77,7 @@ function formatCLine(line: string): string {
   s = s.replace(/\)\s*\{/g, ") {");
   s = s.replace(/\belse\s*\{/g, "else {");
   s = s.replace(/\b(if|for|while|switch|catch)\s*\(/g, "$1 (");
-  s = s.replace(/\b(return|case|throw|delete|new|sizeof|typeof|class|struct|public|private|protected|virtual|override|const|static|template|typename|namespace|using)\b(?!\s|;|\(|:)/g, "$1 ");
+  s = s.replace(C_KEYWORD_SPACING_REGEX, "$1 ");
   s = s.replace(/^#\s*(include|define|ifdef|ifndef|endif|pragma)\s*/g, "#$1 ");
   s = s.replace(/\s+/g, " ").trim();
 
@@ -113,6 +127,13 @@ function formatCStyle(code: string): string {
   return result;
 }
 
+const PYTHON_KEYWORDS = [
+  "if", "elif", "else", "for", "while", "def", "class", "return", "import", "from", "as", "with",
+  "try", "except", "finally", "raise", "yield", "lambda", "in", "not", "and", "or", "is", "del",
+  "global", "nonlocal", "assert", "pass", "break", "continue",
+];
+const PYTHON_KEYWORD_SPACING_REGEX = new RegExp(`\\b(${PYTHON_KEYWORDS.join("|")})\\b(?!\\s|:|\\()`, "g");
+
 function formatPython(code: string): string {
   const lines = code.split("\n");
   const formatted: string[] = [];
@@ -133,7 +154,7 @@ function formatPython(code: string): string {
       }
     }
     let formatted_line = line.replace(/\s*(==|!=|<=|>=|<<|>>|\+=|-=|\*=|\/=|%=|\/\/=|\*\*=)\s*/g, " $1 ").replace(/\s*,\s*/g, ", ").replace(/\s+/g, " ").trim();
-    formatted_line = formatted_line.replace(/\b(if|elif|else|for|while|def|class|return|import|from|as|with|try|except|finally|raise|yield|lambda|in|not|and|or|is|del|global|nonlocal|assert|pass|break|continue)\b(?!\s|:|\()/g, "$1 ");
+    formatted_line = formatted_line.replace(PYTHON_KEYWORD_SPACING_REGEX, "$1 ");
     formatted.push(indentStr.repeat(indentLevel) + formatted_line);
     if (line.endsWith(":")) {
       indentLevel++;
@@ -361,6 +382,10 @@ export default function CodeBlockComponent({
 
   const [isFocused, setIsFocused] = useState(false);
 
+  const activeLangColor = isDarkMode ? "#58a6ff" : "#2563eb";
+  const inactiveLangColor = isDarkMode ? "#b0b0b0" : "#4b5563";
+  const activeLangBackground = isDarkMode ? "rgba(88, 166, 255, 0.1)" : "rgba(37, 99, 235, 0.05)";
+
   return (
     <NodeViewWrapper className="code-block-wrapper">
       <div 
@@ -419,12 +444,8 @@ export default function CodeBlockComponent({
                       language === lang.id ? "active" : ""
                     }`}
                     style={{
-                      color: language === lang.id 
-                        ? (isDarkMode ? "#58a6ff" : "#2563eb") 
-                        : (isDarkMode ? "#b0b0b0" : "#4b5563"),
-                      background: language === lang.id 
-                        ? (isDarkMode ? "rgba(88, 166, 255, 0.1)" : "rgba(37, 99, 235, 0.05)")
-                        : "transparent",
+                      color: language === lang.id ? activeLangColor : inactiveLangColor,
+                      background: language === lang.id ? activeLangBackground : "transparent",
                     }}
                   >
                     {lang.label}

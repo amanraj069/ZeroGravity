@@ -17,6 +17,14 @@ import { useNavigateTo } from "@/lib/useNavigateTo";
  */
 const PAGE_SIZE = 5;
 
+/** Chip colours for a quiz's difficulty */
+function difficultyClass(difficulty: PracticeQuiz["difficulty"]) {
+  if (difficulty === "god") return "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800/40";
+  if (difficulty === "hard") return "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400";
+  if (difficulty === "medium") return "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400";
+  return "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400";
+}
+
 export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string }) {
   const [deletingQuizId, setDeletingQuizId] = useState<string | null>(null);
   // Latest click wins: another button or link cancels this spinner (see useNavigateTo)
@@ -219,12 +227,7 @@ export default function PracticeQuizzesTab({ searchTerm }: { searchTerm: string 
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className={`${chip} border border-transparent capitalize ${
-                      quiz.difficulty === "god" ? "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800/40" :
-                      quiz.difficulty === "hard" ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400" :
-                      quiz.difficulty === "medium" ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400" :
-                      "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                    }`}>
+                    <span className={`${chip} border border-transparent capitalize ${difficultyClass(quiz.difficulty)}`}>
                       {quiz.difficulty}
                     </span>
                   </div>

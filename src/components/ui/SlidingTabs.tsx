@@ -41,6 +41,11 @@ export default function SlidingTabs<T extends string>({
   dense?: boolean;
 }) {
   const lg = size === "lg";
+  const barHeight = size === "md" ? "h-10 sm:h-11" : "h-9 sm:h-10";
+  let tabShape: string;
+  if (lg) tabShape = "rounded-xl px-5 py-1.5 text-xs sm:px-8 sm:py-2.5 sm:text-sm";
+  else if (dense) tabShape = "rounded-md px-1.5 text-xs sm:px-3 sm:text-sm";
+  else tabShape = "rounded-md px-3 text-[13px] sm:px-5 sm:text-sm";
   const listRef = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   // Glide only when the selection changes. First placement and resizes (the bar settling as the
@@ -76,7 +81,7 @@ export default function SlidingTabs<T extends string>({
       ref={listRef}
       role="tablist"
       className={`relative z-0 flex w-full overflow-x-auto border border-gray-200/50 bg-gray-100/80 backdrop-blur-xl dark:border-white/5 dark:bg-[#131313]/80 ${
-        lg ? "rounded-xl p-1 sm:p-1.5" : `${size === "md" ? "h-10 sm:h-11" : "h-9 sm:h-10"} shrink-0 rounded-lg p-1`
+        lg ? "rounded-xl p-1 sm:p-1.5" : `${barHeight} shrink-0 rounded-lg p-1`
       } ${className}`}
     >
       {pill && (
@@ -98,13 +103,7 @@ export default function SlidingTabs<T extends string>({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
-            className={`press-none relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors ${
-              lg
-                ? "rounded-xl px-5 py-1.5 text-xs sm:px-8 sm:py-2.5 sm:text-sm"
-                : dense
-                  ? "rounded-md px-1.5 text-xs sm:px-3 sm:text-sm"
-                  : "rounded-md px-3 text-[13px] sm:px-5 sm:text-sm"
-            } ${
+            className={`press-none relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors ${tabShape} ${
               isActive
                 ? "text-black dark:text-white"
                 : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"

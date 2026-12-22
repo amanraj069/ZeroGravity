@@ -573,7 +573,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
     const confirmed = await confirmDelete({
       what: "notes",
       title: "Empty Trash?",
-      detail: `${count === 1 ? "The note" : `All ${count} notes`} in Trash will be deleted.`,
+      detail: `${count === 1 ? "The note" : "All " + count + " notes"} in Trash will be deleted.`,
       confirmLabel: "Empty Trash",
     });
     if (!confirmed) return;
@@ -642,7 +642,7 @@ export default function NotesApp({ initialDocId }: NotesAppProps = {}) {
         name,
         detail:
           inIt > 0
-            ? `Its ${inIt === 1 ? "note stays" : `${inIt} notes stay`}, without a category.`
+            ? `Its ${inIt === 1 ? "note stays" : inIt + " notes stay"}, without a category.`
             : undefined,
       });
       if (!confirmed) return;

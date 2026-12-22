@@ -361,10 +361,12 @@ export default function Profile() {
 
 
   // The badge shown under the name: the one picked, else the most prestigious unlocked
+  const pickedBadge =
+    badgeData && displayBadgeId
+      ? badgeData.badges.find((b) => b.id === displayBadgeId && b.unlocked)
+      : null;
   const shownBadge = badgeData
-    ? (displayBadgeId
-        ? badgeData.badges.find((b) => b.id === displayBadgeId && b.unlocked)
-        : null) || getHighestBadge(badgeData.badges)
+    ? pickedBadge || getHighestBadge(badgeData.badges)
     : null;
   const shownBadgeVisual = shownBadge ? BADGE_VISUALS[shownBadge.id] : undefined;
 
@@ -760,15 +762,16 @@ export default function Profile() {
                             <div className="text-[11px] sm:text-xs font-medium text-gray-900 dark:text-white truncate">
                               {badge.name}
                             </div>
-                            {isCurrentSlot ? (
+                            {isCurrentSlot && (
                               <div className="text-[11px] text-green-600 dark:text-green-400 font-bold tracking-wide mt-1 truncate">
                                 EQUIPPED
                               </div>
-                            ) : isEquippedElsewhere ? (
+                            )}
+                            {!isCurrentSlot && isEquippedElsewhere && (
                               <div className="text-[11px] text-orange-500 dark:text-orange-400 font-bold tracking-wide mt-1 truncate">
                                 IN SLOT {selectedBadgeIds.indexOf(badge.id) + 1}
                               </div>
-                            ) : null}
+                            )}
                           </div>
                         </button>
                       );

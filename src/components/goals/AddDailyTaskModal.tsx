@@ -193,6 +193,7 @@ const AddDailyTaskModal: React.FC<AddDailyTaskModalProps> = ({
   const fieldClass = (name: Field) => `${modalField} ${errors[name] ? modalFieldError : ""}`;
   const errorText = (name: Field) =>
     errors[name] ? <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors[name]}</p> : null;
+  const idleSubmitLabel = editingTask ? "Save changes" : "Add task";
 
   return (
     <Modal title={editingTask ? "Edit daily task" : "New daily task"} onClose={onClose} busy={isSubmitting}>
@@ -328,7 +329,7 @@ const AddDailyTaskModal: React.FC<AddDailyTaskModalProps> = ({
             Cancel
           </button>
           <button type="submit" className={modalButtonPrimary} disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : editingTask ? "Save changes" : "Add task"}
+            {isSubmitting ? "Saving..." : idleSubmitLabel}
           </button>
         </div>
       </form>

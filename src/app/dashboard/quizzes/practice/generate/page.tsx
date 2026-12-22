@@ -123,7 +123,7 @@ function GeneratePracticeQuizContent() {
     if (!authLoading && !isLoggedIn) {
       router.push("/login");
     } else if (isLoggedIn) {
-      fetchExistingCategories();
+      void fetchExistingCategories();
     }
   }, [isLoggedIn, authLoading, router]);
 
@@ -226,6 +226,8 @@ function GeneratePracticeQuizContent() {
   const isDisabled = loading || outOfCredits;
   const timed = difficulty !== "hard" && difficulty !== "god";
   const timePct = ((timePerQuestion - 10) / 110) * 100;
+  let submitLabel = useAgent ? "Generate with agent" : "Generate quiz";
+  if (loading) submitLabel = useAgent ? "Agent is writing" : "Generating";
 
   return (
     <div className="flex-1 flex flex-col bg-transparent">
@@ -474,7 +476,7 @@ function GeneratePracticeQuizContent() {
                   className="h-10 sm:h-9"
                   disabled={loading || !topic.trim() || !quizName.trim() || categories.length === 0 || cantAfford}
                 >
-                  {loading ? (useAgent ? "Agent is writing" : "Generating") : useAgent ? "Generate with agent" : "Generate quiz"}
+                  {submitLabel}
                 </AiButton>
                 </div>
               </div>

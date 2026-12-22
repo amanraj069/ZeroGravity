@@ -313,6 +313,10 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
     return prevMilestone.targetDate || undefined;
   };
 
+  let formTitle = "Create Goal";
+  if (isEditing) formTitle = "Edit Goal";
+  else if (draft) formTitle = "Review AI goal";
+
   return (
     <div
       className="bg-white dark:bg-[#1a1a1a] p-4 sm:p-5 shadow-sm border border-gray-200 dark:border-white/15 rounded-xl mt-4"
@@ -320,7 +324,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
     >
       <div className="mb-4 flex justify-between items-center">
         <h3 className="text-[15px] sm:text-base font-medium leading-snug text-gray-900 dark:text-white">
-          {isEditing ? "Edit Goal" : draft ? "Review AI goal" : "Create Goal"}
+          {formTitle}
         </h3>
         <button
           type="button"

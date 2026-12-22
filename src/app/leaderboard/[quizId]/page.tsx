@@ -129,7 +129,8 @@ export default function LeaderboardPage() {
     router.push(`/dashboard/quizzes/host/${quizId}`);
   };
 
-  const hostHref = `/dashboard/quizzes/host/${quizId}${quiz?.joinCode ? `?code=${quiz.joinCode}` : ""}`;
+  const codeQuery = quiz?.joinCode ? `?code=${quiz.joinCode}` : "";
+  const hostHref = `/dashboard/quizzes/host/${quizId}${codeQuery}`;
   const isOwner = !!user && quiz?.ownerUserId === user.userId;
   const questions = quiz?.questions ?? [];
   const live = quiz?.status === "active";

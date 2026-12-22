@@ -288,7 +288,9 @@ function Pinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTheme: 
       const a = Math.round(pos);
       const d = pos - a; // -0.5 .. 0.5 from the nearest step
       const cur = R[a];
-      const toward = d > 0 ? R[a + 1] : d < 0 ? R[a - 1] : undefined;
+      let toward: (typeof R)[number] | undefined;
+      if (d > 0) toward = R[a + 1];
+      else if (d < 0) toward = R[a - 1];
       let l = cur.l;
       let r = cur.r;
       if (toward && !reduce) {
@@ -974,15 +976,19 @@ export default function FeaturesSection() {
     };
   }, []);
 
+  let padding: string | undefined;
+  let layout = <Tabbed theme={theme} onToggleTheme={onToggleTheme} />;
+  if (pinned) {
+    padding = "pb-16";
+    layout = <Pinned theme={theme} onToggleTheme={onToggleTheme} />;
+  } else if (phonePinned) {
+    padding = "pb-10";
+    layout = <PhonePinned theme={theme} onToggleTheme={onToggleTheme} />;
+  }
+
   return (
-    <section id="features" className={pinned ? "pb-16" : phonePinned ? "pb-10" : undefined}>
-      {pinned ? (
-        <Pinned theme={theme} onToggleTheme={onToggleTheme} />
-      ) : phonePinned ? (
-        <PhonePinned theme={theme} onToggleTheme={onToggleTheme} />
-      ) : (
-        <Tabbed theme={theme} onToggleTheme={onToggleTheme} />
-      )}
+    <section id="features" className={padding}>
+      {layout}
     </section>
   );
 }

@@ -60,6 +60,12 @@ export default function BadgeSlotPicker({
         {slots.map((id, i) => {
           const placed = placedSlot === i;
           const showId = placed ? badgeId : id;
+          let slotLabel = `Slot ${i + 1}`;
+          if (id === badgeId) {
+            slotLabel = `Here now (${i + 1})`;
+          } else if (id) {
+            slotLabel = `Replace ${i + 1}`;
+          }
           return (
             <button
               key={i}
@@ -81,12 +87,8 @@ export default function BadgeSlotPicker({
                   <>
                     <Check className="h-3 w-3 text-emerald-500" strokeWidth={3} /> Slot {i + 1}
                   </>
-                ) : id === badgeId ? (
-                  `Here now (${i + 1})`
-                ) : id ? (
-                  `Replace ${i + 1}`
                 ) : (
-                  `Slot ${i + 1}`
+                  slotLabel
                 )}
               </span>
             </button>
