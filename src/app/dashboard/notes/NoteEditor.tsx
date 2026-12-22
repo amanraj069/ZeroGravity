@@ -836,18 +836,20 @@ export default function NoteEditor({
               <span className="hidden sm:inline">Uploading...</span>
             </span>
           )}
-          {saveProblem ? (
+          {saveProblem && (
             <span
               className="mr-1 text-[11px] text-red-500 dark:text-red-400 sm:mr-2"
               title="Your changes are kept here and will be saved when the connection is back"
             >
               Not saved<span className="hidden sm:inline">, retrying…</span>
             </span>
-          ) : offline ? (
+          )}
+          {!saveProblem && offline && (
             <span className="mr-1 text-[11px] text-gray-400 sm:mr-2" title="Changes made elsewhere will show when the connection is back">
               Reconnecting…
             </span>
-          ) : (saving || live.unsaved) && (
+          )}
+          {!saveProblem && !offline && (saving || live.unsaved) && (
             <span className="mr-1 flex items-center gap-1 text-[11px] text-gray-400 sm:mr-2" title="Saving">
               <Loader2 size={12} className="animate-spin" />
               <span className="hidden sm:inline">Saving</span>
