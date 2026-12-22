@@ -12,11 +12,17 @@ export const PRIVATE_APP_ROUTES = ["/dashboard", "/shop", "/settings", "/badges"
 export const PUBLIC_APP_ROUTES = ["/profile", "/leaderboard"];
 // Open to signed-out visitors too, inside the shell, with every other section locked (shareable pages)
 export const GUEST_APP_ROUTES = ["/studentsHub", "/badges"];
+// One note: its owner may have opened it to anyone with the link. The page itself shows the locked
+// view when they haven't (see notes/[docId]/GuestNote.tsx).
+const NOTE_PATH = /^\/dashboard\/notes\/[^/]+\/?$/;
 
 export const isTakeQuizPath = (pathname: string) => pathname.includes("/take");
 export const isPrivateAppPath = (pathname: string) => startsWithAny(pathname, PRIVATE_APP_ROUTES);
 export const isPublicAppPath = (pathname: string) => startsWithAny(pathname, PUBLIC_APP_ROUTES);
-export const isGuestAppPath = (pathname: string) => startsWithAny(pathname.split("?")[0], GUEST_APP_ROUTES);
+export const isGuestAppPath = (pathname: string) => {
+  const path = pathname.split("?")[0];
+  return startsWithAny(path, GUEST_APP_ROUTES) || NOTE_PATH.test(path);
+};
 
 /**
  * Signed out, these open in the shell with a locked view in place of the page (the sections in the

@@ -20,8 +20,9 @@ import StudyPlannerModal from "./StudyPlannerModal";
 import AddTaskForm from "./AddTaskForm";
 import DailyTaskItem from "./DailyTaskItem";
 import GoalsSkeleton from "./GoalsSkeleton";
+import PlannerEmpty from "./PlannerEmpty";
 import SlidingTabs from "@/components/ui/SlidingTabs";
-import { btnPrimary, emptyTitle } from "@/lib/ui";
+import { btnPrimary } from "@/lib/ui";
 
 // Helper function to get local date string in YYYY-MM-DD format
 const getLocalDateString = (date: Date = new Date()): string => {
@@ -791,23 +792,14 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
           </div>
         ) : null}
         {!isLoading && tasks.length === 0 && (
-          <div className="bg-white dark:bg-[#1a1a1a] p-6 text-center shadow-sm flex flex-col justify-center items-center min-h-[calc(100dvh-320px)] rounded-xl">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/goals/dTasks.png"
-              alt="Goals Art"
-              className="w-full max-w-[240px] sm:max-w-[320px] h-auto mx-auto object-contain mb-4"
-            />
-            <h3 className={`${emptyTitle} mb-4`}>
-              No daily tasks for this date
-            </h3>
-            <button
-              onClick={() => setShowAddTask(true)}
-              className={`${btnPrimary} mb-8`}
-            >
-              Create Task
-            </button>
-          </div>
+          <PlannerEmpty
+            image="/goals/dTasks.png"
+            title="No daily tasks for this date"
+            createLabel="Create Task"
+            onCreate={() => setShowAddTask(true)}
+            onPlan={() => setShowStudyPlanner(true)}
+            formOpen={showAddTask}
+          />
         )}
         {!isLoading && tasks.length > 0 && (
           tasks.map((task) => (

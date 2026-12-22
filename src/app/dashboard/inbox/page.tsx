@@ -81,7 +81,6 @@ export default function InboxPage() {
   const [error, setError] = useState<string | null>(null);
   const [moreError, setMoreError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
-  const [claiming, setClaiming] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
   // Hidden until we know it wasn't dismissed, so it never flashes for people who closed it
   const [showAgentBanner, setShowAgentBanner] = useState(false);
@@ -224,20 +223,14 @@ export default function InboxPage() {
     }
   };
 
-  const claimReward = useClaimReward();
+  // Claiming also marks it read, on the server and here
+  const { claim: claimReward, claiming } = useClaimReward((id) => applyRead(id, { isClaimed: true }));
   const claim = async (id: string) => {
     const n = items.find((x) => x._id === id);
     if (claiming || !n) return;
-    setClaiming(id);
-    try {
-      const outcome = await claimReward(n);
-      // Claiming also marks it read, on the server and here
-      if (outcome === "claimed") applyRead(id, { isClaimed: true });
-      // Expired, or claimed in another tab: show what the server has
-      else if (outcome !== "cancelled") load(filter);
-    } finally {
-      setClaiming(null);
-    }
+    const outcome = await claimReward(n);
+    // Expired, or claimed in another tab: show what the server has
+    if (outcome === "expired" || outcome === "failed") load(filter);
   };
 
   // Totals come from the server, because the list on screen is only part of the inbox. An older
@@ -391,7 +384,7 @@ export default function InboxPage() {
                           key={n._id}
                           n={n}
                           time={timeLabel(n.createdAt, now)}
-                          claiming={claiming === n._id}
+                          claiming={claiming}
                           onRead={markRead}
                           onClaim={claim}
                         />

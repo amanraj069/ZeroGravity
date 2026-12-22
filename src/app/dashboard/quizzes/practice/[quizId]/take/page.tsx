@@ -673,7 +673,7 @@ function QuestionView({
               <div
                 role={isMultiSelect ? "group" : "radiogroup"}
                 aria-labelledby={`q-${question.questionId}`}
-                className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 md:grid-cols-2"
+                className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 md:auto-rows-fr md:grid-cols-2"
               >
                 {question.options.map((option) => (
                   <motion.div key={option.key} variants={itemVariants}>
@@ -772,7 +772,7 @@ function OptionButton({
       aria-keyshortcuts={optionKey}
       disabled={disabled}
       onClick={onSelect}
-      className={`group relative flex min-h-16 w-full items-center gap-3.5 rounded-xl border bg-white px-4 py-3.5 text-left transition-[border-color,background-color,transform] duration-200 dark:bg-[#131313] sm:px-5 sm:py-4 [@media(hover:hover)]:hover:-translate-y-0.5 ${
+      className={`group relative flex h-full min-h-16 w-full items-center gap-3.5 rounded-xl border bg-white px-4 py-3.5 text-left transition-[border-color,background-color,transform] duration-200 dark:bg-[#131313] sm:px-5 sm:py-4 [@media(hover:hover)]:hover:-translate-y-0.5 ${
         selected
           ? "border-transparent"
           : "border-gray-200 dark:border-white/10 [@media(hover:hover)]:hover:border-gray-400 dark:[@media(hover:hover)]:hover:border-white/25"

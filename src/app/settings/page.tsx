@@ -48,6 +48,7 @@ import { usePreferences, useSetPreference, type Preferences } from "@/lib/prefer
 import SettingsSkeleton from "./SettingsSkeleton";
 import { CreditIcon } from "@/components/credits/CreditIcon";
 import { resetsIn } from "@/components/credits/CreditsPill";
+import { BankBar, BankLimitNote, bankLimitOf } from "@/components/credits/BankMeter";
 import { useCredits, useRefreshCredits } from "@/hooks/useCredits";
 import { BANK_LIMIT_CHOICES, creditsService, type CreditHistoryItem, type CreditHistorySummary } from "@/services/creditsService";
 import AvatarPlaceholder from "@/components/AvatarPlaceholder";
@@ -295,7 +296,8 @@ function HistoryRow({ h }: { h: CreditHistoryItem }) {
   );
 }
 
-function Meter({ label, value, max, note }: { label: string; value: number; max: number; note?: string }) {
+/** A balance out of its maximum. `bar` and `note` can be swapped, as the bank does to show its daily limit */
+function Meter({ label, value, max, note, bar }: { label: string; value: number; max: number; note: React.ReactNode; bar?: React.ReactNode }) {
   return (
     <div className="rounded-xl border border-gray-100 bg-gray-50/60 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
       <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
@@ -304,10 +306,14 @@ function Meter({ label, value, max, note }: { label: string; value: number; max:
         {value}
         <span className="text-sm font-normal text-gray-400 dark:text-gray-500">/ {max}</span>
       </p>
-      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-gray-200/70 dark:bg-white/[0.08]">
-        <div className="h-full rounded-full bg-gray-900 dark:bg-white" style={{ width: `${Math.min(100, (value / Math.max(1, max)) * 100)}%` }} />
+      <div className="mt-3">
+        {bar ?? (
+          <div className="h-1.5 overflow-hidden rounded-full bg-gray-200/70 dark:bg-white/[0.08]">
+            <div className="h-full rounded-full bg-gray-900 dark:bg-white" style={{ width: `${Math.min(100, (value / Math.max(1, max)) * 100)}%` }} />
+          </div>
+        )}
       </div>
-      {note && <p className="mt-2 text-xs text-gray-400 dark:text-gray-500">{note}</p>}
+      <div className="mt-2 text-xs text-gray-400 dark:text-gray-500">{note}</div>
     </div>
   );
 }
@@ -397,11 +403,8 @@ function CreditsSettings({
             label="Bank"
             value={bank.balance}
             max={bank.cap}
-            note={
-              settings.useBank && settings.bankDailyLimit !== null
-                ? `${bank.availableToday} usable today`
-                : `Holds up to ${bank.cap}${proNote}`
-            }
+            bar={<BankBar data={data} className="h-1.5" />}
+            note={bankLimitOf(data) === null ? `Holds up to ${bank.cap}${proNote}` : <BankLimitNote data={data} />}
           />
         </div>
         <div className="mt-3">

@@ -122,7 +122,7 @@ function ToastItem({
         if (Math.abs(offset.x) > 75 || Math.abs(velocity.x) > 500) onRemove(toast.id);
       }}
       role={toast.type === "error" ? "alert" : "status"}
-      className="group pointer-events-auto relative flex w-full items-center gap-3 rounded-xl border border-gray-200 bg-white py-3 pl-4 pr-2.5 shadow-lg shadow-black/[0.06] dark:border-white/10 dark:bg-[#131313] dark:shadow-black/50 sm:w-auto sm:min-w-[300px] sm:max-w-[420px]"
+      className="group pointer-events-auto relative flex w-full items-center gap-3 rounded-xl border border-gray-200 bg-white py-3 pl-4 pr-2.5 shadow-lg shadow-black/[0.06] dark:border-white/10 dark:bg-[#131313] dark:shadow-black/50 max-sm:max-w-[80vw] sm:w-auto sm:min-w-[300px] sm:max-w-[420px]"
     >
       {TOAST_ICON[toast.type]}
       <p className="min-w-0 flex-1 text-sm font-medium text-gray-900 dark:text-gray-100">{toast.message}</p>
@@ -215,7 +215,7 @@ function DialogModal({
     <div
       // Covers the top bar too (full-screen quiz pages have none), but centres the panel in the
       // content area below it, where every other dialog sits
-      className={`zg-dialog-backdrop fixed inset-0 left-[var(--shell-left)] z-[200] flex items-center justify-center bg-black/50 px-6 pb-4 pt-[88px] backdrop-blur-sm sm:px-4 sm:pt-[80px] ${closing ? "zg-dialog-closing" : ""}`}
+      className={`zg-dialog-backdrop fixed inset-0 left-[var(--shell-left)] z-[200] flex items-center justify-center bg-black/50 px-[10vw] pb-4 pt-[88px] backdrop-blur-sm sm:px-4 sm:pt-[80px] ${closing ? "zg-dialog-closing" : ""}`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close(false);
       }}
@@ -242,7 +242,7 @@ function DialogModal({
               {dialog.title && (
                 <h2
                   id={`dialog-title-${dialog.id}`}
-                  className="text-[15px] font-medium leading-snug text-gray-900 dark:text-white"
+                  className="text-balance text-[15px] font-medium leading-snug text-gray-900 dark:text-white"
                 >
                   {dialog.title}
                 </h2>
@@ -257,7 +257,7 @@ function DialogModal({
               )}
               <p
                 id={`dialog-message-${dialog.id}`}
-                className="mt-1.5 text-sm leading-relaxed text-gray-500 dark:text-gray-400"
+                className="mt-1.5 text-pretty text-sm leading-relaxed text-gray-500 dark:text-gray-400"
               >
                 {dialog.message}
               </p>
@@ -324,7 +324,7 @@ function AlertModal({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.15 }}
-      className="fixed inset-0 left-[var(--shell-left)] z-[200] flex items-center justify-center bg-black/50 px-6 pb-4 pt-[88px] backdrop-blur-sm sm:px-4 sm:pt-[80px]"
+      className="fixed inset-0 left-[var(--shell-left)] z-[200] flex items-center justify-center bg-black/50 px-[10vw] pb-4 pt-[88px] backdrop-blur-sm sm:px-4 sm:pt-[80px]"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

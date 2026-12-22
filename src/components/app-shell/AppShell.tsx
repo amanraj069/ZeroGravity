@@ -507,9 +507,12 @@ export default function AppShell({ children, fullScreen = false }: { children: R
   const contentOffset = collapsed ? "lg:pl-[68px]" : "lg:pl-60";
   const memberActions = isLoggedIn ? (
     <>
-      <StreakIcon />
-      <CreditsPill />
-      <NotificationBell />
+      {/* Their pop-ups are placed against this wrapper, so all three end at the bell's right edge */}
+      <div className="relative flex items-center gap-0.5 sm:gap-2">
+        <StreakIcon />
+        <CreditsPill />
+        <NotificationBell />
+      </div>
       <ThemeToggle />
     </>
   ) : (
@@ -616,7 +619,7 @@ export default function AppShell({ children, fullScreen = false }: { children: R
                 </Link>
                 <Link
                   href={withNext("/signup", pathname)}
-                  className="flex h-8 items-center rounded-lg bg-gray-900 px-3 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
+                  className="ml-1.5 flex h-8 items-center rounded-lg sm:ml-0 bg-gray-900 px-3 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100"
                 >
                   Sign up
                 </Link>

@@ -101,8 +101,15 @@ test("browser Back and Forward move between the list and notes", async ({ page }
   await expect(page.locator('input[placeholder="Untitled"]')).toHaveValue("First");
 });
 
-test("an address for a note that no longer exists shows the list without trapping Back", async ({ page }) => {
-  await setup(page, "/dashboard/notes/gone");
+test("an address for a note that no longer exists says so, and leaving it doesn't trap Back", async ({ page }) => {
+  await setup(page, "/dashboard/notes");
+  await expect(card(page, "First")).toBeVisible();
+  await page.goto("/dashboard/notes/gone");
+  await expect(page.getByRole("heading", { name: "You don't have access to this note" })).toBeVisible();
+  await back(page).click();
   await expect(card(page, "First")).toBeVisible();
   await expect.poll(() => path(page)).toBe("/dashboard/notes?tab=all");
+  // Its address was replaced, so Back goes past it
+  await page.goBack();
+  await expect.poll(() => path(page)).toMatch(/^\/dashboard\/notes(\?|$)/);
 });

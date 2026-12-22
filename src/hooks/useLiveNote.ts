@@ -21,7 +21,7 @@ const colorFor = (userId: string) => COLORS[Array.from(userId).reduce((sum, c) =
 
 /** Keeps the open note in step with its other open copies (see lib/liveNote.ts) */
 export function useLiveNote(noteId: string, enabled: boolean, options: Omit<LiveNoteOptions, "me">) {
-  const { user } = useAuth();
+  const { user, isLoggedIn } = useAuth();
   const me = useMemo<NotePerson>(
     () => ({
       userId: user?.userId || "",
@@ -39,9 +39,11 @@ export function useLiveNote(noteId: string, enabled: boolean, options: Omit<Live
   meRef.current = me;
 
   useEffect(() => {
-    if (!enabled || !me.userId) return;
+    // Signed out, a note opened by its link is followed without saying who is reading
+    if (!enabled || (isLoggedIn && !me.userId)) return;
     const live = new LiveNote(noteId, {
       me: meRef.current,
+      guest: !isLoggedIn,
       onHtml: (...args) => latest.current.onHtml(...args),
       onError: (...args) => latest.current.onError(...args),
       isIdle: () => latest.current.isIdle(),
@@ -54,7 +56,7 @@ export function useLiveNote(noteId: string, enabled: boolean, options: Omit<Live
       setNote(null);
       setState(CONNECTING);
     };
-  }, [noteId, enabled, me.userId]);
+  }, [noteId, enabled, me.userId, isLoggedIn]);
 
   return { ...state, me, refresh: () => note?.refresh() };
 }

@@ -125,6 +125,8 @@ test.describe("links", () => {
     await page.keyboard.press("End");
     await page.keyboard.type(" and ");
     await tb(page, "Link").click();
+    // The form puts the cursor in the address as it opens: type once it has
+    await expect(page.getByLabel("Link address")).toBeFocused();
     await page.getByLabel("Link text").fill("mail me");
     await page.getByLabel("Link address").fill("me@example.com");
     await page.keyboard.press("Enter");

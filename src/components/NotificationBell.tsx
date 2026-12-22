@@ -9,7 +9,7 @@ import {
   Notification,
 } from "@/services/notificationService";
 import { useClaimReward } from "@/hooks/useClaimReward";
-import { announcePopover, topbarPopoverPlacement, useClosesWithOtherPopovers } from "@/lib/topbarPopover";
+import { announcePopover, topbarPopoverArrow, topbarPopoverPlacement, useClosesWithOtherPopovers } from "@/lib/topbarPopover";
 import NotificationRow from "@/components/inbox/NotificationRow";
 import { useHasUnreadNotifications } from "@/hooks/useUnreadNotifications";
 
@@ -45,25 +45,25 @@ export default function NotificationBell() {
   const closeBell = useCallback(() => setIsOpen(false), []);
   useClosesWithOtherPopovers("notifications", isOpen, closeBell);
 
-  // Close dropdown when clicking outside
+  const { claim: claimReward, claiming } = useClaimReward((id) =>
+    setNotifications((prev) => prev.map((n) => (n._id === id ? { ...n, isClaimed: true, isRead: true } : n))),
+  );
+
+  // Close on a click outside or Escape. Not while a reward is being claimed: it stays until the
+  // points are in, and a click may be answering the "bank is almost full" question on top of it.
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
+    if (!isOpen || claiming) return;
+    const onDown = (e: MouseEvent) => {
+      if (!dropdownRef.current?.contains(e.target as Node)) setIsOpen(false);
     };
-
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
     };
-  }, [isOpen]);
+  }, [isOpen, claiming]);
 
   const load = async () => {
     setLoading(true);
@@ -94,17 +94,11 @@ export default function NotificationBell() {
     }
   };
 
-  const claimReward = useClaimReward();
   const handleClaimPoints = async (notificationId: string) => {
     const notification = notifications.find((n) => n._id === notificationId);
-    if (!notification) return;
+    if (!notification || claiming) return;
     const outcome = await claimReward(notification);
-    if (outcome === "claimed") {
-      setNotifications((prev) =>
-        prev.map((n) => (n._id === notificationId ? { ...n, isClaimed: true, isRead: true } : n))
-      );
-      setIsOpen(false);
-    }
+    if (outcome === "claimed") setIsOpen(false);
     if (outcome !== "cancelled") await fetchNotifications();
   };
 
@@ -138,7 +132,8 @@ export default function NotificationBell() {
 
   return (
     <>
-      <div className="relative" ref={dropdownRef}>
+      <div ref={dropdownRef}>
+        <div className="relative">
         <button
           onClick={handleToggle}
           className={`relative rounded-lg p-2 transition-colors hover:bg-gray-100 dark:hover:bg-white/[0.06] ${
@@ -153,18 +148,33 @@ export default function NotificationBell() {
           )}
         </button>
 
-        {/* Popover: anchored to the bell's right edge, grows from that corner */}
         <AnimatePresence>
           {isOpen && (
             <motion.div
+              key="arrow"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              aria-hidden
+              className={topbarPopoverArrow}
+            />
+          )}
+        </AnimatePresence>
+        </div>
+
+        {/* Popover: ends at the bell's right edge, grows from that corner */}
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              key="popover"
               initial={{ opacity: 0, scale: 0.96, y: -4 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: -4 }}
               transition={{ duration: 0.16, ease: "easeOut" }}
               style={{ transformOrigin: "top right" }}
-              className={`absolute right-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] ${topbarPopoverPlacement}`}
+              className={`w-[min(22rem,80vw)] ${topbarPopoverPlacement}`}
             >
-              {/* The box clips its scrolling list, so the arrow sits outside it, in this wrapper */}
               <div className="flex max-h-[min(28rem,calc(100dvh-6rem))] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#131313]">
               <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2 dark:border-white/[0.06]">
                 <h3 className="text-[15px] font-medium text-gray-900 dark:text-white">Notifications</h3>
@@ -207,6 +217,7 @@ export default function NotificationBell() {
                           n={notification}
                           compact
                           time={new Date(notification.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                          claiming={claiming}
                           onRead={handleMarkAsRead}
                           onClaim={handleClaimPoints}
                           onOpen={closeBell}
@@ -227,8 +238,6 @@ export default function NotificationBell() {
                 View all in Inbox
               </Link>
               </div>
-              {/* Arrow pointing up at the bell (centred on its 36px button) */}
-              <div aria-hidden className="absolute -top-1.5 right-3 w-3 h-3 rotate-45 bg-white dark:bg-[#131313] border-l border-t border-gray-200 dark:border-white/10 max-sm:hidden" />
             </motion.div>
           )}
         </AnimatePresence>

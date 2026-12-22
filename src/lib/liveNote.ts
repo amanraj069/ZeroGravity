@@ -43,6 +43,8 @@ export interface LiveState {
 
 export interface LiveNoteOptions {
   me: NotePerson;
+  /** Signed out: reading a note that is open to anyone with its link */
+  guest?: boolean;
   /** The note's text changed, here or elsewhere. `mine` is false when only others typed. */
   onHtml: (html: string, mine: boolean) => void;
   /** The server refused to keep something, and why */
@@ -203,7 +205,7 @@ export class LiveNote {
     const wasPlain = this.state.mode === "plain";
     const doc = this.state.doc ?? new Y.Doc();
     try {
-      let res = await this.ask("note:join", { clientId: doc.clientID });
+      let res = await this.ask("note:join", { clientId: doc.clientID, ...(this.options.guest ? { guest: true } : {}) });
       if (this.closed) return this.leave();
       if (!res.success) return this.refused(res.code);
       if (this.state.doc && res.epoch !== this.epoch) return this.restart();

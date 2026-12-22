@@ -28,7 +28,7 @@ export function useCredits() {
 /**
  * Keep the shared balance current after something spent or added credits. Pass the balance an
  * AI response came back with to show it at once; with nothing, it is fetched again. `spent` is
- * what the server charged: it shows as a red "-N".
+ * what the server charged: it shows as a red "-N". Resolves once the new balance is on screen.
  */
 export function useRefreshCredits() {
   const queryClient = useQueryClient();
@@ -38,7 +38,7 @@ export function useRefreshCredits() {
       if (balance) {
         queryClient.setQueryData<CreditsInfo>(creditsKey, (old) => (old ? { ...old, ...balance } : old));
       }
-      queryClient.invalidateQueries({ queryKey: creditsKey });
+      return queryClient.invalidateQueries({ queryKey: creditsKey });
     },
     [queryClient],
   );

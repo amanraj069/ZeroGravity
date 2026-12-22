@@ -381,7 +381,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                   }))
                 }
                 rows={5}
-                className="w-full px-3 py-2 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors resize-none"
+                className="block w-full md:h-[122px] px-3 py-2 border border-gray-200 dark:border-white/15 bg-transparent text-black dark:text-white rounded-lg text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-black dark:focus:border-gray-500 focus:ring-1 focus:ring-black dark:focus:ring-white transition-colors resize-none"
                 placeholder="Enter description (optional)"
               />
             </div>
@@ -664,7 +664,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
         >
           + Add Milestone
         </button>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 sm:gap-4">
           <button
             type="button"
             onClick={onCancel}

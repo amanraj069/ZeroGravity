@@ -203,3 +203,48 @@ test("deleting the only quiz on the last page steps back a page", async ({ page 
   // Everything fits on one page again: no page numbers
   await expect(page.getByRole("navigation", { name: "Pagination" })).toHaveCount(0);
 });
+
+test("while taking a quiz, options in a row are the same height however long their text is", async ({ page }) => {
+  const options = [
+    "S stands for Single Responsibility, meaning a class should have only one reason to change, and nothing else besides",
+    "O stands for Open/Closed, meaning a class should be closed to modification",
+    "L stands for Liskov Substitution, meaning subclasses must be interchangeable with superclasses",
+    "All of the above",
+  ].map((text, i) => ({ key: "ABCD"[i], text }));
+  await mockApp(page, {
+    state: (s) => s.practiceQuizzes.push(practiceQuiz("pq1", "SOLID", { numberOfQuestions: 1, questions: [{ questionId: "q1", text: "Which is correct?", options }] })),
+  });
+  await page.addInitScript(() => (Element.prototype.requestFullscreen = async () => {}));
+  await page.goto("/dashboard/quizzes/practice/pq1/take");
+  await page.getByRole("button", { name: /start/i }).last().click();
+  const option = page.locator("[data-quiz-option]");
+  await expect(option).toHaveCount(4);
+  const heights = () => option.evaluateAll((all) => all.map((o) => Math.round((o as HTMLElement).offsetHeight)));
+  await expect.poll(async () => new Set(await heights()).size).toBe(1);
+  // On a phone they're one under the other, each as tall as its own text
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expect.poll(async () => new Set(await heights()).size).toBeGreaterThan(1);
+});
+
+test("a player's answers fill the row: an odd last question takes all of it", async ({ page }) => {
+  const api = await mockApp(page);
+  const questions = ["A question long enough to wrap over two lines in half the width of the page, unlike the next", "Short", "Last"].map((text, i) => ({
+    questionId: `q${i}`, text, options: ["Yes", "No"].map((t, k) => ({ key: "AB"[k], text: t, isCorrect: k === 0 })),
+  }));
+  const responses = questions.map((q) => ({ questionId: q.questionId, selectedOptionKey: "A", isCorrect: true }));
+  api.override(/\/api\/quizzes\/hq1\/sessions\/x1$/, () => ({
+    body: { success: true, session: { title: "Friday quiz", sessionNumber: 1, endedAt: "2026-12-01T10:00:00.000Z", duration: 60, totalParticipants: 1, totalQuestions: 3, questions,
+      leaderboard: [{ quizUserId: "p1", participantName: "Kiran", totalScore: 3, correctAnswers: 3, incorrectAnswers: 0, accuracy: 100, responses }] } },
+  }));
+  await page.goto("/dashboard/quizzes/sessions/hq1/x1");
+  await page.getByText("Kiran", { exact: true }).last().click();
+  const marks = page.getByText("Correct", { exact: true }).locator("visible=true");
+  await expect(marks).toHaveCount(3);
+  const cards = marks.locator("xpath=ancestor::div[contains(@class,'rounded-lg')][1]");
+  const [first, second, last] = await cards.evaluateAll((all) => all.map((e) => (e as HTMLElement).offsetWidth));
+  expect(first).toBe(second);
+  expect(last).toBeGreaterThan(first * 2);
+  // "Correct" sits on one line across the row, though one question is longer
+  const [a, b] = await marks.evaluateAll((all) => all.map((e) => Math.round((e as HTMLElement).offsetTop + (e.closest(".rounded-lg") as HTMLElement).offsetTop)));
+  expect(a).toBe(b);
+});

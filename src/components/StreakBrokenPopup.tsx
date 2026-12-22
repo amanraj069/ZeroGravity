@@ -50,8 +50,8 @@ export default function StreakBrokenPopup({
     try {
       const result = await consumeTimeTravelTicket(selectedDate);
       if (result?.success) {
-        showPointsPopup(result.data?.pointsAwarded);
         await onRestoreSuccess();
+        showPointsPopup(result.data?.pointsAwarded);
         // Notify StreakIcon in navbar to refresh
         window.dispatchEvent(new Event("streak-updated"));
         if (result.data?.remainingGap === 0) {
@@ -74,7 +74,7 @@ export default function StreakBrokenPopup({
     missedDays === 1 ? "You missed yesterday" : `You missed the last ${missedDays} days`;
 
   return (
-    <div className="fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm px-6 py-4 sm:p-4">
+    <div className="fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm px-[10vw] py-4 sm:p-4">
       {/* Backdrop click closes */}
       <div className="absolute inset-0" onClick={onClose} aria-hidden />
 

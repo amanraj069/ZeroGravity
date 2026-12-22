@@ -88,6 +88,18 @@ test.describe("signed in, every app page", () => {
     watch.expectClean();
   });
 
+  test("dashboard banners side by side are the same height, whatever their text wraps to", async ({ page }) => {
+    await mockApp(page);
+    for (const width of [820, 1100, 1512]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/dashboard");
+      const height = async (name: string) =>
+        (await page.getByRole("main").getByRole("link").filter({ hasText: name }).first().boundingBox())!.height;
+      await expect(page.getByRole("main").getByText("Write, organize, and manage your notes")).toBeVisible();
+      expect(await height("Create and take quizzes")).toBeCloseTo(await height("Write, organize, and manage"), 0);
+    }
+  });
+
   test("another member's public profile opens", async ({ page }) => {
     const watch = watchErrors(page);
     await mockApp(page);

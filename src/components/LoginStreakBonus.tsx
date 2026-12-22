@@ -20,7 +20,8 @@ interface LoginStreakBonusProps {
   streakInfo: StreakInfo | null;
   userName: string;
   onClose: () => void;
-  onClaimSuccess: (pointsAwarded?: number) => void;
+  /** Brings the new balance in; the bonus keeps loading until it has, then closes */
+  onClaimSuccess: (pointsAwarded?: number) => Promise<void>;
 }
 
 // Progressive points: 50, 70, 95, 130, 170, 220, 265 = 1000 total
@@ -68,26 +69,19 @@ export default function LoginStreakBonus({
       const data = await response.json();
 
       if (data.success) {
-        // Calculate points to award for animation
         const currentDayIndex = streakInfo.currentDay - 1;
         const pointsToAward = STREAK_POINTS_BY_DAY[currentDayIndex] || 0;
 
-        // Trigger animation in parent component
-        onClaimSuccess(pointsToAward);
-
-        // Close after a short delay to show success
-        setTimeout(() => {
-          onClose();
-        }, 1500);
-      } else {
-        setError(data.message || "Failed to claim bonus");
+        await onClaimSuccess(pointsToAward);
+        onClose(); // still loading as it fades out: there is nothing left to claim
+        return;
       }
+      setError(data.message || "Failed to claim bonus");
     } catch (err) {
       console.error("Error claiming streak bonus:", err);
       setError("Network error. Please try again.");
-    } finally {
-      setIsClaiming(false);
     }
+    setIsClaiming(false);
   };
 
   const currentDayIndex = streakInfo.currentDay - 1; // Convert to 0-indexed
@@ -110,7 +104,7 @@ export default function LoginStreakBonus({
   return (
     // The dim + blur fade in first, then the card glides up into place
     <motion.div
-      className="fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 z-50 flex h-[calc(100dvh-3.5rem)] items-center justify-center bg-black/60 px-4 py-4 sm:h-[calc(100dvh-64px)] sm:p-4"
+      className="fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 z-50 flex h-[calc(100dvh-3.5rem)] items-center justify-center bg-black/60 px-[10vw] py-4 sm:h-[calc(100dvh-64px)] sm:p-4"
       initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
       animate={{ opacity: 1, backdropFilter: "blur(8px)" }}
       exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
