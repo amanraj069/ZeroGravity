@@ -19,7 +19,10 @@ function bestSpot(left: number, right: number, leftOpen: boolean, rightOpen: boo
     { spot: "right", stretch: Math.max(0, right + TILE_ROOM - left), possible: leftOpen },
     { spot: "left", stretch: Math.max(0, left + TILE_ROOM - right), possible: rightOpen },
   ];
-  const cost = (s: (typeof spots)[number]) => (s.stretch < 1 ? 0 : s.stretch + (s.possible ? 0 : 1000));
+  const cost = (s: (typeof spots)[number]) => {
+    if (s.stretch < 1) return 0;
+    return s.stretch + (s.possible ? 0 : 1000);
+  };
   return spots.reduce((best, s) => (cost(s) < cost(best) ? s : best)).spot;
 }
 
