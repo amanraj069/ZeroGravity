@@ -99,6 +99,7 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({
     if (path?.startsWith("/profile/")) return "/dashboard"; // Other users
     if (path === "/studentsHub") return "/dashboard";
     if (path?.startsWith("/studentsHub/")) return "/studentsHub";
+    if (path?.startsWith("/help/")) return "/help";
     if (path === "/joinQuiz") return "/dashboard";
     if (path === "/createQuiz") return "/dashboard/quizzes";
     if (path?.startsWith("/hosted/")) return "/dashboard/quizzes";

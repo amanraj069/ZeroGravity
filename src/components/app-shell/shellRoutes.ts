@@ -8,10 +8,10 @@ const startsWithAny = (pathname: string, prefixes: string[]) =>
 
 // Private ones redirect to login when logged out, so they can show the shell while auth loads;
 // public ones wait until we know you're logged in.
-export const PRIVATE_APP_ROUTES = ["/dashboard", "/shop", "/settings", "/badges", "/profileVisitors", "/studentsHub"];
+export const PRIVATE_APP_ROUTES = ["/dashboard", "/shop", "/settings", "/badges", "/profileVisitors", "/studentsHub", "/help"];
 export const PUBLIC_APP_ROUTES = ["/profile", "/leaderboard"];
 // Open to signed-out visitors too, inside the shell, with every other section locked (shareable pages)
-export const GUEST_APP_ROUTES = ["/studentsHub", "/badges"];
+export const GUEST_APP_ROUTES = ["/studentsHub", "/badges", "/help"];
 // One note: its owner may have opened it to anyone with the link. The page itself shows the locked
 // view when they haven't (see notes/[docId]/GuestNote.tsx).
 const NOTE_PATH = /^\/dashboard\/notes\/[^/]+\/?$/;

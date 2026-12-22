@@ -1,6 +1,7 @@
 import {
   Award,
   BrainCircuit,
+  CircleHelp,
   FileText,
   GraduationCap,
   Inbox,
@@ -54,6 +55,9 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+/** Guides and answers. Sits at the foot of the sidebar, above the account row, so it never scrolls away. */
+export const HELP_ITEM: NavItem = { label: "Help", href: "/help", icon: CircleHelp };
+
 /** Titles for pages that live in the shell but not in the sidebar list. */
 const EXTRA_TITLES: Record<string, { label: string; icon: LucideIcon }> = {
   "/profile": { label: "Profile", icon: User },
@@ -74,12 +78,10 @@ export function isActive(item: NavItem, pathname: string) {
  * section's name can link back up to it.
  */
 export function sectionFor(pathname: string): { label: string; icon?: LucideIcon; href?: string } | null {
-  for (const group of NAV_GROUPS) {
-    const item = group.items.find((i) => isActive(i, pathname));
-    if (item) {
-      const deeper = pathname !== item.href.split("?")[0];
-      return { label: item.label, icon: item.icon, href: deeper ? item.href : undefined };
-    }
+  const item = [...NAV_GROUPS.flatMap((g) => g.items), HELP_ITEM].find((i) => isActive(i, pathname));
+  if (item) {
+    const deeper = pathname !== item.href.split("?")[0];
+    return { label: item.label, icon: item.icon, href: deeper ? item.href : undefined };
   }
   const extra = Object.keys(EXTRA_TITLES).find((p) => pathname === p || pathname.startsWith(`${p}/`));
   return extra ? EXTRA_TITLES[extra] : null;

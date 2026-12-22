@@ -97,6 +97,7 @@ export default function CreditsPill() {
         onClick={toggle}
         aria-expanded={open}
         aria-label={`${spendable} AI credits available`}
+        data-tour="credits"
         className="flex items-center gap-1.5 rounded-lg p-2 transition-colors hover:bg-gray-100 dark:hover:bg-white/[0.04]"
       >
         <CreditIcon size={18} title="" />

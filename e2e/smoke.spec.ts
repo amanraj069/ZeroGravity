@@ -32,6 +32,8 @@ const SIGNED_IN: Array<[string, string | RegExp]> = [
   ["/profile", "Profile"],
   ["/profileVisitors", "Profile visitors"],
   ["/settings", "Settings"],
+  ["/help", "Help"],
+  ["/help/daily-tasks", "Daily tasks"],
 ];
 
 const PUBLIC: Array<[string, string | RegExp]> = [

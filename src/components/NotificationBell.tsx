@@ -141,6 +141,7 @@ export default function NotificationBell() {
           }`}
           aria-label="Notifications"
           aria-expanded={isOpen}
+          data-tour="bell"
         >
           <Bell className="h-5 w-5" />
           {hasNewNotifications && (

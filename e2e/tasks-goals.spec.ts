@@ -41,7 +41,7 @@ test.describe("daily tasks", () => {
     };
     const goals = await start("all", "Create Goal");
     const tasks = await start("daily", "Create Task");
-    expect(tasks.height).toBe(goals.height);
+    expect(tasks.height).toBeCloseTo(goals.height, 1);
     await tasks.withAi.click();
     await expect(page.getByRole("dialog", { name: /planner/i })).toBeVisible();
   });

@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import ZeroGravityLoading from "@/components/ZeroGravityLoading";
 import LoginStreakBonus from "@/components/LoginStreakBonus";
 import StreakBrokenPopup from "@/components/StreakBrokenPopup";
+import WelcomeTour from "@/components/tour/WelcomeTour";
 import { getPowerUpInventory, StreakStatus } from "@/services/shopService";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -192,6 +193,9 @@ export default function Dashboard() {
 
   return (
     <DashboardLayout>
+      {/* New members: the welcome and tour. Goes first; the pop-ups below wait for it */}
+      <WelcomeTour />
+
       {/* Login Streak Bonus Modal */}
       <AnimatePresence>
       {showStreakBonus && user && (
