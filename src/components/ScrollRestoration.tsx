@@ -27,7 +27,7 @@ export default function ScrollRestoration() {
         // Delay slightly to ensure hydration has finished and content height is restored
         setTimeout(() => {
           window.scrollTo({
-            top: parseInt(savedPos, 10),
+            top: Number.parseInt(savedPos, 10),
             behavior: "instant"
           });
         }, 100);

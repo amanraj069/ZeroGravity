@@ -240,7 +240,7 @@ export default function StudyPlannerModal({
   }, [isOpen, onClose]);
 
   const style = STUDY_STYLES.find((s) => s.id === selectedStyle) || STUDY_STYLES[0];
-  const hours = parseInt(spHoursPerDay, 10);
+  const hours = Number.parseInt(spHoursPerDay, 10);
 
   // The size of the plan these settings ask for, shown before generating
   const range = useMemo(() => {
