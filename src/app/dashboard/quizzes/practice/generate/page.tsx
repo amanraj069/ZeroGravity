@@ -107,7 +107,7 @@ function GeneratePracticeQuizContent() {
   const [timePerQuestion, setTimePerQuestion] = useState(30);
   const urlNumQuestions = searchParams.get("numQuestions");
   const [numberOfQuestions, setNumberOfQuestions] = useState(
-    urlNumQuestions ? parseInt(urlNumQuestions, 10) : prefs.quizQuestions,
+    urlNumQuestions ? Number.parseInt(urlNumQuestions, 10) : prefs.quizQuestions,
   );
   // If the account loads after this page, start from its saved defaults (once, before any change)
   const appliedPrefs = useRef(false);
