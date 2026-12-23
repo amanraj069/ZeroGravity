@@ -269,10 +269,14 @@ export default function SemesterDetailPage() {
         <div className="flex flex-1 flex-col gap-3 sm:gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4">
             <div className="sm:col-span-5 md:col-span-12">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              <label
+                htmlFor={`edit-course-name-${course.courseId}`}
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+              >
                 Course name
               </label>
               <input
+                id={`edit-course-name-${course.courseId}`}
                 type="text"
                 value={editCourseName}
                 onChange={(e) => setEditCourseName(e.target.value)}
@@ -280,10 +284,14 @@ export default function SemesterDetailPage() {
               />
             </div>
             <div className="sm:col-span-5 md:col-span-6">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              <label
+                htmlFor={`edit-course-grade-${course.courseId}`}
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+              >
                 Grade
               </label>
               <select
+                id={`edit-course-grade-${course.courseId}`}
                 value={editCourseGrade}
                 onChange={(e) => setEditCourseGrade(e.target.value)}
                 className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-panel text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
@@ -307,10 +315,14 @@ export default function SemesterDetailPage() {
               </select>
             </div>
             <div className="sm:col-span-2 md:col-span-3">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              <label
+                htmlFor={`edit-course-credits-${course.courseId}`}
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+              >
                 Credits
               </label>
               <input
+                id={`edit-course-credits-${course.courseId}`}
                 type="number"
                 min="0"
                 max="20"
@@ -322,10 +334,14 @@ export default function SemesterDetailPage() {
               />
             </div>
             <div className="sm:col-span-12 md:col-span-3">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              <label
+                htmlFor={`edit-course-absents-${course.courseId}`}
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+              >
                 Absents
               </label>
               <input
+                id={`edit-course-absents-${course.courseId}`}
                 type="number"
                 min="0"
                 value={editCourseAbsents}
@@ -337,10 +353,14 @@ export default function SemesterDetailPage() {
             </div>
           </div>
           <div className="flex flex-1 flex-col">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            <label
+              htmlFor={`edit-course-additional-info-${course.courseId}`}
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+            >
               Additional info
             </label>
             <textarea
+              id={`edit-course-additional-info-${course.courseId}`}
               value={editCourseAdditionalInfo}
               onChange={(e) =>
                 setEditCourseAdditionalInfo(e.target.value)
@@ -567,10 +587,14 @@ Assignment: 8/10
             <div className="space-y-3 sm:space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4">
                 <div className="sm:col-span-5">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                  <label
+                    htmlFor="new-course-name"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                  >
                     Course name
                   </label>
                   <input
+                    id="new-course-name"
                     type="text"
                     value={newCourseName}
                     onChange={(e) => setNewCourseName(e.target.value)}
@@ -580,10 +604,14 @@ Assignment: 8/10
                   />
                 </div>
                 <div className="sm:col-span-5">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                  <label
+                    htmlFor="new-course-grade"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                  >
                     Grade
                   </label>
                   <select
+                    id="new-course-grade"
                     value={newCourseGrade}
                     onChange={(e) => setNewCourseGrade(e.target.value)}
                     className="w-full h-10 px-3 border border-gray-200 dark:border-white/15 bg-white dark:bg-panel text-black dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/25 text-sm rounded-lg transition-all"
@@ -607,10 +635,14 @@ Assignment: 8/10
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                  <label
+                    htmlFor="new-course-credits"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                  >
                     Credits
                   </label>
                   <input
+                    id="new-course-credits"
                     type="number"
                     min="0"
                     max="20"
@@ -624,10 +656,14 @@ Assignment: 8/10
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4">
                 <div className="sm:col-span-12">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                  <label
+                    htmlFor="new-course-absents"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                  >
                     Absents
                   </label>
                   <input
+                    id="new-course-absents"
                     type="number"
                     min="0"
                     value={newCourseAbsents}
@@ -639,10 +675,14 @@ Assignment: 8/10
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                <label
+                  htmlFor="new-course-additional-info"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                >
                   Additional info
                 </label>
                 <textarea
+                  id="new-course-additional-info"
                   value={newCourseAdditionalInfo}
                   onChange={(e) => setNewCourseAdditionalInfo(e.target.value)}
                   placeholder={`e.g., Mid1: 19/20
