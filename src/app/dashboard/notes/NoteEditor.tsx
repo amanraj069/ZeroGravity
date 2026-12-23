@@ -914,6 +914,7 @@ export default function NoteEditor({
               {showCategoryDropdown && (
                 <>
                   <div
+                    role="presentation"
                     className="fixed inset-0 left-[var(--shell-left)] z-10"
                     onClick={() => setShowCategoryDropdown(false)}
                   />
@@ -1060,6 +1061,7 @@ export default function NoteEditor({
       {/* Formatting toolbar */}
       {canEdit && (
         <div
+          role="presentation"
           className={`flex items-center gap-0.5 px-3 min-h-[38px] border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-surface flex-shrink-0 overflow-x-auto ${canType ? "" : "pointer-events-none"}`}
           // Like Google Docs: clicking a toolbar button (or a swatch in its menus) keeps the cursor
           // and selection in the note, so shortcuts right after a click still reach the note
@@ -1109,6 +1111,7 @@ export default function NoteEditor({
                   {showTablePicker && !isTableActive && (
                     <>
                       <div
+                        role="presentation"
                         className="fixed inset-0 left-[var(--shell-left)] z-40"
                         onClick={() => setShowTablePicker(false)}
                       />
@@ -1129,6 +1132,7 @@ export default function NoteEditor({
                                 return (
                                   <div
                                     key={cIdx}
+                                    role="presentation"
                                     onMouseEnter={() =>
                                       setHoveredTableGrid({
                                         rows: rIdx + 1,
@@ -1207,6 +1211,7 @@ export default function NoteEditor({
                   {showFontSize && (
                     <>
                       <div
+                        role="presentation"
                         className="fixed inset-0 left-[var(--shell-left)] z-40"
                         onClick={() => setShowFontSize(false)}
                       />
@@ -1272,6 +1277,7 @@ export default function NoteEditor({
                   {showHighlightPicker && (
                     <>
                       <div
+                        role="presentation"
                         className="fixed inset-0 left-[var(--shell-left)] z-40"
                         onClick={() => setShowHighlightPicker(false)}
                       />
@@ -1360,6 +1366,7 @@ export default function NoteEditor({
                   {showTextColorPicker && (
                     <>
                       <div
+                        role="presentation"
                         className="fixed inset-0 left-[var(--shell-left)] z-40"
                         onClick={() => setShowTextColorPicker(false)}
                       />
@@ -1464,6 +1471,7 @@ export default function NoteEditor({
                   {showVerticalAlign && isTableActive && (
                     <>
                       <div
+                        role="presentation"
                         className="fixed inset-0 left-[var(--shell-left)] z-40"
                         onClick={() => setShowVerticalAlign(false)}
                       />
@@ -1544,6 +1552,7 @@ export default function NoteEditor({
                   {showLineSpacing && (
                     <>
                       <div
+                        role="presentation"
                         className="fixed inset-0 left-[var(--shell-left)] z-40"
                         onClick={() => setShowLineSpacing(false)}
                       />
@@ -1640,6 +1649,7 @@ export default function NoteEditor({
         <div className="flex flex-col flex-1 overflow-hidden">
           <div
             ref={scrollRef}
+            role="presentation"
             className="flex-1 overflow-y-auto relative"
             onMouseDown={(e) => {
               if (canType || !canEdit || !editor) return;
