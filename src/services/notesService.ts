@@ -41,13 +41,17 @@ export interface Note {
 export const isSharedWithMe = (note: Pick<Note, "role">) => !!note.role && note.role !== "owner";
 
 /** Who else can open one of your notes, in a few words ("" when nobody can) */
-export const sharingSummary = ({ sharedCount, linkRole }: Pick<Note, "sharedCount" | "linkRole">) =>
-  [
-    sharedCount ? `Shared with ${sharedCount} ${sharedCount === 1 ? "person" : "people"}` : "",
-    linkRole ? `${sharedCount ? "anyone" : "Anyone"} with the link can ${linkRole === "editor" ? "edit" : "view"}` : "",
+export const sharingSummary = ({ sharedCount, linkRole }: Pick<Note, "sharedCount" | "linkRole">) => {
+  const people = sharedCount === 1 ? "person" : "people";
+  const anyone = sharedCount ? "anyone" : "Anyone";
+  const action = linkRole === "editor" ? "edit" : "view";
+  return [
+    sharedCount ? `Shared with ${sharedCount} ${people}` : "",
+    linkRole ? `${anyone} with the link can ${action}` : "",
   ]
     .filter(Boolean)
     .join(", ");
+};
 
 /** Someone a note is shared with. `pending`: invited, but has no account with that email yet. */
 export interface NoteAccess extends Partial<NoteUser> {
