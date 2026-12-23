@@ -227,18 +227,22 @@ export default function ResizableImageComponent({
         {selected && !uploading && !isCropping && (
           <>
             <div
+              role="presentation"
               className="absolute -top-1.5 -left-1.5 w-3 h-3 bg-blue-500 border border-white rounded shadow-sm cursor-nwse-resize z-20 hover:scale-125 transition-transform"
               onMouseDown={(e) => handleResizeStart(e, "nw")}
             />
             <div
+              role="presentation"
               className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-blue-500 border border-white rounded shadow-sm cursor-nesw-resize z-20 hover:scale-125 transition-transform"
               onMouseDown={(e) => handleResizeStart(e, "ne")}
             />
             <div
+              role="presentation"
               className="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-blue-500 border border-white rounded shadow-sm cursor-nesw-resize z-20 hover:scale-125 transition-transform"
               onMouseDown={(e) => handleResizeStart(e, "sw")}
             />
             <div
+              role="presentation"
               className="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-blue-500 border border-white rounded shadow-sm cursor-nwse-resize z-20 hover:scale-125 transition-transform"
               onMouseDown={(e) => handleResizeStart(e, "se")}
             />
@@ -249,6 +253,7 @@ export default function ResizableImageComponent({
         {showToolbar && !uploading && !elsewhere && (
           <div
             data-drag-handle="false"
+            role="presentation"
             contentEditable={false}
             draggable={false}
             className="absolute left-1/2 bottom-3 -translate-x-1/2 flex items-center gap-1.5 bg-gray-900/95 dark:bg-black/95 backdrop-blur-md px-2 py-1.5 rounded-lg border border-gray-800 shadow-2xl z-30 select-none animate-in fade-in slide-in-from-bottom-2 duration-150"

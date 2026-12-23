@@ -389,6 +389,7 @@ export default function CodeBlockComponent({
   return (
     <NodeViewWrapper className="code-block-wrapper">
       <div 
+        role="presentation"
         className="code-block-container rounded-md overflow-hidden border" 
         style={{ 
           zIndex: isFocused || showLangDropdown ? 60 : 0,
@@ -542,6 +543,7 @@ export default function CodeBlockComponent({
           {/* Resizer Handle */}
           {editor.isEditable && (
             <div
+              role="presentation"
               className={`h-2 w-full cursor-ns-resize flex items-center justify-center transition-colors rounded-b-md ${
                 isDarkMode 
                   ? "bg-gray-800/40 hover:bg-blue-500/80" 
