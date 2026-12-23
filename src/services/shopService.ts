@@ -291,7 +291,10 @@ export const consumeFutureVoyager = async (
 
 
 /** How wide a border is drawn on a picture `size` pixels across: the same for every border */
-const frameWidth = (size: number) => (size <= 64 ? 2 : size < 128 ? 3 : 4);
+const frameWidth = (size: number) => {
+  if (size <= 64) return 2;
+  return size < 128 ? 3 : 4;
+};
 
 /**
  * CSS for a picture wearing a border. The default look, retired borders (Obsidian, Graphite) and
