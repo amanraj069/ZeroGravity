@@ -1176,7 +1176,7 @@ export default function NoteEditor({
               const headingLevel = editor?.getAttributes("heading").level as number | undefined;
               let current: number;
               if (setSize) {
-                current = parseInt(setSize, 10);
+                current = Number.parseInt(setSize, 10);
               } else if (editor?.isActive("heading") && headingLevel) {
                 current = HEADING_SIZES[headingLevel];
               } else {

@@ -89,7 +89,7 @@ function formatCLine(line: string): string {
   s = s.replace(/(\+\+|--)\s+(\w)/g, "$1$2");
   s = s.replace(/\(\s+/g, "(");
   s = s.replace(/\s+\)/g, ")");
-  s = s.replace(/\x01(\d+)\x01/g, (_, idx) => literals[parseInt(idx)]);
+  s = s.replace(/\x01(\d+)\x01/g, (_, idx) => literals[Number.parseInt(idx)]);
   s = s.replace(/\s+/g, " ").trim();
 
   if (comment) {
