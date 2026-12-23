@@ -63,6 +63,13 @@ export default function NotesList({
   isTrash,
   loading,
 }: NotesListProps) {
+  let emptyMessage = "No notes yet";
+  if (isTrash) {
+    emptyMessage = "Trash is empty";
+  } else if (searchQuery) {
+    emptyMessage = "No notes found";
+  }
+
   return (
     <div className="flex flex-col h-full bg-transparent">
       {/* Header */}
@@ -110,18 +117,15 @@ export default function NotesList({
 
       {/* Notes list */}
       <div className="flex-1 overflow-y-auto">
-        {loading ? (
+        {loading && (
           <div className="flex items-center justify-center py-12">
             <div className="w-5 h-5 border-2 border-gray-300 dark:border-gray-600 border-t-gray-600 dark:border-t-gray-300 rounded-full animate-spin" />
           </div>
-        ) : notes.length === 0 ? (
+        )}
+        {!loading && (notes.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              {isTrash
-                ? "Trash is empty"
-                : searchQuery
-                  ? "No notes found"
-                  : "No notes yet"}
+              {emptyMessage}
             </p>
             {!isTrash && !searchQuery && (
               <button
@@ -248,7 +252,7 @@ export default function NotesList({
               </div>
             );
           })
-        )}
+        ))}
       </div>
     </div>
   );

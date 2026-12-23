@@ -81,6 +81,21 @@ function getPreview(content: string) {
 /** The view tabs drop their icons on small phones, so all four and their counts fit */
 const tabIcon = "h-4 w-4 max-[419px]:hidden";
 
+function sortOptionLabel(opt: SortOption, oldestLabel: string) {
+  if (opt === "recent") return "Recent";
+  if (opt === "title") return "Title A-Z";
+  return oldestLabel;
+}
+
+function getViewTitle(view: SidebarView, activeCategory: string | null) {
+  if (view === "trash") return "Trash";
+  if (view === "favorites") return "Favourites";
+  if (view === "shared") return "Shared with you";
+  if (activeCategory && activeCategory !== "__uncategorised") return activeCategory;
+  if (activeCategory === "__uncategorised") return "Uncategorised";
+  return "All notes";
+}
+
 export default function NotesGrid({
   allNotes,
   loadFailed,
@@ -140,25 +155,9 @@ export default function NotesGrid({
   const categoryLabel =
     activeCategory === "__uncategorised" ? "Uncategorised" : activeCategory || "All categories";
 
-  const viewTitle =
-    view === "trash"
-      ? "Trash"
-      : view === "favorites"
-        ? "Favourites"
-        : view === "shared"
-          ? "Shared with you"
-          : activeCategory && activeCategory !== "__uncategorised"
-            ? activeCategory
-            : activeCategory === "__uncategorised"
-              ? "Uncategorised"
-              : "All notes";
+  const viewTitle = getViewTitle(view, activeCategory);
 
-  const sortLabel =
-    sortBy === "recent"
-      ? "Recent"
-      : sortBy === "title"
-        ? "Title A-Z"
-        : "Oldest";
+  const sortLabel = sortOptionLabel(sortBy, "Oldest");
 
   // Filter notes based on current view
   const filteredNotes = useMemo(() => {
@@ -213,6 +212,72 @@ export default function NotesGrid({
     });
   }, [allNotes, view, activeCategory, sortBy, searchQuery]);
 
+  const renderEmptyState = () => {
+    if (loadFailed && allNotes.length === 0) {
+      return (
+        <EmptyState
+          icon={RefreshCw}
+          title="Couldn't load your notes"
+          description="Check your connection and try again. Nothing is lost."
+          action={
+            <button onClick={() => void refresh()} disabled={refreshing} className={btnPrimary}>
+              Try again
+            </button>
+          }
+        />
+      );
+    }
+    if (searchQuery.trim()) {
+      return (
+        <EmptyState
+          icon={Search}
+          title="No notes found"
+          description={`Nothing matches “${searchQuery.trim()}”. Try a different search.`}
+        />
+      );
+    }
+    if (isTrash) {
+      return (
+        <EmptyState
+          icon={Trash2}
+          title="Trash is empty"
+          description="Notes you delete show up here. You can restore them or delete them for good."
+        />
+      );
+    }
+    if (view === "shared") {
+      return (
+        <EmptyState
+          icon={Users}
+          title="Nothing shared with you yet"
+          description="When someone shares a note with your email, it shows up here."
+        />
+      );
+    }
+    if (view === "favorites") {
+      return (
+        <EmptyState
+          icon={Star}
+          title="No favourite notes"
+          description="Star a note to keep it here."
+        />
+      );
+    }
+    return (
+      <EmptyState
+        icon={FileText}
+        title={activeCategory ? "No notes in this category" : "No notes yet"}
+        description={"Write down ideas, links and to\u2011dos. Notes save as you type."}
+        action={
+          <button onClick={onCreateNote} data-tour="notes-empty" className={btnPrimary}>
+            <Plus className="h-4 w-4" />
+            New note
+          </button>
+        }
+      />
+    );
+  };
+
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-y-auto bg-transparent">
       {/* Same column as every other app page (see DashboardLayout) */}
@@ -264,11 +329,7 @@ export default function NotesGrid({
                                   : "text-gray-600 dark:text-gray-400"
                               }`}
                             >
-                              {opt === "recent"
-                                ? "Recent"
-                                : opt === "title"
-                                  ? "Title A-Z"
-                                  : "Oldest first"}
+                              {sortOptionLabel(opt, "Oldest first")}
                             </button>
                           ),
                         )}
@@ -405,54 +466,7 @@ export default function NotesGrid({
           className={`flex-1 pt-4 sm:pt-6 ${filteredNotes.length === 0 ? "flex items-center justify-center" : ""}`}
         >
           {filteredNotes.length === 0 ? (
-            loadFailed && allNotes.length === 0 ? (
-              <EmptyState
-                icon={RefreshCw}
-                title="Couldn't load your notes"
-                description="Check your connection and try again. Nothing is lost."
-                action={
-                  <button onClick={() => void refresh()} disabled={refreshing} className={btnPrimary}>
-                    Try again
-                  </button>
-                }
-              />
-            ) : searchQuery.trim() ? (
-              <EmptyState
-                icon={Search}
-                title="No notes found"
-                description={`Nothing matches “${searchQuery.trim()}”. Try a different search.`}
-              />
-            ) : isTrash ? (
-              <EmptyState
-                icon={Trash2}
-                title="Trash is empty"
-                description="Notes you delete show up here. You can restore them or delete them for good."
-              />
-            ) : view === "shared" ? (
-              <EmptyState
-                icon={Users}
-                title="Nothing shared with you yet"
-                description="When someone shares a note with your email, it shows up here."
-              />
-            ) : view === "favorites" ? (
-              <EmptyState
-                icon={Star}
-                title="No favourite notes"
-                description="Star a note to keep it here."
-              />
-            ) : (
-              <EmptyState
-                icon={FileText}
-                title={activeCategory ? "No notes in this category" : "No notes yet"}
-                description={"Write down ideas, links and to\u2011dos. Notes save as you type."}
-                action={
-                  <button onClick={onCreateNote} data-tour="notes-empty" className={btnPrimary}>
-                    <Plus className="h-4 w-4" />
-                    New note
-                  </button>
-                }
-              />
-            )
+            renderEmptyState()
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
               {/* New note card: not among binned notes or other people's */}
@@ -477,6 +491,7 @@ export default function NotesGrid({
               {filteredNotes.map((note) => {
                 const preview = getPreview(note.content);
                 const shared = isSharedWithMe(note);
+                const viewOnlySuffix = note.role === "viewer" ? ", view only" : "";
                 return (
                   <div
                     key={note._id}
@@ -522,7 +537,7 @@ export default function NotesGrid({
                             className="flex min-w-0 items-center gap-1 text-[11px] text-gray-400 dark:text-gray-500"
                             title={
                               shared
-                                ? `Shared by ${note.owner?.name || "someone"}${note.role === "viewer" ? ", view only" : ""}`
+                                ? `Shared by ${note.owner?.name || "someone"}${viewOnlySuffix}`
                                 : sharingSummary(note)
                             }
                           >
