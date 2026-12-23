@@ -6,6 +6,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { ArrowRight } from "lucide-react";
 import { AnimatedCTA } from "@/components/AnimatedSection";
 import { PlanetHorizon, StarField } from "@/components/space/SpaceScene";
+import { useFinePointer } from "@/hooks/useFinePointer";
 import { PromoGiftButton, PromoModal, usePromo } from "./PromoModal";
 import { buttonArrow, landingContainer, primaryButton, spaceCard } from "./styles";
 
@@ -17,6 +18,10 @@ export default function LoginCTASection() {
   const promo = usePromo();
   const [showPromo, setShowPromo] = useState(false);
   const reduce = useReducedMotion();
+  // Scroll-linked movement only with a mouse or trackpad; under a finger it trails the page
+  // and shakes (see HeroSection)
+  const fine = useFinePointer();
+  const parallax = fine && !reduce;
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const starsY = useTransform(scrollYProgress, [0, 1], [-40, 40]);
@@ -26,7 +31,7 @@ export default function LoginCTASection() {
     <section className="px-3 pb-3">
       <div ref={ref}>
         <AnimatedCTA className={`${spaceCard} px-6 pt-20 pb-44 text-center sm:pt-28 sm:pb-52`}>
-          <motion.div className="absolute inset-0" style={reduce ? undefined : { y: starsY }}>
+          <motion.div className="absolute inset-0" style={parallax ? { y: starsY } : undefined}>
             <StarField count={80} maxTop={70} seed={2} />
           </motion.div>
 
@@ -48,7 +53,7 @@ export default function LoginCTASection() {
 
           <motion.div
             className="pointer-events-none absolute inset-x-0 bottom-0 h-48"
-            style={reduce ? undefined : { y: planetY }}
+            style={parallax ? { y: planetY } : undefined}
             aria-hidden
           >
             <PlanetHorizon />

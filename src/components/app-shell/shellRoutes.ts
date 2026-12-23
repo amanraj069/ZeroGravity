@@ -6,8 +6,10 @@
 const startsWithAny = (pathname: string, prefixes: string[]) =>
   prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
-// Private ones redirect to login when logged out, so they can show the shell while auth loads;
-// public ones wait until we know you're logged in.
+// Private ones redirect to login when logged out, so they can show the shell while auth loads.
+// Public ones are in the shell when signed in; of those, the ones that are also locked for guests
+// (isGuestLockedPath: the leaderboard, profiles) are in the shell either way, so they show it
+// while auth loads as well. Only quiz results (/leaderboard/<quiz>) wait to know who you are.
 export const PRIVATE_APP_ROUTES = ["/dashboard", "/shop", "/settings", "/badges", "/profileVisitors", "/studentsHub", "/help"];
 export const PUBLIC_APP_ROUTES = ["/profile", "/leaderboard"];
 // Open to signed-out visitors too, inside the shell, with every other section locked (shareable pages)

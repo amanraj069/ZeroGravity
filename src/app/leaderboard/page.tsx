@@ -14,6 +14,7 @@ import { CreditIcon } from "@/components/credits/CreditIcon";
 import LeaderboardSkeleton from "./LeaderboardSkeleton";
 import { leaderboardService, LeaderboardEntry } from "@/services/leaderboardService";
 import { getBorderStyle, getAnimationClass } from "@/services/shopService";
+import { framedPicture } from "@/components/borders";
 import AvatarPlaceholder from "@/components/AvatarPlaceholder";
 
 /** Weekly prizes for the top 10: coins and AI credits, by place (matches config/credits.js on the server) */
@@ -47,7 +48,7 @@ function Avatar({ user }: { user: NonNullable<LeaderboardEntry["user"]> }) {
       className={`h-9 w-9 shrink-0 overflow-hidden rounded-xl sm:h-11 sm:w-11 ${getAnimationClass(user.equippedBorder || "")}`}
       style={getBorderStyle(user.equippedBorder || "default", 44)}
     >
-      <div className="relative z-20 flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-white/10">
+      <div className={`relative z-20 flex h-full w-full items-center justify-center overflow-hidden ${framedPicture} bg-gray-100 dark:bg-white/10`}>
         {user.profilePicture ? (
           <Image src={user.profilePicture} alt="" width={44} height={44} className="h-full w-full object-cover" />
         ) : (
