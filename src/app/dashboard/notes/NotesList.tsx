@@ -144,7 +144,18 @@ export default function NotesList({
             return (
               <div
                 key={note._id}
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelect(note._id)}
+                onKeyDown={(e) => {
+                  if (
+                    e.target === e.currentTarget &&
+                    (e.key === "Enter" || e.key === " ")
+                  ) {
+                    e.preventDefault();
+                    onSelect(note._id);
+                  }
+                }}
                 className={`group cursor-pointer px-3 py-3 border-b border-gray-100 dark:border-gray-800/50 transition-colors ${
                   active
                     ? "bg-gray-100 dark:bg-gray-800/80"
