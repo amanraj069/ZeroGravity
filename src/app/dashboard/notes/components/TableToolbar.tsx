@@ -81,6 +81,7 @@ export const TableMenu: React.FC<TableMenuProps> = ({ editor, anchor, onClose })
   return (
     <>
       <div
+        role="presentation"
         className="fixed inset-0 left-[var(--shell-left)] z-40"
         onMouseDown={(e) => {
           e.preventDefault();

@@ -520,8 +520,18 @@ export default function AcademiaPage() {
                             }
                             handleNavigate(`/dashboard/academia/${semester.semesterId}`);
                           }}
+                          onKeyDown={(e) => {
+                            if (e.target !== e.currentTarget) return;
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              if (draggedSemesterId) return;
+                              handleNavigate(`/dashboard/academia/${semester.semesterId}`);
+                            }
+                          }}
                           onMouseEnter={() => router.prefetch(`/dashboard/academia/${semester.semesterId}`)}
-                          className="flex flex-col h-full cursor-pointer"
+                          role="button"
+                          tabIndex={0}
+                          className="flex flex-col h-full cursor-pointer press-none"
                         >
                           {navigatingTo === `/dashboard/academia/${semester.semesterId}` && (
                             <div className="absolute inset-0 bg-white/50 dark:bg-surface/50 backdrop-blur-[1px] flex items-center justify-center rounded-xl z-30 transition-all">
