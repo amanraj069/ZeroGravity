@@ -261,7 +261,18 @@ export default function NotesSidebar({
         {/* ── Categories section (scrollable) ──────── */}
         <div className="flex-1 overflow-y-auto border-t border-gray-200 dark:border-white/[0.06]">
           <div
+            role="button"
+            tabIndex={0}
             onClick={() => setCategoriesExpanded((e) => !e)}
+            onKeyDown={(e) => {
+              if (
+                e.target === e.currentTarget &&
+                (e.key === "Enter" || e.key === " ")
+              ) {
+                e.preventDefault();
+                setCategoriesExpanded((prev) => !prev);
+              }
+            }}
             className="sticky top-0 z-10 bg-white dark:bg-surface w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 cursor-pointer"
           >
             <span className="flex items-center gap-2">
@@ -270,10 +281,20 @@ export default function NotesSidebar({
             </span>
             <span className="flex items-center gap-1">
               <span
+                role="button"
+                tabIndex={0}
                 onClick={(e) => {
                   e.stopPropagation();
                   setAddingCategory(true);
                   setCategoriesExpanded(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setAddingCategory(true);
+                    setCategoriesExpanded(true);
+                  }
                 }}
                 className="p-0.5 hover:bg-gray-200 dark:hover:bg-white/[0.06] rounded cursor-pointer"
                 title="Add category"
@@ -383,9 +404,18 @@ export default function NotesSidebar({
                     >
                       <div
                         className="flex items-center gap-1.5 flex-1 min-w-0"
+                        role="button"
+                        tabIndex={0}
                         onClick={() => {
                           onSelectCategory(cat.name);
                           toggleCatExpand(cat.name);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            onSelectCategory(cat.name);
+                            toggleCatExpand(cat.name);
+                          }
                         }}
                       >
                         {isExpanded ? (
@@ -510,6 +540,14 @@ export default function NotesSidebar({
                       ? "bg-gray-200/70 dark:bg-white/[0.07] text-gray-900 dark:text-white"
                       : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.04] hover:text-gray-900 dark:hover:text-white"
                   }`}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.currentTarget.click();
+                    }
+                  }}
                   onClick={() => {
                     onSelectCategory("__uncategorised");
                     setExpandedCats((prev) => {
@@ -726,9 +764,18 @@ function NoteRow({
           {view === "trash" ? (
             <>
               <span
+                role="button"
+                tabIndex={0}
                 onClick={(e) => {
                   e.stopPropagation();
                   onRestore();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onRestore();
+                  }
                 }}
                 className="p-0.5 hover:bg-gray-100 dark:hover:bg-white/[0.06] text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white rounded cursor-pointer"
                 title="Restore"
@@ -736,9 +783,18 @@ function NoteRow({
                 <RotateCcw size={11} />
               </span>
               <span
+                role="button"
+                tabIndex={0}
                 onClick={(e) => {
                   e.stopPropagation();
                   onDelete();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onDelete();
+                  }
                 }}
                 className="p-0.5 hover:bg-red-100 dark:hover:bg-red-900/30 text-red-500 rounded cursor-pointer"
                 title="Delete permanently"
@@ -748,9 +804,18 @@ function NoteRow({
             </>
           ) : (
             <span
+              role="button"
+              tabIndex={0}
               onClick={(e) => {
                 e.stopPropagation();
                 onTrash();
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onTrash();
+                }
               }}
               className="p-0.5 hover:bg-red-100 dark:hover:bg-red-900/30 text-red-500 rounded cursor-pointer"
               title="Move to trash"

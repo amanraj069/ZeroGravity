@@ -312,6 +312,7 @@ export default function NotesGrid({
                     <>
                       <div
                         className="fixed inset-0 left-[var(--shell-left)] z-10"
+                        aria-hidden="true"
                         onClick={() => setShowSortMenu(false)}
                       />
                       <div className="absolute right-0 top-full mt-1 z-20 min-w-[150px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg py-1 rounded-lg">
@@ -420,7 +421,7 @@ export default function NotesGrid({
                   </button>
                   {showCategoryMenu && (
                     <>
-                      <div className="fixed inset-0 left-[var(--shell-left)] z-10" onClick={() => setShowCategoryMenu(false)} />
+                      <div className="fixed inset-0 left-[var(--shell-left)] z-10" aria-hidden="true" onClick={() => setShowCategoryMenu(false)} />
                       <div className="absolute right-0 top-full z-20 mt-1.5 max-h-80 w-60 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-surface">
                         {[
                           { key: null as string | null, label: "All categories", count: counts.notes },
@@ -496,7 +497,15 @@ export default function NotesGrid({
                   <div
                     key={note._id}
                     data-tour="note"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => onSelectNote(note._id)}
+                    onKeyDown={(e) => {
+                      if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                        e.preventDefault();
+                        onSelectNote(note._id);
+                      }
+                    }}
                     className="group relative flex flex-col h-48 rounded-xl border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-surface shadow-sm dark:shadow-none hover:border-gray-400 dark:hover:border-gray-600 hover:shadow-md hover:shadow-gray-200/80 dark:hover:shadow-black/30 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer overflow-hidden"
                   >
                     {/* Document icon header */}
