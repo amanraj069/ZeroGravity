@@ -417,6 +417,7 @@ export default function CreateQuizContent({
                     {(q?.options || []).map((o, oi) => (
                       <div
                         key={o.key}
+                        role="presentation"
                         className={`flex items-center gap-3 p-3 border border-gray-200 hover:border-gray-300 transition-colors cursor-pointer rounded-lg ${
                           o.isCorrect ? "bg-green-50 border-green-200" : ""
                         }`}

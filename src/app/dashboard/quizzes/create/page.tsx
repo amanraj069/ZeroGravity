@@ -1405,20 +1405,30 @@ Give me the final combined JSON array with the new questions added:`;
 
                   <div className="space-y-3">
                     {generatedQuestions.map((gq, idx) => {
+                      const toggleAiSelection = () => {
+                        setSelectedAiIndices((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(idx)) next.delete(idx);
+                          else next.add(idx);
+                          return next;
+                        });
+                      };
                       return (
                         <div
                           key={idx}
+                          role="checkbox"
+                          aria-checked={selectedAiIndices.has(idx)}
+                          tabIndex={0}
                           className={`border p-3 transition-all cursor-pointer rounded-lg ${selectedAiIndices.has(idx)
                             ? "border-green-300 dark:border-green-700 bg-green-50/50 dark:bg-green-950/20"
                             : "border-gray-200 dark:border-white/10 bg-gray-50/50 dark:bg-white/[0.02] opacity-60"
                             }`}
-                          onClick={() => {
-                            setSelectedAiIndices((prev) => {
-                              const next = new Set(prev);
-                              if (next.has(idx)) next.delete(idx);
-                              else next.add(idx);
-                              return next;
-                            });
+                          onClick={toggleAiSelection}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              toggleAiSelection();
+                            }
                           }}
                         >
                           <div className="flex items-start gap-3">
