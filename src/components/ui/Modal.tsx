@@ -54,6 +54,7 @@ export default function Modal({ title, onClose, children, size = "max-w-md", bus
 
   return (
     <div
+      role="presentation"
       className={`zg-dialog-backdrop fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-scrim px-6 py-4 sm:p-4 backdrop-blur-sm ${closing ? "zg-dialog-closing" : ""}`}
       onMouseDown={(e) => {
         if (closeOnBackdrop && e.target === e.currentTarget) close();

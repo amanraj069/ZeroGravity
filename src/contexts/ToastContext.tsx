@@ -213,6 +213,7 @@ function DialogModal({
 
   return (
     <div
+      role="presentation"
       // Covers the top bar too (full-screen quiz pages have none), but centres the panel in the
       // content area below it, where every other dialog sits
       className={`zg-dialog-backdrop fixed inset-0 left-[var(--shell-left)] z-[200] flex items-center justify-center bg-scrim px-[10vw] pb-4 pt-[88px] backdrop-blur-sm sm:px-4 sm:pt-[80px] ${closing ? "zg-dialog-closing" : ""}`}
