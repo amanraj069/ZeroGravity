@@ -85,7 +85,7 @@ function CreateQuizContent() {
   const { data: credits } = useCredits();
   const refreshCredits = useRefreshCredits();
   const aiCost = hostedQuizCost(
-    parseInt(aiNumQuestions, 10) || 5,
+    Number.parseInt(aiNumQuestions, 10) || 5,
     credits?.costs.hostedQuizQuestionsPerCredit,
   );
   const cantAffordAi = !!credits && credits.spendable < aiCost;
@@ -136,8 +136,8 @@ function CreateQuizContent() {
     try {
       const response = await generateQuizWithAI(
         aiPrompt,
-        parseInt(aiNumOptions, 10),
-        parseInt(aiNumQuestions, 10),
+        Number.parseInt(aiNumOptions, 10),
+        Number.parseInt(aiNumQuestions, 10),
         aiDifficulty,
       );
       if (response.success && response.questions) {
