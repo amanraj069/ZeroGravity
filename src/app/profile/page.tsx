@@ -596,9 +596,11 @@ export default function Profile() {
       {showBorderPicker && (
         <div
           className="zg-dialog-backdrop fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-scrim backdrop-blur-sm px-6 py-4 sm:p-4"
+          role="presentation"
           onClick={() => setShowBorderPicker(false)}
         >
           <div
+            role="presentation"
             className="zg-dialog bg-white dark:bg-surface border border-gray-200 dark:border-white/10 w-full max-w-4xl max-h-[75dvh] overflow-hidden rounded-xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -687,9 +689,11 @@ export default function Profile() {
       {editingBadgeSlot !== null && badgeData && (
         <div
           className="zg-dialog-backdrop fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-50 flex items-center justify-center bg-scrim backdrop-blur-sm px-6 py-4 sm:p-4"
+          role="presentation"
           onClick={() => setEditingBadgeSlot(null)}
         >
           <div
+            role="presentation"
             className="zg-dialog flex w-full max-w-4xl max-h-[75dvh] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-surface"
             onClick={(e) => e.stopPropagation()}
           >
