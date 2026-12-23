@@ -395,10 +395,14 @@ export default function CreateQuizContent({
               <div className="p-6 space-y-6 min-h-[400px]">
                 {/* Question text Input */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                  <label
+                    htmlFor="question-text"
+                    className="block text-sm font-medium text-gray-900 mb-2"
+                  >
                     Question text
                   </label>
                   <input
+                    id="question-text"
                     className="w-full border border-gray-300 px-4 py-3 text-base focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all rounded-lg"
                     placeholder="Enter your question here..."
                     value={q?.text || ""}
@@ -410,9 +414,9 @@ export default function CreateQuizContent({
 
                 {/* Answer options */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-900 mb-3">
+                  <span className="block text-sm font-medium text-gray-900 mb-3">
                     Answer options
-                  </label>
+                  </span>
                   <div className="space-y-3">
                     {(q?.options || []).map((o, oi) => (
                       <div
