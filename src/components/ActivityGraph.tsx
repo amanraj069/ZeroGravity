@@ -478,6 +478,10 @@ export default function ActivityGraph({
                         return (
                           <div
                             key={`${monthIdx}-${weekIdx}-${dayIdx}`}
+                            role="button"
+                            tabIndex={clickable ? 0 : -1}
+                            aria-disabled={!clickable}
+                            aria-label={day.date}
                             className={`w-[9px] h-[9px] sm:w-[11px] sm:h-[11px] transition-transform ${getColorClass(day)} ${
                               clickable
                                 ? "cursor-pointer hover:ring-1 hover:ring-gray-400 dark:hover:ring-gray-500"
@@ -487,6 +491,12 @@ export default function ActivityGraph({
                             onMouseLeave={() => setHoveredDay(null)}
                             onClick={() => {
                               if (clickable) onDateClick?.(day.date);
+                            }}
+                            onKeyDown={(e) => {
+                              if (clickable && (e.key === "Enter" || e.key === " ")) {
+                                e.preventDefault();
+                                onDateClick?.(day.date);
+                              }
                             }}
                           />
                         );
