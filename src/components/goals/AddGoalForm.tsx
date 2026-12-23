@@ -318,6 +318,10 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
   if (isEditing) formTitle = "Edit goal";
   else if (draft) formTitle = "Review AI goal";
 
+  let submitLabel = "Create goal";
+  if (saving) submitLabel = "Saving...";
+  else if (isEditing) submitLabel = "Update goal";
+
   return (
     <div
       className="bg-white dark:bg-surface p-4 sm:p-5 shadow-sm border border-gray-200 dark:border-white/15 rounded-xl mt-4"
@@ -678,7 +682,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
             disabled={saving}
             className="h-9 px-4 text-[13px] sm:text-sm font-medium bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 rounded-lg"
           >
-            {saving ? "Saving..." : isEditing ? "Update goal" : "Create goal"}
+            {submitLabel}
           </button>
         </div>
       </form>
