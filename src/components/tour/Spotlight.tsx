@@ -36,7 +36,12 @@ export function keepTabInside(e: React.KeyboardEvent, card: HTMLElement | null) 
   const buttons = [...card.querySelectorAll<HTMLElement>("button")];
   const at = buttons.indexOf(document.activeElement as HTMLElement);
   e.preventDefault();
-  const to = at < 0 ? (e.shiftKey ? buttons.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
+  let to: number;
+  if (at < 0) to = e.shiftKey ? buttons.length - 1 : 0;
+  else {
+    const step = e.shiftKey ? -1 : 1;
+    to = (at + step + buttons.length) % buttons.length;
+  }
   buttons[to]?.focus();
 }
 
