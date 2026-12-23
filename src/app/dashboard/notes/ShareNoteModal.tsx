@@ -191,12 +191,14 @@ export default function ShareNoteModal({
       const { data, invited, emailed } = await shareNote(note._id, to, role);
       show(data);
       setEmail("");
+      let message = "Shared. They'll find it in their inbox and under Shared.";
+      if (invited) {
+        message = emailed
+          ? "Invite sent. The note opens for them once they join with this email."
+          : "Added, but the email didn't go out. Send them the link yourself.";
+      }
       showToast(
-        !invited
-          ? "Shared. They'll find it in their inbox and under Shared."
-          : emailed
-            ? "Invite sent. The note opens for them once they join with this email."
-            : "Added, but the email didn't go out. Send them the link yourself.",
+        message,
         invited && !emailed ? "info" : "success",
       );
     } catch (err) {

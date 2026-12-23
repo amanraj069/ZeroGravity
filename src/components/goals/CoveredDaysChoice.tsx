@@ -43,7 +43,8 @@ export default function CoveredDaysChoice({
   const when = one ? "that day" : "those days";
   let consequence = `If you don't finish ${tasks === 1 ? "it" : "them"} on ${when}, your streak will break.`;
   if (value === "done") {
-    consequence = `${tasks === 1 ? "The task" : `The ${tasks} tasks`} on ${when} will be marked done`;
+    const subject = tasks === 1 ? "The task" : `The ${tasks} tasks`;
+    consequence = `${subject} on ${when} will be marked done`;
     // Not when something kept to do earlier is still waiting there
     consequence += days.every((d) => d.open === 0) ? ", so your streak carries on." : ".";
   }

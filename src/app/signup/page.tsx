@@ -323,6 +323,7 @@ export default function Signup() {
 
   // Show OTP verification screen
   if (showOtpScreen) {
+    const resendLabel = fromLogin ? "Send a new code" : "Resend code";
     return (
       <AuthLayout heading={BRAND_HEADING} subheading={BRAND_SUBHEADING}>
         <AuthHeader
@@ -387,7 +388,7 @@ export default function Signup() {
               disabled={isResending}
               className="font-medium text-gray-900 dark:text-white hover:underline underline-offset-4 disabled:opacity-50"
             >
-              {isResending ? "Sending..." : fromLogin ? "Send a new code" : "Resend code"}
+              {isResending ? "Sending..." : resendLabel}
             </button>
           )}
         </p>

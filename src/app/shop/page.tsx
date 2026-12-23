@@ -332,28 +332,29 @@ export default function ShopPage() {
     return <button onClick={() => handleEquip(border.id)} disabled={equipping === border.id} className="inline-flex h-8 items-center justify-center whitespace-nowrap px-3 text-[13px] font-medium bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 w-full md:w-auto rounded-lg">{equipping === border.id ? "..." : "Equip"}</button>;
   };
 
+  const pointsAction = () => {
+    if (loading) return <div className="h-8 w-20 rounded-lg skeleton sm:h-9" />;
+    if (failed) return undefined;
+    return (
+      <div className="flex h-8 items-center px-3 border sm:h-9 border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-surface rounded-lg">
+        <span className="text-sm font-semibold text-black dark:text-white">{userPoints.toLocaleString()}</span>
+        <CurrencyIcon size={12} className="text-gray-500 dark:text-gray-400" />
+      </div>
+    );
+  };
+
   return (
     <DashboardLayout>
       <div className="mt-2 mb-8 sm:mt-4 md:mb-12">
         {/* Header: the points balance sits where other pages keep their buttons, at the same 36px */}
         <PageHeader
           title="Shop"
-          actions={
-            loading ? (
-              <div className="h-8 w-20 rounded-lg skeleton sm:h-9" />
-            ) : failed ? undefined : (
-              <div className="flex h-8 items-center px-3 border sm:h-9 border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-surface rounded-lg">
-                <span className="text-sm font-semibold text-black dark:text-white">{userPoints.toLocaleString()}</span>
-                <CurrencyIcon size={12} className="text-gray-500 dark:text-gray-400" />
-              </div>
-            )
-          }
+          actions={pointsAction()}
         />
 
         <div className="space-y-5 md:space-y-6">
-        {loading ? (
-          <ShopItemsSkeleton />
-        ) : failed ? (
+        {loading && <ShopItemsSkeleton />}
+        {!loading && (failed ? (
           <EmptyState
             icon={ShoppingBag}
             title="Couldn't load the shop"
@@ -523,7 +524,7 @@ export default function ShopPage() {
               </div>
             </div>
           </>
-        )}
+        ))}
         </div>
       </div>
 

@@ -41,7 +41,10 @@ function titleFor({ stage, done, total }: QuizProgress) {
 function percentFor({ stage, done, total }: QuizProgress, agent: boolean) {
   const share = total > 0 ? done / total : 0;
   if (stage === "plan") return null;
-  if (stage === "write") return done > 0 ? share * (agent ? 60 : 95) : null;
+  if (stage === "write") {
+    const writeShare = agent ? 60 : 95;
+    return done > 0 ? share * writeShare : null;
+  }
   if (stage === "check") return 60 + share * 35;
   if (stage === "fix") return 90;
   return 100;
@@ -67,8 +70,14 @@ export default function QuizGeneration({
   const sheet = sheetLayout(questions, options);
   const { stage, done } = progress;
   const allWritten = ready || stage === "check" || stage === "fix" || stage === "save";
-  const written = allWritten ? questions : stage === "write" ? done : 0;
-  const checked = !agent ? 0 : ready || stage === "save" ? questions : stage === "check" ? done : 0;
+  let written = 0;
+  if (allWritten) written = questions;
+  else if (stage === "write") written = done;
+  let checked = 0;
+  if (agent) {
+    if (ready || stage === "save") checked = questions;
+    else if (stage === "check") checked = done;
+  }
   const shownChecked = stage === "fix" && !ready ? questions - progress.total : checked;
 
   // The pencil's tip, as a share of the sheet, so it holds at any size
@@ -77,6 +86,11 @@ export default function QuizGeneration({
   const percent = ready ? 100 : percentFor(progress, agent);
   const step = STEPS.findIndex((s) => s.stages.includes(stage));
   const activeStep = ready || stage === "save" ? STEPS.length : step;
+  const stepClass = (i: number) => {
+    if (i === activeStep) return "font-medium text-gray-900 dark:text-white";
+    if (i < activeStep) return "text-gray-500 dark:text-gray-400";
+    return "text-gray-400 dark:text-gray-500";
+  };
 
   return (
     <div className="flex min-h-0 flex-1 overflow-x-clip px-4 py-10 sm:px-6">
@@ -153,13 +167,7 @@ export default function QuizGeneration({
               <li key={s.label} className="flex items-center gap-2.5" aria-current={i === activeStep ? "step" : undefined}>
                 {i > 0 && <span className="h-px w-5 bg-gray-200 dark:bg-white/10" aria-hidden />}
                 <span
-                  className={`flex items-center gap-1 transition-colors ${
-                    i === activeStep
-                      ? "font-medium text-gray-900 dark:text-white"
-                      : i < activeStep
-                        ? "text-gray-500 dark:text-gray-400"
-                        : "text-gray-400 dark:text-gray-500"
-                  }`}
+                  className={`flex items-center gap-1 transition-colors ${stepClass(i)}`}
                 >
                   {i < activeStep && <Check className="h-3.5 w-3.5 text-emerald-500" strokeWidth={2.5} aria-label="Done" />}
                   {s.label}

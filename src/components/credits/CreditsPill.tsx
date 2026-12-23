@@ -59,11 +59,10 @@ export default function CreditsPill() {
   if (!creditsInTopBar || !data) return null;
   const { daily, bank, spendable, settings } = data;
   // Where the number in the top bar comes from, in words
-  const breakdown = !settings.useBank
-    ? "Today's credits only. Bank use is turned off."
-    : bank.balance === 0
-      ? "From today's credits. Your bank is empty."
-      : `${daily.remaining} from today + ${bank.availableToday} from the bank`;
+  let breakdown: string;
+  if (!settings.useBank) breakdown = "Today's credits only. Bank use is turned off.";
+  else if (bank.balance === 0) breakdown = "From today's credits. Your bank is empty.";
+  else breakdown = `${daily.remaining} from today + ${bank.availableToday} from the bank`;
   // Hover opens it for a mouse; a tap (or click) toggles it. Touch screens fire a fake hover
   // just before the tap, so hover is only listened to for a real mouse.
   const show = (e: React.PointerEvent) => {
@@ -82,12 +81,9 @@ export default function CreditsPill() {
     setOpen((v) => !v);
   };
   // Under a daily limit the limit's own line says enough, unless the bank is full
-  const bankHint =
-    bank.balance >= bank.cap
-      ? "Full: new rewards past the cap are lost"
-      : bankLimitOf(data) === null
-        ? "Fills from rewards you claim"
-        : null;
+  let bankHint: string | null = null;
+  if (bank.balance >= bank.cap) bankHint = "Full: new rewards past the cap are lost";
+  else if (bankLimitOf(data) === null) bankHint = "Fills from rewards you claim";
 
   return (
     <div ref={ref} onPointerEnter={show} onPointerLeave={hide}>

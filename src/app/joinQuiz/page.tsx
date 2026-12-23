@@ -691,6 +691,7 @@ function JoinQuizContent() {
     const canJoin = joinCode.trim().length === 6 && !!name.trim();
     const shownName = name.trim();
     // One button, placed twice: in the details card from 1024px, after the avatars on phones
+    const joinLabel = canUseRejoinFlow ? "Join again" : "Join quiz";
     const joinButton = (shown: string) => (
       <button
         type="button"
@@ -698,7 +699,7 @@ function JoinQuizContent() {
         onClick={handleJoin}
         disabled={!canJoin || joining}
       >
-        {joining ? "Joining..." : canUseRejoinFlow ? "Join again" : "Join quiz"}
+        {joining ? "Joining..." : joinLabel}
       </button>
     );
     return (

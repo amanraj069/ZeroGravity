@@ -127,6 +127,13 @@ export default function StreakIcon() {
     todayColorClass = "text-gray-700 dark:text-gray-300";
   }
 
+  let todayLabel = "No tasks set";
+  if (hasActiveTasks) {
+    todayLabel = `${analytics.completedToday}/${analytics.totalActiveTasks} tasks`;
+  } else if (allCompletedToday) {
+    todayLabel = "Covered";
+  }
+
   const handleMouseEnter = () => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     setShowTooltip(true);
@@ -200,11 +207,7 @@ export default function StreakIcon() {
                 <span
                   className={`font-medium ${todayColorClass}`}
                 >
-                  {hasActiveTasks
-                    ? `${analytics.completedToday}/${analytics.totalActiveTasks} tasks`
-                    : allCompletedToday
-                      ? "Covered"
-                      : "No tasks set"}
+                  {todayLabel}
                 </span>
               </div>
               <div className="flex justify-between items-center">

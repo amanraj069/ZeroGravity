@@ -73,7 +73,8 @@ function LoginForm() {
           // Signed up but never entered the code: finish that step instead of a dead end
           sessionStorage.setItem(VERIFY_EMAIL_KEY, result.email || formData.email);
           const next = safeNextPath(searchParams?.get("next"));
-          router.push(`/signup?verify=1${next ? `&next=${encodeURIComponent(next)}` : ""}`);
+          const nextQuery = next ? "&next=" + encodeURIComponent(next) : "";
+          router.push(`/signup?verify=1${nextQuery}`);
         } else {
           setError(result.message);
         }

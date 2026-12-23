@@ -44,7 +44,7 @@ export const FIRST_ACTIVITY_YEAR = 2025;
 /** Calendar years to offer, newest first: from the join year (never before 2025) to this year */
 export const activityYears = (joinedDate?: string, now = new Date()): number[] => {
   const thisYear = now.getFullYear();
-  const joined = joinedDate ? new Date(joinedDate).getFullYear() : NaN;
+  const joined = joinedDate ? new Date(joinedDate).getFullYear() : Number.NaN;
   const from = Math.max(FIRST_ACTIVITY_YEAR, Number.isNaN(joined) ? FIRST_ACTIVITY_YEAR : joined);
   const years: number[] = [];
   for (let y = thisYear; y >= from; y--) years.push(y);

@@ -202,6 +202,11 @@ export default function GoalPlannerModal({ isOpen, onClose, initialCategory, onA
 
   if (!mounted || !shouldRender) return null;
 
+  let planLabel = "Plan my goal";
+  if (cantAfford) planLabel = "Not enough AI credits";
+  else if (generating) planLabel = "Planning…";
+  else if (draft) planLabel = "Plan again";
+
   return createPortal(
     <div
       className={`fixed top-14 sm:top-[64px] left-[var(--shell-left)] right-0 bottom-0 z-40 flex items-center justify-center overflow-hidden bg-scrim px-6 py-4 transition-all duration-300 ease-out sm:p-4 ${
@@ -376,7 +381,7 @@ export default function GoalPlannerModal({ isOpen, onClose, initialCategory, onA
                 disabled={busy || goal.trim().length < 3 || cantAfford}
               >
                 {generating ? spinner : <Sparkles className="h-4 w-4" />}
-                {cantAfford ? "Not enough AI credits" : generating ? "Planning…" : draft ? "Plan again" : "Plan my goal"}
+                {planLabel}
                 {!cantAfford && !generating && (
                   <span className="ml-0.5 inline-flex items-center gap-0.5 text-xs font-medium tabular-nums opacity-70">
                     · <CreditIcon size={12} className="ml-0.5" inverted />

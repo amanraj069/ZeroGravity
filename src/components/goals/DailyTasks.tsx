@@ -405,6 +405,8 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
   // The day on screen is under a Future Voyager: what is left on it can be marked done for free
   const isCovered = coveredDays.some((d) => d.date === selectedDate);
   const openTasks = tasks.filter((t) => !t.isCompletedToday).length;
+  const openTasksVerb = openTasks === 1 ? " is" : "s are";
+  const openTasksStay = openTasks === 1 ? "it stays" : "they stay";
   const finishCoveredDay = async () => {
     setFinishingDay(true);
     try {
@@ -763,7 +765,7 @@ const DailyTasks: React.FC<DailyTasksProps> = ({ renderHeaderActions }) => {
         >
           <p className="min-w-0">
             {openTasks > 0
-              ? `Your Future Voyager covers this day, but ${openTasks} task${openTasks === 1 ? " is" : "s are"} still to do. If ${openTasks === 1 ? "it stays" : "they stay"} unfinished, your streak will break.`
+              ? `Your Future Voyager covers this day, but ${openTasks} task${openTasksVerb} still to do. If ${openTasksStay} unfinished, your streak will break.`
               : "Your Future Voyager covers this day, so it is already done."}
           </p>
           {openTasks > 0 && (
