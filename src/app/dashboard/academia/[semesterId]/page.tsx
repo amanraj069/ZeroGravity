@@ -376,8 +376,18 @@ Assignment: 8/10
         /* View Mode */
         <>
           <div
-            className="flex items-start justify-between cursor-pointer"
+            role="button"
+            tabIndex={0}
+            aria-expanded={expandedCourses.has(course.courseId)}
+            className="flex items-start justify-between cursor-pointer press-none"
             onClick={() => toggleCourseExpand(course.courseId)}
+            onKeyDown={(e) => {
+              if (e.target !== e.currentTarget) return;
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                toggleCourseExpand(course.courseId);
+              }
+            }}
           >
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3 mb-3">
