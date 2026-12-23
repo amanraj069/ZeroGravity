@@ -196,9 +196,8 @@ export default function LeaderboardPage() {
             actions={actions || undefined}
           />
 
-          {loading ? (
-            <ResultsSkeleton />
-          ) : failed ? (
+          {loading && <ResultsSkeleton />}
+          {!loading && (failed ? (
             <EmptyState
               icon={Trophy}
               title="Couldn't load the results"
@@ -230,7 +229,7 @@ export default function LeaderboardPage() {
               <h2 className={`${sectionTitle} mb-3 mt-6 sm:mt-8`}>Results</h2>
               <ResultsList rows={rows} questions={questions} />
             </>
-          )}
+          ))}
         </div>
       </main>
     </div>
