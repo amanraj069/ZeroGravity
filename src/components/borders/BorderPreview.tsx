@@ -5,6 +5,7 @@ import Image from "next/image";
 import { getBorderStyle, getAnimationClass } from "@/services/shopService";
 import { Border } from "@/services/shopService";
 import AvatarPlaceholder from "@/components/AvatarPlaceholder";
+import { framedPicture } from "./frame";
 
 interface BorderPreviewProps {
   border: Border;
@@ -73,7 +74,7 @@ export default function BorderPreview({
       className={`${sizeClass} aspect-square overflow-hidden rounded-xl ${animationClass} ${className}`}
       style={borderStyle}
     >
-      <div className="w-full h-full overflow-hidden rounded-lg relative z-20">
+      <div className={`w-full h-full overflow-hidden ${framedPicture} relative z-20`}>
         {profilePicture ? (
           <Image
             src={profilePicture}

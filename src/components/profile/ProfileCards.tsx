@@ -19,6 +19,7 @@ import { ShowcaseBadge, badgeTint } from "@/components/badges/BadgeSparkles";
 import BadgeArt, { badgeTier, tierAccent, TIER_LABEL, type Tier } from "@/components/badges/BadgeArt";
 import type { BadgeProgress } from "@/services/badgeService";
 import { getBorderStyle, getAnimationClass } from "@/services/shopService";
+import { framedPicture } from "@/components/borders";
 import { chip, chipTone } from "@/lib/ui";
 
 /** Avatar edge in px for the current width, matching the hero's w-24 / md:w-40 / lg:w-52 */
@@ -201,7 +202,7 @@ export function ProfileHero({
           )}`}
           style={getBorderStyle(user.equippedBorder || "default", avatarSize)}
         >
-          <div className="relative z-20 flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-gray-200 dark:bg-white/10">
+          <div className={`relative z-20 flex h-full w-full items-center justify-center overflow-hidden ${framedPicture} bg-gray-200 dark:bg-white/10`}>
             {user.profilePicture ? (
               <Image src={user.profilePicture} alt={fullName} width={208} height={208} className="h-full w-full object-cover" />
             ) : (

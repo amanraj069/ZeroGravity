@@ -15,6 +15,7 @@ import {
 } from "@/services/profileVisitorsService";
 import PageHeader from "@/components/PageHeader";
 import { getBorderStyle, getAnimationClass } from "@/services/shopService";
+import { framedPicture } from "@/components/borders";
 import AvatarPlaceholder from "@/components/AvatarPlaceholder";
 
 export default function ProfileVisitors() {
@@ -177,7 +178,7 @@ export default function ProfileVisitors() {
                         )}`}
                         style={getBorderStyle(visitor.equippedBorder || "default", 48)}
                       >
-                        <div className="relative z-20 flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-700">
+                        <div className={`relative z-20 flex h-full w-full items-center justify-center overflow-hidden ${framedPicture} bg-gray-200 dark:bg-gray-700`}>
                           {visitor.profilePicture ? (
                             <Image
                               src={visitor.profilePicture}

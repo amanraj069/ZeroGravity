@@ -35,8 +35,11 @@ export default function AppLayout({ children }: AppLayoutProps) {
     ((isPrivateApp && (isLoggedIn || isLoading)) ||
       (isPublicApp && isLoggedIn) ||
       isGuestAppPath(pathname) ||
-      // Signed out: locked sections still open in the shell, showing what they hold
-      (!isLoading && !isLoggedIn && isGuestLockedPath(pathname)));
+      // Signed out: locked sections still open in the shell, showing what they hold. This holds
+      // while the session is still being checked too: the leaderboard and profiles open in the
+      // shell whether you turn out to be signed in or not, so there is no reason to wait. (Waiting
+      // showed the public top bar with no sidebar on every refresh, then swapped to the shell.)
+      (!isLoggedIn && isGuestLockedPath(pathname)));
 
   if (useShell) {
     return <AppShell fullScreen={isNotesPage}>{children}</AppShell>;
@@ -54,7 +57,8 @@ export default function AppLayout({ children }: AppLayoutProps) {
         </div>
       )}
       <main
-        className={`flex-grow flex flex-col ${!hideNavigation ? "pt-16" : ""} ${isFullScreenPage ? "overflow-hidden min-h-0" : ""}`}
+        // The bar above is 56px on phones and 64px from tablets up
+        className={`flex-grow flex flex-col ${!hideNavigation ? "pt-14 sm:pt-16" : ""} ${isFullScreenPage ? "overflow-hidden min-h-0" : ""}`}
       >
         <PageSlot>{children}</PageSlot>
       </main>

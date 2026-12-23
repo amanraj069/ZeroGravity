@@ -3423,6 +3423,86 @@ html:not(.dark) [data-shell-main] :is(.rounded-lg, .rounded-xl, .rounded-2xl).bo
   box-shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 2px 6px rgb(16 24 40 / 0.04);
 }
 
+/* ------------------------------------------------------------------------------------------
+   The foot of the public pages (components/landing/Footer.tsx). Colours live here so the
+   drawing follows the theme.
+   ------------------------------------------------------------------------------------------ */
+
+/* The footer's top edge: a fine horizon line with light rising behind it (HorizonLine). Green
+   for visitors, like the planet's rim in the hero; white on dark and grey on light once signed
+   in (.horizon-plain). Everything under the line is the footer itself. */
+.horizon {
+  --hz-ground: rgb(var(--panel));
+  --hz-line: rgb(5 150 105 / 0.5);
+  --hz-glow: rgb(16 185 129 / 0.09);
+  --hz-spot: rgb(16 185 129 / 0.2);
+  --hz-speck: #a1a1aa;
+}
+.dark .horizon {
+  --hz-ground: #0a0a0a;
+  --hz-line: rgb(110 231 183 / 0.58);
+  --hz-glow: rgb(16 185 129 / 0.13);
+  --hz-spot: rgb(52 211 153 / 0.24);
+  --hz-speck: rgb(255 255 255 / 0.85);
+}
+.horizon.horizon-plain {
+  --hz-line: rgb(161 161 170 / 0.7);
+  --hz-glow: transparent;
+  --hz-spot: rgb(113 113 122 / 0.14);
+}
+.dark .horizon.horizon-plain {
+  --hz-line: rgb(255 255 255 / 0.4);
+  --hz-glow: rgb(255 255 255 / 0.05);
+  --hz-spot: rgb(255 255 255 / 0.13);
+}
+.horizon-stop {
+  stop-color: var(--hz-line);
+  transition: stop-color 0.6s ease;
+}
+.horizon-ground {
+  fill: var(--hz-ground);
+}
+.horizon-glow {
+  background: radial-gradient(closest-side, var(--hz-glow), transparent);
+}
+.horizon-spot {
+  background: radial-gradient(closest-side, var(--hz-spot), transparent);
+}
+.horizon-speck {
+  background: var(--hz-speck);
+}
+
+/* Open space under the links: a faint light from below, stars, slow dust and the name. */
+.dark .footer-glow {
+  background: radial-gradient(closest-side, rgb(52 211 153 / 0.1), transparent);
+}
+.stardust-ink {
+  color: #80848e;
+}
+.footer-mark {
+  color: #23252b;
+}
+.footer-mark-fade {
+  background: linear-gradient(180deg, rgb(var(--panel) / 0), rgb(var(--panel) / 0.82));
+}
+.dark .stardust-ink {
+  color: #e9eaee;
+}
+.dark .footer-mark {
+  color: #f1f2f4;
+}
+.dark .footer-mark-fade {
+  background: linear-gradient(180deg, rgb(10 10 10 / 0), rgb(10 10 10 / 0.86));
+}
+
+/* With a mouse or trackpad the name answers a pull past the end of the page, so the browser's
+   own rubber band stays out of the way there. Phones keep theirs (and pull to refresh). */
+@media (hover: hover) and (pointer: fine) {
+  html:has([data-footer-mark]) {
+    overscroll-behavior-y: none;
+  }
+}
+
 /* Settings > Appearance > Reduce motion: nothing slides, scales or loops, but feedback stays.
    Colour and opacity changes still fade, so switches and buttons visibly respond, and
    loading spinners keep turning (a frozen spinner looks like a hang). */

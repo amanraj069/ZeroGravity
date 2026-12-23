@@ -777,19 +777,36 @@ function PhonePinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTh
   });
   const [active, setActive] = useState(0);
   const near = useInView(track, { once: true, margin: "200px 0px" });
+  // The pinned part. Its height is set in svh, the screen with the browser's address bar showing,
+  // so it does not resize (and the demo inside it does not rescale) when that bar slides away
+  // or back during a scroll. Everything below measures against it, not against the window,
+  // whose height changes with the bar.
+  const panel = useRef<HTMLDivElement>(null);
+  /** How far the page scrolls while the section is pinned */
+  const pinnedRange = useCallback(() => {
+    const el = track.current;
+    const pin = panel.current;
+    return el && pin ? el.offsetHeight - pin.offsetHeight : 0;
+  }, []);
 
-  useMotionValueEvent(scrollYProgress, "change", (p) => {
+  useMotionValueEvent(scrollYProgress, "change", () => {
+    const el = track.current;
+    const range = pinnedRange();
+    if (!el || range <= 0) return;
+    const p = (BAR - el.getBoundingClientRect().top) / range;
     const i = Math.min(N - 1, Math.max(0, Math.round(p * (N - 1))));
     setActive((a) => (a === i ? a : i));
   });
 
-  const stepTop = useCallback((k: number) => {
-    const el = track.current;
-    if (!el) return null;
-    const top = el.getBoundingClientRect().top + window.scrollY - BAR;
-    const range = el.offsetHeight - (window.innerHeight - BAR);
-    return top + range * (k / (N - 1));
-  }, []);
+  const stepTop = useCallback(
+    (k: number) => {
+      const el = track.current;
+      if (!el) return null;
+      const top = el.getBoundingClientRect().top + window.scrollY - BAR;
+      return top + pinnedRange() * (k / (N - 1));
+    },
+    [pinnedRange],
+  );
   const goTo = useCallback(
     (k: number) => {
       const y = stepTop(k);
@@ -805,7 +822,7 @@ function PhonePinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTh
       const el = track.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const pinnedNow = r.top <= BAR + 1 && r.bottom >= window.innerHeight - 1;
+      const pinnedNow = r.top <= BAR + 1 && r.bottom >= BAR + (panel.current?.offsetHeight ?? 0) - 1;
       if (!pinnedNow) return;
       // From the page position itself: the progress value may not have caught up with this scroll yet
       const first = stepTop(0);
@@ -877,7 +894,7 @@ function PhonePinned({ theme, onToggleTheme }: { theme: PreviewTheme; onToggleTh
         className="relative"
         style={{ marginTop: 28 - slack, height: `calc(100svh - ${BAR}px + ${(N - 1) * PHONE_STEP_SVH}svh)` }}
       >
-        <div className="sticky flex h-[calc(100dvh-3.5rem)] flex-col pb-4 pt-3" style={{ top: BAR }}>
+        <div ref={panel} className="sticky flex h-[calc(100svh-3.5rem)] flex-col pb-4 pt-3" style={{ top: BAR }}>
           <div className={`${landingContainer} flex min-h-0 flex-1 flex-col`}>
             {/* Tabs, words and demo sit together in the middle of the screen */}
             <div ref={region} className="flex min-h-0 flex-1 flex-col justify-center">
