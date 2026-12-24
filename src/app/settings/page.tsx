@@ -1094,18 +1094,18 @@ export default function SettingsPage() {
                 <div className="space-y-5 border-t border-gray-100 pt-5 dark:border-white/[0.06]">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label className={modalLabel}>First name</label>
-                      <input value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" className={modalField} />
+                      <label htmlFor="settings-first-name" className={modalLabel}>First name</label>
+                      <input id="settings-first-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" className={modalField} />
                     </div>
                     <div>
-                      <label className={modalLabel}>Last name</label>
-                      <input value={lastName} onChange={(e) => setLastName(e.target.value)} autoComplete="family-name" className={modalField} />
+                      <label htmlFor="settings-last-name" className={modalLabel}>Last name</label>
+                      <input id="settings-last-name" value={lastName} onChange={(e) => setLastName(e.target.value)} autoComplete="family-name" className={modalField} />
                     </div>
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between gap-3">
-                      <label className={modalLabel}>Username</label>
+                      <label htmlFor="settings-username" className={modalLabel}>Username</label>
                       {changes < 2 && (
                         <span className="mb-1.5 inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                           Costs
@@ -1119,6 +1119,7 @@ export default function SettingsPage() {
                     <div className="relative">
                       <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">@</span>
                       <input
+                        id="settings-username"
                         aria-label="Username"
                         autoComplete="off"
                         value={username}
@@ -1142,7 +1143,7 @@ export default function SettingsPage() {
                   </div>
 
                   <div>
-                    <label className={modalLabel}>
+                    <label htmlFor="settings-phone" className={modalLabel}>
                       Phone number <span className="font-normal text-gray-400">(optional)</span>
                     </label>
                     <div className="flex">
@@ -1150,6 +1151,7 @@ export default function SettingsPage() {
                         +91
                       </span>
                       <input
+                        id="settings-phone"
                         type="tel"
                         value={phoneNumber}
                         onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, "").slice(0, 10))}
@@ -1167,9 +1169,10 @@ export default function SettingsPage() {
               <>
                 <Card title="Email address" description={<>You log in with <span className="font-medium text-gray-900 dark:text-white">{user.email}</span>.</>}>
                   <div className="pt-4">
-                    <label className={modalLabel}>New email</label>
+                    <label htmlFor="settings-new-email" className={modalLabel}>New email</label>
                     <div className="flex gap-2">
                       <input
+                        id="settings-new-email"
                         type="email"
                         value={newEmail}
                         onChange={(e) => setNewEmail(e.target.value.trim())}
