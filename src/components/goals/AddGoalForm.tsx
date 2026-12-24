@@ -447,13 +447,17 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              <label
+                htmlFor="targetDate"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+              >
                 Target date
               </label>
               {/* Category-specific date pickers */}
               <div className="space-y-2">
                 {formData.category === "yearly" && (
                   <select
+                    id="targetDate"
                     value={selectedYear}
                     onChange={(e) => {
                       setSelectedYear(Number.parseInt(e.target.value));
@@ -474,6 +478,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                 {formData.category === "quarterly" && (
                   <div className="grid grid-cols-2 gap-2">
                     <select
+                      id="targetDate"
                       value={selectedYear}
                       onChange={(e) => {
                         setSelectedYear(Number.parseInt(e.target.value));
@@ -508,6 +513,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                 {formData.category === "monthly" && (
                   <div className="grid grid-cols-2 gap-2">
                     <select
+                      id="targetDate"
                       value={selectedYear}
                       onChange={(e) => {
                         setSelectedYear(Number.parseInt(e.target.value));
@@ -556,6 +562,7 @@ const AddGoalForm: React.FC<AddGoalFormProps> = ({
                 {formData.category === "weekly" && (
                   <div className="grid grid-cols-2 gap-2">
                     <select
+                      id="targetDate"
                       value={selectedYear}
                       onChange={(e) => {
                         setSelectedYear(Number.parseInt(e.target.value));
