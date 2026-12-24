@@ -42,7 +42,7 @@ function formatCLine(line: string): string {
   const literals: string[] = [];
   let s = line.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, (m) => {
     literals.push(m);
-    return `\x01${literals.length - 1}\x01`;
+    return `\uE000${literals.length - 1}\uE000`;
   });
 
   let comment = "";
@@ -57,20 +57,20 @@ function formatCLine(line: string): string {
 
   s = s.replace(/\+\s+\+/g, "++");
   s = s.replace(/-\s+-/g, "--");
-  s = s.replace(/\+\+/g, "\x02PP\x02");
-  s = s.replace(/--/g, "\x02MM\x02");
-  s = s.replace(/->/g, "\x02AR\x02");
-  s = s.replace(/::/g, "\x02SC\x02");
-  s = s.replace(/<</g, "\x02LS\x02");
-  s = s.replace(/>>/g, "\x02RS\x02");
+  s = s.replace(/\+\+/g, "\uE001PP\uE001");
+  s = s.replace(/--/g, "\uE001MM\uE001");
+  s = s.replace(/->/g, "\uE001AR\uE001");
+  s = s.replace(/::/g, "\uE001SC\uE001");
+  s = s.replace(/<</g, "\uE001LS\uE001");
+  s = s.replace(/>>/g, "\uE001RS\uE001");
 
   s = s.replace(/\s*(==|!=|<=|>=|&&|\|\||\+=|-=|\*=|\/=|%=|&=|\|=|\^=)\s*/g, " $1 ");
-  s = s.replace(/\s*\x02LS\x02\s*/g, " << ");
-  s = s.replace(/\s*\x02RS\x02\s*/g, " >> ");
+  s = s.replace(/\s*\uE001LS\uE001\s*/g, " << ");
+  s = s.replace(/\s*\uE001RS\uE001\s*/g, " >> ");
   s = s.replace(/(?<![=!<>+\-*\/%&|^])=(?!=)/g, " = ");
   s = s.replace(C_TYPE_POINTER_REGEX, "$1$2 ");
-  s = s.replace(/(\w|\)|\])\s*\+\s*(\w|\(|\x01)/g, "$1 + $2");
-  s = s.replace(/(\w|\)|\])\s*-\s*(\w|\(|\x01)/g, "$1 - $2");
+  s = s.replace(/(\w|\)|\])\s*\+\s*(\w|\(|\uE000)/g, "$1 + $2");
+  s = s.replace(/(\w|\)|\])\s*-\s*(\w|\(|\uE000)/g, "$1 - $2");
   s = s.replace(/\s*,\s*/g, ", ");
   s = s.replace(/\s*;/g, ";");
   s = s.replace(/;(?!\s*$)/g, "; ");
@@ -81,15 +81,15 @@ function formatCLine(line: string): string {
   s = s.replace(/^#\s*(include|define|ifdef|ifndef|endif|pragma)\s*/g, "#$1 ");
   s = s.replace(/\s+/g, " ").trim();
 
-  s = s.replace(/\x02PP\x02/g, "++");
-  s = s.replace(/\x02MM\x02/g, "--");
-  s = s.replace(/\x02AR\x02/g, "->");
-  s = s.replace(/\x02SC\x02/g, "::");
+  s = s.replace(/\uE001PP\uE001/g, "++");
+  s = s.replace(/\uE001MM\uE001/g, "--");
+  s = s.replace(/\uE001AR\uE001/g, "->");
+  s = s.replace(/\uE001SC\uE001/g, "::");
   s = s.replace(/(\w)\s+(\+\+|--)/g, "$1$2");
   s = s.replace(/(\+\+|--)\s+(\w)/g, "$1$2");
   s = s.replace(/\(\s+/g, "(");
   s = s.replace(/\s+\)/g, ")");
-  s = s.replace(/\x01(\d+)\x01/g, (_, idx) => literals[Number.parseInt(idx)]);
+  s = s.replace(/\uE000(\d+)\uE000/g, (_, idx) => literals[Number.parseInt(idx)]);
   s = s.replace(/\s+/g, " ").trim();
 
   if (comment) {
