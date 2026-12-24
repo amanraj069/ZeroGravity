@@ -480,7 +480,6 @@ function GeneratePracticeQuizContent() {
                             setNewCategory("");
                           }
                         }}
-                        autoFocus
                         placeholder="New category"
                         aria-label="New category"
                         className="h-8 w-36 rounded-lg border border-gray-300 bg-white px-2.5 text-[13px] text-gray-900 outline-none focus:border-gray-500 dark:border-white/15 dark:bg-surface dark:text-white dark:focus:border-white/40"
