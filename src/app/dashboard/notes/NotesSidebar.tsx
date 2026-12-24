@@ -304,7 +304,6 @@ export default function NotesSidebar({
                         setNewCategoryName("");
                       }
                     }}
-                    autoFocus
                     placeholder="Category name"
                     className="flex-1 min-w-0 text-xs px-2 py-1 !bg-white dark:!bg-white/[0.04] border border-gray-200 dark:border-white/15 rounded text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-gray-400 dark:focus:border-white/30"
                   />
@@ -350,7 +349,6 @@ export default function NotesSidebar({
                             setEditCategoryName("");
                           }
                         }}
-                        autoFocus
                         className="flex-1 min-w-0 text-xs px-2 py-1 !bg-white dark:!bg-white/[0.04] border border-gray-200 dark:border-white/15 rounded text-gray-900 dark:text-white focus:outline-none focus:border-gray-400 dark:focus:border-white/30"
                       />
                       <button

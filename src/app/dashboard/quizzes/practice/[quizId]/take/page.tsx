@@ -509,7 +509,6 @@ function StartView({
               </button>
               <button
                 type="button"
-                autoFocus
                 onClick={onStart}
                 className="group inline-flex h-10 flex-1 sm:h-11 items-center justify-center gap-2 rounded-lg bg-gray-900 text-sm font-medium text-white shadow-sm transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
               >
@@ -1133,7 +1132,6 @@ function ResultView({
               </button>
               <button
                 type="button"
-                autoFocus
                 onClick={onInsights}
                 className="inline-flex h-10 flex-1 sm:h-11 items-center justify-center gap-2 rounded-lg bg-gray-900 text-sm font-medium text-white shadow-sm transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
               >
