@@ -13,7 +13,7 @@ const compat = new FlatCompat({
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   // pawl: enforced rules start
-  { plugins: { sonarjs }, rules: { "sonarjs/no-dead-store": "error" } },
+  { plugins: { sonarjs }, rules: { "sonarjs/no-dead-store": "error", "sonarjs/no-nested-template-literals": "error" } },
   // pawl: enforced rules end
 ];
 
