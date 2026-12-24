@@ -834,7 +834,6 @@ export default function SettingsPage() {
             autoComplete={i === 0 ? "one-time-code" : "off"}
             maxLength={6}
             aria-label={`Digit ${i + 1}`}
-            autoFocus={i === 0}
             onChange={(e) => typeOtp(i, e.target.value)}
             onKeyDown={(e) => e.key === "Backspace" && !otp[i] && i > 0 && otpRefs.current[i - 1]?.focus()}
             onPaste={(e) => {
@@ -1488,7 +1487,6 @@ export default function SettingsPage() {
               <input
                 value={deleteText}
                 onChange={(e) => setDeleteText(e.target.value)}
-                autoFocus
                 autoComplete="off"
                 className={modalField}
               />

@@ -363,7 +363,6 @@ export default function Signup() {
                 onChange={(e) => handleOtpChange(index, e.target.value)}
                 onKeyDown={(e) => handleOtpKeyDown(index, e)}
                 className={otpInputClass}
-                autoFocus={index === 0}
               />
             ))}
           </div>
