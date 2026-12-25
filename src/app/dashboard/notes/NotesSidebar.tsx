@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { isSharedWithMe, Note, NoteCategory } from "@/services/notesService";
 import { SidebarView } from "./NotesApp";
+import { stripTags } from "./NotesList";
 import {
   FileText,
   Star,
@@ -123,8 +124,7 @@ export default function NotesSidebar({
     return allNotes.filter(
       (n) =>
         n.title.toLowerCase().includes(q) ||
-        n.content
-          .replace(/<[^>]*>/g, " ")
+        stripTags(n.content)
           .toLowerCase()
           .includes(q),
     );

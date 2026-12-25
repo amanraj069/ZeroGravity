@@ -34,10 +34,24 @@ function formatDate(date: string) {
   return shortDate(d, now);
 }
 
+// Replace each "<...>" tag with a space, scanning the string once
+export function stripTags(html: string) {
+  let result = "";
+  let pos = 0;
+  while (pos < html.length) {
+    const open = html.indexOf("<", pos);
+    if (open === -1) break;
+    const close = html.indexOf(">", open + 1);
+    if (close === -1) break;
+    result += html.slice(pos, open) + " ";
+    pos = close + 1;
+  }
+  return result + html.slice(pos);
+}
+
 function getPreview(content: string) {
   // Strip HTML tags for preview
-  return content
-    .replace(/<[^>]*>/g, " ")
+  return stripTags(content)
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
