@@ -66,7 +66,7 @@ export default function FutureVoyagerModal({ passesOwned, using, result, onClose
       if (prev.includes(date)) return prev.filter((d) => d !== date);
       if (passesOwned === 1) return [date]; // one pass: clicking just moves the selection
       if (prev.length >= passesOwned) return prev;
-      return [...prev, date].sort();
+      return [...prev, date].sort((a, b) => a.localeCompare(b));
     });
 
   const emptyDaySelected = days?.some((d) => d.tasks === 0 && selected.includes(d.date));

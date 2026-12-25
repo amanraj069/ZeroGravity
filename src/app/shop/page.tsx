@@ -220,7 +220,7 @@ export default function ShopPage() {
     let lastResult: Awaited<ReturnType<typeof consumeTimeTravelTicket>> = null;
     let error: string | null = null;
     try {
-      for (const date of [...dates].sort()) {
+      for (const date of [...dates].sort((a, b) => a.localeCompare(b))) {
         const r = await consumeTimeTravelTicket(date);
         if (!r?.success) {
           // Name the day only when several were picked, e.g. "Apr 25: <reason>"
@@ -275,7 +275,7 @@ export default function ShopPage() {
     let lastResult: Awaited<ReturnType<typeof consumeFutureVoyager>> = null;
     let error: string | null = null;
     try {
-      for (const date of [...dates].sort()) {
+      for (const date of [...dates].sort((a, b) => a.localeCompare(b))) {
         const r = await consumeFutureVoyager(date);
         if (!r?.success) {
           const reason = r?.message || "That didn't go through. Please try again.";

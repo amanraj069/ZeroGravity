@@ -85,7 +85,7 @@ function verdictFor(question: PracticeQuizQuestion, attempt?: PracticeAttempt): 
   const mine = keysOf(attempt?.userAnswers[question.questionId]);
   if (mine.size === 0) return "skipped";
   const right = keysOf(question.correctKey);
-  return [...right].sort().join(",") === [...mine].sort().join(",") ? "correct" : "wrong";
+  return [...right].sort((a, b) => a.localeCompare(b)).join(",") === [...mine].sort((a, b) => a.localeCompare(b)).join(",") ? "correct" : "wrong";
 }
 
 const formatDate = (iso: string, withYear = true) =>
