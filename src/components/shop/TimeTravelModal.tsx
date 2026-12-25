@@ -44,7 +44,7 @@ export default function TimeTravelModal({ ticketsOwned, using, result, onClose, 
       if (prev.includes(date)) return prev.filter((d) => d !== date);
       if (ticketsOwned === 1) return [date]; // one ticket: clicking just moves the selection
       if (prev.length >= ticketsOwned) return prev;
-      return [...prev, date].sort();
+      return [...prev, date].sort((a, b) => a.localeCompare(b));
     });
 
   const atLimit = selected.length >= ticketsOwned;
