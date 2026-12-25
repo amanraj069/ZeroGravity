@@ -739,7 +739,7 @@ export default function SettingsPage() {
 
   /* ----- email & password (both verified with a code) ----- */
   const sendCode = async (kind: "email" | "password", resend = false) => {
-    if (kind === "email" && !/^\S+@\S+\.\S+$/.test(newEmail)) return fail("Enter a valid email address");
+    if (kind === "email" && !/^[^\s@]+@\S[^\s.]*\.\S+$/.test(newEmail)) return fail("Enter a valid email address");
     if (kind === "password" && !resend) {
       if (newPassword.length < 8) return fail("Use at least 8 characters");
       if (newPassword !== confirmPassword) return fail("The passwords don't match");
