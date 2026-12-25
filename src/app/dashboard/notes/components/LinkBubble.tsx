@@ -28,7 +28,7 @@ export function normalizeHref(raw: string): string | null {
   if (/^(https?:|mailto:|tel:)/i.test(v)) return v;
   if (v.startsWith("#") || v.startsWith("/")) return v;
   // Bare email address
-  if (/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(v)) return `mailto:${v}`;
+  if (/^[^\s@/]+@[^\s@/][^\s@/.]*\.[^\s@/]+$/.test(v)) return `mailto:${v}`;
   // Some other scheme (ftp:, etc.) — keep it as typed
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) return v;
   if (/\s/.test(v)) return null;
@@ -135,7 +135,7 @@ export default function LinkBubble({ editor, containerRef, editRequest }: LinkBu
     setOriginalText(text);
     setTextValue(text);
     // Selecting a bare address and pressing ⌘K should prefill it
-    setUrlValue(existing || (/^\S+\.\S+$/.test(text.trim()) ? text.trim() : ""));
+    setUrlValue(existing || (/^\S[^\s.]*\.\S+$/.test(text.trim()) ? text.trim() : ""));
     setUrlError(false);
     setMode("edit");
     // editRequest is the trigger; the rest is read fresh at that moment

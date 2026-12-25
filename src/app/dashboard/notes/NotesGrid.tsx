@@ -65,9 +65,23 @@ function formatDate(date: string) {
   return shortDate(d, now);
 }
 
+// Replaces each `<...>` tag with a space (same as /<[^>]*>/g, without backtracking)
+function stripTags(html: string) {
+  let result = "";
+  let i = 0;
+  while (i < html.length) {
+    const start = html.indexOf("<", i);
+    if (start === -1) break;
+    const end = html.indexOf(">", start + 1);
+    if (end === -1) break;
+    result += html.slice(i, start) + " ";
+    i = end + 1;
+  }
+  return result + html.slice(i);
+}
+
 function getPreview(content: string) {
-  return content
-    .replace(/<[^>]*>/g, " ")
+  return stripTags(content)
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
@@ -189,8 +203,7 @@ export default function NotesGrid({
       notes = notes.filter(
         (n) =>
           (n.title || "").toLowerCase().includes(q) ||
-          (n.content || "")
-            .replace(/<[^>]*>/g, " ")
+          stripTags(n.content || "")
             .toLowerCase()
             .includes(q),
       );

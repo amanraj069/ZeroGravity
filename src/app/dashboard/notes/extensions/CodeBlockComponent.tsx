@@ -64,15 +64,15 @@ function formatCLine(line: string): string {
   s = s.replace(/<</g, "\x02LS\x02");
   s = s.replace(/>>/g, "\x02RS\x02");
 
-  s = s.replace(/\s*(==|!=|<=|>=|&&|\|\||\+=|-=|\*=|\/=|%=|&=|\|=|\^=)\s*/g, " $1 ");
-  s = s.replace(/\s*\x02LS\x02\s*/g, " << ");
-  s = s.replace(/\s*\x02RS\x02\s*/g, " >> ");
+  s = s.replace(/(?:(?<!\s)\s+)?(==|!=|<=|>=|&&|\|\||\+=|-=|\*=|\/=|%=|&=|\|=|\^=)\s*/g, " $1 ");
+  s = s.replace(/(?:(?<!\s)\s+)?\x02LS\x02\s*/g, " << ");
+  s = s.replace(/(?:(?<!\s)\s+)?\x02RS\x02\s*/g, " >> ");
   s = s.replace(/(?<![=!<>+\-*\/%&|^])=(?!=)/g, " = ");
   s = s.replace(C_TYPE_POINTER_REGEX, "$1$2 ");
   s = s.replace(/(\w|\)|\])\s*\+\s*(\w|\(|\x01)/g, "$1 + $2");
   s = s.replace(/(\w|\)|\])\s*-\s*(\w|\(|\x01)/g, "$1 - $2");
-  s = s.replace(/\s*,\s*/g, ", ");
-  s = s.replace(/\s*;/g, ";");
+  s = s.replace(/(?:(?<!\s)\s+)?,\s*/g, ", ");
+  s = s.replace(/(?<!\s)\s*;/g, ";");
   s = s.replace(/;(?!\s*$)/g, "; ");
   s = s.replace(/\)\s*\{/g, ") {");
   s = s.replace(/\belse\s*\{/g, "else {");
@@ -88,7 +88,7 @@ function formatCLine(line: string): string {
   s = s.replace(/(\w)\s+(\+\+|--)/g, "$1$2");
   s = s.replace(/(\+\+|--)\s+(\w)/g, "$1$2");
   s = s.replace(/\(\s+/g, "(");
-  s = s.replace(/\s+\)/g, ")");
+  s = s.replace(/(?<!\s)\s+\)/g, ")");
   s = s.replace(/\x01(\d+)\x01/g, (_, idx) => literals[Number.parseInt(idx)]);
   s = s.replace(/\s+/g, " ").trim();
 
@@ -153,7 +153,7 @@ function formatPython(code: string): string {
         indentLevel = Math.max(0, indentLevel - 1);
       }
     }
-    let formatted_line = line.replace(/\s*(==|!=|<=|>=|<<|>>|\+=|-=|\*=|\/=|%=|\/\/=|\*\*=)\s*/g, " $1 ").replace(/\s*,\s*/g, ", ").replace(/\s+/g, " ").trim();
+    let formatted_line = line.replace(/(?:(?<!\s)\s+)?(==|!=|<=|>=|<<|>>|\+=|-=|\*=|\/=|%=|\/\/=|\*\*=)\s*/g, " $1 ").replace(/(?:(?<!\s)\s+)?,\s*/g, ", ").replace(/\s+/g, " ").trim();
     formatted_line = formatted_line.replace(PYTHON_KEYWORD_SPACING_REGEX, "$1 ");
     formatted.push(indentStr.repeat(indentLevel) + formatted_line);
     if (line.endsWith(":")) {
