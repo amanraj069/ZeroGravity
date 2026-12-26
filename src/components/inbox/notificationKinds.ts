@@ -93,8 +93,8 @@ export const displayMessage = (message: string) => {
   if (/^\d+ AI credits for your bank\. Claim them within/i.test(message)) return "Your monthly AI credits are here.";
   const tidy = message
     .replace(/^Congratulations!\s*/i, "")
-    .replace(/\s*(?:Here are|You've received) [^.!]*(?:[.!]|$)/gi, "")
-    .replace(/\s*Claim (?:them|it) within \d+ days?\./gi, "")
+    .replace(/(?<!\s)\s*(?:Here are|You've received) [^.!]*(?:[.!]|$)/gi, "")
+    .replace(/(?<!\s)\s*Claim (?:them|it) within \d+ days?\./gi, "")
     .trim();
   return tidy || message;
 };
