@@ -1176,7 +1176,7 @@ html.dark input[type="date"] {
 
 /* Layer 1 - main stars */
 .css-starfield::before {
-  box-shadow:
+  --starfield-stars-main:
     /* Row 1 */
     80px 40px 0 0.5px rgba(255,255,255,0.7),
     200px 80px 0 0.3px rgba(255,255,255,0.5),
@@ -1219,12 +1219,13 @@ html.dark input[type="date"] {
     690px 550px 0 0.3px rgba(255,255,255,0.5),
     850px 610px 0 0.5px rgba(255,255,255,0.7),
     1010px 570px 0 0.4px rgba(255,255,255,0.6);
+  box-shadow: var(--starfield-stars-main);
   animation: starfield-twinkle 6s ease-in-out infinite;
 }
 
 /* Layer 2 - offset stars for density */
 .css-starfield::after {
-  box-shadow:
+  --starfield-stars-offset:
     150px 60px 0 0.3px rgba(199,210,254,0.6),
     310px 110px 0 0.5px rgba(251,207,232,0.5),
     470px 50px 0 0.4px rgba(196,181,253,0.7),
@@ -1254,6 +1255,7 @@ html.dark input[type="date"] {
     710px 520px 0 0.3px rgba(199,210,254,0.7),
     870px 550px 0 0.4px rgba(251,207,232,0.6),
     1030px 510px 0 0.5px rgba(196,181,253,0.5);
+  box-shadow: var(--starfield-stars-offset);
   animation: starfield-twinkle-alt 8s ease-in-out infinite 2s;
 }
 
