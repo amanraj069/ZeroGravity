@@ -116,12 +116,9 @@ export function useCreateGoal(
       const previousGoals = queryClient.getQueryData<GoalsResponse>(goalsKeys.list());
 
       // Optimistically update to the new value
-      queryClient.setQueryData<GoalsResponse>(goalsKeys.list(), (old) => {
-        if (!old) return old;
-        // We don't have the full goal yet, just return old for now
-        // The onSettled will refetch
-        return old;
-      });
+      // We don't have the full goal yet, just return old for now
+      // The onSettled will refetch
+      queryClient.setQueryData<GoalsResponse>(goalsKeys.list(), (old) => old);
 
       return { previousGoals };
     },
