@@ -75,7 +75,7 @@ export const expiresLabel = (iso: string, now = Date.now()) => {
  * kind icon already says what it is, so drop it rather than show an emoji beside a line icon.
  */
 export const displayTitle = (title: string) =>
-  title.replace(/^[\p{Extended_Pictographic}\p{Emoji_Modifier}‍️\s]+/u, "") || title;
+  title.replace(/^(?:[\p{Extended_Pictographic}\p{Emoji_Modifier}\s]|\u200D|\uFE0F)+/u, "") || title;
 
 /**
  * Messages stay short: the Claim button already shows the reward and the row shows the deadline.
