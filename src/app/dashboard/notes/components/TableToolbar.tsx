@@ -94,6 +94,7 @@ export const TableMenu: React.FC<TableMenuProps> = ({ editor, anchor, onClose })
       <div
         ref={ref}
         role="menu"
+        tabIndex={-1}
         aria-label="Table"
         data-table-menu
         className="fixed z-50 w-[210px] rounded-lg border border-gray-200 bg-white p-1 shadow-xl dark:border-gray-700 dark:bg-gray-800"
