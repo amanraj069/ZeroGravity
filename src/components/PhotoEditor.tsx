@@ -579,23 +579,9 @@ export default function PhotoEditor({
 
       // Use the maximum of absolute deltas to maintain square shape
       // The sign determines if we're growing or shrinking
-      let newSize: number;
-
-      if (resizeCorner === "tl") {
-        // Top-left: size is distance from anchor (bottom-right) to mouse
-        // Moving left/up increases size
-        newSize = Math.max(Math.abs(dx), Math.abs(dy));
-      } else if (resizeCorner === "br") {
-        // Bottom-right: size is distance from anchor (top-left) to mouse
-        // Moving right/down increases size
-        newSize = Math.max(Math.abs(dx), Math.abs(dy));
-      } else if (resizeCorner === "tr") {
-        // Top-right: anchor is bottom-left, moving right/up increases size
-        newSize = Math.max(Math.abs(dx), Math.abs(dy));
-      } else {
-        // Bottom-left: anchor is top-right, moving left/down increases size
-        newSize = Math.max(Math.abs(dx), Math.abs(dy));
-      }
+      // The size is the distance from the anchor (opposite corner) to the mouse,
+      // which is the same calculation for every corner
+      let newSize = Math.max(Math.abs(dx), Math.abs(dy));
 
       newSize = Math.max(minSize, Math.min(maxSize, newSize));
 
