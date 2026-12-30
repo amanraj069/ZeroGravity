@@ -303,7 +303,7 @@ export const idempotencyHeaders = (): Record<string, string> => ({
   "Idempotency-Key":
     typeof crypto !== "undefined" && "randomUUID" in crypto
       ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      : `${Date.now()}-${Array.from(globalThis.crypto.getRandomValues(new Uint32Array(2)), (n) => n.toString(36)).join("")}`,
 });
 
 export default API_BASE_URL;
